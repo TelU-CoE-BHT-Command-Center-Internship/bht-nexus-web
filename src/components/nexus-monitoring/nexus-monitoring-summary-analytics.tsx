@@ -1,5 +1,6 @@
 "use client";
 
+import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 import {
   MonitoringDomainTargetChart,
@@ -13,7 +14,6 @@ import {
   MonitoringCard,
   MonitoringChartFrame,
 } from "@/components/nexus-monitoring/nexus-monitoring-ui";
-import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
 /**
  * Target status of one domain in the current period. A domain without evaluation metadata is not

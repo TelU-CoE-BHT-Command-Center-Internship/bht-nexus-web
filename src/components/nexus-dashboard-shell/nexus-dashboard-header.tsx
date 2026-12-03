@@ -1,11 +1,11 @@
 "use client";
 
+import unitedKingdomFlag from "@data/assets/icons/flag-en.svg";
+import indonesiaFlag from "@data/assets/icons/flag-id.svg";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import indonesiaFlag from "@/assets/Flag_of_Indonesia.svg";
-import unitedKingdomFlag from "@/assets/Flag_of_the_United_Kingdom_(3-5).svg";
 import { resetDismissedAnnouncementsForSession } from "@/components/nexus-dashboard-announcement/nexus-dashboard-announcement-session";
 import styles from "@/components/nexus-dashboard-shell/nexus-dashboard-shell.module.css";
 import type { NexusDashboardShellContent } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";

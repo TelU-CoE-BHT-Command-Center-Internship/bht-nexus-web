@@ -1,5 +1,6 @@
 "use client";
 
+import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import { type FormEvent, useMemo, useState } from "react";
 import { useNexusClusterScope } from "@/components/nexus-cluster-scope/nexus-cluster-scope";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
@@ -23,7 +24,6 @@ import {
 import { NexusWorkspaceFormField } from "@/components/nexus-workspace-ui/nexus-workspace-form-field";
 import { formatAuditTimestamp } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/nexus-workspace-ui/nexus-workspace-unsaved-changes";
-import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 import { apiErrorMessage } from "@/lib/api-client";
 
 type TargetDrawerMode = "period" | "targets";

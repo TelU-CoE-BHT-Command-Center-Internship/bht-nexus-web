@@ -1,3 +1,7 @@
+import {
+  kmIndicator,
+  type NexusKmIndicatorId,
+} from "@data/content/nexus-km-indicators";
 import type {
   AuditOfficialMatch,
   AuditOfficialPerson,
@@ -10,10 +14,6 @@ import {
   formatAuditTimestamp,
   normalizeWorkspaceSearch,
 } from "@/components/nexus-workspace-ui/nexus-workspace-format";
-import {
-  kmIndicator,
-  type NexusKmIndicatorId,
-} from "@/content/nexus-km-indicators";
 
 export type ManualSubmissionDomain =
   | "academic"

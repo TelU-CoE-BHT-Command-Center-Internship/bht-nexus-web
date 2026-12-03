@@ -1,3 +1,4 @@
+import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import {
   academicDisplayTitle,
   academicEvidenceLabel,
@@ -32,7 +33,6 @@ import {
   type NexusPublicationView,
   publicationDisplayTitle,
 } from "@/components/nexus-publications/nexus-publications-content";
-import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 
 export type NexusMonitoringEvidenceState = "internal" | "public" | "unrecorded";
 

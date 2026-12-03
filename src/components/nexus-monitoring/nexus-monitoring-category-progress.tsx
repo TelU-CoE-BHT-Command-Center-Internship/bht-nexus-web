@@ -1,5 +1,6 @@
 "use client";
 
+import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import { useState } from "react";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 import type { NexusMonitoringDomain } from "@/components/nexus-monitoring/nexus-monitoring-domains";
@@ -13,7 +14,6 @@ import {
   type NexusSelectConfig,
   NexusWorkspaceSelect,
 } from "@/components/nexus-workspace-ui/nexus-workspace-select";
-import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
 const DEFAULT_CATEGORY: NexusKmIndicatorCategory = "Riset";
 

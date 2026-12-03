@@ -1,6 +1,8 @@
+import constructionImage from "@data/assets/stock/monitoring-under-construction.webp";
+import { COE_BHT_LINKS } from "@data/content/coe-bht";
+import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import constructionImage from "@/assets/nexus-monitoring-under-construction.webp";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 import type { NexusMonitoringDomain } from "@/components/nexus-monitoring/nexus-monitoring-domains";
 import { MonitoringIcon } from "@/components/nexus-monitoring/nexus-monitoring-ui";
@@ -8,8 +10,6 @@ import {
   NexusWorkspaceButton,
   NexusWorkspaceLinkButton,
 } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
-import { COE_BHT_LINKS } from "@/content/coe-bht";
-import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
 const sourceHrefs: Partial<Record<NexusKmIndicatorCategory, string>> = {
   Akademik: "/nexus/akademik",

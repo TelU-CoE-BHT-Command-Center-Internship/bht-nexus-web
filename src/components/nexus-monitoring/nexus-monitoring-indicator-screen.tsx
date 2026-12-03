@@ -1,5 +1,6 @@
 "use client";
 
+import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import type { ComponentProps } from "react";
 import { useMemo, useState } from "react";
 import { useNexusClusterScope } from "@/components/nexus-cluster-scope/nexus-cluster-scope";
@@ -26,7 +27,6 @@ import {
 } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
 import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
 import { NexusWorkspaceState } from "@/components/nexus-workspace-ui/nexus-workspace-state";
-import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   dashboardExportErrorMessage,

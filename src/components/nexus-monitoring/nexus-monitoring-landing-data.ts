@@ -1,3 +1,4 @@
+import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import { getNexusMonitoringCategories } from "@/components/nexus-monitoring/nexus-monitoring-categories";
 import { nexusMonitoredCategories } from "@/components/nexus-monitoring/nexus-monitoring-evaluation";
 import { nexusMonitoringIndicatorProgress } from "@/components/nexus-monitoring/nexus-monitoring-indicator-progress";
@@ -11,7 +12,6 @@ import {
   buildDomainView,
   type MonitoringDomainView,
 } from "@/components/nexus-monitoring/nexus-monitoring-view";
-import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
 /**
  * One data preparation for the KM Monitoring frame. The Summary and every domain overview use the

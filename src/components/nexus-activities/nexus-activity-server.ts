@@ -1,5 +1,6 @@
 "use client";
 
+import { nexusKmIndicators } from "@data/content/nexus-km-indicators";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ActivityCompletionFieldKey,
@@ -13,7 +14,6 @@ import {
   metadataText,
 } from "@/components/nexus-official-records/nexus-record-metadata";
 import { formatAuditTimestamp } from "@/components/nexus-workspace-ui/nexus-workspace-format";
-import { nexusKmIndicators } from "@/content/nexus-km-indicators";
 import {
   type ActivityDetail,
   type ActivityStatus,

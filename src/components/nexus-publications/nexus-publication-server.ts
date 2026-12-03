@@ -1,5 +1,6 @@
 "use client";
 
+import { nexusKmIndicators } from "@data/content/nexus-km-indicators";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNexusClusterScope } from "@/components/nexus-cluster-scope/nexus-cluster-scope";
 import type {
@@ -10,7 +11,6 @@ import {
   formatAuditTimestamp,
   personInitials,
 } from "@/components/nexus-workspace-ui/nexus-workspace-format";
-import { nexusKmIndicators } from "@/content/nexus-km-indicators";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import { getMember } from "@/lib/api-members";
 import {

@@ -1,3 +1,4 @@
+import { nexusKmIndicatorCategories } from "@data/content/nexus-km-indicators";
 import type { Metadata } from "next";
 import { nexusFirstAccessibleHref } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
 import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
@@ -15,7 +16,6 @@ import {
   NexusWorkspaceNoAccess,
   NexusWorkspaceState,
 } from "@/components/nexus-workspace-ui/nexus-workspace-state";
-import { nexusKmIndicatorCategories } from "@/content/nexus-km-indicators";
 
 type NexusMonitoringDomainPageProps = {
   params: Promise<{ domain: string }>;

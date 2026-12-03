@@ -1,5 +1,5 @@
+import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import type { NexusMonitoringRecord } from "@/components/nexus-monitoring/nexus-monitoring-sources";
-import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 
 /**
  * Whether an official record meets the counting condition of one indicator. A KM link says the

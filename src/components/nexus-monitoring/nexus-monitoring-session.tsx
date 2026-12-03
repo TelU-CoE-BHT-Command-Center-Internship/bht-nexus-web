@@ -1,4 +1,5 @@
 "use client";
+import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import {
   createContext,
   type ReactNode,
@@ -14,7 +15,6 @@ import type {
   NexusMonitoringPeriodRecord,
 } from "@/components/nexus-monitoring/nexus-monitoring-targets";
 import { nexusCurrentTargetVersion } from "@/components/nexus-monitoring/nexus-monitoring-targets";
-import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   createKpiPeriod,

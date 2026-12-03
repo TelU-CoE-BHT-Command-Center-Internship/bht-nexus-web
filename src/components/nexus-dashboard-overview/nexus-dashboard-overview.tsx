@@ -1,5 +1,5 @@
+import biomedicalLabImage from "@data/assets/stock/dashboard-hero.webp";
 import Image from "next/image";
-import biomedicalLabImage from "@/assets/nexus-dashboard-microscope-hero.webp";
 import { NexusClusterFilterBar } from "@/components/nexus-cluster-scope/nexus-cluster-filter-bar";
 import { NexusDashboardAnnouncement } from "@/components/nexus-dashboard-announcement/nexus-dashboard-announcement";
 import { NexusDashboardInsights } from "@/components/nexus-dashboard-insights/nexus-dashboard-insights";

@@ -1,3 +1,7 @@
+import {
+  kmIndicator,
+  type NexusKmIndicator,
+} from "@data/content/nexus-km-indicators";
 import type { NexusMemberId } from "@/components/nexus-members/nexus-member-identity";
 import {
   type MetadataCompletionFieldKey,
@@ -6,10 +10,6 @@ import {
   metadataCompletionFieldLabels,
 } from "@/components/nexus-metadata-completion/nexus-metadata-completion-model";
 import { officialKpiEmptyCopy } from "@/components/nexus-workspace-ui/nexus-official-kpi";
-import {
-  kmIndicator,
-  type NexusKmIndicator,
-} from "@/content/nexus-km-indicators";
 
 type IntellectualPropertyIndicatorId = "KM-15" | "KM-16";
 

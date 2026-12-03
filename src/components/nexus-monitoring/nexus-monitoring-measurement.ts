@@ -1,3 +1,7 @@
+import type {
+  NexusKmIndicatorCategory,
+  NexusKmIndicatorId,
+} from "@data/content/nexus-km-indicators";
 import {
   type NexusMonitoringEligibility,
   resolveRecordEligibility,
@@ -19,10 +23,6 @@ import {
   resolveRecordPeriod,
 } from "@/components/nexus-monitoring/nexus-monitoring-sources";
 import type { NexusMonitoringTargetLookup } from "@/components/nexus-monitoring/nexus-monitoring-targets";
-import type {
-  NexusKmIndicatorCategory,
-  NexusKmIndicatorId,
-} from "@/content/nexus-km-indicators";
 
 /**
  * Input of one Monitoring measurement: the measured period, the official records in force in the

@@ -1,9 +1,9 @@
+import blackLogo from "@data/assets/brand/logo-black.png";
+import telkomUniversityLogo from "@data/assets/brand/university-logo.webp";
+import unitedKingdomFlag from "@data/assets/icons/flag-en.svg";
+import indonesiaFlag from "@data/assets/icons/flag-id.svg";
 import Image from "next/image";
 import Link from "next/link";
-import blackLogo from "@/assets/coe-bht-logo-black.png";
-import indonesiaFlag from "@/assets/Flag_of_Indonesia.svg";
-import unitedKingdomFlag from "@/assets/Flag_of_the_United_Kingdom_(3-5).svg";
-import telkomUniversityLogo from "@/assets/telkom-university-logo.webp";
 import styles from "@/components/nexus-login/nexus-login.module.css";
 import { getNexusLoginContent } from "@/components/nexus-login/nexus-login-content";
 import { NexusLoginForm } from "@/components/nexus-login/nexus-login-form";

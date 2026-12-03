@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  kmIndicator,
+  type NexusKmIndicatorId,
+} from "@data/content/nexus-km-indicators";
 import { type FormEvent, useEffect, useState } from "react";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 import { nexusEvaluations } from "@/components/nexus-monitoring/nexus-monitoring-evaluation";
@@ -17,10 +21,6 @@ import {
 } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/nexus-workspace-ui/nexus-workspace-form-field";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/nexus-workspace-ui/nexus-workspace-unsaved-changes";
-import {
-  kmIndicator,
-  type NexusKmIndicatorId,
-} from "@/content/nexus-km-indicators";
 
 const publicationTypes = [
   "Artikel Jurnal",

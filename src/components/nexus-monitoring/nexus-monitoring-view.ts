@@ -1,3 +1,7 @@
+import type {
+  NexusKmIndicatorCategory,
+  NexusKmIndicatorId,
+} from "@data/content/nexus-km-indicators";
 import {
   academicMentorNames,
   type NexusAcademicView,
@@ -52,10 +56,6 @@ import {
   publicationAuthorNames,
   publicationQuartileLabel,
 } from "@/components/nexus-publications/nexus-publications-content";
-import type {
-  NexusKmIndicatorCategory,
-  NexusKmIndicatorId,
-} from "@/content/nexus-km-indicators";
 
 /**
  * View shape for the overview of one KM domain and the detail of one indicator. Both start from the

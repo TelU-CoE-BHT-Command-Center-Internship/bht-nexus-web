@@ -1,5 +1,5 @@
 import { LANDING_URL } from "@configs/site";
-import { COE_BHT_LINKS } from "@/content/coe-bht";
+import { COE_BHT_LINKS } from "@data/content/coe-bht";
 import type { Locale } from "@/i18n/locales";
 
 export type NexusLoginContent = {

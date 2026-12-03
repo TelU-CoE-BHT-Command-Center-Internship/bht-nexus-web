@@ -1,5 +1,5 @@
-import jasmineCallForPapersPoster from "@/assets/featured-programs/jasmine-call-for-papers-2026.png";
-import ultrasonographyTrainingImage from "@/assets/news-highlights/ultrasonography-training.webp";
+import jasmineCallForPapersPoster from "@data/assets/posters/jasmine-call-for-papers-2026.png";
+import ultrasonographyTrainingImage from "@data/assets/posters/ultrasonography-training.webp";
 import type {
   DashboardAnnouncement,
   DashboardFeaturedProgram,

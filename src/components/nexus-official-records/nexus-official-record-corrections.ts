@@ -1,7 +1,7 @@
+import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import type { NexusActivityView } from "@/components/nexus-activities/nexus-activities-content";
 import type { NexusIntellectualPropertyView } from "@/components/nexus-intellectual-property/nexus-intellectual-property-content";
 import type { NexusPublicationView } from "@/components/nexus-publications/nexus-publications-content";
-import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 
 export type OfficialRecordQuarter = 1 | 2 | 3 | 4;
 

@@ -1,7 +1,7 @@
+import whatsappIcon from "@data/assets/icons/whatsapp.svg";
 import Image from "next/image";
 import Link from "next/link";
 import coeBhtMark from "@/app/icon.png";
-import whatsappIcon from "@/assets/whatsapp-svgrepo-com.svg";
 import styles from "@/components/nexus-dashboard-shell/nexus-dashboard-shell.module.css";
 import type { NexusDashboardShellContent } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
 import { DashboardShellIcon } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-icons";

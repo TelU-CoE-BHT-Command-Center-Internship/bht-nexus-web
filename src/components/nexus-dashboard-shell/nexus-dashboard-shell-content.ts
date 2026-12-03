@@ -1,3 +1,4 @@
+import { COE_BHT_LINKS } from "@data/content/coe-bht";
 import type { ImageProps } from "next/image";
 import {
   type NexusWorkspaceAccess,
@@ -8,7 +9,6 @@ import {
 import type { NexusMemberAvatarPosition } from "@/components/nexus-members/nexus-member-avatar";
 import { nexusMonitoringRoutes } from "@/components/nexus-monitoring/nexus-monitoring-evaluation";
 import type { NexusReviewCapabilities } from "@/components/nexus-review-session/nexus-review-session";
-import { COE_BHT_LINKS } from "@/content/coe-bht";
 import type { Locale } from "@/i18n/locales";
 
 export type DashboardShellIconName =

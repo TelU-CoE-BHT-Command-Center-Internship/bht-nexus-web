@@ -1,3 +1,4 @@
+import { kmIndicator } from "@data/content/nexus-km-indicators";
 import type {
   AuditOfficialMatch,
   AuditReviewField,
@@ -28,7 +29,6 @@ import {
   personInitials,
 } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 import { NexusWorkspaceTableBadge } from "@/components/nexus-workspace-ui/nexus-workspace-records";
-import { kmIndicator } from "@/content/nexus-km-indicators";
 
 type AuditCandidateDetailsProps = {
   indexes: ReviewSectionIndexes;

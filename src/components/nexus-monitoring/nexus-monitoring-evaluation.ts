@@ -4,7 +4,7 @@ import {
   type NexusKmIndicatorCategory,
   type NexusKmIndicatorId,
   nexusKmIndicators,
-} from "@/content/nexus-km-indicators";
+} from "@data/content/nexus-km-indicators";
 
 /**
  * Evaluation period identifier, an evaluation year such as `2026`. Managers add later periods from

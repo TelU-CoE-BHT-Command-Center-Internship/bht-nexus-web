@@ -1,4 +1,4 @@
-import { nexusKmIndicators } from "@/content/nexus-km-indicators";
+import { nexusKmIndicators } from "@data/content/nexus-km-indicators";
 
 /** Non-empty text value of server record metadata, or `undefined`. */
 export function metadataText(metadata: Record<string, unknown>, key: string) {

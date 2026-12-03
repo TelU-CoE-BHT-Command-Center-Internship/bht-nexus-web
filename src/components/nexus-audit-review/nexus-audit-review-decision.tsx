@@ -1,3 +1,8 @@
+import {
+  kmIndicator,
+  type NexusKmIndicatorId,
+  nexusKmIndicators,
+} from "@data/content/nexus-km-indicators";
 import { useState } from "react";
 import type {
   AuditDecisionKind,
@@ -50,11 +55,6 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
 import { formatAuditTimestamp } from "@/components/nexus-workspace-ui/nexus-workspace-format";
-import {
-  kmIndicator,
-  type NexusKmIndicatorId,
-  nexusKmIndicators,
-} from "@/content/nexus-km-indicators";
 
 const familyByManualDomain: Record<
   ReturnType<typeof manualDomainForReviewRecord>,

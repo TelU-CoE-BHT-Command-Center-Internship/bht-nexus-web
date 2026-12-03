@@ -1,3 +1,7 @@
+import {
+  kmIndicator,
+  type NexusKmIndicator,
+} from "@data/content/nexus-km-indicators";
 import type { NexusMemberId } from "@/components/nexus-members/nexus-member-identity";
 import {
   type MetadataCompletionFieldKey,
@@ -8,10 +12,6 @@ import {
 } from "@/components/nexus-metadata-completion/nexus-metadata-completion-model";
 import { officialKpiEmptyCopy } from "@/components/nexus-workspace-ui/nexus-official-kpi";
 import type { NexusOfficialSourceMetadataItem } from "@/components/nexus-workspace-ui/nexus-official-source-metadata";
-import {
-  kmIndicator,
-  type NexusKmIndicator,
-} from "@/content/nexus-km-indicators";
 
 type AcademicActivity =
   | "Bimbingan Doktor"

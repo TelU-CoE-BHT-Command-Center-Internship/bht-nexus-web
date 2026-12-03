@@ -406,8 +406,8 @@
   min-height: 100svh;
   overflow: hidden;
   background:
-    #071d3f url("../../assets/nexus-login-background-v2.webp") center / cover
-    no-repeat;
+    #071d3f url("../../../data/assets/stock/login-background.webp") center /
+    cover no-repeat;
   color: var(--color-paper);
 }
 

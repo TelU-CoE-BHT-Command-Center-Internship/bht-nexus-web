@@ -1,5 +1,6 @@
 "use client";
 
+import { nexusKmIndicators } from "@data/content/nexus-km-indicators";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type {
   AuditDecisionKind,
@@ -33,7 +34,6 @@ import {
   compareTimestamps,
   formatAuditTimestamp,
 } from "@/components/nexus-workspace-ui/nexus-workspace-format";
-import { nexusKmIndicators } from "@/content/nexus-km-indicators";
 import {
   ApiRequestError,
   apiErrorKind,

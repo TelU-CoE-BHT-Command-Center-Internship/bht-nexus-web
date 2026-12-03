@@ -1,5 +1,5 @@
+import type { NexusKmIndicator } from "@data/content/nexus-km-indicators";
 import type { MetadataCompletionResolutions } from "@/components/nexus-metadata-completion/nexus-metadata-completion-model";
-import type { NexusKmIndicator } from "@/content/nexus-km-indicators";
 
 export type AuditReviewStatus = "completed" | "needs_fix" | "waiting";
 

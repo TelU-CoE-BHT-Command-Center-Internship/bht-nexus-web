@@ -1,8 +1,8 @@
-import type { NexusMonitoringRecord } from "@/components/nexus-monitoring/nexus-monitoring-sources";
 import {
   type NexusKmIndicatorCategory,
   nexusKmIndicators,
-} from "@/content/nexus-km-indicators";
+} from "@data/content/nexus-km-indicators";
+import type { NexusMonitoringRecord } from "@/components/nexus-monitoring/nexus-monitoring-sources";
 
 export type NexusMonitoringUpdate = {
   domains: readonly NexusKmIndicatorCategory[];

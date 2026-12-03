@@ -1,12 +1,12 @@
 import {
-  measureMonitoredIndicators,
-  type NexusMonitoringInput,
-} from "@/components/nexus-monitoring/nexus-monitoring-measurement";
-import {
   type NexusKmIndicatorCategory,
   type NexusKmIndicatorId,
   nexusKmIndicators,
-} from "@/content/nexus-km-indicators";
+} from "@data/content/nexus-km-indicators";
+import {
+  measureMonitoredIndicators,
+  type NexusMonitoringInput,
+} from "@/components/nexus-monitoring/nexus-monitoring-measurement";
 
 export type NexusMonitoringIndicatorProgressStatus =
   | "not-reached"

@@ -1,3 +1,4 @@
+import type { NexusKmIndicator } from "@data/content/nexus-km-indicators";
 import type { ImageProps } from "next/image";
 import type { NexusMemberId } from "@/components/nexus-members/nexus-member-identity";
 import {
@@ -8,7 +9,6 @@ import {
   metadataCompletionFieldState,
 } from "@/components/nexus-metadata-completion/nexus-metadata-completion-model";
 import type { NexusOfficialSourceMetadataItem } from "@/components/nexus-workspace-ui/nexus-official-source-metadata";
-import type { NexusKmIndicator } from "@/content/nexus-km-indicators";
 
 /**
  * Work form per bibliographic metadata (SRS REQ-FUNC-022 `work type`). Deliberately NOT derived

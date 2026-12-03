@@ -42,8 +42,8 @@ Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and 
 |---|---|
 | `src/app/` | Routes, layouts, metadata, global styles and colour tokens |
 | `src/components/` | Components, one folder per page or feature |
-| `src/content/` | Institution data shared across components |
 | `src/lib/` | Server API client, session reading, shared helpers |
+| `data/` | `assets/` (brand, icons, posters, stock images) and `content/` (KM indicators, institution links) |
 | `configs/` | Settings: limits and server addresses |
 | `scripts/` | Quality checks |
 

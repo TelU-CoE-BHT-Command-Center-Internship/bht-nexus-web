@@ -1,8 +1,8 @@
 "use client";
 
+import announcementIcon from "@data/assets/icons/announcement.svg";
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
-import announcementIcon from "@/assets/workspace/announcement-svgrepo-com.svg";
 import styles from "@/components/nexus-dashboard-announcement/nexus-dashboard-announcement.module.css";
 import {
   dismissAnnouncementForSession,

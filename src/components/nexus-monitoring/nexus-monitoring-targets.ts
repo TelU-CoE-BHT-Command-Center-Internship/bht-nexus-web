@@ -1,9 +1,9 @@
+import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import {
   NEXUS_EVALUATION_PERIOD,
   type NexusIndicatorTarget,
   nexusEvaluationTargetSeeds,
 } from "@/components/nexus-monitoring/nexus-monitoring-evaluation";
-import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 
 /**
  * Evaluation periods registered in KM Monitoring. The period from the KM 2026 workbook is the

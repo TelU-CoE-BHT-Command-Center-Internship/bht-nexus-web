@@ -1,9 +1,9 @@
 "use client";
 
+import whatsappIcon from "@data/assets/icons/whatsapp.svg";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import whatsappIcon from "@/assets/whatsapp-svgrepo-com.svg";
 import styles from "@/components/nexus-login/nexus-login.module.css";
 import type { NexusLoginContent } from "@/components/nexus-login/nexus-login-content";
 import {

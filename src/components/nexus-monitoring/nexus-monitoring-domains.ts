@@ -1,6 +1,6 @@
+import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import type { NexusMonitoringCategory } from "@/components/nexus-monitoring/nexus-monitoring-categories";
 import type { NexusWorkspaceIconName } from "@/components/nexus-workspace-ui/nexus-workspace-icons";
-import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
 /** Marker of the combined domain; not a KM category and never counted twice. */
 export const NEXUS_ALL_DOMAINS = "semua";

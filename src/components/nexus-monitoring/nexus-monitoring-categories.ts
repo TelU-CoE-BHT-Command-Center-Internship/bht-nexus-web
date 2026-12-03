@@ -1,12 +1,12 @@
 import {
+  type NexusKmIndicatorCategory,
+  nexusKmIndicators,
+} from "@data/content/nexus-km-indicators";
+import {
   nexusCategoryIsMonitored,
   nexusDomainHref,
 } from "@/components/nexus-monitoring/nexus-monitoring-evaluation";
 import type { NexusMonitoringRecord } from "@/components/nexus-monitoring/nexus-monitoring-sources";
-import {
-  type NexusKmIndicatorCategory,
-  nexusKmIndicators,
-} from "@/content/nexus-km-indicators";
 
 /**
  * Monitoring state of a KM category. A category not monitored yet is never shown as 0% achievement:
