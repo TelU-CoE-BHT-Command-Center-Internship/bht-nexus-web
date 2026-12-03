@@ -96,12 +96,12 @@ export function NexusProfilePersonalEditor({
       closeLabel={text.tutupFormulirInformasiPribadi}
       description={text.perbaruiInformasiPribadiYangDipakai}
       onClose={onClose}
-      title="Edit informasi pribadi"
+      title={text.editInformasiPribadi}
     >
       <form className={styles.form} noValidate onSubmit={onSubmit}>
         <div className={styles.body}>
           <section className={styles.section}>
-            <h3>Foto profil</h3>
+            <h3>{text.fotoProfil}</h3>
             <NexusMemberProfilePhoto
               loadOriginalImage={loadOriginalImage}
               onChange={onPhotoChange}
@@ -113,7 +113,7 @@ export function NexusProfilePersonalEditor({
           </section>
 
           <section className={styles.section}>
-            <h3>Informasi pribadi</h3>
+            <h3>{text.informasiPribadi}</h3>
             <div className={styles.grid}>
               <NexusWorkspaceFormField
                 locale="id"
@@ -142,8 +142,8 @@ export function NexusProfilePersonalEditor({
                 locale="id"
                 error={errors.phone}
                 id="profile-phone"
-                hint="Boleh dilengkapi nanti."
-                label="Nomor HP"
+                hint={text.bolehDilengkapiNanti}
+                label={text.nomorHp}
                 name="phone"
                 onChange={onChange}
                 type="text"
@@ -155,7 +155,7 @@ export function NexusProfilePersonalEditor({
                   error={errors.alternateEmail}
                   hint={text.kanalCadanganUntukDihubungiBukan}
                   id="profile-alternate-email"
-                  label="Email alternatif"
+                  label={text.emailAlternatif}
                   name="alternateEmail"
                   onChange={onChange}
                   type="email"
@@ -167,7 +167,7 @@ export function NexusProfilePersonalEditor({
                   locale="id"
                   error={errors.institutionalEmail}
                   id="profile-institutional-email"
-                  label="Email institusi personal"
+                  label={text.emailInstitusiPersonal}
                   name="institutionalEmail"
                   onChange={onChange}
                   type="email"
@@ -228,7 +228,7 @@ export function NexusProfileMemberEditor({
             <NexusWorkspaceFormField
               locale="id"
               id="profile-office"
-              label="Lokasi kerja"
+              label={text.lokasiKerja}
               name="office"
               onChange={onChange}
               type="text"
@@ -279,7 +279,7 @@ export function NexusProfileExpertiseEditor({
       closeLabel={text.tutupFormulirBidangKeahlian}
       description={text.bidangKeahlianDipakaiUntukPencarian}
       onClose={onClose}
-      title="Edit bidang keahlian"
+      title={text.editBidangKeahlian}
     >
       <form className={styles.form} noValidate onSubmit={onSubmit}>
         <div className={styles.body}>
@@ -287,7 +287,7 @@ export function NexusProfileExpertiseEditor({
             <NexusWorkspaceFormField
               locale="id"
               id="profile-primary-expertise"
-              label="Bidang utama"
+              label={text.bidangUtama}
               name="primaryExpertise"
               onChange={onChange}
               type="text"
@@ -297,7 +297,7 @@ export function NexusProfileExpertiseEditor({
               locale="id"
               hint={text.pisahkanBeberapaBidangDenganKoma}
               id="profile-secondary-expertise"
-              label="Bidang lain"
+              label={text.bidangLain}
               name="secondaryExpertise"
               onChange={onChange}
               type="text"
@@ -345,7 +345,7 @@ export function NexusProfileAcademicEditor({
               locale="id"
               error={errors.sintaId}
               id="profile-sinta-id"
-              label="SINTA ID"
+              label={text.sintaId}
               name="sintaId"
               onChange={onChange}
               type="text"
@@ -355,7 +355,7 @@ export function NexusProfileAcademicEditor({
               locale="id"
               error={errors.orcid}
               id="profile-orcid"
-              label="ORCID iD"
+              label={text.orcidId}
               name="orcid"
               onChange={onChange}
               type="text"
@@ -365,7 +365,7 @@ export function NexusProfileAcademicEditor({
               locale="id"
               error={errors.googleScholar}
               id="profile-google-scholar"
-              label="Google Scholar"
+              label={text.googleScholar}
               name="googleScholar"
               onChange={onChange}
               type="url"
@@ -376,7 +376,7 @@ export function NexusProfileAcademicEditor({
               locale="id"
               error={errors.scopusAuthorId}
               id="profile-scopus-author-id"
-              label="Scopus Author ID"
+              label={text.scopusAuthorId}
               name="scopusAuthorId"
               onChange={onChange}
               type="text"
@@ -386,7 +386,7 @@ export function NexusProfileAcademicEditor({
               locale="id"
               error={errors.researcherId}
               id="profile-researcher-id"
-              label="ResearcherID"
+              label={text.researcherid}
               name="researcherId"
               onChange={onChange}
               type="text"
@@ -465,7 +465,7 @@ export function NexusProfilePasswordEditor({
               locale="id"
               autoComplete="new-password"
               error={errors.newPassword}
-              hint="Minimal 8 karakter."
+              hint={text.minimal8Karakter}
               id="profile-new-password"
               label={text.kataSandiBaru}
               name="newPassword"

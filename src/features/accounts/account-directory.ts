@@ -57,12 +57,6 @@ export type NexusAccountInvitationInput = {
   roleId: string;
 };
 
-export const nexusAccountStatusLabels: Record<NexusAccountStatus, string> = {
-  ACTIVE: "Aktif",
-  INVITED: "Menunggu aktivasi",
-  SUSPENDED: "Ditangguhkan",
-};
-
 export function nexusAccountRelationshipMemberId(
   relationship: NexusAccountMemberRelationship,
 ) {

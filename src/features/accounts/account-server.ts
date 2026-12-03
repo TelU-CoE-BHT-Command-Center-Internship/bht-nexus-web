@@ -6,7 +6,13 @@ import {
   type NexusAccountDirectoryRecord,
   nexusAccountRelationshipMemberId,
 } from "@/features/accounts/account-directory";
+import {
+  type AccountsText,
+  accountsText,
+} from "@/features/accounts/accounts-text";
 import type { NexusMemberRecord } from "@/features/members/members-content";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import {
   type AccountSummary,
   assignAccountRole,
@@ -22,8 +28,6 @@ import { ApiRequestError, apiErrorMessage } from "@/lib/api-client";
  * Translates server accounts to the account directory of the Administration and Special Access
  * pages. Fields the account list does not answer are marked unavailable, never empty.
  */
-
-const UNAVAILABLE = "Belum tersedia";
 
 const accountStatuses = {
   active: "ACTIVE",
@@ -43,12 +47,13 @@ export function nexusAccountRoleIds(account: { roleId?: string }) {
 }
 
 export function nexusAccountFromServer(
+  locale: Locale,
   account: AccountSummary,
   membersKnown: boolean,
 ): NexusAccountDirectoryRecord {
   return {
     createdAt: formatAuditTimestamp(account.createdAt),
-    createdBy: UNAVAILABLE,
+    createdBy: accountsText(locale).belumTersedia,
     displayName: account.name,
     email: account.email,
     id: account.publicId,
@@ -67,7 +72,7 @@ export function nexusAccountFromServer(
       : { kind: "NON_MEMBER" },
     roleId: nexusAccountRoleId(account),
     status: accountStatuses[account.status],
-    updatedAt: UNAVAILABLE,
+    updatedAt: accountsText(locale).belumTersedia,
   };
 }
 
@@ -100,6 +105,7 @@ export function nexusLinkedMemberFromAccount(
  * the account list still get a name. An account with several roles gets one merged record.
  */
 export function nexusAccountRoles(
+  text: AccountsText,
   accounts: readonly AccountSummary[],
   catalogue: readonly NexusRoleRecord[] = [],
 ): NexusRoleRecord[] {
@@ -125,7 +131,9 @@ export function nexusAccountRoles(
     );
     roles.set(combinedId, {
       combinedRoleIds: account.roles.map((role) => role.publicId),
-      description: `Gabungan ${parts.length} peran pada akun ini.`,
+      description: fill(text.gabunganLengthPeranPadaAkun, {
+        length: parts.length,
+      }),
       id: combinedId,
       kind: "SYSTEM",
       label: parts.map((role) => role.label).join(", "),
@@ -140,35 +148,29 @@ export function nexusAccountRoles(
  * Product message for a server rejection in account management; the page explains what to do
  * instead of the technical term.
  */
-function accountActionError(error: unknown, fallback: string): Error {
+function accountActionError(
+  text: AccountsText,
+  error: unknown,
+  fallback: string,
+): Error {
   if (error instanceof ApiRequestError) {
     if (error.status === 409 && /sudah terdaftar/i.test(error.message)) {
-      return new Error("Email ini sudah digunakan oleh akun lain.");
+      return new Error(text.emailIniSudahDigunakanOleh);
     }
     if (/akun sendiri/i.test(error.message)) {
-      return new Error(
-        "Peran dan status akun Anda sendiri hanya dapat diubah oleh pengelola akses lain.",
-      );
+      return new Error(text.peranDanStatusAkunAnda);
     }
     if (error.status === 409 && /terakhir/i.test(error.message)) {
-      return new Error(
-        "Peran lama belum dicabut karena akun ini pemegang terakhir kewenangan mengelola peran akun. Tetapkan kewenangan itu pada akun lain lebih dahulu.",
-      );
+      return new Error(text.peranLamaBelumDicabutKarena);
     }
     if (error.status === 409 && /sudah tertaut/i.test(error.message)) {
-      return new Error(
-        "Anggota yang dipilih sudah tertaut ke akun lain. Lepaskan tautan pada akun tersebut lebih dahulu.",
-      );
+      return new Error(text.anggotaYangDipilihSudahTertaut);
     }
     if (error.status === 404 && /member/i.test(error.message)) {
-      return new Error(
-        "Anggota yang dipilih sudah tidak tersedia. Muat ulang halaman lalu pilih kembali.",
-      );
+      return new Error(text.anggotaYangDipilihSudahTidak);
     }
     if (error.status === 404 && /role/i.test(error.message)) {
-      return new Error(
-        "Peran yang dipilih sudah tidak tersedia. Muat ulang halaman lalu pilih kembali.",
-      );
+      return new Error(text.peranYangDipilihSudahTidak);
     }
   }
   return new Error(apiErrorMessage(error, fallback));
@@ -179,7 +181,11 @@ function accountActionError(error: unknown, fallback: string): Error {
  * it: the old role is revoked after the new one takes effect, so the account is never without a
  * role.
  */
-export function nexusAccountRemote(membersKnown: boolean): NexusAccountRemote {
+export function nexusAccountRemote(
+  locale: Locale,
+  membersKnown: boolean,
+): NexusAccountRemote {
+  const text = accountsText(locale);
   return {
     createInvitation: async (input) => {
       try {
@@ -194,12 +200,12 @@ export function nexusAccountRemote(membersKnown: boolean): NexusAccountRemote {
         });
         return created.publicId;
       } catch (error) {
-        throw accountActionError(error, "Undangan belum dapat dibuat.");
+        throw accountActionError(text, error, text.undanganBelumDapatDibuat);
       }
     },
     list: async () =>
       (await listAllAccounts()).map((account) =>
-        nexusAccountFromServer(account, membersKnown),
+        nexusAccountFromServer(locale, account, membersKnown),
       ),
     updateRelationship: async (account, relationship) => {
       try {
@@ -208,7 +214,11 @@ export function nexusAccountRemote(membersKnown: boolean): NexusAccountRemote {
           nexusAccountRelationshipMemberId(relationship) ?? null,
         );
       } catch (error) {
-        throw accountActionError(error, "Hubungan akun belum dapat disimpan.");
+        throw accountActionError(
+          text,
+          error,
+          text.hubunganAkunBelumDapatDisimpan,
+        );
       }
     },
     updateRole: async (account, roleId) => {
@@ -223,7 +233,7 @@ export function nexusAccountRemote(membersKnown: boolean): NexusAccountRemote {
           }
         }
       } catch (error) {
-        throw accountActionError(error, "Peran akun belum dapat disimpan.");
+        throw accountActionError(text, error, text.peranAkunBelumDapatDisimpan);
       }
     },
     updateStatus: async (account, status) => {
@@ -233,7 +243,7 @@ export function nexusAccountRemote(membersKnown: boolean): NexusAccountRemote {
           status === "SUSPENDED" ? "suspended" : "active",
         );
       } catch (error) {
-        throw accountActionError(error, "Status akun belum dapat diubah.");
+        throw accountActionError(text, error, text.statusAkunBelumDapatDiubah);
       }
     },
   };

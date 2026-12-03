@@ -15,6 +15,10 @@ import {
   nexusAssignableRoles,
 } from "@/features/access-policy/access-policy";
 import { useNexusAccessPolicySession } from "@/features/access-policy/access-policy-session";
+import {
+  type AccountSessionText,
+  accountSessionText,
+} from "@/features/account-session/account-session-text";
 import type {
   NexusAccountDirectoryRecord,
   NexusAccountInvitationInput,
@@ -23,6 +27,7 @@ import type {
   NexusAccountStatus,
 } from "@/features/accounts/account-directory";
 import { nexusAccountRelationshipMemberId } from "@/features/accounts/account-directory";
+import { useLocale } from "@/i18n/use-locale";
 
 /**
  * Server store of the account directory. Every change is written to it first, then the directory is
@@ -79,9 +84,12 @@ function accountSequence(accounts: readonly NexusAccountDirectoryRecord[]) {
   }, 0);
 }
 
-function displayNameFromInvitation(input: NexusAccountInvitationInput) {
+function displayNameFromInvitation(
+  text: AccountSessionText,
+  input: NexusAccountInvitationInput,
+) {
   if (input.displayName.trim()) return input.displayName.trim();
-  const emailName = input.email.split("@")[0] ?? "Akun undangan";
+  const emailName = input.email.split("@")[0] ?? text.akunUndangan;
   return emailName
     .split(/[._-]+/)
     .filter(Boolean)
@@ -90,11 +98,12 @@ function displayNameFromInvitation(input: NexusAccountInvitationInput) {
 }
 
 function assertAssignableRole(
+  text: AccountSessionText,
   roles: readonly NexusRoleRecord[],
   roleId: string,
 ) {
   if (!nexusAssignableRoles(roles).some((role) => role.id === roleId)) {
-    throw new Error("Peran yang dipilih tidak lagi tersedia.");
+    throw new Error(text.peranYangDipilihTidakLagi);
   }
 }
 
@@ -123,11 +132,12 @@ export function NexusAccountSessionProvider({
   initialAccounts: NexusAccountDirectoryRecord[];
   remote?: NexusAccountRemote;
 }) {
+  const text = accountSessionText(useLocale());
   const [accounts, setAccounts] = useState(initialAccounts);
   /* Roles are referenced by ID from one shared access policy, not copied. */
   const { roles } = useNexusAccessPolicySession();
   const sequence = useRef(accountSequence(initialAccounts));
-  const currentActorName = actor?.name ?? "Pengguna BHT Nexus";
+  const currentActorName = actor?.name ?? text.penggunaBhtNexus;
   const currentActorId = actor?.id;
 
   /**
@@ -154,10 +164,10 @@ export function NexusAccountSessionProvider({
   const accountById = useCallback(
     (accountId: string) => {
       const account = accounts.find((candidate) => candidate.id === accountId);
-      if (!account) throw new Error("Akun ini sudah tidak tersedia.");
+      if (!account) throw new Error(text.akunIniSudahTidakTersedia);
       return account;
     },
-    [accounts],
+    [accounts, text.akunIniSudahTidakTersedia],
   );
 
   const createInvitation = useCallback(
@@ -169,9 +179,9 @@ export function NexusAccountSessionProvider({
             account.email.trim().toLocaleLowerCase("id-ID") === normalizedEmail,
         )
       ) {
-        throw new Error("Email ini sudah digunakan oleh akun lain.");
+        throw new Error(text.emailIniSudahDigunakanOleh);
       }
-      assertAssignableRole(roles, input.roleId);
+      assertAssignableRole(text, roles, input.roleId);
 
       const memberId = nexusAccountRelationshipMemberId(input.relationship);
       if (
@@ -181,19 +191,19 @@ export function NexusAccountSessionProvider({
             nexusAccountRelationshipMemberId(account.relationship) === memberId,
         )
       ) {
-        throw new Error("Anggota ini sudah mempunyai hubungan akun.");
+        throw new Error(text.anggotaIniSudahMempunyaiHubungan);
       }
 
       if (remote) {
         const accountId = await remote.createInvitation({
           ...input,
-          displayName: displayNameFromInvitation(input),
+          displayName: displayNameFromInvitation(text, input),
           email: normalizedEmail,
         });
         const stored = await remote.list();
         setAccounts(stored);
         const created = stored.find((account) => account.id === accountId);
-        if (!created) throw new Error("Akun undangan belum dapat dibaca.");
+        if (!created) throw new Error(text.akunUndanganBelumDapatDibaca);
         return created;
       }
 
@@ -203,7 +213,7 @@ export function NexusAccountSessionProvider({
         createdAt,
         createdBy: currentActorName,
         createdByActorId: currentActorId,
-        displayName: displayNameFromInvitation(input),
+        displayName: displayNameFromInvitation(text, input),
         email: normalizedEmail,
         id: `ACC-BHT-${String(sequence.current).padStart(4, "0")}`,
         invitedAt: createdAt,
@@ -216,12 +226,12 @@ export function NexusAccountSessionProvider({
       setAccounts((current) => [account, ...current]);
       return account;
     },
-    [accounts, currentActorId, currentActorName, remote, roles],
+    [accounts, currentActorId, currentActorName, remote, roles, text],
   );
 
   const updateRole = useCallback(
     async (accountId: string, roleId: string) => {
-      assertAssignableRole(roles, roleId);
+      assertAssignableRole(text, roles, roleId);
       if (remote) {
         const account = accountById(accountId);
         await writeToRemote(remote, () => remote.updateRole(account, roleId));
@@ -235,7 +245,7 @@ export function NexusAccountSessionProvider({
         ),
       );
     },
-    [accountById, remote, roles, writeToRemote],
+    [accountById, remote, roles, writeToRemote, text],
   );
 
   const updateRelationship = useCallback(
@@ -249,7 +259,7 @@ export function NexusAccountSessionProvider({
             nexusAccountRelationshipMemberId(account.relationship) === memberId,
         )
       ) {
-        throw new Error("Anggota ini sudah mempunyai hubungan akun lain.");
+        throw new Error(text.anggotaIniSudahMempunyaiHubungan2);
       }
       if (remote) {
         const account = accountById(accountId);
@@ -270,7 +280,13 @@ export function NexusAccountSessionProvider({
         ),
       );
     },
-    [accountById, accounts, remote, writeToRemote],
+    [
+      accountById,
+      accounts,
+      remote,
+      writeToRemote,
+      text.anggotaIniSudahMempunyaiHubungan2,
+    ],
   );
 
   const suspendAccount = useCallback(

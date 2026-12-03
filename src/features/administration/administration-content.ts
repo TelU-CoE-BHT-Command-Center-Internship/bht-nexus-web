@@ -1,9 +1,8 @@
 import type { NexusRoleRecord } from "@/features/access-policy/access-policy";
-import {
-  type NexusAccountDirectoryRecord,
-  type NexusAccountMemberRelationship,
-  type NexusAccountStatus,
-  nexusAccountStatusLabels,
+import type {
+  NexusAccountDirectoryRecord,
+  NexusAccountMemberRelationship,
+  NexusAccountStatus,
 } from "@/features/accounts/account-directory";
 
 export type NexusAdministrationRole = NexusRoleRecord;
@@ -25,8 +24,6 @@ export type {
   NexusAccountSpecialAccess,
   NexusAccountSpecialAccessReader,
 } from "@/features/accounts/account-special-access";
-
-export const accountStatusLabels = nexusAccountStatusLabels;
 
 export type { NexusAccountMemberRelationship, NexusAccountStatus };
 

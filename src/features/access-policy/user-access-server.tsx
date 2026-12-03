@@ -27,6 +27,7 @@ import {
   nexusAccountRoles,
   nexusLinkedMemberFromAccount,
 } from "@/features/accounts/account-server";
+import { accountsText } from "@/features/accounts/accounts-text";
 import { NexusMemberSessionProvider } from "@/features/member-session/member-session";
 import { nexusMemberFromSummary } from "@/features/members/member-server";
 import type { NexusMemberRecord } from "@/features/members/members-content";
@@ -90,7 +91,8 @@ function useNexusUserAccessDirectory(
   accountId: string | undefined,
   canReadMembers: boolean,
 ) {
-  const text = accessPolicyText(useLocale());
+  const locale = useLocale();
+  const text = accessPolicyText(locale);
   const [directory, setDirectory] = useState<UserAccessDirectory>();
   const [state, setState] = useState<"error" | "loading" | "ready">("loading");
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -126,7 +128,7 @@ function useNexusUserAccessDirectory(
           .map((permission) => permission.name);
         setDirectory({
           accounts: accounts.map((candidate) =>
-            nexusAccountFromServer(candidate, members !== undefined),
+            nexusAccountFromServer(locale, candidate, members !== undefined),
           ),
           members: members
             ? members.map(nexusMemberFromSummary)
@@ -139,10 +141,11 @@ function useNexusUserAccessDirectory(
            * Defaults are read from the account's own permission answer, so they stay correct for an
            * account with several roles.
            */
-          roles: nexusAccountRoles(accounts).map((role) =>
-            role.id === accountRoleId
-              ? { ...role, permissions: inherited }
-              : role,
+          roles: nexusAccountRoles(accountsText(locale), accounts).map(
+            (role) =>
+              role.id === accountRoleId
+                ? { ...role, permissions: inherited }
+                : role,
           ),
         });
         setVersion((current) => current + 1);
@@ -153,7 +156,7 @@ function useNexusUserAccessDirectory(
         setErrorMessage(apiErrorMessage(error, text.aksesKhususAkunBelumDapat));
         setState("error");
       });
-  }, [accountId, canReadMembers, text.aksesKhususAkunBelumDapat]);
+  }, [accountId, canReadMembers, text.aksesKhususAkunBelumDapat, locale]);
 
   useLoadEffect(load);
 

@@ -59,13 +59,13 @@ import type {
   NexusAccountInvitationInput,
   NexusAccountMemberRelationship,
 } from "@/features/accounts/account-directory";
+import { accountsText } from "@/features/accounts/accounts-text";
 import styles from "@/features/administration/administration.module.css";
-import {
-  accountStatusLabels,
-  type NexusAccountSpecialAccess,
-  type NexusAccountSpecialAccessReader,
-  type NexusAdministrationAccount,
-  type NexusAdministrationContent,
+import type {
+  NexusAccountSpecialAccess,
+  NexusAccountSpecialAccessReader,
+  NexusAdministrationAccount,
+  NexusAdministrationContent,
 } from "@/features/administration/administration-content";
 import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
 import {
@@ -657,7 +657,7 @@ export function NexusAdministration({
         ),
         status: (
           <NexusWorkspaceTableBadge tone={accountStatusTone(account.status)}>
-            {accountStatusLabels[account.status]}
+            {accountsText("id").statusLabels[account.status]}
           </NexusWorkspaceTableBadge>
         ),
       },
@@ -680,7 +680,7 @@ export function NexusAdministration({
               <NexusWorkspaceTableBadge
                 tone={accountStatusTone(account.status)}
               >
-                {accountStatusLabels[account.status]}
+                {accountsText("id").statusLabels[account.status]}
               </NexusWorkspaceTableBadge>
             </>
           }

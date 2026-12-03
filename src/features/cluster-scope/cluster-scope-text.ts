@@ -6,3 +6,4 @@ const texts: Record<Locale, (typeof clusterScopeTexts)["id"]> =
 
 /** Words of this feature, from data/content/cluster-scope.json. */
 export const clusterScopeText = (locale: Locale) => texts[locale];
+export type ClusterScopeText = ReturnType<typeof clusterScopeText>;

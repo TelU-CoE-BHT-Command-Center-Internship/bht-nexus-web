@@ -81,6 +81,7 @@ type RoleAccountDirectory = {
 };
 
 function roleAccountDirectory(
+  locale: Locale,
   accounts: readonly AccountSummary[] | undefined,
   members: readonly MemberSummary[] | undefined,
 ): RoleAccountDirectory {
@@ -88,7 +89,7 @@ function roleAccountDirectory(
   if (!accounts) return { members: [], membersKnown };
   return {
     accounts: accounts.map((account) =>
-      nexusAccountFromServer(account, membersKnown),
+      nexusAccountFromServer(locale, account, membersKnown),
     ),
     members: members
       ? members.map(nexusMemberFromSummary)
@@ -416,7 +417,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         if (request !== latestRequest.current) return;
         setCatalogue(permissionResult.data);
         setRoles(withGrants);
-        setAccountDirectory(roleAccountDirectory(accounts, members));
+        setAccountDirectory(roleAccountDirectory(locale, accounts, members));
         setState("ready");
       })
       .catch((error: unknown) => {
@@ -574,7 +575,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
           setAccountDirectory((current) => ({
             ...current,
             accounts: accounts.map((account) =>
-              nexusAccountFromServer(account, current.membersKnown),
+              nexusAccountFromServer(locale, account, current.membersKnown),
             ),
             members: current.membersKnown
               ? current.members
@@ -612,6 +613,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       refreshRole,
       text.peranTidakDapatDinonaktifkan,
       text.peranMasihDipakaiAkunAtau,
+      locale,
     ],
   );
 

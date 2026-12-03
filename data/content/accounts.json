@@ -1,0 +1,44 @@
+{
+  "id": {
+    "belumTersedia": "Belum tersedia",
+    "emailIniSudahDigunakanOleh": "Email ini sudah digunakan oleh akun lain.",
+    "peranDanStatusAkunAnda": "Peran dan status akun Anda sendiri hanya dapat diubah oleh pengelola akses lain.",
+    "peranLamaBelumDicabutKarena": "Peran lama belum dicabut karena akun ini pemegang terakhir kewenangan mengelola peran akun. Tetapkan kewenangan itu pada akun lain lebih dahulu.",
+    "anggotaYangDipilihSudahTertaut": "Anggota yang dipilih sudah tertaut ke akun lain. Lepaskan tautan pada akun tersebut lebih dahulu.",
+    "anggotaYangDipilihSudahTidak": "Anggota yang dipilih sudah tidak tersedia. Muat ulang halaman lalu pilih kembali.",
+    "peranYangDipilihSudahTidak": "Peran yang dipilih sudah tidak tersedia. Muat ulang halaman lalu pilih kembali.",
+    "undanganBelumDapatDibuat": "Undangan belum dapat dibuat.",
+    "hubunganAkunBelumDapatDisimpan": "Hubungan akun belum dapat disimpan.",
+    "peranAkunBelumDapatDisimpan": "Peran akun belum dapat disimpan.",
+    "statusAkunBelumDapatDiubah": "Status akun belum dapat diubah.",
+    "belumDapatDibaca": "Belum dapat dibaca",
+    "mengikutiPeran": "Mengikuti peran",
+    "gabunganLengthPeranPadaAkun": "Gabungan {length} peran pada akun ini.",
+    "statusLabels": {
+      "ACTIVE": "Aktif",
+      "INVITED": "Menunggu aktivasi",
+      "SUSPENDED": "Ditangguhkan"
+    }
+  },
+  "en": {
+    "belumTersedia": "Not available",
+    "emailIniSudahDigunakanOleh": "This email is already used by another account.",
+    "peranDanStatusAkunAnda": "The role and status of your own account can only be changed by another access manager.",
+    "peranLamaBelumDicabutKarena": "The old role was not revoked because this account is the last holder of the authority to manage account roles. Assign that authority to another account first.",
+    "anggotaYangDipilihSudahTertaut": "The selected member is already linked to another account. Remove the link on that account first.",
+    "anggotaYangDipilihSudahTidak": "The selected member is no longer available. Reload the page and choose again.",
+    "peranYangDipilihSudahTidak": "The selected role is no longer available. Reload the page and choose again.",
+    "undanganBelumDapatDibuat": "The invitation could not be created.",
+    "hubunganAkunBelumDapatDisimpan": "The account link could not be saved.",
+    "peranAkunBelumDapatDisimpan": "The account role could not be saved.",
+    "statusAkunBelumDapatDiubah": "The account status could not be changed.",
+    "belumDapatDibaca": "Cannot be read yet",
+    "mengikutiPeran": "Follows the role",
+    "gabunganLengthPeranPadaAkun": "A combination of {length} roles on this account.",
+    "statusLabels": {
+      "ACTIVE": "Active",
+      "INVITED": "Awaiting activation",
+      "SUSPENDED": "Suspended"
+    }
+  }
+}

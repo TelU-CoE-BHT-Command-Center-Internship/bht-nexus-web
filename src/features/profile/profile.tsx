@@ -16,7 +16,7 @@ import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { nexusRoleHealth } from "@/features/access-policy/access-policy";
-import { nexusAccountStatusLabels } from "@/features/accounts/account-directory";
+import { accountsText } from "@/features/accounts/accounts-text";
 import { NexusAcademicIdentifierValue } from "@/features/members/member-academic";
 import {
   createEditDraft,
@@ -273,7 +273,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
     confirmLabel: "Buang perubahan",
     description: text.perubahanPadaProfilBelumDisimpan,
     isDirty: isPersonalDirty || isMemberDirty || isPasswordDirty,
-    title: "Buang perubahan profil?",
+    title: text.buangPerubahanProfil,
   });
 
   useEffect(() => {
@@ -292,7 +292,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
       >
         <div className={styles.layout}>
           <div aria-busy="true" className={styles.shell}>
-            <h3 className={styles.shellTitle}>Profil BHT Nexus</h3>
+            <h3 className={styles.shellTitle}>{text.profilBhtNexus}</h3>
             <div className={styles.cards}>
               <section className={styles.card}>
                 <p className={styles.loadingCopy}>{text.memuatProfilAnda}</p>
@@ -623,13 +623,13 @@ export function NexusProfile({ content }: NexusProfileProps) {
               tone="primary"
               type="button"
             >
-              Lengkapi profil
+              {text.lengkapiProfil}
             </NexusWorkspaceButton>
           </section>
         ) : null}
 
         <div className={styles.shell}>
-          <h3 className={styles.shellTitle}>Profil BHT Nexus</h3>
+          <h3 className={styles.shellTitle}>{text.profilBhtNexus}</h3>
           <div className={styles.cards}>
             <section className={styles.card}>
               <div className={styles.hero}>
@@ -674,15 +674,15 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     {displayValue(text, profile.preferredName)}
                   </InfoItem>
                 ) : null}
-                <InfoItem label="Nomor HP">
+                <InfoItem label={text.nomorHp}>
                   {displayValue(text, profile.phone)}
                 </InfoItem>
                 {linkedMember ? (
                   <>
-                    <InfoItem label="Email alternatif">
+                    <InfoItem label={text.emailAlternatif}>
                       {displayValue(text, profile.alternateEmail)}
                     </InfoItem>
-                    <InfoItem label="Email institusi personal">
+                    <InfoItem label={text.emailInstitusiPersonal}>
                       {displayValue(text, profile.institutionalEmail)}
                     </InfoItem>
                   </>
@@ -715,7 +715,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     className={styles.badge}
                     data-tone={accountStatusTone(account.status)}
                   >
-                    {nexusAccountStatusLabels[account.status]}
+                    {accountsText(locale).statusLabels[account.status]}
                   </span>
                 </InfoItem>
                 <InfoItem label={text.hubunganAnggota}>
@@ -732,7 +732,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
 
               {relationship.kind === "CONFLICT" ? (
                 <div className={styles.relationNote} data-tone="warning">
-                  <strong>Hubungan keanggotaan perlu diperiksa</strong>
+                  <strong>{text.hubunganKeanggotaanPerluDiperiksa}</strong>
                   <p>{text.catatanHubunganAnggotaPadaAkun}</p>
                 </div>
               ) : null}
@@ -753,19 +753,19 @@ export function NexusProfile({ content }: NexusProfileProps) {
                         {displayRecordId(linkedMember.id)}
                       </span>
                     </InfoItem>
-                    <InfoItem label="Status keanggotaan">
+                    <InfoItem label={text.statusKeanggotaan}>
                       {membershipStatusLabel(linkedMember.membership.status)}
                     </InfoItem>
-                    <InfoItem label="Bergabung sejak">
+                    <InfoItem label={text.bergabungSejak}>
                       {displayDate(text, linkedMember.membership.joinedAt)}
                     </InfoItem>
-                    <InfoItem label="Penugasan CoE">
+                    <InfoItem label={text.penugasanCoe}>
                       {displayValue(text, linkedMember.coeAssignment)}
                     </InfoItem>
-                    <InfoItem label="Institusi">
+                    <InfoItem label={text.institusi}>
                       {displayValue(text, linkedMember.affiliation.institution)}
                     </InfoItem>
-                    <InfoItem label="Unit utama">
+                    <InfoItem label={text.unitUtama}>
                       {displayValue(text, linkedMember.affiliation.primaryUnit)}
                     </InfoItem>
                   </dl>
@@ -783,13 +783,13 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     />
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
-                    <InfoItem label="Lokasi kerja">
+                    <InfoItem label={text.lokasiKerja}>
                       {displayValue(
                         text,
                         linkedMember.affiliation.office ?? "",
                       )}
                     </InfoItem>
-                    <InfoItem label="Profil publik">
+                    <InfoItem label={text.profilPublik}>
                       <span
                         className={styles.badge}
                         data-tone={
@@ -809,7 +809,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                 <section className={styles.card}>
                   <div className={styles.cardHead}>
                     <div>
-                      <h4>Bidang Keahlian</h4>
+                      <h4>{text.bidangKeahlian}</h4>
                       <p>{text.dipakaiUntukPencarianAnggotaDan}</p>
                     </div>
                     <EditAction
@@ -818,10 +818,10 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     />
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
-                    <InfoItem label="Bidang utama">
+                    <InfoItem label={text.bidangUtama}>
                       {displayValue(text, linkedMember.expertise.primary ?? "")}
                     </InfoItem>
-                    <InfoItem label="Bidang lain">
+                    <InfoItem label={text.bidangLain}>
                       {linkedMember.expertise.secondary.length > 0 ? (
                         <span className={styles.tags}>
                           {linkedMember.expertise.secondary.map((item) => (
@@ -849,31 +849,31 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     />
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
-                    <InfoItem label="SINTA ID">
+                    <InfoItem label={text.sintaId}>
                       <NexusAcademicIdentifierValue
                         identifier="sintaId"
                         value={linkedMember.academic.sintaId}
                       />
                     </InfoItem>
-                    <InfoItem label="ORCID iD">
+                    <InfoItem label={text.orcidId}>
                       <NexusAcademicIdentifierValue
                         identifier="orcid"
                         value={linkedMember.academic.orcid}
                       />
                     </InfoItem>
-                    <InfoItem label="Google Scholar">
+                    <InfoItem label={text.googleScholar}>
                       <NexusAcademicIdentifierValue
                         identifier="googleScholar"
                         value={linkedMember.academic.googleScholar}
                       />
                     </InfoItem>
-                    <InfoItem label="Scopus Author ID">
+                    <InfoItem label={text.scopusAuthorId}>
                       <NexusAcademicIdentifierValue
                         identifier="scopusAuthorId"
                         value={linkedMember.academic.scopusAuthorId}
                       />
                     </InfoItem>
-                    <InfoItem label="ResearcherID">
+                    <InfoItem label={text.researcherid}>
                       <NexusAcademicIdentifierValue
                         identifier="researcherId"
                         value={linkedMember.academic.researcherId}
@@ -887,7 +887,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
             <section className={styles.card}>
               <div className={styles.cardHead}>
                 <div>
-                  <h4>Keamanan</h4>
+                  <h4>{text.keamanan}</h4>
                   <p>{text.pengaturanYangMenjagaAksesMasuk}</p>
                 </div>
               </div>
@@ -996,7 +996,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
             if (memberEditor) closeMemberEditor();
             if (passwordDraft) closePasswordEditor();
           }}
-          title="Buang perubahan profil?"
+          title={text.buangPerubahanProfil}
         />
       ) : null}
     </NexusWorkspacePage>

@@ -1,0 +1,22 @@
+{
+  "id": {
+    "akunUndangan": "Akun undangan",
+    "peranYangDipilihTidakLagi": "Peran yang dipilih tidak lagi tersedia.",
+    "penggunaBhtNexus": "Pengguna BHT Nexus",
+    "akunIniSudahTidakTersedia": "Akun ini sudah tidak tersedia.",
+    "emailIniSudahDigunakanOleh": "Email ini sudah digunakan oleh akun lain.",
+    "anggotaIniSudahMempunyaiHubungan": "Anggota ini sudah mempunyai hubungan akun.",
+    "akunUndanganBelumDapatDibaca": "Akun undangan belum dapat dibaca.",
+    "anggotaIniSudahMempunyaiHubungan2": "Anggota ini sudah mempunyai hubungan akun lain."
+  },
+  "en": {
+    "akunUndangan": "Invited account",
+    "peranYangDipilihTidakLagi": "The selected role is no longer available.",
+    "penggunaBhtNexus": "BHT Nexus user",
+    "akunIniSudahTidakTersedia": "This account is no longer available.",
+    "emailIniSudahDigunakanOleh": "This email is already used by another account.",
+    "anggotaIniSudahMempunyaiHubungan": "This member already has an account link.",
+    "akunUndanganBelumDapatDibaca": "The invited account could not be read.",
+    "anggotaIniSudahMempunyaiHubungan2": "This member already has a link to another account."
+  }
+}

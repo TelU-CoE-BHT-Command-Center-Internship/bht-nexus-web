@@ -47,15 +47,13 @@ import {
   type NexusServerRoleRecord,
   useNexusServerRoles,
 } from "@/features/access-policy/role-server";
-import {
-  type NexusAccountStatus,
-  nexusAccountStatusLabels,
-} from "@/features/accounts/account-directory";
+import type { NexusAccountStatus } from "@/features/accounts/account-directory";
 import { nexusAccountRoleIds } from "@/features/accounts/account-server";
 import {
   nexusAccountSpecialAccessLabel,
   useNexusAccountSpecialAccess,
 } from "@/features/accounts/account-special-access";
+import { accountsText } from "@/features/accounts/accounts-text";
 import {
   administrationRelationshipLabel,
   resolveAdministrationRelationship,
@@ -597,8 +595,10 @@ export function NexusRoleManagement({
     );
     const relationshipLabel = administrationRelationshipLabel(relationship);
     const specialAccessCount = specialAccess.countFor(account.id);
-    const specialAccessLabel =
-      nexusAccountSpecialAccessLabel(specialAccessCount);
+    const specialAccessLabel = nexusAccountSpecialAccessLabel(
+      accountsText(locale),
+      specialAccessCount,
+    );
     const openAccount = () =>
       navigate(
         `${workspaceHref(locale, "administration")}?account=${encodeURIComponent(account.id)}`,
@@ -649,7 +649,7 @@ export function NexusRoleManagement({
         ),
         status: (
           <NexusWorkspaceTableBadge tone={accountStatusTone(account.status)}>
-            {nexusAccountStatusLabels[account.status]}
+            {accountsText(locale).statusLabels[account.status]}
           </NexusWorkspaceTableBadge>
         ),
       },
@@ -672,7 +672,7 @@ export function NexusRoleManagement({
               <NexusWorkspaceTableBadge
                 tone={accountStatusTone(account.status)}
               >
-                {nexusAccountStatusLabels[account.status]}
+                {accountsText(locale).statusLabels[account.status]}
               </NexusWorkspaceTableBadge>
             </>
           }

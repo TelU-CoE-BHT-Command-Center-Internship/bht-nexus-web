@@ -10,6 +10,7 @@ import type { NexusMemberAvatarPosition } from "@/features/members/member-avatar
 import { nexusMonitoringRoutes } from "@/features/monitoring/monitoring-evaluation";
 import type { NexusReviewCapabilities } from "@/features/review-session/review-session";
 import type { Locale } from "@/i18n/locales";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 export type DashboardShellIconName =
   | "academic"
@@ -310,8 +311,7 @@ export function nexusFirstAccessibleHref(
         item.implemented[locale] &&
         !hiddenFromNavigation.has(item.id) &&
         nexusWorkspaceCanOpen(access, item.id),
-    )?.href[locale] ??
-    (locale === "id" ? "/nexus/profil" : "/en/nexus/coming-soon")
+    )?.href[locale] ?? workspaceHref(locale, "profile")
   );
 }
 
@@ -456,7 +456,7 @@ export function getNexusDashboardShellPreviewContent(
     plannedFeatureLabel: isId
       ? "Layanan ini akan segera tersedia"
       : "This service will be available soon",
-    ...(isId ? { profileHref: "/nexus/profil" } : {}),
+    profileHref: workspaceHref(locale, "profile"),
     profileLabel: isId ? "Buka menu pengguna" : "Open user menu",
     profileMenuLabel: isId ? "Profil Saya" : "My profile",
     searchEmptyLabel: isId

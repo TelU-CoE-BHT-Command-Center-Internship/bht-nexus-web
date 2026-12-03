@@ -1,0 +1,24 @@
+{
+  "id": {
+    "profile": {
+      "title": "Profil Saya",
+      "description": "Informasi pribadi dan akun BHT Nexus yang Anda gunakan.",
+      "intro": "Kelola informasi pribadi Anda dan tinjau akun BHT Nexus yang Anda gunakan."
+    },
+    "members": {
+      "title": "Anggota",
+      "description": "Direktori dan profil anggota CoE BHT di BHT Nexus."
+    }
+  },
+  "en": {
+    "profile": {
+      "title": "My Profile",
+      "description": "Your personal information and the BHT Nexus account you use.",
+      "intro": "Manage your personal information and review the BHT Nexus account you use."
+    },
+    "members": {
+      "title": "Members",
+      "description": "Directory and profiles of CoE BHT members in BHT Nexus."
+    }
+  }
+}

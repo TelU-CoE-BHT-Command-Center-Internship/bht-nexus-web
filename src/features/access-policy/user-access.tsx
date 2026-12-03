@@ -43,7 +43,7 @@ import { NexusAccessStateBadge } from "@/features/access-policy/access-state";
 import type { NexusPermissionMatrixModule } from "@/features/access-policy/role-server";
 import styles from "@/features/access-policy/user-access.module.css";
 import { useNexusAccountSession } from "@/features/account-session/account-session";
-import { nexusAccountStatusLabels } from "@/features/accounts/account-directory";
+import { accountsText } from "@/features/accounts/accounts-text";
 import {
   administrationRelationshipLabel,
   resolveAdministrationRelationship,
@@ -377,7 +377,7 @@ export function NexusUserAccess({
               className={styles.identityStatus}
               data-status={account.status}
             >
-              {nexusAccountStatusLabels[account.status]}
+              {accountsText(locale).statusLabels[account.status]}
             </span>
           </div>
           <dl className={styles.identityMeta}>

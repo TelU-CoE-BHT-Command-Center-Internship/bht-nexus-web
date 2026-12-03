@@ -16,11 +16,11 @@ import {
   nexusRoleHealth,
 } from "@/features/access-policy/access-policy";
 import { nexusAccountSpecialAccessLabel } from "@/features/accounts/account-special-access";
+import { accountsText } from "@/features/accounts/accounts-text";
 import styles from "@/features/administration/administration.module.css";
-import {
-  accountStatusLabels,
-  type NexusAccountSpecialAccess,
-  type NexusAdministrationAccount,
+import type {
+  NexusAccountSpecialAccess,
+  NexusAdministrationAccount,
 } from "@/features/administration/administration-content";
 import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
 import type { NexusResolvedAdministrationRelationship } from "@/features/administration/administration-relationship";
@@ -380,7 +380,7 @@ export function NexusAdministrationDetail({
               className={styles.statusBadge}
               data-tone={statusTone(account.status)}
             >
-              {accountStatusLabels[account.status]}
+              {accountsText("id").statusLabels[account.status]}
             </span>
             <h3>{profile.displayName}</h3>
             <p>{account.email}</p>
@@ -500,7 +500,10 @@ export function NexusAdministrationDetail({
             <div>
               <span>Akses khusus</span>
               <strong>
-                {nexusAccountSpecialAccessLabel(specialAccessCount)}
+                {nexusAccountSpecialAccessLabel(
+                  accountsText("id"),
+                  specialAccessCount,
+                )}
               </strong>
               <small>
                 {roleHealth.isUsable

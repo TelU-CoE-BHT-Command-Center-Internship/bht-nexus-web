@@ -153,7 +153,7 @@ export function NexusClusterManager() {
       {open ? (
         <NexusWorkspaceDrawer
           title={text.kelolaKlaster}
-          eyebrow="Keanggotaan CoE BHT"
+          eyebrow={text.keanggotaanCoeBht}
           description={text.tambahKlasterUbahNamanyaDan}
           closeLabel={text.tutupPengaturanKlaster}
           onClose={() => {
@@ -203,7 +203,7 @@ export function NexusClusterManager() {
               label={text.kodeKlaster}
               name="code"
               type="text"
-              hint="Opsional, maksimal 32 karakter."
+              hint={text.opsionalMaksimal32Karakter}
               value={draft.code}
               disabled={saving || loading}
               onChange={(event) =>

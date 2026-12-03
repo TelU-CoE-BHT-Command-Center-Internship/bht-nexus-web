@@ -9,10 +9,10 @@ import {
   NexusWorkspacePlannedButton,
 } from "@/components/workspace/workspace-elements";
 import { displayRecordId } from "@/components/workspace/workspace-format";
+import { accountsText } from "@/features/accounts/accounts-text";
 import { NexusAcademicIdentifierValue } from "@/features/members/member-academic";
 import { relatedDataHref } from "@/features/members/member-identity";
 import {
-  accountStatusLabels,
   displayMemberDate,
   displayMemberValue,
   MemberAvatar,
@@ -510,7 +510,9 @@ export function NexusMemberDetail({
                       {
                         label: text.statusAkun,
                         value: linkedAccount.status
-                          ? accountStatusLabels[linkedAccount.status]
+                          ? accountsText(locale).statusLabels[
+                              linkedAccount.status
+                            ]
                           : undefined,
                       },
                       {

@@ -22,6 +22,7 @@ import {
   nexusLinkedMemberFromAccount,
 } from "@/features/accounts/account-server";
 import { useNexusAccountSpecialAccess } from "@/features/accounts/account-special-access";
+import { accountsText } from "@/features/accounts/accounts-text";
 import {
   NexusAdministration,
   type NexusAdministrationProps,
@@ -89,13 +90,13 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
               ? permissionMatrixModules("id", permissionResult.data)
               : undefined,
           accounts: accounts.map((account) =>
-            nexusAccountFromServer(account, members !== undefined),
+            nexusAccountFromServer("id", account, members !== undefined),
           ),
           members: members
             ? members.map(nexusMemberFromSummary)
             : accounts.flatMap(nexusLinkedMemberFromAccount),
           membersKnown: members !== undefined,
-          roles: nexusAccountRoles(accounts, catalogue),
+          roles: nexusAccountRoles(accountsText("id"), accounts, catalogue),
         });
         setVersion((current) => current + 1);
         setState("ready");
@@ -133,7 +134,7 @@ export function NexusAdministrationLive({
   const { actor } = useNexusReviewSession();
   const membersKnown = directory?.membersKnown ?? false;
   const remote = useMemo(
-    () => nexusAccountRemote(membersKnown),
+    () => nexusAccountRemote("id", membersKnown),
     [membersKnown],
   );
 

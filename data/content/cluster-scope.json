@@ -30,7 +30,9 @@
     "pilihanBerisiAnggotaKlasterIni": "Pilihan berisi anggota klaster ini. Berikan juga peran Ketua klaster pada akun orang tersebut melalui Administrasi agar batas aksesnya berlaku.",
     "belumDitetapkan": "Belum ditetapkan",
     "setelahKlasterDibuatMasukkanAnggotanya": "Setelah klaster dibuat, masukkan anggotanya melalui profil anggota. Kemudian buka kembali pengaturan ini untuk memilih ketua.",
-    "simpanKlaster": "Simpan klaster"
+    "simpanKlaster": "Simpan klaster",
+    "keanggotaanCoeBht": "Keanggotaan CoE BHT",
+    "opsionalMaksimal32Karakter": "Opsional, maksimal 32 karakter."
   },
   "en": {
     "daftarKlasterBelumDapatDimuat": "The cluster list could not be loaded",
@@ -63,6 +65,8 @@
     "pilihanBerisiAnggotaKlasterIni": "The choices are members of this cluster. Also give that person's account the Cluster head role in Administration so the access limit applies.",
     "belumDitetapkan": "Not set",
     "setelahKlasterDibuatMasukkanAnggotanya": "After the cluster is created, add its members through the member profile. Then reopen these settings to choose the head.",
-    "simpanKlaster": "Save cluster"
+    "simpanKlaster": "Save cluster",
+    "keanggotaanCoeBht": "CoE BHT membership",
+    "opsionalMaksimal32Karakter": "Optional, at most 32 characters."
   }
 }

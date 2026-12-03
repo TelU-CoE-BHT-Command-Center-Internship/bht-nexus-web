@@ -3,11 +3,9 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { personInitials } from "@/components/workspace/workspace-format";
-import { nexusAccountStatusLabels } from "@/features/accounts/account-directory";
 import { DEFAULT_MEMBER_AVATAR_POSITION } from "@/features/members/member-avatar";
 import styles from "@/features/members/members.module.css";
 import type {
-  NexusMemberAccountStatus,
   NexusMemberRecord,
   NexusMemberStatus,
 } from "@/features/members/members-content";
@@ -27,9 +25,6 @@ export type MemberIconName =
   | "lock"
   | "plus"
   | "phone";
-
-export const accountStatusLabels: Record<NexusMemberAccountStatus, string> =
-  nexusAccountStatusLabels;
 
 export function MemberIcon({ name }: { name: MemberIconName }) {
   const paths = {

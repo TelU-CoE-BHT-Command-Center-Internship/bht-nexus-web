@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { AccountsText } from "@/features/accounts/accounts-text";
 import { getAccountPermissions } from "@/lib/api-accounts";
 
 /**
@@ -15,11 +16,12 @@ export type NexusAccountSpecialAccessReader = {
 };
 
 export function nexusAccountSpecialAccessLabel(
+  text: AccountsText,
   count: NexusAccountSpecialAccess,
 ) {
   if (count === "loading") return "Memeriksa…";
-  if (count === "unavailable") return "Belum dapat dibaca";
-  return count > 0 ? `${count} penyesuaian` : "Mengikuti peran";
+  if (count === "unavailable") return text.belumDapatDibaca;
+  return count > 0 ? `${count} penyesuaian` : text.mengikutiPeran;
 }
 
 /**
