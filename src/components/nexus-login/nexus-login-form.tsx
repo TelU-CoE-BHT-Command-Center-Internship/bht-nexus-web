@@ -69,8 +69,8 @@ type NexusLoginFormProps = {
 };
 
 /**
- * Langkah formulir masuk. `reset-request` dan `reset` adalah alur lupa kata
- * sandi: kode dikirim ke email, lalu kode dan kata sandi baru disimpan server.
+ * Steps of the sign-in form. `reset-request` and `reset` are the forgotten password flow: a code is
+ * emailed, then the code and new password are saved by the server.
  */
 type LoginStep = "credentials" | "otp" | "totp" | "reset-request" | "reset";
 

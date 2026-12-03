@@ -99,7 +99,7 @@ const defaultFilterValues: FilterValues = {
 
 const unlinkedIndicatorValue = "unlinked";
 
-/** Urutan kegiatan mengikuti jenjangnya, bukan abjad. */
+/** Ordered by level, not alphabetically. */
 const activityOrder: Record<string, number> = {
   "Bimbingan Doktor": 0,
   "Bimbingan Magister": 1,
@@ -120,9 +120,8 @@ const completenessConfig: NexusSelectConfig = {
 };
 
 /**
- * Sebagian besar kegiatan bimbingan tidak mempunyai kolom tahun pada workbook,
- * sehingga urutan tahun tidak dipakai. Urutan bawaannya mengelompokkan jenjang
- * kegiatan lalu judul.
+ * Most supervision activities have no year column in the workbook, so the default order is level,
+ * then title.
  */
 const sortConfig: NexusSelectConfig = {
   defaultValue: "activity",
@@ -238,7 +237,7 @@ export function NexusAcademic({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const isSearchUpdating = searchQuery !== deferredSearchQuery;
-  /* Filter anggota sudah diterapkan server lewat `memberPublicId`. */
+  /* The server already applies the member filter through `memberPublicId`. */
   const contextRecords = records;
 
   const indicatorConfig = useMemo(

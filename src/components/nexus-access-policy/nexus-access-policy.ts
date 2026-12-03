@@ -2,16 +2,10 @@ import type { DashboardShellIconName } from "@/components/nexus-dashboard-shell/
 import type { NexusWorkspaceNavigationId } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
 
 /**
- * Satu kebijakan akses kanonis untuk ruang kerja BHT Nexus.
- *
- * Modul memakai identitas navigasi yang sudah ada, sedangkan tindakan mengikuti
- * kosakata izin pada kebutuhan REQ-FUNC-019: baca, buat, ubah, periksa,
- * setujui, dan kelola. Unduhan laporan Monitoring KM mengikuti izin melihat
- * Monitoring, sehingga belum ada tindakan ekspor tersendiri; bila kelak
- * diperlukan pembatasan ekspor terpisah, tindakannya ditambahkan di sini.
- *
- * Penegakan otorisasi, penyimpanan, dan audit tetap milik layanan server.
- * Modul ini hanya menyusun kebijakan yang dilihat dan disetel administrator.
+ * The one canonical access policy of the BHT Nexus workspace. Actions follow the permission
+ * vocabulary of REQ-FUNC-019: read, create, update, review, approve, manage. Authorisation, storage
+ * and audit stay with the server; this module only composes the policy that administrators see and
+ * set.
  */
 
 export type NexusAccessActionId =
@@ -27,7 +21,6 @@ export type NexusAccessModuleId = NexusWorkspaceNavigationId;
 export type NexusPermissionId = string;
 
 export type NexusAccessActionDefinition = {
-  /** Kalimat pendek yang dipakai untuk nama aksesibel kontrol izin. */
   controlPhrase: string;
   id: NexusAccessActionId;
   label: string;
@@ -53,15 +46,14 @@ export type NexusRoleStatus = "ACTIVE" | "INACTIVE";
 
 export type NexusRoleRecord = {
   /**
-   * Terisi hanya untuk rekam gabungan akun yang memegang lebih dari satu
-   * peran. Rekam gabungan menjelaskan akses akun itu dan bukan peran yang dapat
-   * ditetapkan kepada akun lain.
+   * Filled only for a merged record of an account with several roles; it explains that account's
+   * access, not a role assignable to others.
    */
   combinedRoleIds?: readonly string[];
   description: string;
   /**
-   * Pengenal peran yang stabil dan tidak diturunkan dari nama tampilan, supaya
-   * penggantian nama tidak pernah memutus rujukan akun.
+   * Stable role identifier, not derived from the display name, so renaming never breaks account
+   * references.
    */
   id: string;
   kind: NexusRoleKind;
@@ -75,7 +67,7 @@ export type NexusRoleResolution =
   | { kind: "UNASSIGNED" }
   | { kind: "UNKNOWN" };
 
-/** Penyesuaian eksplisit milik satu akun. Tanpa catatan berarti mengikuti peran. */
+/** Explicit adjustment of one account. No entry means it follows the role. */
 export type NexusOverrideMode = "DENY" | "GRANT";
 
 export type NexusPermissionMode = NexusOverrideMode | "INHERIT";
@@ -105,14 +97,13 @@ type ModuleBlueprint = {
   icon: DashboardShellIconName;
   id: NexusAccessModuleId;
   label: string;
-  /** Nama sumber daya pada kunci izin, mengikuti pola `sumber_daya.tindakan`. */
+  /** Resource name in the permission key, pattern `resource.action`. */
   resource: string;
 };
 
 /**
- * Kombinasi modul dan tindakan mengikuti fungsi yang benar-benar tersedia pada
- * ruang kerja. Kombinasi yang tidak berlaku sengaja tidak dibuat agar tidak ada
- * izin kosong yang bisa dinyalakan tanpa efek.
+ * Only combinations of module and action that exist in the workspace are created, so no permission
+ * can be switched on without effect.
  */
 const moduleBlueprints: readonly ModuleBlueprint[] = [
   {
@@ -260,18 +251,9 @@ function permissionIdsFor(
 }
 
 /**
- * Hak akses bawaan untuk peran sistem. Nilai awal mengikuti kebutuhan yang
- * sudah disepakati dan sengaja konservatif: kombinasi yang belum jelas
- * kepemilikannya dibiarkan nonaktif dan dapat dinyalakan administrator.
- *
- * Peran Auditor memegang alur data operasional terluas, Pimpinan mengikuti
- * cakupan data yang sama, sedangkan Administrator memegang pengelolaan akun dan
- * hak akses dengan akses data yang bersifat pemantauan.
- *
- * Broadcast / Newsletter hanya diberikan kepada Administrator: Meeting Minggu
- * 12 menetapkan penyusun broadcast adalah pengurus atau admin dan Ketua
- * Klaster belum termasuk. Peran lain dapat dinyalakan administrator bila
- * pengurus memutuskannya.
+ * Default access rights of the system roles. Deliberately conservative: combinations with unclear
+ * ownership stay off and an administrator can switch them on. Broadcast / Newsletter goes to the
+ * Administrator only (Week 12 meeting).
  */
 const operationalBaseline = permissionIdsFor({
   academic: ["view", "create", "update"],
@@ -328,8 +310,8 @@ type SystemRoleBlueprint = {
 };
 
 /**
- * Pengenal peran sistem mengikuti pengenal yang sudah dipakai kontrak identitas
- * BHT Nexus, sehingga nama tampilan dapat berubah tanpa memutus rujukan akun.
+ * System role identifiers follow the BHT Nexus identity contract, so display names can change
+ * without breaking references.
  */
 const systemRoleBlueprints: readonly SystemRoleBlueprint[] = [
   {
@@ -369,7 +351,7 @@ const systemRoleBlueprints: readonly SystemRoleBlueprint[] = [
   },
 ];
 
-/** Hak akses bawaan peran sistem yang dipakai tindakan Pulihkan ke Default. */
+/** Default rights of a system role, used by Restore to Default. */
 export const nexusDefaultRolePermissions: Readonly<
   Record<string, readonly NexusPermissionId[]>
 > = Object.fromEntries(
@@ -386,15 +368,14 @@ export function resolveNexusRole(
 }
 
 /**
- * Hanya peran aktif yang dapat menjadi dasar perhitungan akses saat ini.
- * Rujukan yang hilang, belum ditetapkan, atau sudah nonaktif harus dipulihkan
- * terlebih dahulu agar penyesuaian akun tidak berubah menjadi izin efektif.
+ * Only an active role can be the basis of current access. Missing, unassigned or inactive
+ * references must be restored first.
  */
 export function nexusRoleHasUsableBaseline(resolution: NexusRoleResolution) {
   return resolution.kind === "KNOWN" && resolution.role.status === "ACTIVE";
 }
 
-/** Peran yang boleh dipilih untuk penugasan akun baru. */
+/** Roles that may be chosen for a new account. */
 export function nexusAssignableRoles(roles: readonly NexusRoleRecord[]) {
   return roles.filter(
     (role) => role.status === "ACTIVE" && !role.combinedRoleIds,
@@ -403,17 +384,14 @@ export function nexusAssignableRoles(roles: readonly NexusRoleRecord[]) {
 
 export type NexusRoleHealth = {
   isUsable: boolean;
-  /** Nama peran tetap ditampilkan supaya rujukan yang tersimpan tetap dikenali. */
   label: string;
-  /** Keterangan singkat ketika peran belum dapat dipakai sebagai dasar akses. */
   note?: string;
   tone: "danger" | "info" | "neutral";
 };
 
 /**
- * Satu penyajian keadaan peran akun untuk seluruh permukaan Administrasi.
- * Peran nonaktif tetap memakai namanya sendiri, tetapi ditandai sebagai dasar
- * akses yang belum dapat dipakai, mengikuti aturan yang sama dengan mesin akses.
+ * One presentation of an account's role state for the whole Administration. An inactive role keeps
+ * its name but is marked as an unusable access basis.
  */
 export function nexusRoleHealth(
   resolution: NexusRoleResolution,
@@ -450,9 +428,8 @@ export function nexusOverrideMode(
 }
 
 /**
- * Hak akses bawaan peran ditambah penyesuaian akun menghasilkan akses efektif.
- * `null` berarti dasar peran belum dapat dipastikan dan hasil harus ditampilkan
- * sebagai belum dapat dihitung, bukan sebagai izin aktif maupun nonaktif.
+ * Role defaults plus account adjustments give the effective access. `null` means the role basis is
+ * unknown, so the result is shown as not computable.
  */
 export function nexusEffectiveAccess(
   hasUsableRoleBaseline: boolean,
@@ -472,7 +449,6 @@ export function nexusAccountOverrides(
   return overrides.filter((override) => override.accountId === accountId);
 }
 
-/** Modul beserta izinnya, sebagaimana dibutuhkan ringkasan cakupan peran. */
 export type NexusAccessSummaryModule = {
   id: string;
   permissions: ReadonlyArray<{
@@ -481,10 +457,7 @@ export type NexusAccessSummaryModule = {
   }>;
 };
 
-/**
- * Ringkasan cakupan peran dihitung dari hak akses yang sedang berlaku, bukan
- * dari teks terpisah yang bisa tertinggal ketika matriks berubah.
- */
+/** Computed from the rights in force, not from a separate text that could fall behind. */
 export function nexusRoleAccessSummary(
   role: NexusRoleRecord,
   modules: readonly NexusAccessSummaryModule[] = nexusAccessModules,

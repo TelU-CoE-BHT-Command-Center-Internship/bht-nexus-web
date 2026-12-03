@@ -24,9 +24,8 @@ export type NexusMonitoringIndicatorProgress = {
 };
 
 /**
- * Satu daftar indikator kanonis untuk grafik kategori. Indikator yang metadata
- * evaluasinya sudah tersedia mengisi capaian; indikator lain tetap hadir
- * sebagai belum dihitung, bukan sebagai capaian nol.
+ * One canonical indicator list for the category chart. Indicators with evaluation metadata fill
+ * their achievement; the others stay as not computed, not as zero achievement.
  */
 export function nexusMonitoringIndicatorProgress(
   input: NexusMonitoringInput,

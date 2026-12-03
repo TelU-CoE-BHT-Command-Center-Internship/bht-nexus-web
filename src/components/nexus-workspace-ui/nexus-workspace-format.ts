@@ -4,16 +4,16 @@ const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * ID rekam untuk tampilan ringkas: UUID dipendekkan menjadi delapan karakter
- * awal, sedangkan kode yang memang pendek ditampilkan apa adanya.
+ * Record ID for compact display: a UUID is shortened to its first eight characters, while an
+ * already short code is shown as is.
  */
 export function displayRecordId(id: string) {
   return uuidPattern.test(id) ? id.slice(0, 8) : id;
 }
 
 /**
- * Timestamp lama tanpa offset berasal dari data lokal WIB. Tambahan offset ini
- * menjaga kompatibilitas fixture lama; event baru selalu menyimpan ISO UTC.
+ * Old timestamps without an offset come from local WIB data. This offset keeps old fixtures
+ * compatible; new events always store ISO UTC.
  */
 function normalizedTimestamp(value: string) {
   const trimmed = value.trim();
@@ -23,7 +23,7 @@ function normalizedTimestamp(value: string) {
   return `${trimmed}+07:00`;
 }
 
-/** Menampilkan instant ISO dalam zona operasional CoE BHT (WIB). */
+/** Shows an ISO instant in the CoE BHT operating zone (WIB). */
 export function formatTimestamp(value: string): string {
   const date = new Date(normalizedTimestamp(value));
   if (Number.isNaN(date.getTime())) return value;
@@ -68,9 +68,8 @@ export function formatAuditTimestamp(value: Date | string = new Date()) {
 }
 
 /**
- * Keterangan waktu pada kepala halaman daftar, misalnya
- * "Diperbarui 17 Agustus 2026 · 09.30 WIB". Untuk data yang dibaca dari server,
- * waktunya adalah saat daftar terakhir dimuat.
+ * Time note in the list page header, e.g. "Updated 17 August 2026 · 09.30 WIB". For data read from
+ * the server, the time is when the list was last loaded.
  */
 export function formatPageUpdatedLabel(value: Date) {
   const date = new Intl.DateTimeFormat("id-ID", {
@@ -90,8 +89,8 @@ export function formatPageUpdatedLabel(value: Date) {
 }
 
 /**
- * Membandingkan instant, bukan bentuk teks ISO-nya. Nilai legacy tanpa offset
- * tetap diperlakukan sebagai WIB; nilai invalid selalu ditempatkan terakhir.
+ * Compares instants, not ISO text. Legacy values without offset are still treated as WIB; invalid
+ * values always sort last.
  */
 export function compareTimestamps(
   first: string,
@@ -116,8 +115,8 @@ export function compareTimestamps(
 }
 
 /**
- * Normalisasi teks pencarian ruang kerja: tanpa diakritik, huruf kecil, dan
- * terpangkas, supaya pencarian pada setiap rumah data resmi berperilaku sama.
+ * Normalises workspace search text: no diacritics, lower case and trimmed, so search behaves the
+ * same in every official data home.
  */
 export function normalizeWorkspaceSearch(value: string) {
   return value
@@ -128,8 +127,8 @@ export function normalizeWorkspaceSearch(value: string) {
 }
 
 /**
- * Mengambil inisial dari nama orang tanpa menjadikan gelar akademik sebagai
- * huruf awal. Credential setelah koma juga tidak ikut dihitung.
+ * Takes initials from a person's name without letting academic titles supply the first letters.
+ * Credentials after a comma are not counted either.
  */
 export function personInitials(name: string) {
   const nameWithoutCredentials = name.split(",", 1)[0]?.trim() ?? "";

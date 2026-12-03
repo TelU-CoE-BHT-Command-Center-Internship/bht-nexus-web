@@ -41,9 +41,8 @@ type MonitoringCardProps = {
   children: ReactNode;
   description?: string;
   /**
-   * Isi kartu memenuhi tinggi yang tersedia. Dipakai ketika beberapa kartu
-   * berdampingan pada satu kisi dan isinya berbeda panjang, supaya kartu yang
-   * lebih pendek tidak menyisakan ruang kosong di bawahnya.
+   * Card content fills the available height. Used when several cards sit side by side in one grid
+   * with content of different length, so the shorter card leaves no empty space below.
    */
   fill?: boolean;
   headingId?: string;
@@ -198,9 +197,8 @@ export function MonitoringUnavailable({
 }
 
 /**
- * Bingkai grafik. Grafiknya diumumkan sebagai satu gambar bernama supaya
- * pembaca layar tidak menyusuri label sumbu satu per satu; nilai persisnya
- * tetap terbaca sebagai teks pada kartu atau tabel di halaman yang sama.
+ * Chart frame. The chart is announced as one named image so screen readers do not read axis labels
+ * one by one; exact values stay readable as text in the card or table on the same page.
  */
 export function MonitoringChartFrame({
   children,

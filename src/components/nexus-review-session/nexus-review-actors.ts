@@ -1,6 +1,6 @@
 /**
- * Identitas stabil untuk aktor yang muncul pada data presentasi frontend.
- * Nama hanya untuk tampilan; pemeriksaan hak selalu memakai ID ini.
+ * Stable identity for actors in the frontend presentation data. The name is for display only;
+ * permission checks always use this ID.
  */
 export const nexusReviewActorIds = {
   collectionService: "SYS-COLLECTION-SERVICE",

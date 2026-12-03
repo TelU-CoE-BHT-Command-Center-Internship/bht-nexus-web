@@ -2,9 +2,8 @@ import type { NexusRecordTrailState } from "@/components/nexus-official-records/
 import detail from "@/components/nexus-workspace-ui/nexus-workspace-detail.module.css";
 
 /**
- * Riwayat koreksi langsung pada rekam resmi: siapa yang mengoreksi, kapan,
- * nilai barunya, dan alasannya. Bagian ini hanya muncul bila rekam pernah
- * dikoreksi.
+ * History of direct corrections on an official record: who corrected, when, the new value and the
+ * reason. Shown only when the record has ever been corrected.
  */
 export function NexusRecordTrailCorrections({
   sectionIndex,

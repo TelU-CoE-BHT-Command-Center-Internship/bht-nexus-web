@@ -23,9 +23,9 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Satu-satunya penerjemah publikasi server ke bentuk halaman Publikasi. Bidang
- * yang belum dijawab server (jejak sumber, keputusan tinjauan, periode
- * evaluasi, penyedia sitasi) dibiarkan kosong, tidak pernah dikarang.
+ * The only translator from server publications to the Publications page shape. Fields the server
+ * has not answered (source trail, review decision, evaluation period, citation provider) are left
+ * empty, never invented.
  */
 
 const publicationTypes: Record<WorkType, NexusPublicationView["type"]> = {
@@ -44,7 +44,7 @@ function kmLinks(ids: readonly string[] | undefined) {
   });
 }
 
-/** Aturan kelengkapan yang sama dengan rekam resmi lain, diterapkan pada data server. */
+/** Same completeness rule as other official records, applied to server data. */
 function missingFields(
   summary: PublicationSummary,
   type: NexusPublicationView["type"],
@@ -104,7 +104,7 @@ export function nexusPublicationFromServer(
 
 export type NexusLoadState = "error" | "loading" | "ready";
 
-/** Katalog publikasi resmi dari server; filter anggota diterapkan oleh server. */
+/** Official publication catalogue from the server; the server applies the member filter. */
 export function useNexusPublicationCatalog(memberPublicId?: string) {
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<NexusPublicationView[]>([]);
@@ -141,7 +141,7 @@ export function useNexusPublicationCatalog(memberPublicId?: string) {
   return { errorMessage, loadedAt, records, retry: load, state };
 }
 
-/** Rincian satu publikasi (termasuk penulis), disimpan selama halaman terbuka. */
+/** Detail of one publication (with authors), kept while the page is open. */
 export function useNexusPublicationDetail(publicId: string | null) {
   const cache = useRef(new Map<string, NexusPublicationView>());
   const latestRequest = useRef(0);
@@ -196,7 +196,7 @@ export function useNexusPublicationDetail(publicId: string | null) {
   return { ...detail, retry };
 }
 
-/** Nama anggota untuk filter anggota aktif, bila akun boleh membaca direktori. */
+/** Member name for the active member filter, when the account may read the directory. */
 export function useNexusMemberName(
   memberPublicId: string | undefined,
   canReadMembers: boolean,

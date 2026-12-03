@@ -8,8 +8,8 @@ import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-worksp
 import { NexusWorkspaceState } from "@/components/nexus-workspace-ui/nexus-workspace-state";
 
 /**
- * Menahan Monitoring sampai rekam resmi dari server selesai dibaca, supaya
- * angka realisasi tidak sempat tampil nol sebelum datanya ada.
+ * Holds Monitoring until the official records from the server are read, so achievement figures
+ * never flash zero before the data exists.
  */
 export function NexusMonitoringRecordsGate({
   children,

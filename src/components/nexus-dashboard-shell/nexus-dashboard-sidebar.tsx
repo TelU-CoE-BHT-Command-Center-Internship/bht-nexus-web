@@ -93,9 +93,8 @@ export function NexusDashboardSidebar({
                   </>
                 );
                 /*
-                 * Penanda diletakkan di bawah label, bukan di sampingnya:
-                 * lebar sidebar hanya pas untuk label terpanjang, sehingga
-                 * penanda sebaris akan memotong tulisannya.
+                 * The marker sits below the label, not beside it: the sidebar is only as wide as
+                 * the longest label, so an inline marker would cut the text.
                  */
                 const plannedContent = (
                   <>

@@ -16,9 +16,8 @@ export const BROADCAST_SUBJECT_MAX_LENGTH = 150;
 export const BROADCAST_IMAGE_ALT_MAX_LENGTH = 250;
 
 /**
- * Jenis dan ukuran gambar mengikuti aturan unggah `bht-nexus-server`
- * (`FILE_TYPE_LIMITS_MB`: png, jpg, dan jpeg maksimal 1 MB). Keduanya juga
- * dapat ditampilkan oleh aplikasi email pada umumnya.
+ * Image type and size follow the upload rules of `bht-nexus-server` (`FILE_TYPE_LIMITS_MB`: png,
+ * jpg and jpeg, at most 1 MB). Both also display in most email apps.
  */
 
 export const BROADCAST_IMAGE_TYPES = [
@@ -30,7 +29,7 @@ export const BROADCAST_IMAGE_ACCEPT = BROADCAST_IMAGE_TYPES.map(
   (type) => type.mimeType,
 ).join(",");
 
-/** Satu-satunya mode penerima yang disepakati pada Meeting Minggu 12. */
+/** The only recipient mode agreed at the Week 12 meeting. */
 export type BroadcastRecipientMode = "ACTIVE_MEMBERS_WITH_EMAIL";
 
 export type BroadcastLocalImage = {
@@ -48,9 +47,8 @@ export type BroadcastImageRegistry = Readonly<
 >;
 
 /**
- * Satu draf broadcast. Dokumen editor, gambar lokal, dan judul menjadi satu
- * sumber untuk validasi, tampilan email, status perubahan, serta permintaan
- * kirim.
+ * One broadcast draft. The editor document, local images and title are the single source for
+ * validation, the email view, the change state and the send request.
  */
 export type BroadcastDraft = {
   content: JSONContent | null;
@@ -80,8 +78,8 @@ export function createBroadcastImageId() {
 }
 
 /**
- * Memastikan berkas benar-benar dapat dibaca sebagai gambar sebelum dipakai.
- * Alamat sementara dicabut lagi bila gambar gagal dibaca.
+ * Makes sure the file can really be read as an image before it is used. The temporary address is
+ * revoked again if reading fails.
  */
 export async function loadBroadcastImage(
   file: File,
@@ -123,8 +121,8 @@ export function formatBroadcastFileSize(bytes: number) {
 }
 
 /**
- * Pemeriksaan berkas sebelum gambar ditampilkan. Jenis dicocokkan dari MIME
- * dan ekstensi sekaligus karena server menolak berdasarkan ekstensi nama berkas.
+ * File check before an image is shown. The type is matched from MIME and extension together because
+ * the server rejects by file name extension.
  */
 export function validateBroadcastImageFile(file: File): string | null {
   const extension = file.name.split(".").pop()?.toLocaleLowerCase("id-ID");
@@ -160,19 +158,18 @@ export type BroadcastRecipientMember = {
 
 export type BroadcastRecipientSummary = {
   activeMembers: number;
-  /** Alamat unik yang akan menerima satu email masing-masing. */
+  /** Unique addresses that will each receive one email. */
   addresses: readonly string[];
   eligibleMembers: readonly BroadcastRecipientMember[];
-  /** Anggota berstatus cuti atau nonaktif tidak menerima broadcast. */
+  /** Members on leave or inactive do not receive broadcasts. */
   excludedMembers: readonly BroadcastRecipientMember[];
   members: number;
   missingEmailMembers: readonly BroadcastRecipientMember[];
 };
 
 /**
- * Alamat broadcast seorang anggota: email institusi bila tercatat dan sah,
- * lalu email alternatif. Email akun masuk tidak dipakai karena Akun dan
- * Anggota adalah identitas yang berbeda.
+ * A member's broadcast address: the institutional email if valid, then the alternative email. The
+ * sign-in email is not used because Account and Member are different identities.
  */
 export function broadcastMemberEmail(member: NexusMemberRecord) {
   const candidates = [
@@ -236,8 +233,8 @@ export type BroadcastCheckId =
   | "subject";
 
 /**
- * `pending` berarti bagian itu belum dikerjakan, sedangkan `problem` berarti
- * ada isian yang perlu diperbaiki. Keduanya sama-sama menahan peninjauan.
+ * `pending` means the part is not done yet, `problem` means an input needs fixing. Both hold back
+ * the review.
  */
 export type BroadcastCheckStatus = "complete" | "pending" | "problem";
 
@@ -272,8 +269,8 @@ export function broadcastContentOverview(document: BroadcastDocument) {
 }
 
 /**
- * Setiap butir hanya menyatakan hal yang benar-benar diketahui halaman ini.
- * Kesiapan pengiriman di sisi layanan email tidak termasuk di dalamnya.
+ * Each item only states what this page really knows. Send readiness on the email service side is
+ * not included.
  */
 export function evaluateBroadcastReadiness({
   document,

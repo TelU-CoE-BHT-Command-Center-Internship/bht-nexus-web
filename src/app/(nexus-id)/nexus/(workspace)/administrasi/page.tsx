@@ -41,8 +41,10 @@ export default async function NexusAdministrationPage({
   const capabilities = access.administrationCapabilities;
   const administrationHome = nexusAdministrationHomeHref(capabilities);
 
-  /* Akun yang hanya berwenang atas Peran atau catatan penolakan akses
-     diarahkan ke permukaan Administrasi yang boleh dibukanya. */
+  /*
+   * An account that may only open Roles or the access denial log is sent to the Administration page
+   * it may open.
+   */
   if (
     nexusWorkspaceCanOpen(access, "administration") &&
     !capabilities.canReadAccounts &&

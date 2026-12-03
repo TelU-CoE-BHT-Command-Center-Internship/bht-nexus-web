@@ -44,9 +44,10 @@ export function NexusDashboardShell({
     activeRouteAccess?.implemented && !activeRouteAccess.allowed,
   );
 
-  /* Halaman yang dipulihkan peramban lewat Back/Forward (dari cache atau
-     bfcache) dimuat ulang supaya sesi diperiksa lagi; setelah keluar, isi
-     ruang kerja tidak tampil dari cache. */
+  /*
+   * A page restored by the browser through Back/Forward (from cache or bfcache) is reloaded so the
+   * session is checked again; after sign-out, workspace content is not shown from cache.
+   */
   useEffect(() => {
     const [navigation] = performance.getEntriesByType("navigation") as
       | PerformanceNavigationTiming[]

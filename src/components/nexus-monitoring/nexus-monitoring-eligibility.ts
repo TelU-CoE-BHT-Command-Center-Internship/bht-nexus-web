@@ -2,17 +2,10 @@ import type { NexusMonitoringRecord } from "@/components/nexus-monitoring/nexus-
 import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 
 /**
- * Apakah sebuah rekam resmi memenuhi syarat perhitungan satu indikator.
- *
- * Rekam resmi yang tertaut ke indikator belum tentu menyumbang realisasinya:
- * kaitan KM menyatakan rekam itu dilaporkan pada indikator tersebut, sedangkan
- * syarat perhitungan menyatakan apakah rekam itu memang memenuhi ketentuan
- * indikatornya. Keduanya dibedakan supaya angka realisasi tidak pernah lebih
- * besar daripada rekam yang benar-benar memenuhi syarat.
- *
- * `undetermined` dipakai ketika sumbernya belum mencatat bidang yang
- * menentukan, sehingga syaratnya tidak dapat dibuktikan maupun dibantah.
- * Keadaan itu tidak pernah dihitung sebagai realisasi.
+ * Whether an official record meets the counting condition of one indicator. A KM link says the
+ * record was reported on the indicator; the counting condition says whether it really meets the
+ * indicator's rule. `undetermined` means the deciding field is not recorded, so the condition can
+ * be neither proven nor refuted; it is never counted.
  */
 export type NexusMonitoringEligibility =
   | { state: "eligible" }
@@ -50,7 +43,7 @@ type EligibilityRule = (
   record: NexusMonitoringRecord,
 ) => NexusMonitoringEligibility;
 
-/** Syarat bentuk karya untuk indikator yang memang mensyaratkan satu bentuk. */
+/** Work form condition for indicators that require one form. */
 function requirePublicationType(
   expected: "Artikel Jurnal" | "Buku / Book Chapter" | "Makalah Konferensi",
   mismatch: (actual: string) => string,
@@ -77,11 +70,10 @@ function isReputableQuartile(value: string | undefined) {
 }
 
 /**
- * Syarat kuartil untuk KM-13: jurnal internasional bereputasi selain Q1/Q2,
- * termasuk book chapter. Ketentuannya berupa pengecualian, jadi level jurnal
- * yang tercatat pada sumber boleh menggugurkan rekam walaupun bentuk karyanya
- * belum dipastikan artikel jurnal. Nilai sumber tidak pernah dinaikkan menjadi
- * kuartil kanonis; ia hanya dipakai untuk menahan rekam yang jelas Q1 atau Q2.
+ * Quartile condition for KM-13: reputable international journals other than Q1/Q2, including book
+ * chapters. The rule is an exception, so the recorded journal level can exclude a record. The
+ * source value is never raised to a canonical quartile; it only holds back records that are clearly
+ * Q1 or Q2.
  */
 const outsideTopQuartiles: EligibilityRule = (record) => {
   if (record.family !== "publications") return undetermined(WRONG_HOUSE);
@@ -107,10 +99,9 @@ const outsideTopQuartiles: EligibilityRule = (record) => {
 };
 
 /**
- * Syarat kuartil untuk KM-14: jurnal internasional bereputasi setara Q1 atau
- * Q2. Ketentuannya berupa pernyataan positif, jadi hanya kuartil kanonis yang
- * boleh membuktikannya. Level jurnal yang baru tercatat pada sumber belum
- * cukup dan menyisakan keadaan yang masih perlu verifikasi.
+ * Quartile condition for KM-14: reputable international journals equivalent to Q1 or Q2. The rule
+ * is positive, so only the canonical quartile can prove it; a journal level only recorded in the
+ * source is not enough and leaves the record to be verified.
  */
 const withinTopQuartiles: EligibilityRule = (record) => {
   if (record.family !== "publications") return undetermined(WRONG_HOUSE);
@@ -136,7 +127,7 @@ const withinTopQuartiles: EligibilityRule = (record) => {
   );
 };
 
-/** KM-15: pengajuan HKI dihitung setelah memperoleh nomor registrasi. */
+/** KM-15: IPR submissions count once they have a registration number. */
 const registeredIntellectualProperty: EligibilityRule = (record) => {
   if (record.family !== "intellectual-property") {
     return undetermined(WRONG_HOUSE);
@@ -148,10 +139,8 @@ const registeredIntellectualProperty: EligibilityRule = (record) => {
 };
 
 /**
- * KM-16: pengajuan paten, dihitung setelah memperoleh nomor registrasi.
- * Ketentuan nomor registrasinya sama dengan KM-15, tetapi bentuk
- * perlindungannya harus paten, sehingga keduanya tidak memakai aturan yang
- * sama persis.
+ * KM-16: patent submissions, counted once they have a registration number. The registration rule is
+ * the same as KM-15, but the protection form must be a patent, so the two rules are not identical.
  */
 const registeredPatent: EligibilityRule = (record) => {
   if (record.family !== "intellectual-property") {
@@ -174,14 +163,9 @@ const registeredPatent: EligibilityRule = (record) => {
 };
 
 /**
- * Syarat perhitungan per indikator, diturunkan dari kolom Perhitungan
- * Indikator pada workbook KM 2026.
- *
- * Indikator yang tidak tercantum memang tidak mempunyai syarat baris tambahan
- * pada sumbernya: cakupan nasional atau internasional, bentuk kegiatan, dan
- * jenjang akademik dibawa oleh worksheet tempat baris itu berada, yaitu oleh
- * kaitan KM-nya sendiri. Menambahkan syarat baris untuk indikator tersebut
- * berarti mengarang ketentuan yang tidak dimiliki sumbernya.
+ * Counting conditions per indicator, from the Indicator Calculation column of the KM 2026 workbook.
+ * Indicators not listed have no extra row condition in the source: scope, activity form and
+ * academic level come from the worksheet the row sits in.
  */
 const eligibilityRules: Partial<Record<NexusKmIndicatorId, EligibilityRule>> = {
   "KM-11": requirePublicationType(
@@ -205,7 +189,7 @@ const eligibilityRules: Partial<Record<NexusKmIndicatorId, EligibilityRule>> = {
   ),
 };
 
-/** Apakah indikator memang mempunyai syarat baris tambahan pada sumbernya. */
+/** Whether the indicator has an extra row condition in its source. */
 export function nexusIndicatorHasEligibilityRule(
   indicatorId: NexusKmIndicatorId,
 ) {

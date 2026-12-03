@@ -237,8 +237,7 @@ export function NexusAuditReview({
   const [openFilterId, setOpenFilterId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSizeValue, setPageSizeValue] = useState("5");
-  // `undefined` berarti pengguna belum memilih; tautan langsung dibuka
-  // setelah antrean selesai dimuat.
+  // `undefined` means the user has not chosen; a direct link is opened after the queue has loaded.
   const [chosenId, setChosenId] = useState<string | null>();
   const deferredQuery = useDeferredValue(query);
   const requestedRecordExists = records.some(
@@ -368,8 +367,8 @@ export function NexusAuditReview({
     sort !== "newest" ||
     query.length > 0;
 
-  // Rincian hanya dibaca untuk kasus yang dibuka; baris antrean memakai isi
-  // kandidat yang sudah dibawa daftar.
+  // Detail is only read for the opened case; queue rows use the candidate content the list already
+  // carries.
   useEffect(() => {
     if (!openId) return;
     ensureDetails([openId]);

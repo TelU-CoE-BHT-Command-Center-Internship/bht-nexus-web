@@ -4,15 +4,14 @@ import { type CSSProperties, useState } from "react";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 
 /**
- * Satu titik capaian indikator. Bentuk ini sengaja netral supaya Ringkasan
- * seluruh domain dan pemantauan satu domain memakai grafik yang sama tanpa
- * masing-masing menyusun capaiannya sendiri.
+ * One indicator achievement point. The shape is neutral on purpose so the all-domain Summary and
+ * the single-domain monitoring use the same chart without each building its own achievement.
  */
 export type MonitoringProgressPoint = {
   id: string;
-  /** Nama panjang indikator; dipakai judul baris, bukan sumbu. */
+  /** Long indicator name; used as the row title, not the axis. */
   label: string;
-  /** Rasio realisasi terhadap target dalam persen; boleh melebihi 100. */
+  /** Ratio of achievement to target in percent; may exceed 100. */
   progressPercent: number | null;
   realization: number | null;
   status: MonitoringProgressStatus;
@@ -72,9 +71,8 @@ function progressDescription(point: MonitoringProgressPoint) {
 }
 
 /**
- * Batang capaian per indikator. Geometrinya berhenti di 100% supaya seluruh
- * indikator tetap sebanding, sedangkan angka di kanan tetap menyebut capaian
- * sebenarnya—termasuk ketika target sudah terlampaui.
+ * Achievement bar per indicator. The geometry stops at 100% so all indicators stay comparable,
+ * while the number on the right states the real achievement, including when the target is exceeded.
  */
 export function MonitoringProgressChart({
   label,
@@ -83,7 +81,7 @@ export function MonitoringProgressChart({
 }: {
   label: string;
   points: readonly MonitoringProgressPoint[];
-  /** Penanda kumpulan data aktif supaya animasi baris diputar ulang saat berganti. */
+  /** Marker of the active data set so the row animation replays when it changes. */
   scopeKey: string;
 }) {
   const [visibleTones, setVisibleTones] = useState(

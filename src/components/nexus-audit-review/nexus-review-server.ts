@@ -56,10 +56,8 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Satu-satunya penerjemah kasus tinjauan server ke bentuk ruang Tinjauan.
- * Status, riwayat, keputusan, dan perbaikan dibaca dari server; tampilan hanya
- * berubah setelah server mengonfirmasi tindakan. Bagian yang belum dicatat
- * server (pemetaan orang dan keputusan indikator KM) tidak pernah dikarang.
+ * Translates server review cases to the Review workspace. The display only changes after the server
+ * confirms an action, and parts the server has not recorded are never invented.
  */
 
 type Payload = Record<string, unknown>;
@@ -79,9 +77,8 @@ type ComparisonEntry = {
 };
 
 /**
- * Daftar kasus dari server sudah membawa isi kandidat, sehingga baris antrean
- * tidak membaca rincian. Rincian (riwayat, keputusan, perbaikan) hanya dibaca
- * ketika sebuah kasus dibuka.
+ * The case list already carries candidate content, so queue rows read no detail. Detail is read
+ * only when a case is opened.
  */
 const DETAIL_CONCURRENCY = 4;
 
@@ -228,7 +225,7 @@ function text(value: unknown): string {
   return "";
 }
 
-/** Hanya alamat web yang boleh menjadi tautan; nilai lain tampil sebagai teks. */
+/** Only web addresses may become links; other values are shown as text. */
 function webUrl(value: unknown): string | undefined {
   const candidate = text(value);
   if (!candidate) return undefined;
@@ -250,9 +247,8 @@ function people(value: unknown) {
 }
 
 /**
- * Kuartil kandidat. Kuartil dari tabel Scimago lebih dulu; bila kosong, chip
- * kuartil yang ditampilkan SINTA pada daftar Scopus dipakai dengan menyebut
- * sumbernya. "no-Q" berarti SINTA menyatakan venue itu tanpa kuartil.
+ * Candidate quartile: the Scimago table first, else the SINTA chip on the Scopus list with its
+ * source named. "no-Q" means SINTA says the venue has no quartile.
  */
 function quartileOf(payload: Payload) {
   const quartile = text(payload.quartile);
@@ -264,8 +260,8 @@ function quartileOf(payload: Payload) {
 }
 
 /**
- * Tautan bukti: isian pengaju lebih dulu, lalu halaman resmi karya yang
- * ditemukan sumber pengumpulan (misalnya alamat DOI).
+ * Evidence link: the submitter's input first, then the official page of the work found by the
+ * collection source (for example a DOI address).
  */
 function evidenceUrlOf(payload: Payload) {
   return (
@@ -276,9 +272,8 @@ function evidenceUrlOf(payload: Payload) {
 }
 
 /**
- * Catatan pengaju dan periode evaluasi hanya diisi pada pengajuan manual.
- * Kandidat hasil pengumpulan otomatis tidak memilikinya, dan periodenya
- * mengikuti tahun atau tanggal bisnis rekam.
+ * Submitter note and evaluation period exist only for manual submissions; collected candidates take
+ * their period from the year or business date of the record.
  */
 const manualOnlyFieldIds: ReadonlySet<string> = new Set([
   "evaluation_period",
@@ -286,8 +281,8 @@ const manualOnlyFieldIds: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Saran KM artikel jurnal bergantung pada jenis jurnal dan kuartilnya. Bila
- * sumber tidak menyebut keduanya, sistem tidak menebak; pemeriksa memilih.
+ * The KM suggestion of a journal article depends on journal type and quartile. When the source
+ * gives neither, the system does not guess; the reviewer chooses.
  */
 function kpiUnresolvedHintOf(
   target: string,
@@ -304,8 +299,8 @@ function kpiUnresolvedHintOf(
 }
 
 /**
- * Sumber kandidat. Kandidat hasil pengumpulan yang belum dibaca rinciannya
- * mengikuti bawaan server (SINTA) sampai rinciannya terbaca.
+ * Candidate source. A collected candidate whose detail is not read yet follows the server default
+ * (SINTA) until it is.
  */
 function sourceOf(summary: ReviewCaseRecord, payload?: Payload) {
   if (summary.candidateType === "rag_extraction_candidate") {
@@ -320,9 +315,8 @@ function sourceOf(summary: ReviewCaseRecord, payload?: Payload) {
 }
 
 /**
- * Jenis rekam pengajuan manual. Formulir pengajuan dan antrean memakai
- * definisi yang sama, sehingga nama jenis, kelompok evaluasi, dan label isian
- * yang dilihat pemeriksa sama dengan yang diisi pengaju.
+ * Record types of manual submissions, shared by the submission form and the queue so names and
+ * labels match what the submitter filled.
  */
 function manualRecordType(payload?: Payload) {
   const domain = text(payload?.domain);
@@ -336,7 +330,7 @@ function manualRecordType(payload?: Payload) {
   return subtype ? { definition, subtype } : undefined;
 }
 
-/** Isian pengajuan yang sudah tampil lewat bidang kandidat bersama. */
+/** Submission fields already shown through the shared candidate fields. */
 const manualFieldAliases: Record<string, string> = {
   activityYear: "year",
   creators: "authors",
@@ -345,7 +339,7 @@ const manualFieldAliases: Record<string, string> = {
   registrationYear: "year",
 };
 
-/** Isian khusus jenis rekam yang tidak punya bidang kandidat bersama. */
+/** Type-specific fields that have no shared candidate field. */
 function manualDetailFields(
   payload: Payload,
   shownFieldIds: ReadonlySet<string>,
@@ -510,7 +504,7 @@ function sortedByTime<T>(items: readonly T[], time: (item: T) => string) {
   );
 }
 
-/** Nilai sebelum dan sesudah seluruh penyuntingan kandidat. */
+/** Values before and after all edits of the candidate. */
 function correctionOf(detail: ReviewCaseDetail): AuditCorrection | undefined {
   const edits = sortedByTime(detail.edits, (edit) => edit.editedAt);
   if (edits.length === 0) return undefined;
@@ -605,7 +599,7 @@ function promotionNote(
     : "Kandidat ditautkan ke rekam resmi yang sudah ada tanpa membuat duplikat.";
 }
 
-/** Saran indikator KM server menjadi tautan KM yang dikenali kamus KM. */
+/** A server KM indicator suggestion becomes a KM link the KM dictionary knows. */
 function kmLinksOf(
   codes: readonly string[] | null | undefined,
 ): AuditKpiLink[] {
@@ -623,7 +617,7 @@ function kmLinksOf(
   });
 }
 
-/** Keputusan KM yang tersimpan di server dalam bentuk ruang Tinjauan. */
+/** KM decision stored on the server, in the shape of the Review workspace. */
 function kpiResolutionOf(
   resolution: ReviewKmResolution | null | undefined,
   systemLinks: readonly AuditKpiLink[],
@@ -856,9 +850,8 @@ function runtimeFromServer(
 }
 
 /**
- * Kemampuan pada satu kasus. Server menolak keputusan dari pembuat pekerjaan
- * pengumpulan dan menolak keputusan kedua dari akun yang sama; keduanya
- * dijelaskan dari jawaban server karena daftar kasus belum menyebut pembuatnya.
+ * Capabilities on one case. The server rejects a decision from the creator of the collection job
+ * and a second decision from the same account; both are explained from the server answer.
  */
 export function serverReviewCapabilities(
   capabilities: NexusReviewCapabilities,
@@ -878,9 +871,8 @@ export function serverReviewCapabilities(
 }
 
 /**
- * Keputusan server untuk pilihan reviewer. Menghubungkan ke rekam resmi
- * adalah persetujuan yang menyebut rekam tujuan, sehingga server menautkan
- * kandidat ke rekam itu alih-alih membuat rekam baru.
+ * Linking to an official record is an approval that names the target record, so the server links
+ * the candidate to it instead of creating a new one.
  */
 export function serverDecisionFor(
   kind: AuditDecisionKind,
@@ -897,7 +889,7 @@ export function serverDecisionFor(
   return undefined;
 }
 
-/** Alasan permintaan perbaikan beserta bidang yang dipilih reviewer. */
+/** Reason of a correction request and the fields the reviewer chose. */
 export function revisionReason(note: string, fieldLabels: readonly string[]) {
   return fieldLabels.length > 0
     ? `${note}\n\nBidang yang perlu diperbaiki: ${fieldLabels.join(", ")}.`
@@ -905,8 +897,8 @@ export function revisionReason(note: string, fieldLabels: readonly string[]) {
 }
 
 /**
- * Perubahan bidang untuk server. Jenis nilai asal dipertahankan: daftar tetap
- * daftar (dipisah titik koma) dan angka tetap angka.
+ * Field change for the server. The original value type is kept: a list stays a list (separated by
+ * semicolons) and a number stays a number.
  */
 export function candidateFieldChanges(
   payload: Payload,
@@ -969,7 +961,7 @@ function reviewActionError(error: unknown, action: "correction" | "decision") {
   );
 }
 
-/** Antrean Tinjauan dari server, termasuk rincian, pembanding, dan tindakan. */
+/** Review queue from the server, including detail, comparison and actions. */
 export function useNexusReviewQueue(viewer: NexusReviewActor) {
   const [summaries, setSummaries] = useState<ReviewCaseRecord[]>([]);
   const [queueState, setQueueState] = useState<LoadState>("loading");
@@ -1043,8 +1035,8 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
     const current = ++generation.current;
     requestedDetails.current = new Set();
     requestedComparisons.current = new Set();
-    // Cache dikosongkan saat mulai, bukan saat daftar tiba, supaya rincian
-    // yang diminta sementara daftar dimuat tidak ikut terhapus.
+    // The cache is cleared at the start, not when the list arrives, so detail requested while the
+    // list loads is not erased.
     setDetails({});
     setComparisons({});
     setQueueState("loading");
@@ -1127,7 +1119,7 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
       try {
         applyDetail(id, await getReviewCase(id));
       } catch {
-        // Rincian lama tetap tampil; tindakan berikutnya membaca ulang server.
+        // The old detail stays visible; the next action reads the server again.
       }
     },
     [applyDetail],

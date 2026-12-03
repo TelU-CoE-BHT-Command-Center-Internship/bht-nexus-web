@@ -28,7 +28,7 @@ type ProfileDrawerProps = {
   onClose: () => void;
   onEditorChange: (editor: ProfileEditorState) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  /** Kegagalan penyimpanan dari server, ditampilkan di atas tombol simpan. */
+  /** Save failure from the server, shown above the save button. */
   saveError?: string;
 };
 

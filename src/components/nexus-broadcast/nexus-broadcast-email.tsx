@@ -16,10 +16,9 @@ import { NexusBroadcastIcon } from "@/components/nexus-broadcast/nexus-broadcast
 import type { BroadcastImageRegistry } from "@/components/nexus-broadcast/nexus-broadcast-model";
 
 /**
- * Penyaji isi email untuk tampilan Desktop dan Ponsel. Bingkainya meniru
- * `baseEmailLayout` pada `bht-nexus-server`—pita judul BHT Nexus, kartu
- * 600 px, dan catatan kaki otomatis—sedangkan isinya dibaca dari model yang
- * sama dengan Markdown yang dikirim, sehingga keduanya tidak bercabang.
+ * Renders the email content for the Desktop and Mobile views. The frame imitates `baseEmailLayout`
+ * of `bht-nexus-server`; the content comes from the same model as the sent Markdown, so they never
+ * diverge.
  */
 
 function linkIdentity(inline: BroadcastTextInline) {
@@ -89,9 +88,8 @@ function InlineContent({ inlines }: { inlines: readonly BroadcastInline[] }) {
 }
 
 /**
- * Gambar memakai lebar piksel email (`width`) dan posisi `data-align`, sama
- * dengan tag gambar pada Markdown yang dikirim. Pada layar ponsel gambar kiri
- * dan kanan kembali memenuhi lebar, mengikuti aturan email untuk layar kecil.
+ * Images use the email pixel `width` and `data-align`, like the sent Markdown. On phones, left and
+ * right images fill the width again.
  */
 function EmailImage({
   block,
@@ -149,8 +147,8 @@ function EmailBlock({
       );
     case "heading": {
       /*
-       * Tampilan email berada di bawah judul bagiannya (h3) dan subjek email
-       * (h4), sehingga Judul besar menjadi h5 dan Subjudul h6 pada halaman ini.
+       * The email view sits below its section heading (h3) and the email subject (h4), so Heading
+       * becomes h5 and Subheading h6 on this page.
        */
       const Heading = block.style === "title" ? "h5" : "h6";
       return (
@@ -202,7 +200,7 @@ function EmailBlocks({
   ));
 }
 
-/** Catatan kaki otomatis dari templat email server, dipakai juga oleh kertas editor. */
+/** Automatic footer from the server email template, also used by the editor paper. */
 export function NexusBroadcastEmailFooterCopy({
   linkClassName,
 }: {
@@ -360,7 +358,7 @@ export function NexusBroadcastEmailPreview({
             <section
               aria-label="Pratinjau email pada ponsel"
               className={styles.phoneScreen}
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: area bergulir perlu fokus agar seluruh isi dapat dibaca dengan keyboard.
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolling area needs keyboard focus
               tabIndex={0}
             >
               <div aria-hidden="true" className={styles.phoneStatus}>

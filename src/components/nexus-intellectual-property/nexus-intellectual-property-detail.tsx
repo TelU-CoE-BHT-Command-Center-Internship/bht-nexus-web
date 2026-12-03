@@ -35,10 +35,9 @@ import { NexusWorkspaceDrawer } from "@/components/nexus-workspace-ui/nexus-work
 import { displayRecordId } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 
 type NexusIntellectualPropertyDetailProps = {
-  /** Keadaan pemuatan daftar pencipta dari rincian rekam. */
   creatorsState?: "error" | "loading" | "ready";
   onClose: () => void;
-  /** Pengajuan pelengkapan; tanpa pengaju, bagian ini tidak ditampilkan. */
+  /** Without a requester, this section is not shown. */
   onSubmitProposal?: (
     recordId: string,
     resolutions: MetadataCompletionResolutions,

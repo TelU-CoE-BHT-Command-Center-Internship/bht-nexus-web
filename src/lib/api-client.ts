@@ -58,8 +58,8 @@ export class ApiRequestError extends Error {
 }
 
 /**
- * Keadaan produk yang dapat dibaca dari kegagalan permintaan. Status 0 berarti
- * permintaan tidak pernah sampai ke server (jaringan terputus atau layanan mati).
+ * Product state readable from a request failure. Status 0 means the request never reached the
+ * server (network down or service off).
  */
 export type ApiErrorKind =
   | "conflict"
@@ -84,8 +84,8 @@ export function apiErrorKind(error: unknown): ApiErrorKind {
 }
 
 /**
- * Untuk bacaan pelengkap sebuah halaman: penolakan akses diganti nilai
- * cadangan supaya halaman tetap tampil, sedangkan kegagalan lain tetap gagal.
+ * For a page's supplementary reads: an access denial is replaced by a fallback value so the page
+ * still shows, while other failures still fail.
  */
 export function whenForbidden<T>(fallback: T) {
   return (error: unknown): T => {
@@ -118,9 +118,9 @@ const apiErrorCopy = {
 } as const;
 
 /**
- * Pesan produk untuk kegagalan permintaan. Pesan validasi dari server dipakai
- * apa adanya karena menjelaskan isian yang perlu diperbaiki; keadaan lain
- * memakai kalimat produk supaya detail teknis tidak tampil ke pengguna.
+ * Product message for a request failure. Server validation messages are used as is because they
+ * explain the input to fix; other states use product wording so technical details are not shown to
+ * users.
  */
 export function apiErrorMessage(
   error: unknown,
@@ -178,8 +178,8 @@ export function nexusSignInHref(returnPath?: string): string {
 }
 
 /**
- * Sesi yang berakhir saat halaman sedang dipakai diarahkan ke halaman masuk,
- * lalu kembali ke halaman yang sama setelah pengguna masuk lagi.
+ * A session that ends while the page is in use is sent to the sign-in page, then back to the same
+ * page after signing in again.
  */
 function redirectToSignIn() {
   if (typeof window === "undefined") return;

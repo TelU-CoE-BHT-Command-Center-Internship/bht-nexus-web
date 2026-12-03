@@ -11,11 +11,11 @@ import { ApiRequestError } from "@/lib/api-client";
 import { submitManualSubmission } from "@/lib/api-submissions";
 
 /**
- * Pengirim pengajuan manual ke server. Isian formulir dikirim apa adanya;
- * server membentuk kandidat dan kasus Tinjauan lalu menjawab tanda terimanya.
+ * Sender of manual submissions to the server. Form input is sent as it is; the server builds the
+ * candidate and the Review case and answers with the receipt.
  */
 
-/** Jenis data yang pengajuannya diterima server dan masuk ke antrean Tinjauan. */
+/** Data types whose submissions the server accepts into the Review queue. */
 const serverSubmissionDomains: ReadonlySet<ManualSubmissionDomain> = new Set([
   "academic",
   "activity",
@@ -28,7 +28,7 @@ export function manualSubmissionAvailable(domain: ManualSubmissionDomain) {
   return serverSubmissionDomains.has(domain);
 }
 
-/** Bidang yang dikirim pada badan pengajuan, bukan di dalam isian rekam. */
+/** Fields sent in the submission body, not inside the record fields. */
 const envelopeKeys = new Set([
   "evaluationPeriod",
   "evidenceUrl",
@@ -37,9 +37,9 @@ const envelopeKeys = new Set([
 ]);
 
 export type NexusManualSubmissionResult = {
-  /** Ringkasan pengajuan untuk halaman tanda terima. */
+  /** Submission summary for the receipt page. */
   record: AuditReviewRecord;
-  /** Kasus Tinjauan yang dibentuk dari pengajuan ini. */
+  /** Review case created from this submission. */
   reviewHref: string;
 };
 
@@ -65,8 +65,10 @@ export async function submitNexusManualSubmission({
       return envelopeKeys.has(key) || trimmed === "" ? [] : [[key, trimmed]];
     }),
   );
-  /* Jenis rekam tanpa isian judul memakai judul tampilan yang sama dengan
-     yang terlihat pengaju, supaya kandidatnya dapat dikenali di antrean. */
+  /*
+   * A record type without a title field uses the same display title the submitter sees, so the
+   * candidate is recognisable in the queue.
+   */
   if (
     !recordValues.title &&
     manualSubtype(domain, values.recordType)?.titleRequired === false
@@ -94,7 +96,7 @@ export async function submitNexusManualSubmission({
   };
 }
 
-/** Kesalahan per bidang dari jawaban validasi server, bila ada. */
+/** Per-field errors from the server validation answer, if any. */
 export function manualSubmissionFieldErrors(
   error: unknown,
 ): Record<string, string> {

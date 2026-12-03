@@ -110,9 +110,8 @@ export function listMembers(
 }
 
 /**
- * Seluruh direktori anggota, dibaca per halaman sebanyak yang diizinkan server.
- * Direktori CoE berukuran kecil sehingga pencarian dan filter dapat dilakukan
- * di halaman tanpa menghilangkan hitungan per status.
+ * The whole member directory, read page by page as far as the server allows. The CoE directory is
+ * small, so search and filter run on the page without losing per-status counts.
  */
 export async function listAllMembers(
   params: Pick<ListMembersParams, "divisionPublicId"> = {},
@@ -133,7 +132,7 @@ export async function listAllMembers(
   }
 }
 
-/** Isian anggota yang diterima server saat membuat atau mengubah anggota. */
+/** Member fields the server accepts when creating or changing a member. */
 export type MemberWriteBody = {
   divisionPublicId?: string | null;
   alternateEmail?: string | null;
@@ -157,7 +156,7 @@ export type MemberWriteBody = {
   status: MembershipStatus;
 };
 
-/** Server menerima isian opsional pada pembuatan anggota hanya bila terisi. */
+/** The server accepts optional fields on member creation only when filled. */
 function withoutEmpty(body: MemberWriteBody) {
   return Object.fromEntries(
     Object.entries(body).filter(

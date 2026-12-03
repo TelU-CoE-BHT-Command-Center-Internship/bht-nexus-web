@@ -74,7 +74,6 @@ import { NexusWorkspaceButton } from "@/components/nexus-workspace-ui/nexus-work
 import { NexusWorkspaceFormField } from "@/components/nexus-workspace-ui/nexus-workspace-form-field";
 
 /* ------------------------------------------------------------------ */
-/* Gambar di dalam isi pesan                                           */
 /* ------------------------------------------------------------------ */
 
 type BroadcastImageNodeContextValue = {
@@ -143,7 +142,7 @@ function BroadcastImageNodeView({
   }
 
   function changeSize(nextWidth: number) {
-    /* Gambar besar di kiri atau kanan menyisakan kolom teks yang terlalu sempit. */
+    /* A large image on the left or right leaves a text column that is too narrow. */
     const nextAlign =
       nextWidth > BROADCAST_IMAGE_WIDTH.floatMax ? "center" : align;
     updateAttributes({
@@ -171,7 +170,7 @@ function BroadcastImageNodeView({
     const handle = event.currentTarget;
     const startX = event.clientX;
     const startWidth = outer.getBoundingClientRect().width;
-    /* Gambar di tengah melebar ke dua sisi sekaligus. */
+    /* A centred image spans both sides. */
     const factor = (side === "right" ? 1 : -1) * (align === "center" ? 2 : 1);
     let latest = width;
     handle.setPointerCapture(event.pointerId);
@@ -339,7 +338,7 @@ function BroadcastImageNodeView({
         </div>
       ) : null}
 
-      {/* Hanya tampil pada kertas sempit, tempat gambar kiri dan kanan memenuhi lebar. */}
+      {/* Only on narrow paper, where left and right images fill the width. */}
       {selected && image && align !== "center" ? (
         <p className={styles.imageNarrowNote}>
           Di layar lebar, gambar ini berada di{" "}
@@ -352,9 +351,8 @@ function BroadcastImageNodeView({
 }
 
 /**
- * Gambar merujuk berkas lokal melalui ID, bukan alamat. Dokumen editor tidak
- * pernah menyimpan alamat sementara peramban, dan gambar dari tempelan web
- * yang tidak membawa ID tersebut tidak ikut masuk.
+ * Images reference a local file by ID, never a temporary browser address, so images pasted from the
+ * web without an ID do not get in.
  */
 const BroadcastImageNode = Node.create({
   addAttributes() {
@@ -422,8 +420,8 @@ function fileList(list: FileList | null | undefined) {
 }
 
 /**
- * Pengetikan tepat di akhir tautan tidak ikut menjadi tautan, sama seperti
- * pengolah dokumen pada umumnya. Tautan tetap dapat diubah dari tengahnya.
+ * Typing exactly at the end of a link does not extend the link, like most word processors. A link
+ * can still be edited from its middle.
  */
 function insertTextOutsideLinkEnd(
   view: EditorView,
@@ -450,9 +448,8 @@ function insertTextOutsideLinkEnd(
 }
 
 /**
- * Gambar yang dilepas di tengah paragraf ditempatkan di batas paragraf
- * terdekat, bukan memotong kalimat: separuh atas paragraf menaruhnya di
- * atas, separuh bawah di bawah.
+ * An image dropped mid-paragraph goes to the nearest paragraph boundary instead of splitting a
+ * sentence.
  */
 function imageDropPosition(view: EditorView, position: number) {
   const imageType = view.state.schema.nodes[BROADCAST_IMAGE_NODE];
@@ -461,7 +458,7 @@ function imageDropPosition(view: EditorView, position: number) {
   return dropPoint(view.state.doc, position, slice) ?? position;
 }
 
-/** Posisi tepat setelah gambar yang sedang dipilih, bila ada. */
+/** Position right after the selected image, if any. */
 function positionAfterSelectedImage(state: EditorState) {
   const { selection } = state;
   return selection instanceof NodeSelection &&
@@ -471,8 +468,8 @@ function positionAfterSelectedImage(state: EditorState) {
 }
 
 /**
- * Mengetik ketika gambar sedang dipilih melanjutkan tulisan di bawah gambar,
- * bukan menggantikan gambar. Gambar tetap dapat dihapus dengan tombol hapus.
+ * Typing while an image is selected continues the text below the image instead of replacing it. The
+ * image can still be removed with the delete button.
  */
 function continueTypingAfterImage(view: EditorView, text: string) {
   const { state } = view;
@@ -547,8 +544,8 @@ const BroadcastEditorBehavior =
               );
             },
             /*
-             * Judul utama dan judul tingkat rendah dari dokumen lain
-             * diselaraskan dengan dua gaya judul yang tersedia.
+             * Main heading and low-level headings from other documents are mapped to the two
+             * available heading styles.
              */
             transformPastedHTML(html) {
               return html
@@ -563,9 +560,8 @@ const BroadcastEditorBehavior =
   });
 
 /*
- * Hanya pola daftar ("- " dan "1. ") yang berubah otomatis saat diketik,
- * sama seperti pengolah dokumen. Pola Markdown lain tidak diaktifkan agar
- * tanda bintang atau pagar yang diketik penulis tetap menjadi teks biasa.
+ * Only list patterns ("- " and "1. ") convert automatically while typing, like a word processor.
+ * Other Markdown patterns are off so a typed asterisk or hash stays plain text.
  */
 const EDITOR_INPUT_RULES = ["bulletList", "orderedList"];
 const EDITOR_PASTE_RULES = ["link"];
@@ -656,7 +652,7 @@ function toolbarSnapshot(editor: Editor | null) {
 
 const subscribeToNothing = () => () => undefined;
 
-/** Nama tombol pintas mengikuti sistem operasi pengguna. */
+/** Shortcut names follow the user's operating system. */
 function useShortcutModifier() {
   return useSyncExternalStore(
     subscribeToNothing,
@@ -708,7 +704,6 @@ function ToolbarGroup({ children }: { children: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Dialog tautan, gambar, dan deskripsi                                */
 /* ------------------------------------------------------------------ */
 
 type LinkDialogState = {
@@ -877,7 +872,7 @@ function BroadcastImageDialog({
   const [isReading, setIsReading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  /* Gambar yang batal disisipkan tidak meninggalkan alamat sementara. */
+  /* An image whose insertion is cancelled leaves no temporary address behind. */
   useEffect(
     () => () => {
       if (pendingRef.current) URL.revokeObjectURL(pendingRef.current.objectUrl);
@@ -961,7 +956,7 @@ function BroadcastImageDialog({
       onSubmit={submit}
       title="Sisipkan gambar"
     >
-      {/* Seluruh area dapat diklik untuk memilih berkas atau menjadi tempat melepas gambar. */}
+      {/* The whole area can be clicked to choose a file or used as a drop target for images. */}
       <label
         className={styles.dropzone}
         data-dragging={isDragging || undefined}
@@ -1137,9 +1132,9 @@ function BroadcastAltDialog({
 
 export type BroadcastEditorHandle = {
   focus: () => void;
-  /** Memilih gambar pertama yang belum lengkap dan membuka perbaikannya. */
+  /** Selects the first incomplete image and opens its fix. */
   reviewImages: () => void;
-  /** Memilih tautan pertama yang alamatnya bermasalah lalu membuka dialognya. */
+  /** Selects the first link with a bad address and opens its dialog. */
   reviewLinks: () => void;
 };
 
@@ -1153,7 +1148,7 @@ type NexusBroadcastEditorProps = {
   onContentChange: (content: JSONContent) => void;
   onImageAdd: (image: BroadcastLocalImage) => void;
   ref?: Ref<BroadcastEditorHandle>;
-  /** Judul email, ditampilkan di kertas tulis seperti pada email yang diterima. */
+  /** Email title, shown on the writing paper as in the email received. */
   subject: string;
 };
 
@@ -1220,9 +1215,8 @@ export function NexusBroadcastEditor({
   }, [images, onContentChange, onImageAdd]);
 
   /*
-   * Opsi editor dibuat sekali. `useEditor` membandingkan identitas opsi pada
-   * setiap render, sehingga ekstensi dan atribut baru tiap render akan
-   * menyetel ulang editor tanpa perlu.
+   * Editor options are created once: `useEditor` compares option identity on every render, so
+   * options created anew would reset the editor.
    */
   const [extensions] = useState(() =>
     createBroadcastExtensions({
@@ -1260,16 +1254,15 @@ export function NexusBroadcastEditor({
   }, [disabled, editor]);
 
   /*
-   * Cuplikan keadaan hanya diperbarui setelah transaksi pertama, sehingga
-   * pemilih membaca editor dari lingkup komponen. Tanpa itu perkakas tetap
-   * nonaktif sampai penulis mengeklik bidang tulis.
+   * The state snapshot only updates after the first transaction, so the selector reads the editor
+   * from the component scope. Without it the tools stay disabled until the writer clicks the field.
    */
   const toolbar = useEditorState({
     editor,
     selector: () => toolbarSnapshot(editor),
   });
 
-  /* Keterangan dan status galat berubah tanpa membuat ulang editor. */
+  /* Caption and error state change without recreating the editor. */
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     const element = editor.view.dom;
@@ -1303,7 +1296,7 @@ export function NexusBroadcastEditor({
     );
     const target = position ?? positionAfterSelectedImage(editor.state);
     const chain = editor.chain().focus();
-    /* Isi dapat berubah selama gambar dibaca; posisi dijaga tetap di dalam dokumen. */
+    /* Content can change while an image is being read; the position is kept inside the document. */
     if (typeof target === "number") {
       chain.insertContentAt(
         Math.min(target, editor.state.doc.content.size),
@@ -1407,7 +1400,7 @@ export function NexusBroadcastEditor({
     },
   }));
 
-  /* Hanya satu perkakas yang menjadi urutan Tab; panah berpindah antarperkakas. */
+  /* Only one tool is in the Tab order; arrows move between tools. */
   useLayoutEffect(() => {
     const items = Array.from(
       toolbarRef.current?.querySelectorAll<HTMLElement>(
@@ -1488,7 +1481,7 @@ export function NexusBroadcastEditor({
                   );
                 }}
                 onKeyDown={(event) => {
-                  /* Panah kiri/kanan dipakai untuk berpindah antarperkakas. */
+                  /* Left/right arrows move between tools. */
                   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                     event.preventDefault();
                   }
@@ -1609,11 +1602,7 @@ export function NexusBroadcastEditor({
           </ToolbarGroup>
         </div>
 
-        {/*
-         * Kertas tulis adalah kartu email itu sendiri: pita BHT Nexus, judul
-         * email, isi pesan, dan catatan kaki otomatis. Lebar, huruf, dan jarak
-         * isinya sama dengan email yang diterima anggota.
-         */}
+        {/* The writing paper is the email card itself (banner, title, body, automatic footer) with the same width, font and spacing as the email members receive. */}
         <div className={styles.canvas}>
           <div className={styles.paper}>
             <div aria-hidden="true" className={styles.paperBand}>
@@ -1708,14 +1697,14 @@ export function NexusBroadcastEditor({
             setIsImageDialogOpen(false);
             if (!editor) return;
             flushSync(() => onImageAddRef.current(image));
-            /* Gambar kedua disisipkan setelah gambar yang terpilih, bukan menggantikannya. */
+            /* A second image is inserted after the selected image, not in place of it. */
             const content = imageNodeContent(image, alt, align);
             const after = positionAfterSelectedImage(editor.state);
             const chain = editor.chain().focus();
             if (after === null) chain.insertContent(content);
             else chain.insertContentAt(after, content);
             chain.run();
-            /* Gambar yang baru disisipkan langsung terpilih agar pengaturannya terlihat. */
+            /* A newly inserted image is selected right away so its settings are visible. */
             let insertedAt: number | null = null;
             editor.state.doc.descendants((node, position) => {
               if (insertedAt !== null) return false;

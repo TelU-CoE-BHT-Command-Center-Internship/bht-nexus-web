@@ -4,7 +4,7 @@ import type { CompletionProposalItem } from "@/lib/api-publications";
 
 type HouseSummary = {
   createdAt: string;
-  /** Waktu pembaruan terakhir, termasuk pelengkapan dan koreksi. */
+  /** Last update time, including completions and corrections. */
   updatedAt?: string;
   evidenceUrl: string | null;
   kmIndicators: string[];
@@ -112,8 +112,8 @@ const sortByHouse: { [House in OfficialHouse]: HouseRecords[House]["sortBy"] } =
   };
 
 /**
- * Seluruh rekam satu rumah data resmi, dibaca per halaman sebanyak yang
- * diizinkan server. Filter anggota diterapkan server.
+ * All records of one official data home, read page by page as far as the server allows. The server
+ * applies the member filter.
  */
 export async function listAllHouseRecords<House extends OfficialHouse>(
   house: House,
@@ -147,7 +147,7 @@ export function getHouseRecord<House extends OfficialHouse>(
   return apiFetch(`/${house}/${encodeURIComponent(publicId)}`);
 }
 
-/** Usulan pelengkapan metadata satu rekam, dikirim ke antrean tinjauan. */
+/** Metadata completion proposal for one record, sent to the review queue. */
 export function requestHouseRecordCompletion(
   house: OfficialHouse,
   publicId: string,

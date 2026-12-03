@@ -70,8 +70,8 @@ function DetailField({
 }
 
 /**
- * Keterangan keadaan eviden sebuah rekam. Kalimatnya menyebut apa yang memang
- * diketahui rekam resmi, tanpa menjanjikan tautan yang belum ada.
+ * State of a record's evidence. The sentence says what the official record really knows, without
+ * promising a link that does not exist.
  */
 function evidenceExplanation(record: MonitoringRecordView) {
   if (record.evidenceUrl) {
@@ -84,14 +84,10 @@ function evidenceExplanation(record: MonitoringRecordView) {
 }
 
 /**
- * Rincian satu rekam resmi pembentuk realisasi. Bentuknya mengikuti kerangka
- * rincian ruang kerja yang sama dengan Publikasi dan Tinjauan: ringkasan,
- * bagian bernomor, kartu sumber, lalu keputusan tinjauan.
- *
- * Petugas yang memegang izin keputusan tinjauan dapat mengoreksi bidang
- * penentu perhitungan langsung dari sini. Koreksi disimpan server pada rekam
- * resmi yang sama, sehingga rumah Data Resmi dan angka Monitoring selalu
- * sepakat, dan setiap koreksi tampil pada Riwayat koreksi.
+ * Detail of one official record forming the achievement, using the same detail frame as
+ * Publications and Review. Staff with the review decision permission can correct the fields that
+ * decide counting here. The correction is stored on the same official record, so Official Data and
+ * Monitoring always agree, and it shows in the correction history.
  */
 export function MonitoringRecordDetail({
   businessDateLabel,
@@ -101,7 +97,7 @@ export function MonitoringRecordDetail({
   onCorrect,
   record,
 }: {
-  /** Nama tanggal yang menentukan triwulan, mengikuti aturan indikatornya. */
+  /** Name of the date that sets the quarter, following the indicator's rule. */
   businessDateLabel: string;
   canCorrect: boolean;
   indicatorId: string;

@@ -12,7 +12,7 @@ import { DashboardShellIcon } from "@/components/nexus-dashboard-shell/nexus-das
 type NexusPermissionMatrixProps = {
   granted: ReadonlySet<NexusPermissionId>;
   isReadOnly: boolean;
-  /** Baris matriks; bawaannya katalog modul ruang kerja. */
+  /** Matrix rows; defaults to the workspace module catalogue. */
   modules?: readonly NexusPermissionMatrixModule[];
   onToggle: (permissionId: NexusPermissionId, isGranted: boolean) => void;
   roleLabel: string;
@@ -43,9 +43,8 @@ function accessSwitchLabel(
 }
 
 /**
- * Seluruh area label menjadi target klik, sehingga mematikan izin sama mudahnya
- * dengan menyalakannya. Lebar teks keadaan dikunci agar kendali tidak bergeser
- * ketika labelnya berubah dari Nonaktif menjadi Aktif.
+ * The whole label is a click target. The state text has a fixed width so the control does not shift
+ * when the label changes.
  */
 function AccessSwitch({
   isGranted,
@@ -89,9 +88,8 @@ function AccessSwitch({
 }
 
 /**
- * Matriks hak akses bawaan peran. Kombinasi modul dan tindakan yang tidak
- * berlaku ditandai sebagai tidak tersedia, bukan sebagai izin nonaktif, supaya
- * tidak ada kendali yang bisa dinyalakan tanpa fungsi yang mendasarinya.
+ * Combinations that do not apply are marked unavailable, not inactive, so no control can be
+ * switched on without a function behind it.
  */
 export function NexusPermissionMatrix({
   granted,

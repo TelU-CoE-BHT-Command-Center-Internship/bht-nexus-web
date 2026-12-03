@@ -31,9 +31,9 @@ export function officialKpiEmptyCopy(
 }
 
 /**
- * Isi sel Indikator KM pada tabel rekam resmi. Kolom ini sempit, sehingga rekam
- * tanpa indikator memakai penanda ringkas yang tenang; kalimat lengkapnya tetap
- * tampil pada rincian rekam dan kartu seluler.
+ * Content of the KM Indicator cell in the official records table. The column is narrow, so a record
+ * without an indicator uses a quiet compact marker; the full sentence stays in the record detail
+ * and mobile card.
  */
 export function officialKpiTableSignal(
   kmLinks: readonly { indicator: { id: string } }[],

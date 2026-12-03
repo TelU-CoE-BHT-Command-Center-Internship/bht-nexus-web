@@ -1,13 +1,13 @@
-/** Header yang diisi `proxy.ts` supaya layout mengetahui halaman yang diminta. */
+/** Header set by `proxy.ts` so layouts know the requested page. */
 export const NEXUS_REQUEST_PATH_HEADER = "x-nexus-request-path";
 
 const workspacePathPattern = /^\/(?:en\/)?nexus(?:[/?#]|$)/;
 const signInPaths = new Set(["/nexus/masuk", "/en/nexus/sign-in"]);
 
 /**
- * Tujuan kembali setelah masuk hanya boleh berupa halaman ruang kerja pada
- * situs ini. Nilai lain (situs luar, `//host`, halaman masuk itu sendiri)
- * diabaikan supaya tautan masuk tidak dapat dipakai untuk mengalihkan pengguna.
+ * A return target after sign-in may only be a workspace page on this site. Other values (external
+ * sites, `//host`, the sign-in page itself) are ignored so the sign-in link cannot be used to
+ * redirect users.
  */
 export function safeWorkspaceReturnPath(
   value: string | null | undefined,

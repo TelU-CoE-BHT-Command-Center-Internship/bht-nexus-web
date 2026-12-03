@@ -20,20 +20,19 @@ type NexusBroadcastDialogProps = {
   description: string;
   footer: ReactNode;
   icon?: NexusBroadcastIconName;
-  /** Elemen yang menerima fokus saat dialog dibuka; bawaannya kontrol pertama. */
+  /** Element that gets focus when the dialog opens; defaults to the first control. */
   initialFocusRef?: RefObject<HTMLElement | null>;
   onClose: () => void;
-  /** Bila diisi, isi dialog menjadi formulir yang dikirim dengan Enter. */
+  /** When set, the dialog content becomes a form that Enter submits. */
   onSubmit?: () => void;
   size?: "compact" | "regular";
   title: string;
 };
 
 /**
- * Dialog Broadcast memakai `<dialog>` bawaan peramban, sama seperti editor foto
- * profil: peramban memegang lapisan teratas, membuat latar tidak dapat
- * dijangkau, dan meneruskan Escape sebagai pembatalan. Dialog tidak menutup
- * ketika latar diklik supaya isian tidak hilang tanpa sengaja.
+ * Uses the native `<dialog>`, like the profile photo editor: the browser holds the top layer,
+ * blocks the background and passes Escape as cancel. Clicking the background does not close it, so
+ * input is not lost.
  */
 export function NexusBroadcastDialog({
   children,
@@ -64,9 +63,8 @@ export function NexusBroadcastDialog({
     return () => {
       if (dialog.open) dialog.close();
       /*
-       * Dialog sudah dilepas dari halaman ketika ditutup, sehingga peramban
-       * tidak lagi mengembalikan fokus. Bila fokus jatuh ke halaman, fokus
-       * kembali ke elemen yang membuka dialog.
+       * The dialog is already detached when it closes, so the browser no longer restores focus; if
+       * focus fell to the page, it returns to the element that opened the dialog.
        */
       const active = document.activeElement;
       if (returnTarget?.isConnected && (!active || active === document.body)) {

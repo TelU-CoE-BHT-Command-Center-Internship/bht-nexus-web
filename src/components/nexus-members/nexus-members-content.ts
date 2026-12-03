@@ -6,7 +6,7 @@ export type NexusMemberStatus = "active" | "inactive" | "on_leave";
 
 export type NexusMemberAccountStatus = NexusAccountStatus;
 
-/** Akun BHT Nexus yang terhubung ke anggota, sebagaimana dijawab server. */
+/** BHT Nexus accounts linked to the member, as the server answers. */
 export type NexusMemberAccount = {
   email: string;
   id: string;
@@ -69,9 +69,7 @@ export type NexusMembersContent = {
   title: string;
 };
 
-/**
- * Judul dan keterangan halaman Anggota. Direktori anggotanya dibaca dari server.
- */
+/** Title and description of the Members page. The member directory is read from the server. */
 export function getNexusMembersContent(): NexusMembersContent {
   return {
     description:

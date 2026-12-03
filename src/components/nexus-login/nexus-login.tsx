@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/locales";
 
 type NexusLoginProps = {
   locale: Locale;
-  /** Halaman ruang kerja yang diminta sebelum pengguna diarahkan ke sini. */
+  /** Workspace page requested before the user was sent here. */
   returnPath?: string;
 };
 

@@ -14,8 +14,8 @@ function PlusIcon() {
 }
 
 /**
- * Tombol menuju formulir pengajuan. Tombol hanya tampil bagi akun yang dapat
- * mengirim pengajuan ke Tinjauan untuk jenis data ini.
+ * Button to the submission form, shown only to accounts that can send a submission to Review for
+ * this data type.
  */
 export function NexusManualSubmissionLink({
   domain,

@@ -34,9 +34,9 @@ import {
 } from "@/lib/api-dashboard-export";
 
 /**
- * Rincian satu indikator KM yang dihitung dari rekam resmi sesi berjalan dan
- * target versi terbaru periode terpilih. Target dapat diubah dan rekam dapat
- * dikoreksi langsung dari halaman ini tanpa berpindah halaman.
+ * Detail of one KM indicator computed from the official records of the current session and the
+ * latest target version of the selected period. The target and records can be edited on this page
+ * without leaving it.
  */
 function NexusMonitoringIndicatorScreenContent({
   capabilities,

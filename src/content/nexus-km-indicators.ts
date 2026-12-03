@@ -17,10 +17,9 @@ type NexusKmIndicatorEntry = readonly [
 ];
 
 /**
- * Label indikator diambil dari `List KM!C6:C59`. Whitespace pada batas dan
- * line break dinormalisasi, sedangkan ejaan serta tanda baca sumber dijaga.
- * Metadata formula, unit, dan periode baru akan dimodelkan saat halaman
- * Monitoring/Evaluasi KM memang membutuhkannya.
+ * Indicator labels come from `List KM!C6:C59`. Boundary whitespace and line breaks are normalised,
+ * while the source's spelling and punctuation are kept. Formula, unit and period metadata will be
+ * modelled when the Monitoring/KM Evaluation page needs them.
  */
 const indicatorDefinitions = [
   ["KM-1", 1, "Research Income", "Finansial"],
@@ -183,8 +182,8 @@ const indicatorById = new Map<NexusKmIndicatorId, NexusKmIndicator>(
 );
 
 /**
- * Kategori KM kanonis dalam urutan workbook. Diturunkan dari daftar indikator
- * supaya tidak ada daftar kategori kedua yang bisa berbeda isinya.
+ * Canonical KM categories in workbook order. Derived from the indicator list so there is no second
+ * category list that could differ.
  */
 export const nexusKmIndicatorCategories: readonly NexusKmIndicatorCategory[] = [
   ...new Set(nexusKmIndicators.map((indicator) => indicator.category)),

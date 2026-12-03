@@ -13,7 +13,7 @@ export type Quartile = "Q1" | "Q2" | "Q3" | "Q4";
 export type PublicationSummary = {
   citationCount: number;
   createdAt: string;
-  /** Waktu pembaruan terakhir, termasuk pelengkapan dan koreksi. */
+  /** Last update time, including completions and corrections. */
   updatedAt?: string;
   doi: string | null;
   evidenceUrl?: string | null;
@@ -74,8 +74,8 @@ export function listPublications(
 }
 
 /**
- * Seluruh publikasi resmi yang cocok dengan filter server, dibaca per halaman
- * sebanyak yang diizinkan server supaya filter dan ringkasan halaman tetap utuh.
+ * All official publications matching the server filter, read page by page as far as the server
+ * allows so the page's filters and summary stay complete.
  */
 export async function listAllPublications(
   params: Pick<

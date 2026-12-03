@@ -15,15 +15,14 @@ import { NEXUS_CLUSTER_COOKIE } from "@/components/nexus-cluster-scope/nexus-clu
 import type { NexusDataScope, NexusDivision } from "@/lib/api-divisions";
 
 type NexusClusterScopeValue = {
-  /** Klaster yang sedang membatasi tampilan, baik dipilih maupun tetap. */
   activeDivision?: NexusDivision;
-  /** Klaster yang dikirim ke server; kosong berarti semua rekam dalam cakupan. */
+  /** Cluster sent to the server; empty means all records in scope. */
   divisionPublicId?: string;
   divisions: readonly NexusDivision[];
   directoryUnavailable: boolean;
-  /** Pengguna boleh memilih klaster sendiri (cakupan semua klaster). */
+  /** The user may choose a cluster (scope of all clusters). */
   canChoose: boolean;
-  /** Kunci yang berubah setiap cakupan atau pilihan klaster berganti. */
+  /** Key that changes whenever the scope or the cluster choice changes. */
   scopeKey: string;
   scope: NexusDataScope | null;
   selectDivision: (publicId: string | undefined) => void;
@@ -43,19 +42,18 @@ const NexusClusterScopeContext =
 
 function rememberDivision(publicId: string | undefined) {
   try {
-    // biome-ignore lint/suspicious/noDocumentCookie: Cookie ini hanya menyimpan pilihan filter bagi render server, termasuk pada peramban tanpa Cookie Store.
+    // biome-ignore lint/suspicious/noDocumentCookie: filter choice for server renders, no Cookie Store API
     document.cookie = publicId
       ? `${NEXUS_CLUSTER_COOKIE}=${encodeURIComponent(publicId)}; path=/; SameSite=Lax`
       : `${NEXUS_CLUSTER_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
   } catch {
-    /* Pilihan tetap berlaku selama halaman terbuka walau cookie ditolak. */
+    /* The choice stays valid while the page is open, even if the cookie is refused. */
   }
 }
 
 /**
- * Cakupan klaster akun yang sedang masuk. Ketua klaster selalu dibatasi
- * server ke klasternya; peran lain dapat memilih satu klaster, dan pilihan
- * itu berlaku di semua tab sampai diganti.
+ * Cluster scope of the signed-in account. Cluster heads are always limited by the server to their
+ * cluster; other roles may choose one cluster, which applies in all tabs until changed.
  */
 export function NexusClusterScopeProvider({
   children,

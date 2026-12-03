@@ -68,9 +68,8 @@ function updateLabel(label: string) {
 }
 
 /**
- * Pembaruan yang benar-benar dapat memengaruhi Monitoring: hanya Data Resmi
- * dengan kaitan indikator KM eksplisit. Tidak ada aktor atau status audit yang
- * ditebak pada lapisan ini.
+ * Updates that can really affect Monitoring: only Official Data with an explicit KM indicator link.
+ * No actor or audit status is guessed at this layer.
  */
 export function nexusMonitoringUpdates(
   records: readonly NexusMonitoringRecord[],

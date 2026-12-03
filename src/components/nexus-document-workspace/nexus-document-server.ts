@@ -10,7 +10,10 @@ import { apiErrorMessage } from "@/lib/api-client";
 import { type DocumentSummary, listAllDocuments } from "@/lib/api-documents";
 import { useLoadEffect } from "@/lib/use-load-effect";
 
-/** Penerjemah dokumen server ke bentuk halaman Dokumen; status indeks datang dari pekerjaan rag_index di server. */
+/**
+ * Translates server documents to the Documents page; index status comes from the rag_index job on
+ * the server.
+ */
 
 function processingStatus(document: DocumentSummary): AutomationJobStatus {
   if (document.indexStatus === "ready") return "succeeded";
@@ -68,7 +71,7 @@ const indexRefreshMs = 5000;
 
 export type NexusDocumentLoadState = "error" | "loading" | "ready";
 
-/** Dokumen dari server, dimuat saat halaman dibuka dan dapat dimuat ulang setelah unggah. */
+/** Documents from the server, loaded when the page opens and reloadable after an upload. */
 export function useNexusDocumentCatalog(locale: Locale) {
   const [documents, setDocuments] = useState<NexusDocumentRecord[]>([]);
   const [state, setState] = useState<NexusDocumentLoadState>("loading");
@@ -108,7 +111,7 @@ export function useNexusDocumentCatalog(locale: Locale) {
 
   useLoadEffect(reload);
 
-  // Status indeks dibaca ulang selama masih ada dokumen yang diproses.
+  // Index status is read again while documents are still being processed.
   const isIndexing = documents.some(
     (document) =>
       document.processingJob.status === "queued" ||

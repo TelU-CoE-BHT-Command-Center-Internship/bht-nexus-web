@@ -11,11 +11,10 @@ import type { NexusOfficialSourceMetadataItem } from "@/components/nexus-workspa
 import type { NexusKmIndicator } from "@/content/nexus-km-indicators";
 
 /**
- * Bentuk karya menurut metadata bibliografis (SRS REQ-FUNC-022 `tipe karya`).
- * Sengaja TIDAK diturunkan dari indikator KM: KM adalah klasifikasi pelaporan,
- * sedangkan tipe adalah sifat karyanya sendiri. Workbook membuktikan keduanya
- * bisa berbeda — definisi KM-13 mencakup book chapter, dan ada baris KM-13
- * yang wadah terbitnya justru prosiding konferensi.
+ * Work form per bibliographic metadata (SRS REQ-FUNC-022 `work type`). Deliberately NOT derived
+ * from the KM indicator: KM is a reporting classification, the type is a property of the work. The
+ * workbook shows they can differ, e.g. KM-13 includes book chapters, and one KM-13 row has
+ * conference proceedings as its venue.
  */
 type PublicationType =
   | "Artikel Jurnal"
@@ -24,10 +23,9 @@ type PublicationType =
   | "Makalah Konferensi";
 
 /**
- * Indikator KM yang luarannya berupa karya publikasi. Dipakai untuk membatasi
- * seed workbook agar salah tulis indikator menjadi kesalahan tipe, bukan diam-diam
- * jatuh ke jenis publikasi default. `OfficialPublication.kmLinks` tetap 0..N dan
- * boleh memuat indikator lain jika kelak memang relevan.
+ * KM indicators whose output is a publication. Used to constrain the workbook seed so a mistyped
+ * indicator is a type error, not silently a default publication type. `OfficialPublication.kmLinks`
+ * stays 0..N and may hold other indicators if relevant later.
  */
 export type PublicationIndicatorId =
   | "KM-11"
@@ -71,16 +69,14 @@ type PublicationAuthor = {
 };
 
 /**
- * REQ-FUNC-022: pengenal sumber disimpan bersama URL dan waktu pengambilan.
- *
- * - `identifier` menunjuk lokasi persis pada sumbernya, misalnya `no.14!A6:J6`.
- * - `sourceUrl` hanya diisi bila sumbernya memang punya alamat yang dapat
- *   diverifikasi; impor workbook tidak punya, jadi dibiarkan kosong.
- * - `note` merekam ketidakcocokan antar-sumber supaya asal data tetap jujur
- *   setelah beberapa baris direkonsiliasi menjadi satu rekam resmi.
+ * REQ-FUNC-022: source identifiers are stored with the URL and fetch time.
+ * - `identifier` points to the exact location in the source, e.g. `no.14!A6:J6`.
+ * - `sourceUrl` is only filled when the source has a verifiable address; workbook imports have
+ *   none.
+ * - `note` records mismatches between sources so provenance stays honest after rows are reconciled.
  */
 type PublicationProvenance = {
-  /** Nama kolom penulis pada sumber, yang belum tentu sama dengan label kanonis. */
+  /** Name of the author column in the source, which is not necessarily the canonical label. */
   authorColumn?: string;
   capturedAt: string;
   identifier: string;
@@ -90,9 +86,9 @@ type PublicationProvenance = {
 };
 
 /**
- * Keterkaitan rekam resmi dengan indikator KM. Panjangnya boleh nol: sebuah
- * publikasi tetap sah sebagai data resmi walaupun belum dikaitkan dengan
- * indikator mana pun. Klasifikasi KM tidak menentukan keberadaan publikasi.
+ * Links of the official record to KM indicators. May be empty: a publication is valid as official
+ * data even when not linked to any indicator. The KM classification does not decide whether a
+ * publication exists.
  */
 type PublicationKmLink = {
   indicator: NexusKmIndicator;
@@ -105,9 +101,9 @@ export type OfficialPublication = {
   citationUpdatedAt?: string;
   citations: number | null;
   doi?: string;
-  /** DOI, ISBN, atau pengenal resmi lain yang dicatat sumber. */
+  /** DOI, ISBN or other official identifier recorded by the source. */
   identifier?: string;
-  /** Periode evaluasi KM tempat rekam ini tercatat, bukan tahun terbit. */
+  /** KM evaluation period in which the record is registered, not the publication year. */
   evaluationPeriod: string;
   id: string;
   issue?: string;
@@ -118,39 +114,35 @@ export type OfficialPublication = {
   provenance: PublicationProvenance[];
   publicId: string;
   /**
-   * Triwulan realisasi menurut pelapor atau auditor (1–4). Dipakai hanya bila
-   * tanggal bisnis rekam belum tercatat; tanggal selalu lebih menentukan.
+   * Achievement quarter per reporter or auditor (1-4). Used only when the record has no business
+   * date; the date always wins.
    */
   reportedQuarter?: 1 | 2 | 3 | 4;
-  /** Asal nilai triwulan dilaporkan, misalnya sel workbook atau koreksi. */
+  /** Where the reported quarter value came from, e.g. a workbook cell or a correction. */
   reportedQuarterSource?: string;
   /**
-   * Bulan atau tanggal terbit menurut sumbernya. Hanya sebagian sumber
-   * mencatatnya: worksheet KM-12 memuat kolom tanggal publikasi berformat
-   * bulan-tahun, sedangkan worksheet KM-11, KM-13, KM-14, dan KM-33 memang
-   * tidak punya kolom tanggal sama sekali. Nilainya ditulis `YYYY-MM` ketika
-   * sumber hanya mencatat bulannya, supaya hari yang tidak dicatat tidak
-   * pernah dikarang. `year` tetap disimpan apa adanya.
+   * Publication month or date per the source. Only some sources record it: worksheet KM-12 has a
+   * month-year date column, while KM-11, KM-13, KM-14 and KM-33 have none. The value is `YYYY-MM`
+   * when only the month is recorded, so an unrecorded day is never invented. `year` is kept as is.
    */
   publishedOn?: string;
   publisherUrl?: string;
   quality: PublicationQuality;
-  /** Nilai atau pengecualian pelengkapan yang sudah disetujui. */
+  /** Approved completion value or exception. */
   resolvedMetadata?: MetadataCompletionResolutions;
   /**
-   * Kuartil jurnal kanonis. Hanya terisi untuk artikel jurnal; nilai sumber
-   * pada bentuk karya lain tidak dinaikkan menjadi kuartil kanonis.
+   * Canonical journal quartile. Only filled for journal articles; source values on other work forms
+   * are not raised to a canonical quartile.
    */
   quartile?: PublicationQuartile;
-  /** `true` hanya untuk artikel jurnal. */
+  /** `true` only for journal articles. */
   quartileApplies: boolean;
   /**
-   * Nilai kolom Level Jurnal apa adanya. Tetap disimpan walaupun bentuk
-   * karyanya bukan artikel jurnal, supaya data sumber tidak hilang tanpa
-   * pernah diklaim sebagai kuartil jurnal yang terverifikasi.
+   * Value of the Journal Level column as is. Kept even when the work form is not a journal article,
+   * so source data is not lost without ever being claimed as a verified journal quartile.
    */
   sourceReportedQuartile?: PublicationQuartile;
-  /** Metadata khusus jenis yang berasal dari pengajuan dan tidak diwakili bidang kanonis di atas. */
+  /** Type-specific metadata from the submission that the canonical fields above do not cover. */
   sourceMetadata?: NexusOfficialSourceMetadataItem[];
   quartileSource?: string;
   review: {
@@ -164,21 +156,20 @@ export type OfficialPublication = {
     reviewedAt: string;
     reviewer: string;
   };
-  /** Kosong ketika sumber belum mencatat judul karyanya. */
+  /** Empty when the source has not recorded the work's title. */
   title: string;
   type: PublicationType;
-  /** Waktu rekam resmi dicatat, dipakai bila waktu pembaruan belum tercatat. */
+  /** Time the official record was recorded, used when no update time exists. */
   recordedAt?: string;
   updatedAt: string;
   venue: string;
-  /** `undefined` ketika sumber belum mencatat tahun terbit karyanya. */
+  /** `undefined` when the source has not recorded the publication year. */
   year?: number;
 };
 
 /**
- * Rekam publikasi sebagaimana ditampilkan halaman Publikasi. Rekam yang dibaca
- * dari server belum membawa keputusan tinjauannya, sehingga bagian itu boleh
- * kosong dan ditampilkan apa adanya.
+ * Publication record as the Publications page shows it. A record read from the server does not
+ * carry its review decision yet, so that part may be empty and is shown as is.
  */
 export type NexusPublicationView = Omit<OfficialPublication, "review"> & {
   review?: OfficialPublication["review"];
@@ -191,8 +182,8 @@ export type NexusPublicationsContent = {
 };
 
 /**
- * Label ringkas untuk kontrol filter. Label KM resmi yang panjang tetap
- * dipakai pada rincian publikasi supaya rujukannya tidak berubah.
+ * Short label for filter controls. The long official KM label is still used in the publication
+ * detail so the reference does not change.
  */
 export const publicationIndicatorShortLabels: Record<
   PublicationIndicatorId,
@@ -205,14 +196,14 @@ export const publicationIndicatorShortLabels: Record<
   "KM-33": "Buku / book chapter",
 };
 
-/** Judul tampilan untuk rekam yang judulnya belum tercatat di sumber. */
+/** Display title for a record whose title is not recorded in the source. */
 export function publicationDisplayTitle(publication: NexusPublicationView) {
   return publication.title || `Judul belum tercatat · ${publication.venue}`;
 }
 
 /**
- * Label kuartil yang dipakai tabel desktop, kartu mobile, dan rincian agar
- * ketiganya tidak pernah menyebut keadaan yang sama dengan istilah berbeda.
+ * Quartile label used by the desktop table, mobile card and detail so the three never name the same
+ * state differently.
  */
 export type PublicationQuartileState =
   | "available"

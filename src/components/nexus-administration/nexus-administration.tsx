@@ -103,13 +103,11 @@ const NexusAdministrationRelationshipDrawer = dynamic(() =>
 
 export type NexusAdministrationProps = {
   /**
-   * Katalog modul untuk ringkasan cakupan peran. Daftar kosong berarti
-   * katalognya tidak terbaca, sehingga ringkasan tidak ditampilkan.
+   * Module catalogue for the role coverage summary. An empty list means it is unreadable, so the
+   * summary is not shown.
    */
   accessModules?: readonly NexusAccessSummaryModule[];
-  /** Direktori Anggota dapat dibuka akun ini. */
   canOpenMembers?: boolean;
-  /** Catatan penolakan akses dapat dibuka akun ini. */
   canOpenAudit?: boolean;
   capabilities: NexusAdministrationCapabilities;
   content: NexusAdministrationContent;
@@ -118,18 +116,16 @@ export type NexusAdministrationProps = {
   initialAccountId?: string;
   initialInviteMemberId?: string;
   /**
-   * Direktori Anggota terbaca oleh akun ini. Tanpa itu daftar anggota yang
-   * dapat ditautkan tidak diketahui, sehingga penautan dijelaskan, bukan
-   * ditawarkan dengan daftar kosong.
+   * Without a readable Members directory the linkable members are unknown, so linking is explained
+   * instead of offered with an empty list.
    */
   membersReadable?: boolean;
-  /** Akses khusus per akun bila jumlahnya dibaca terpisah dari sesi. */
   specialAccess?: NexusAccountSpecialAccessReader;
 };
 
 type FilterId = "member" | "role" | "status";
 
-/** Jumlah akses khusus yang sudah terbaca; selain itu dianggap belum ada. */
+/** Special access counts already read; otherwise treated as absent. */
 function knownSpecialAccessCount(count: NexusAccountSpecialAccess) {
   return typeof count === "number" ? count : 0;
 }
@@ -554,7 +550,7 @@ export function NexusAdministration({
     return account.id;
   }
 
-  /** Menyimpan perubahan status satu akun; penolakan tampil pada detail akun itu. */
+  /** Saves a status change of one account; a rejection is shown on that account's detail. */
   async function changeAccountStatus(
     account: NexusAdministrationAccount,
     change: (accountId: string) => Promise<void>,
@@ -604,10 +600,8 @@ export function NexusAdministration({
     cancelAccountInvitation(account.id);
     setSelectedAccountId(null);
     if (hasInitialAccountContext && account.id === initialAccountId) {
-      // Undangan yang dibatalkan adalah akun yang dirujuk tautan ?account=.
-      // Tandai konteks tautan sebagai selesai lalu bersihkan parameter yang kini
-      // usang, supaya tindakan yang berhasil tidak terbaca sebagai tautan rusak
-      // pada render berikutnya.
+      // Mark the `?account=` link context as done and clear the stale parameter, so a successful
+      // action is not read as a broken link on the next render.
       setDismissedInvalidContextKey(`account:${account.id}`);
       router.replace("/nexus/administrasi", { scroll: false });
     }

@@ -67,9 +67,8 @@ function versionOrigin(version: NexusIndicatorTargetVersion) {
 }
 
 /**
- * Pengelolaan target satu periode dan pendaftaran periode baru. Setiap
- * perubahan menambah versi target; versi sebelumnya tetap tampil pada riwayat
- * sehingga angka lama tidak pernah hilang tanpa jejak.
+ * Managing the targets of one period and registering a new period. Every change adds a target
+ * version; earlier versions stay in the history so old figures never disappear without a trace.
  */
 export function NexusMonitoringTargetDrawer({
   focusIndicatorId,
@@ -79,13 +78,13 @@ export function NexusMonitoringTargetDrawer({
   periodId,
   suggestedYear,
 }: {
-  /** Diisi ketika drawer dibuka dari rincian satu indikator. */
+  /** Filled when the drawer is opened from one indicator's detail. */
   focusIndicatorId?: NexusKmIndicatorId;
   onClose: () => void;
   onPeriodAdded: (periodId: string) => void;
   onSaved: (message: string) => void;
   periodId: string;
-  /** Tahun yang disarankan untuk periode baru, misalnya dari alamat halaman. */
+  /** Suggested year for a new period, for example from the page address. */
   suggestedYear?: number;
 }) {
   const { addPeriod, periods, saveTargets, targetVersions } =

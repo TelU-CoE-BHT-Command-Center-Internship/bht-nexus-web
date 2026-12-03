@@ -39,9 +39,9 @@ export type CollectionJob = {
   fullName: string;
   id: string;
   memberBinding?: CollectionMemberBinding;
-  /** Alias untuk profil utama (SINTA), dipakai bukti tinjauan dan pencocokan anggota. */
+  /** Alias for the main profile (SINTA), used by review evidence and member matching. */
   profileUrl: string;
-  /** Persen dan keterangan langkah selama pekerjaan berjalan. */
+  /** Percent and step description while the job runs. */
   progress?: number;
   progressNote?: string;
   scholarUrl?: string;
@@ -52,7 +52,7 @@ export type CollectionJob = {
   statusLabel: string;
   submittedAt: string;
   submittedAtLabel: string;
-  /** Pengaju; kosong bila server belum menyebutnya. */
+  /** Submitter; empty when the server has not stated it. */
   submittedBy?: string;
   submittedByActorId?: string;
 };

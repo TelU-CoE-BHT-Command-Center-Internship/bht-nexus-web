@@ -80,9 +80,9 @@ const NexusPublicationDetail = dynamic(() =>
 );
 
 type NexusPublicationsProps = {
-  /** Antrean Tinjauan dapat dibuka oleh akun ini. */
+  /** The Review queue can be opened by this account. */
   canOpenReviews: boolean;
-  /** Direktori anggota dapat dibaca, sehingga filter anggota menampilkan nama. */
+  /** The member directory can be read, so the member filter shows names. */
   canReadMembers: boolean;
   content: Pick<
     NexusPublicationsContent,
@@ -308,15 +308,14 @@ function createYearConfig(
 }
 
 /**
- * Sengaja memakai teks tenang, bukan `NexusWorkspaceTableSignal`. Indikator KM
- * hanyalah klasifikasi pelaporan sehingga tidak boleh tampil lebih berat
- * daripada identitas karyanya sendiri.
+ * Deliberately quiet text, not `NexusWorkspaceTableSignal`. The KM indicator is only a reporting
+ * classification so it must not look heavier than the identity of the work itself.
  */
 function KmLinkCell({ publication }: { publication: NexusPublicationView }) {
   const [firstLink, ...otherLinks] = publication.kmLinks;
 
   if (!firstLink) {
-    /* Kolom ini sempit: penanda ringkas di tabel, kalimat lengkap di rincian. */
+    /* This column is narrow: a compact marker in the table, a full sentence in the detail. */
     const emptyCopy = officialKpiEmptyCopy(publication.kpiResolutionStatus);
     return (
       <span className={styles.kmCell} title={emptyCopy.label}>
@@ -389,7 +388,7 @@ export function NexusPublications({
   >(null);
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const isSearchUpdating = searchQuery !== deferredSearchQuery;
-  /* Filter anggota sudah diterapkan server lewat `memberPublicId`. */
+  /* The server already applied the member filter through `memberPublicId`. */
   const contextRecords = records;
 
   const sourceTabs = useMemo(
@@ -436,7 +435,7 @@ export function NexusPublications({
           (quartileRank[second.quartile ?? ""] ?? 9)
         );
       }
-      // Rekam tanpa tahun terbit selalu ditempatkan paling akhir.
+      // Records without a publication year always sort last.
       if (first.year === undefined || second.year === undefined) {
         return (
           (first.year === undefined ? 1 : 0) -
@@ -481,8 +480,8 @@ export function NexusPublications({
     ([filterId, defaultValue]) =>
       filterValues[filterId as PublicationFilterId] !== defaultValue,
   ).length;
-  // REQ-FUNC-026: filter aktif, periode, satuan, sumber, dan waktu pembaruan
-  // harus terbaca pada hasil, bukan hanya pada kontrolnya.
+  // REQ-FUNC-026: the active filter, period, unit, source and update time must be readable in the
+  // result, not only on the controls.
   const resultSummary = [
     `Sumber ${activeSource.label}`,
     ...(evaluationPeriods ? [`periode evaluasi ${evaluationPeriods}`] : []),
@@ -550,8 +549,8 @@ export function NexusPublications({
     const subtitle = [publicationAuthorNames(publication), publication.venue]
       .filter(Boolean)
       .join(" · ");
-    // Glaukoma punya dua baris workbook dari SATU sistem sumber. Badge +N
-    // harus menghitung sistem sumber yang berbeda, bukan jumlah jejaknya.
+    // Glaucoma has two workbook rows from ONE source system. The +N badge must count distinct
+    // source systems, not trail entries.
     const extraSourceCount =
       new Set(publication.provenance.map((item) => item.source)).size - 1;
     const open = () => setSelectedPublicationId(publication.id);
@@ -630,7 +629,7 @@ export function NexusPublications({
           }
           eyebrow={
             <>
-              {/* Tanpa judul kolom, penanda "Belum tercatat" tidak menjelaskan apa pun. */}
+              {/* Without a column title, the "Not recorded" marker explains nothing. */}
               {primarySource ? sourceBadge : null}
               {qualityBadge}
             </>

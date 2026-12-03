@@ -15,9 +15,9 @@ import {
 } from "@/lib/api-record-trail";
 
 /**
- * Jejak satu rekam resmi dari server: sumber yang membentuknya dan keputusan
- * tinjauan terakhir yang menyetujuinya. Bentuknya sama dengan bagian Sumber
- * dan Keputusan tinjauan pada rincian setiap rumah Data Resmi.
+ * Trail of one official record from the server: the sources that formed it and the last review
+ * decision that approved it. Same shape as the Source and Review decision sections in the detail of
+ * every Official Data home.
  */
 
 export type NexusRecordTrailProvenance = {
@@ -44,7 +44,7 @@ export type NexusRecordTrailReview = {
   reviewer: string;
 };
 
-/** Satu koreksi langsung, siap ditampilkan pada Riwayat koreksi. */
+/** One direct correction, ready to show in the correction history. */
 export type NexusRecordTrailCorrection = {
   changes: { label: string; value: string }[];
   correctedAt: string;
@@ -196,14 +196,14 @@ const housesByHref: Record<string, RecordTrailHouse> = {
   "/nexus/publikasi": "publications",
 };
 
-/** Rumah data jejak dari tautan rumah Data Resmi, misalnya pada Monitoring. */
+/** Trail data home from an Official Data home link, e.g. from Monitoring. */
 export function nexusRecordTrailHouse(
   houseHref: string,
 ): RecordTrailHouse | undefined {
   return housesByHref[houseHref.split(/[?#]/)[0] ?? ""];
 }
 
-/** Banyaknya koreksi langsung yang sudah dimuat untuk rekam ini. */
+/** Number of direct corrections loaded for this record. */
 export function nexusRecordTrailCorrectionCount(
   trail: NexusRecordTrailState,
 ): number {
@@ -211,8 +211,8 @@ export function nexusRecordTrailCorrectionCount(
 }
 
 /**
- * Jejak rekam yang sedang dibuka; dibaca ulang setiap rincian dibuka atau
- * `revision` berubah, misalnya setelah rekam dikoreksi.
+ * Trail of the record being opened; re-read each time the detail opens or `revision` changes, e.g.
+ * after the record is corrected.
  */
 export function useNexusRecordTrail(
   house: RecordTrailHouse | undefined,
@@ -250,7 +250,7 @@ export function useNexusRecordTrail(
   return trail;
 }
 
-/** Keterangan bagian Sumber ketika belum ada kartu sumber untuk ditampilkan. */
+/** Note of the Source section when there is no source card to show. */
 export function nexusRecordTrailSourcesMessage(
   trail: NexusRecordTrailState,
 ): string {
@@ -261,7 +261,7 @@ export function nexusRecordTrailSourcesMessage(
   return "Rekam ini tidak berasal dari kandidat Tinjauan, misalnya data awal sistem, sehingga tidak mempunyai sumber pembentuk.";
 }
 
-/** Keterangan bagian Keputusan tinjauan ketika belum ada keputusan disetujui. */
+/** Note of the Review decision section when no decision has been approved. */
 export function nexusRecordTrailReviewMessage(
   trail: NexusRecordTrailState,
 ): string {

@@ -10,9 +10,8 @@ const noMembers: never[] = [];
 const noAccounts: never[] = [];
 
 /**
- * Proyeksi nama, avatar, dan kelengkapan untuk seluruh direktori akun.
- * Administrasi dan permukaan akses memakai peta ini agar alias akun tidak
- * berubah menjadi sumber profil manusia kedua.
+ * Projection of name, avatar and completeness for the whole account directory. Administration and
+ * access surfaces use this map so account aliases never become a second human profile source.
  */
 export function useNexusProfileDirectory() {
   const accountSession = useNexusAccountSessionIfAvailable();

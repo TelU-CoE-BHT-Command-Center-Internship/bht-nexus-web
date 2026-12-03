@@ -99,11 +99,9 @@ const columns: readonly NexusWorkspaceRecordColumn[] = [
 ];
 
 /**
- * Setiap pekerjaan hanya membawa satu profil (SINTA atau Scholar), sedangkan
- * peneliti yang sama bisa akhirnya punya keduanya begitu resolver
- * lintas-sumber (lihat catatan Name/SINTA/Scholar Cross-Resolver) menemukan
- * pasangannya. Sel ini kosong sampai profil itu diketahui, isi begitu ada,
- * mengikuti pola tautan profil yang sama dengan direktori Anggota.
+ * Each job carries only one profile (SINTA or Scholar), while the same researcher may end up with
+ * both once the cross-source resolver finds the counterpart. The cell is empty until the profile is
+ * known, then follows the same profile link pattern as the Members directory.
  */
 function ProfileLinkCell({
   source,
@@ -136,13 +134,13 @@ function CollectionIcon({ name }: { name: "check" | "clock" | "search" }) {
   );
 }
 
-/** Hasil pengiriman kandidat sebuah pekerjaan ke Tinjauan pada kunjungan ini. */
+/** Result of sending a job's candidates to Review during this visit. */
 type CollectionReviewSync = {
   createdCount: number;
   firstReviewCaseId?: string;
 };
 
-/** Jeda pemantauan status: rapat selama pekerjaan berjalan agar hitung mundur bergerak. */
+/** Status polling interval: short while a job runs so the countdown moves. */
 const pollDelayMs = (status: JobRecord["status"]) =>
   status === "running" ? 5000 : 15000;
 const pollRetryDelayMs = 30000;
@@ -152,7 +150,7 @@ const inProgressStatuses: ReadonlySet<string> = new Set([
   "running",
 ]);
 
-/** Kendala per sumber dari worker; pesan pekerjaan dipakai bila sumber tidak menyebutnya. */
+/** Per-source constraints from the worker; the job message is used when the source gives none. */
 function jobProgressFields(record: JobRecord) {
   const failed =
     record.status === "failed" || record.status === "failed_permanently";
@@ -179,16 +177,13 @@ const attemptSourceLabels: Record<string, string> = {
 };
 
 /**
- * inputValue membawa bentuk berbeda tergantung inputKind: "combined_profile"
- * menyimpannya sebagai JSON {name, sintaUrl, scholarUrl} (lihat
- * resolveJobInput di job.service.ts), sedangkan job lama sebelum jadi
- * pekerjaan-langsung hanya menyimpan satu URL mentah per inputKind. Kedua
- * bentuk ditangani supaya riwayat lama tetap tampil, tidak hanya job baru.
- * ponytail: jumlah kandidat selalu 0 untuk rekam riwayat (bukan hasil submit
- * baru di sesi ini) karena listing job tidak mengembalikannya dan memanggil
- * ulang sync-from-job per baris hanya untuk menghitung akan jadi N+1 fetch.
- * Naikkan ke sini kalau endpoint /jobs atau /reviews/cases suatu saat
- * menyediakan jumlah kandidat per job secara langsung.
+ * `inputValue` has different shapes by `inputKind`: "combined_profile" stores JSON {name, sintaUrl,
+ * scholarUrl} (see resolveJobInput in job.service.ts), while older jobs hold one raw URL. Both are
+ * handled so old history still shows.
+ *
+ * ponytail: the candidate count is always 0 for history records because the job listing does not
+ * return it and a per-row sync-from-job call would be N+1. Raise it here if the API ever returns a
+ * per-job count.
  */
 function parseJobInput(record: JobRecord) {
   if (record.inputKind === "combined_profile") {
@@ -268,7 +263,7 @@ export function NexusScraperSearch({
   content,
   initialRequest,
 }: {
-  /** Antrean Tinjauan dapat dibuka oleh akun ini. */
+  /** The Review queue can be opened by this account. */
   canOpenReviews: boolean;
   capabilities: NexusCollectionCapabilities;
   content: NexusScraperSearchContent;
@@ -285,7 +280,7 @@ export function NexusScraperSearch({
   const [busyJobIds, setBusyJobIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  // Pemantauan status berhenti ketika halaman ditinggalkan.
+  // Status polling stops when the page is left.
   const isMounted = useRef(true);
   const polledJobIds = useRef(new Set<string>());
   useEffect(() => {
@@ -504,8 +499,8 @@ export function NexusScraperSearch({
   const activeCount = jobs.filter((job) =>
     ["queued", "running", "retrying"].includes(job.status),
   ).length;
-  // Server belum menyebut jumlah kandidat per pekerjaan, jadi kartu ketiga
-  // menghitung pekerjaan yang selesai, bukan kandidat.
+  // The server does not state the candidate count per job yet, so the third card counts finished
+  // jobs, not candidates.
   const metrics = [
     {
       icon: <CollectionIcon name="search" />,

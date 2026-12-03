@@ -34,7 +34,7 @@ export function NexusAuditReviewDrawer(props: AuditReviewDrawerProps) {
         state.matches.length === 1 ? state.matches[0].id : null,
       );
     } else if (!selectedMatchId && state.matches.length === 1) {
-      // Pembanding dapat tiba setelah rincian dibuka.
+      // The comparison can arrive after the detail is opened.
       setSelectedMatchId(state.matches[0].id);
     }
   }, [selectedMatchId, state.matches]);

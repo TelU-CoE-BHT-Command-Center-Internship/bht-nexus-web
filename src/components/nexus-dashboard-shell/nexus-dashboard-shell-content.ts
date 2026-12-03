@@ -28,7 +28,7 @@ export type DashboardShellIconName =
 
 export type DashboardNavigationItem = {
   activeHrefs: string[];
-  /** Menandai route yang sudah dibangun, bukan izin akses pengguna. */
+  /** Marks routes that are built, not user access rights. */
   implemented: boolean;
   href: string;
   icon: DashboardShellIconName;
@@ -99,7 +99,7 @@ export type NexusDashboardShellContent = {
   openMenuLabel: string;
   plannedBadgeLabel: string;
   plannedFeatureLabel: string;
-  /** Tujuan Profil Saya; kosong pada ruang kerja yang belum memilikinya. */
+  /** Destination of My Profile; empty for workspaces without one. */
   profileHref?: string;
   profileLabel: string;
   profileMenuLabel: string;
@@ -130,14 +130,9 @@ type NavigationDefinition = {
 };
 
 /**
- * Alur data BHT Nexus: Pengumpulan dan Dokumen memasok kandidat, Tinjauan
- * memutuskan, lalu hasilnya mendarat pada satu rumah data resmi.
- *
- * Grup `official` dipetakan satu-per-satu dari kategori kandidat di Tinjauan
- * sehingga setiap keputusan reviewer selalu punya tujuan yang jelas. Publikasi,
- * Kekayaan Intelektual, Kontrak & Proposal, Akademik, serta Kegiatan &
- * Pengabdian sudah dibangun; sisanya ditandai belum tersedia agar strukturnya
- * terbaca tanpa membuat halaman kosong.
+ * BHT Nexus data flow: Collection and Documents supply candidates, Review decides, and the result
+ * lands in one official data home. Pages that are built are marked; the rest are marked unavailable
+ * so the structure stays readable without empty pages.
  */
 const navigationDefinitions: NavigationDefinition[] = [
   {
@@ -294,16 +289,16 @@ const navigationDefinitions: NavigationDefinition[] = [
 ];
 
 /**
- * Dashboard belum matang: kodenya tetap ada dan dapat dibuka lewat alamatnya,
- * tetapi tidak tampil di navigasi dan tidak pernah menjadi tujuan setelah masuk.
+ * The dashboard is not mature: its code stays and opens by its address, but it is not in the
+ * navigation and is never a destination after sign-in.
  */
 const hiddenFromNavigation: ReadonlySet<NexusWorkspaceNavigationId> = new Set([
   "dashboard",
 ]);
 
 /**
- * Halaman pertama yang boleh dibuka akun, dipakai sebagai tujuan setelah masuk
- * dan tujuan kembali dari keadaan tanpa akses. Profil Saya selalu tersedia.
+ * First page an account may open, used as the destination after sign-in and when returning from a
+ * no-access state. My Profile is always available.
  */
 export function nexusFirstAccessibleHref(
   access: NexusWorkspaceAccess,
@@ -336,8 +331,8 @@ const groupLabels = {
 } satisfies Record<Locale, Record<NavigationGroupId, string>>;
 
 /**
- * Identitas awal pada header. Layout ruang kerja selalu menggantinya dengan
- * akun yang sedang masuk dari sesi server.
+ * Initial identity in the header; the workspace layout always replaces it with the signed-in
+ * account from the server session.
  */
 const signedOutViewer: DashboardViewer = {
   email: "",
@@ -360,8 +355,10 @@ export function getNexusDashboardShellPreviewContent(
     label: item.label[locale],
   }));
 
-  /* Profil Saya adalah tindakan personal pada menu pengguna, bukan navigasi
-     utama; entri ini hanya memberi judul halaman pada kerangka ruang kerja. */
+  /*
+   * My Profile is a personal action in the user menu, not main navigation; this entry only gives
+   * the page a title in the workspace frame.
+   */
   if (isId) {
     routeAccess.push({
       activeHrefs: ["/nexus/profil"],

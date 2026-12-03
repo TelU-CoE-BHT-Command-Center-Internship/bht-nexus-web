@@ -60,7 +60,7 @@ export function deleteRole(publicId: string): Promise<void> {
   return apiFetch(`/roles/${publicId}`, { method: "DELETE" });
 }
 
-/** Mengembalikan hak akses satu peran bawaan ke bawaan BHT Nexus. */
+/** Restores the permissions of one default role to the BHT Nexus defaults. */
 export function resetRole(publicId: string): Promise<RoleRecord> {
   return apiFetch(`/roles/${publicId}/reset`, { method: "POST" });
 }

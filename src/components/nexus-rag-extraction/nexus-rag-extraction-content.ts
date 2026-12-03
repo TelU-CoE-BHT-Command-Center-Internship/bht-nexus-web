@@ -36,7 +36,7 @@ export type NexusRagExtractionContent = {
   documentId: string;
   documentMeta: string;
   documentTitle: string;
-  /** Identitas proses ekstraksi; satu run hanya boleh membentuk satu kandidat. */
+  /** Identity of the extraction run; one run may form only one candidate. */
   extractionRunId: string;
   fields: ExtractionField[];
   fieldsTitle: string;

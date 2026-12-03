@@ -26,10 +26,8 @@ import { getMember } from "@/lib/api-members";
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Satu-satunya penerjemah kegiatan server ke bentuk halaman Kegiatan &
- * Pengabdian. Jenis dan kelompok mengikuti indikator KM yang tercatat pada
- * rekam, sama seperti aturan rekam resmi lain; tanpa indikator, jenis
- * mengikuti tipe kegiatan dari server.
+ * Translates server activities to the Activities & Community Service page. The type follows the KM
+ * indicator on the record, else the server activity type.
  */
 
 const kindByIndicator: Record<string, ActivityKind> = {
@@ -166,7 +164,7 @@ export function nexusActivityFromServer(
 
 export type NexusLoadState = "error" | "loading" | "ready";
 
-/** Nama anggota yang tertaut sebagai peserta; kosong bila akun tidak boleh membaca anggota. */
+/** Names of members linked as participants; empty when the account may not read members. */
 async function participantNames(activity: ActivityDetail) {
   const results = await Promise.allSettled(
     activity.participants.flatMap((participant) =>
@@ -178,7 +176,6 @@ async function participantNames(activity: ActivityDetail) {
   );
 }
 
-/** Katalog kegiatan resmi dari server. */
 export function useNexusActivityCatalog() {
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<NexusActivityView[]>([]);
@@ -217,7 +214,7 @@ export function useNexusActivityCatalog() {
   return { errorMessage, loadedAt, records, retry: load, state };
 }
 
-/** Rincian satu kegiatan (termasuk peserta), disimpan selama halaman terbuka. */
+/** Detail of one activity, kept while the page is open. */
 export function useNexusActivityDetail(publicId: string | null) {
   const cache = useRef(new Map<string, NexusActivityView>());
   const latestRequest = useRef(0);

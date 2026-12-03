@@ -82,10 +82,9 @@ function sameIds(
 }
 
 /**
- * Koreksi langsung atas bidang yang menentukan apakah dan kapan sebuah rekam
- * dihitung. Nilai baru disimpan server pada rekam resmi yang sama sehingga
- * rumah Data Resmi dan seluruh angka Monitoring ikut berubah, dan setiap
- * koreksi tercatat beserta alasan, pengoreksi, dan waktunya.
+ * Direct correction of the fields that decide whether and when a record is counted. The server
+ * stores the new value on the same official record, so the Official Data home and all Monitoring
+ * figures change with it, and every correction is recorded with its reason, corrector and time.
  */
 export function MonitoringRecordCorrection({
   onCancel,

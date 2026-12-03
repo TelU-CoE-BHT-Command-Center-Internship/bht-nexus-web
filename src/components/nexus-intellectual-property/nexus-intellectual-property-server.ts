@@ -23,9 +23,8 @@ import type {
 } from "@/lib/api-house-records";
 
 /**
- * Satu-satunya penerjemah kekayaan intelektual server ke bentuk halamannya.
- * Server menyajikan jenis perlindungan, nomor pencatatan, tanggal pengajuan,
- * registri, tautan dokumen, dan pencipta sebagai bidang tersendiri.
+ * Translates server intellectual property to the page shape. The server provides protection type,
+ * registration number, submission date, registry, document link and creators as separate fields.
  */
 
 type Protection = NexusIntellectualPropertyView["protection"];

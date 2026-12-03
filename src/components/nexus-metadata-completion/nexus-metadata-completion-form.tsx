@@ -22,7 +22,7 @@ import {
 } from "@/components/nexus-review-session/nexus-review-session";
 
 type NexusMetadataCompletionFormProps = {
-  /** Nomor urut seksi pada drawer tempat form ini dipasang. */
+  /** Section number in the drawer where this form is mounted. */
   sectionIndex: string;
   missingFields: readonly MetadataCompletionFieldKey[];
   onClose: () => void;
@@ -96,7 +96,7 @@ export function NexusMetadataCompletionForm({
       ) as MetadataCompletionResolutions,
     [missingFields, resolutions],
   );
-  /** Kesalahan per bidang, hanya untuk nilai yang benar-benar diisi. */
+  /** Per-field errors, only for values that were actually filled. */
   const fieldErrors = Object.fromEntries(
     missingFields.flatMap((key) => {
       const resolution = normalizedResolutions[key];

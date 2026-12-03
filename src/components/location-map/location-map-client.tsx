@@ -44,7 +44,7 @@ export function LocationMapClient({
 
     const initializeMap = async () => {
       setStatus("loading");
-      // Kegagalan worker atau jaringan tidak selalu memicu event error peta.
+      // A worker or network failure does not always fire the map error event.
       loadingTimeout = setTimeout(() => {
         if (!(disposed || loaded)) setStatus("error");
       }, 30_000);

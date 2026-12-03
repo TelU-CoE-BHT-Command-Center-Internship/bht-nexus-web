@@ -62,7 +62,7 @@ export function NexusDashboardHeader({
   const navigate = useNexusWorkspaceNavigation();
   const proceed = useNexusWorkspaceProceed();
   const pathname = usePathname();
-  /* Identitas selalu berasal dari sesi server yang sedang masuk. */
+  /* Identity always comes from the signed-in server session. */
   const viewer = content.viewer;
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -137,7 +137,7 @@ export function NexusDashboardHeader({
       }
     }
     resetDismissedAnnouncementsForSession();
-    /* Navigasi penuh supaya halaman ruang kerja tidak tersisa di cache peramban. */
+    /* Full navigation, so workspace pages do not stay in the browser cache. */
     window.location.replace(content.signOutHref);
   }
 

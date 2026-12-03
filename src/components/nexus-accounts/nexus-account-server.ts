@@ -19,9 +19,8 @@ import {
 import { ApiRequestError, apiErrorMessage } from "@/lib/api-client";
 
 /**
- * Satu-satunya penerjemah akun server ke direktori akun halaman Administrasi
- * dan Akses Khusus. Bidang yang tidak ikut dijawab daftar akun ditandai tidak
- * tersedia, tidak pernah dianggap kosong.
+ * Translates server accounts to the account directory of the Administration and Special Access
+ * pages. Fields the account list does not answer are marked unavailable, never empty.
  */
 
 const UNAVAILABLE = "Belum tersedia";
@@ -32,14 +31,13 @@ const accountStatuses = {
   suspended: "SUSPENDED",
 } as const;
 
-/** ID peran akun pada halaman; akun berperan ganda memakai satu ID gabungan. */
+/** Role ID of an account; an account with several roles uses one merged ID. */
 export function nexusAccountRoleId(account: AccountSummary) {
   return account.roles.length > 0
     ? account.roles.map((role) => role.publicId).join("+")
     : undefined;
 }
 
-/** Seluruh peran yang dipegang satu akun pada direktori akun halaman. */
 export function nexusAccountRoleIds(account: { roleId?: string }) {
   return account.roleId?.split("+") ?? [];
 }
@@ -58,10 +56,12 @@ export function nexusAccountFromServer(
       avatarSrc: account.image ?? undefined,
       fullName: account.name,
     },
-    /* Rincian profil hanya diketahui untuk akun yang rekam anggotanya terbaca. */
+    /* Profile details are only known for accounts whose member record can be read. */
     personalProfileKnown: membersKnown && account.linkedMember !== null,
-    /* Server hanya mengenal akun yang tertaut ke anggota atau tidak; akun
-       tanpa tautan diperlakukan sebagai akun non-anggota. */
+    /*
+     * The server only knows whether an account is linked to a member; an unlinked account is
+     * treated as a non-member.
+     */
     relationship: account.linkedMember
       ? { kind: "LINKED", memberId: account.linkedMember.publicId }
       : { kind: "NON_MEMBER" },
@@ -72,8 +72,8 @@ export function nexusAccountFromServer(
 }
 
 /**
- * Rekam anggota untuk akun yang terhubung ketika direktori anggota tidak boleh
- * dibaca: pemilik akun dan anggotanya orang yang sama, sehingga namanya dipakai.
+ * Member record for a linked account when the member directory may not be read: owner and member
+ * are the same person, so the name is used.
  */
 export function nexusLinkedMemberFromAccount(
   account: AccountSummary,
@@ -96,9 +96,8 @@ export function nexusLinkedMemberFromAccount(
 }
 
 /**
- * Peran untuk direktori akun. Katalog peran dipakai bila terbaca; peran yang
- * hanya dikenal dari daftar akun tetap diberi nama. Akun berperan ganda
- * mendapat satu rekam gabungan supaya seluruh perannya tampil.
+ * Roles for the account directory. The role catalogue is used when readable; roles known only from
+ * the account list still get a name. An account with several roles gets one merged record.
  */
 export function nexusAccountRoles(
   accounts: readonly AccountSummary[],
@@ -138,8 +137,8 @@ export function nexusAccountRoles(
 }
 
 /**
- * Pesan produk untuk penolakan server pada pengelolaan akun. Server menjawab
- * dengan istilah teknis; halaman menjelaskan apa yang perlu dilakukan.
+ * Product message for a server rejection in account management; the page explains what to do
+ * instead of the technical term.
  */
 function accountActionError(error: unknown, fallback: string): Error {
   if (error instanceof ApiRequestError) {
@@ -176,9 +175,9 @@ function accountActionError(error: unknown, fallback: string): Error {
 }
 
 /**
- * Penyimpan direktori akun di server. Mengubah peran berarti mengganti: server
- * hanya menambahkan peran, sehingga peran lama dicabut setelah peran baru
- * berlaku supaya akun tidak pernah tanpa peran di tengah perubahan.
+ * Server store of the account directory. The server only adds roles, so changing a role replaces
+ * it: the old role is revoked after the new one takes effect, so the account is never without a
+ * role.
  */
 export function nexusAccountRemote(membersKnown: boolean): NexusAccountRemote {
   return {

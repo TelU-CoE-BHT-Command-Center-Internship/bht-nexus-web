@@ -31,21 +31,18 @@ import {
 import { displayRecordId } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 
 type NexusAdministrationDetailProps = {
-  /** Katalog modul untuk ringkasan cakupan peran; kosong bila tidak terbaca. */
+  /** Module catalogue for the role coverage summary; empty when unreadable. */
   accessModules: readonly NexusAccessSummaryModule[];
   account: NexusAdministrationAccount;
-  /** Penolakan terakhir atas tindakan pada akun ini. */
   actionError?: string;
   canOpenMembers: boolean;
   capabilities: NexusAdministrationCapabilities;
   /**
-   * Kirim ulang dan pembatalan undangan. Selama belum tersedia, tindakannya
-   * tetap tampil seperti rancangannya dengan penanda "Segera".
+   * Resending and cancelling an invitation. Until available, the action stays visible as designed
+   * with a "Soon" marker.
    */
   invitationActionsAvailable: boolean;
-  /** Tindakan pada akun ini sedang disimpan. */
   isActionPending: boolean;
-  /** Akun yang dibuka adalah akun yang sedang masuk. */
   isOwnAccount: boolean;
   onCancelInvitation: () => void;
   onClose: () => void;
@@ -68,17 +65,18 @@ function statusTone(status: NexusAdministrationAccount["status"]) {
 }
 
 /**
- * Proyeksi profil yang sama untuk setiap akun, baik anggota maupun bukan.
- * Nilainya berasal dari penyelesai profil bersama, sehingga Administrasi tidak
- * pernah menampilkan versi lain dari informasi pribadi yang sama.
+ * Same profile projection for every account, from the shared profile resolver, so Administration
+ * never shows another version of the same personal information.
  */
 function AccountProfileSummary({ profile }: { profile: NexusProfileView }) {
   const missingLabels = profile.missingRequiredFields.map(
     (field) => nexusProfileRequiredFieldLabels[field],
   );
 
-  /* Rincian profil tidak ikut terbaca bersama daftar akun, jadi hanya nama
-     yang ditampilkan dan tidak ada bidang yang dinyatakan kosong. */
+  /*
+   * Profile details are not read with the account list, so only the name is shown and no field is
+   * declared empty.
+   */
   if (profile.account.personalProfileKnown === false) {
     return (
       <div className={styles.profileSummary} data-standalone="true">
@@ -292,7 +290,7 @@ function AccountRelationshipSummary({
   );
 }
 
-/** Tindakan akun: tombol biasa, atau tombol berpenanda "Segera" bila belum tersedia. */
+/** Account action: a normal button, or one with a "Soon" marker when unavailable. */
 function AccountAction({
   available,
   children,

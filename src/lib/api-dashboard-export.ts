@@ -14,7 +14,7 @@ export function dashboardExportErrorMessage(error: unknown): string {
       );
 }
 
-/** Mengunduh laporan sesuai tahun dan cakupan yang diperiksa oleh server. */
+/** Downloads the report for the year and scope checked by the server. */
 export async function downloadDashboardExport(
   year: number,
   divisionPublicId?: string,

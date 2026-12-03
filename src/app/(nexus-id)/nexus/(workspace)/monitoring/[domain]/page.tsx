@@ -49,9 +49,8 @@ export async function generateMetadata({
 }
 
 /**
- * Alamat tetap untuk satu domain KM. Halaman ini memakai kerangka Monitoring
- * yang sama dengan Ringkasan dan hanya menyalakan domainnya sejak awal,
- * sehingga tautan domain tetap sah tanpa membuat susunan kedua.
+ * Fixed address of one KM domain. It uses the same Monitoring frame as the summary and only
+ * switches its domain on from the start.
  */
 export default async function NexusMonitoringDomainPage({
   params,

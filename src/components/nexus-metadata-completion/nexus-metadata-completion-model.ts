@@ -1,13 +1,7 @@
 /**
- * Kosakata bidang metadata yang boleh diusulkan lewat alur pelengkapan.
- *
- * Satu kosakata dipakai bersama seluruh rumah data resmi supaya bentuk usulan,
- * aturan pengecualian, dan tampilannya tidak bercabang per domain. Bidang yang
- * maknanya berbeda antar domain memakai kunci berbeda, bukan kunci yang sama
- * dengan arti ganda.
- *
- * Judul, tahun, dan tautan mengikuti metadata pada SRS; kuartil dan nomor
- * pencatatan mengikuti kebutuhan pelaporan KM 2026.
+ * Vocabulary of metadata fields that may be proposed through the completion flow. One vocabulary is
+ * shared by all official data homes so the proposal shape, exception rules and display do not
+ * diverge per domain. Fields with different meanings across domains use different keys.
  */
 export type MetadataCompletionFieldKey =
   | "applicant"
@@ -63,9 +57,9 @@ export type MetadataCompletionResolutions = Partial<
 >;
 
 /**
- * Usulan pelengkapan yang menunggu keputusan Tinjauan. Model ini dimiliki
- * domain pelengkapan, bukan komponen form, agar halaman resmi dan sesi
- * Tinjauan berbagi kontrak data yang sama tanpa saling mengimpor UI.
+ * Completion proposal waiting for a Review decision. The completion domain owns this model, not the
+ * form component, so official pages and the Review session share one data contract without
+ * importing each other's UI.
  */
 export type MetadataCompletionProposal = {
   id: string;
@@ -79,10 +73,10 @@ export type MetadataCompletionProposal = {
 };
 
 export type MetadataCompletionFieldConfig = {
-  /** Pilihan tetap untuk bidang bertipe `choice`. */
+  /** Fixed options for fields of type `choice`. */
   choices?: readonly string[];
   help: string;
-  /** Papan ketik angka pada perangkat sentuh. */
+  /** Numeric keypad on touch devices. */
   inputMode?: "numeric";
   key: MetadataCompletionFieldKey;
   maxLength?: number;
@@ -90,10 +84,10 @@ export type MetadataCompletionFieldConfig = {
   type: "choice" | "text" | "url";
 };
 
-/** Tahun paling awal yang masih masuk akal untuk seluruh rekam CoE. */
+/** Earliest year that is still plausible for any CoE record. */
 const EARLIEST_RECORD_YEAR = 1900;
 
-/** Tautan bukti hanya diterima bila lengkap dan memakai HTTPS. */
+/** An evidence link is only accepted when complete and using HTTPS. */
 function isHttpsUrl(value: string) {
   try {
     const url = new URL(value);
@@ -113,9 +107,8 @@ function isIsoDate(value: string) {
 }
 
 /**
- * Menyimpan DOI dalam bentuk kanonis tanpa awalan URL atau label `doi:`.
- * Pengguna tetap boleh menempelkan DOI dari address bar; nilai yang masuk ke
- * kandidat selalu mempunyai bentuk yang sama untuk kebutuhan pencocokan.
+ * Stores a DOI in canonical form without a URL prefix or `doi:` label. Users may still paste a DOI
+ * from the address bar; values reaching the candidate always have the same form for matching.
  */
 export function normalizeMetadataCompletionValue(
   key: MetadataCompletionFieldKey,
@@ -131,9 +124,8 @@ export function normalizeMetadataCompletionValue(
 }
 
 /**
- * Pesan kesalahan untuk nilai yang diajukan, atau `null` bila sudah sah.
- * Dipakai sebelum konfirmasi supaya nilai yang jelas keliru tidak pernah
- * sampai ke antrean Tinjauan.
+ * Error message for a submitted value, or `null` when valid. Used before confirmation so clearly
+ * wrong values never reach the Review queue.
  */
 export function metadataCompletionValueError(
   key: MetadataCompletionFieldKey,
@@ -196,9 +188,8 @@ export function metadataCompletionValueError(
 }
 
 /**
- * Validasi yang membutuhkan lebih dari satu bidang. Aturan ini dipisahkan
- * dari `metadataCompletionValueError` agar form dan alur perbaikan memakai
- * kaidah tanggal kontrak yang sama.
+ * Validation that needs more than one field, kept apart from `metadataCompletionValueError` so the
+ * form and the fix flow use the same contract date rule.
  */
 export function metadataCompletionResolutionSetErrors(
   resolutions: MetadataCompletionResolutions,
@@ -222,9 +213,8 @@ export function metadataCompletionResolutionSetErrors(
 }
 
 /**
- * Menjaga batas antara bidang metadata resmi dan bidang kandidat generik.
- * Drawer Tinjauan memakai pemeriksaan ini sebelum menerapkan aturan validasi
- * yang sama dengan form pelengkapan metadata.
+ * Keeps the boundary between official metadata fields and generic candidate fields. The Review
+ * drawer uses this check before applying the same validation rules as the metadata completion form.
  */
 export function isMetadataCompletionFieldKey(
   value: string,
@@ -268,7 +258,7 @@ export const metadataCompletionFieldLabels: Record<
   year: "Tahun",
 };
 
-/** Bentuk perlindungan kekayaan intelektual yang boleh dipilih. */
+/** Forms of intellectual property protection that may be chosen. */
 export const metadataCompletionProtectionChoices = [
   "Hak Cipta",
   "Paten",
@@ -276,7 +266,7 @@ export const metadataCompletionProtectionChoices = [
   "Desain Industri",
 ] as const;
 
-/** Bentuk karya yang boleh dipilih sebagai nilai akhir. */
+/** Forms of work that may be chosen as the final value. */
 export const metadataCompletionTypeChoices = [
   "Artikel Jurnal",
   "Makalah Konferensi",
@@ -500,10 +490,9 @@ export const metadataCompletionResolutionOptions: readonly {
 ];
 
 /**
- * Bidang identitas utama selalu melekat pada jenis rekam yang memakainya.
- * Nilainya bisa belum ditemukan, tetapi tidak pernah "tidak berlaku", jadi
- * pilihan itu tidak ditawarkan agar pengecualian tidak dipakai sebagai jalan
- * pintas. Bidang kontekstual tetap boleh dinyatakan tidak berlaku.
+ * Core identity fields always belong to the record type that uses them. Their value may not be
+ * found yet but is never "not applicable", so that option is not offered and exceptions are not
+ * used as a shortcut. Contextual fields may still be declared not applicable.
  */
 const alwaysApplicableFields: readonly MetadataCompletionFieldKey[] = [
   "applicant",
@@ -564,8 +553,8 @@ export const metadataCompletionFieldStateLabels: Record<
 };
 
 /**
- * Status penyelesaian bukan sinonim dari ketersediaan. Pengecualian yang sudah
- * disetujui tetap membawa arti `tidak tersedia` atau `tidak berlaku`.
+ * Completion status is not a synonym of availability. An approved exception still means
+ * `unavailable` or `not applicable`.
  */
 export function metadataCompletionFieldState(
   resolutions: MetadataCompletionResolutions | undefined,
@@ -579,9 +568,8 @@ export function metadataCompletionFieldState(
 }
 
 /**
- * Satu penerjemah status ketersediaan untuk tabel, kartu, dan rincian ringkas.
- * Nilai yang sudah diberi pengecualian tidak boleh kembali tampil sebagai
- * "belum tercatat" hanya karena properti mentahnya kosong.
+ * One availability status translator for tables, cards and compact details. A value with an
+ * exception must not show again as "not recorded" just because its raw property is empty.
  */
 export function metadataCompletionAvailabilityLabel(
   resolutions: MetadataCompletionResolutions | undefined,
@@ -596,9 +584,8 @@ export function metadataCompletionAvailabilityLabel(
 }
 
 /**
- * Menampilkan hasil penyelesaian yang sudah disetujui tanpa menghilangkan
- * arti pengecualian. Nilai fallback tetap dipakai untuk rekam lama yang belum
- * mempunyai hasil pelengkapan terstruktur.
+ * Shows the approved completion result without losing the meaning of the exception. The fallback
+ * value is still used for old records without a structured completion result.
  */
 export function metadataCompletionResolvedValue(
   resolutions: MetadataCompletionResolutions | undefined,

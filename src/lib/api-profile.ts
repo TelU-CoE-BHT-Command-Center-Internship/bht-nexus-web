@@ -3,7 +3,7 @@ import type { MembershipStatus } from "@/lib/api-members";
 
 export type ProfileAccountStatus = "active" | "invited" | "suspended";
 
-/** Profil akun yang sedang masuk, sebagaimana dijawab server. */
+/** Profile of the signed-in account, as the server answers it. */
 export type MyProfile = {
   bio: string | null;
   email: string;
@@ -45,9 +45,7 @@ export function getMyProfile(): Promise<MyProfile> {
   return apiFetch("/profile/me");
 }
 
-/**
- * Informasi pribadi akun dan anggota yang tertaut. Foto disimpan terpisah.
- */
+/** Personal information of the account and its linked member. The photo is stored separately. */
 export type MyProfileUpdate = {
   bio: string | null;
   name: string;
@@ -65,8 +63,8 @@ export function updateMyProfile(input: MyProfileUpdate): Promise<MyProfile> {
 }
 
 /**
- * Lima pengenal akademik anggota yang tertaut ke akun ini. Nilai kosong
- * menghapus pengenal terkait; server mempertahankan bidang yang tidak dikirim.
+ * The five academic identifiers of the member linked to this account. An empty value removes that
+ * identifier; the server keeps fields that are not sent.
  */
 export type MyAcademicIdentifiers = {
   googleScholarId: string | null;

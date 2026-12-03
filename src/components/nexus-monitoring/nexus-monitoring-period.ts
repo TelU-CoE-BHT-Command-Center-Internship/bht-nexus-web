@@ -2,24 +2,18 @@ import { NEXUS_EVALUATION_PERIOD } from "@/components/nexus-monitoring/nexus-mon
 import type { NexusMonitoringPeriodRecord } from "@/components/nexus-monitoring/nexus-monitoring-targets";
 
 /**
- * Pilihan periode evaluasi pada Monitoring KM.
- *
- * Satu periode adalah satu tahun evaluasi dengan satu target per indikator.
- * Kolom `TW 1` sampai `TW 4` pada workbook berisi catatan realisasi triwulan,
- * bukan target triwulan, sehingga status indikator hanya dinilai per tahun.
- * Dimensi triwulan tetap dibaca pada rincian indikator melalui sebaran
- * triwulan rekam resmi.
- *
- * Daftar periode berasal dari periode yang terdaftar pada sesi Monitoring:
- * periode awal workbook dan periode yang ditambahkan pengelola.
+ * Evaluation period choice in KM Monitoring. One period is one evaluation year with one target per
+ * indicator. The workbook's `TW 1` to `TW 4` columns hold quarterly achievement notes, not targets,
+ * so status is only judged per year; the quarter dimension is read in the indicator detail. Periods
+ * are the workbook's initial period plus those managers added.
  */
 export type NexusMonitoringScope = "year";
 
 export type NexusMonitoringPeriod = {
   id: string;
-  /** Label pendek untuk tombol pemilih, mengikuti gaya "Tahun 2026". */
+  /** Short label for the picker button, in the style "Tahun 2026". */
   label: string;
-  /** Rentang bulan yang diwakili periode ini. */
+  /** Range of months this period represents. */
   rangeLabel: string;
   scope: NexusMonitoringScope;
   year: string;
@@ -28,7 +22,7 @@ export type NexusMonitoringPeriod = {
 export const NEXUS_DEFAULT_MONITORING_PERIOD_ID: string =
   NEXUS_EVALUATION_PERIOD;
 
-/** Nama parameter alamat yang membawa periode antarhalaman Monitoring. */
+/** Name of the address parameter that carries the period between Monitoring pages. */
 export const NEXUS_MONITORING_PERIOD_PARAM = "periode";
 
 export function nexusMonitoringPeriodFromRecord(
@@ -43,7 +37,7 @@ export function nexusMonitoringPeriodFromRecord(
   };
 }
 
-/** Periode terdaftar, terbaru lebih dahulu. */
+/** Registered periods, newest first. */
 export function nexusMonitoringPeriodOptions(
   records: readonly NexusMonitoringPeriodRecord[],
 ): readonly NexusMonitoringPeriod[] {
@@ -53,9 +47,9 @@ export function nexusMonitoringPeriodOptions(
 }
 
 /**
- * Membaca parameter periode dari alamat. Nilai kosong berarti periode bawaan;
- * nilai yang tidak terdaftar tetap diteruskan supaya halaman dapat menyatakan
- * periode itu belum terdaftar, bukan diam-diam membuka periode lain.
+ * Reads the period parameter from the address. An empty value means the default period; an
+ * unregistered value is passed on so the page can say the period is not registered instead of
+ * silently opening another one.
  */
 export function nexusMonitoringPeriodParam(
   value: string | string[] | undefined,
@@ -65,7 +59,7 @@ export function nexusMonitoringPeriodParam(
   return trimmed ? trimmed : undefined;
 }
 
-/** Menambahkan periode pada tautan Monitoring bila bukan periode bawaan. */
+/** Adds the period to a Monitoring link when it is not the default period. */
 export function nexusMonitoringPeriodHref(href: string, periodId: string) {
   if (periodId === NEXUS_DEFAULT_MONITORING_PERIOD_ID) return href;
   return `${href}?${NEXUS_MONITORING_PERIOD_PARAM}=${encodeURIComponent(periodId)}`;

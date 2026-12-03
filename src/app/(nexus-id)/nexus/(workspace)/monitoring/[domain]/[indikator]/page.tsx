@@ -33,9 +33,8 @@ export function generateStaticParams() {
 }
 
 /**
- * Indikator yang benar-benar berada pada domain tersebut. Kecocokan domain
- * ikut diperiksa supaya alamat seperti `riset/km-20` tidak pernah membuka
- * indikator milik domain lain.
+ * The domain is checked too, so an address like `riset/km-20` never opens an indicator of another
+ * domain.
  */
 function resolveIndicator(domain: string, indikator: string) {
   const category = nexusCategoryFromDomainSlug(domain);
@@ -73,9 +72,8 @@ export async function generateMetadata({
 }
 
 /**
- * Rincian satu indikator KM: target periode, realisasi dari rekam resmi,
- * selisihnya, sebaran triwulan, aturan pengukuran, catatan workbook, dan
- * daftar rekam yang membentuk angkanya.
+ * Detail of one KM indicator: target, achievement from official records, difference, quarterly
+ * spread, measurement rules and the records behind the figure.
  */
 export default async function NexusMonitoringIndicatorPage({
   params,

@@ -13,7 +13,7 @@ export type ActivityStatus = "cancelled" | "closed" | "ongoing" | "planned";
 export type ActivitySummary = {
   amount?: number | null;
   createdAt: string;
-  /** Waktu pembaruan terakhir, termasuk pelengkapan dan koreksi. */
+  /** Last update time, including completions and corrections. */
   updatedAt?: string;
   isPublic: boolean;
   kmIndicators?: string[];
@@ -68,7 +68,7 @@ export function listActivities(
   return apiFetchPaginated(`/activities${buildQuery(params)}`);
 }
 
-/** Seluruh kegiatan resmi, dibaca per halaman sebanyak yang diizinkan server. */
+/** All official activities, read page by page as far as the server allows. */
 export async function listAllActivities(
   params: Pick<ListActivitiesParams, "divisionPublicId"> = {},
 ): Promise<ActivitySummary[]> {

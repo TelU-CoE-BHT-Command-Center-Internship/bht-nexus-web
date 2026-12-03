@@ -45,7 +45,7 @@ type NexusWorkspaceEmptyStateProps = {
   description: string;
   onResetFilters?: () => void;
   title: string;
-  /** Bawaan: `search` bila ada filter yang bisa diatur ulang, selain itu `empty`. */
+  /** Default: `search` when there is a resettable filter, otherwise `empty`. */
   tone?: "danger" | "empty" | "search";
 };
 
@@ -126,13 +126,9 @@ export function NexusWorkspaceButton({
 }
 
 /**
- * Tindakan yang sudah dirancang tetapi belum dapat dipakai. Tombol tetap tampil
- * seperti rancangannya, diberi penanda tertulis "Segera", dapat difokus, dan
- * tidak menjalankan apa pun sehingga tidak ada perubahan yang seolah tersimpan.
- *
- * Penanda diletakkan di bawah label (seperti butir navigasi yang belum
- * tersedia), sehingga lebar dan tinggi tombol sama dengan tombol aslinya dan
- * tata letak di sekitarnya tidak bergeser.
+ * An action that is designed but not usable yet. The button looks as designed, carries a written
+ * "Soon" marker below its label, can be focused and does nothing, so no change appears saved and
+ * the layout does not shift.
  */
 export function NexusWorkspacePlannedButton({
   badgeClassName,
@@ -142,7 +138,7 @@ export function NexusWorkspacePlannedButton({
   plannedLabel = "Segera",
   tone = "secondary",
 }: {
-  /** Untuk tombol yang menyusut menjadi ikon pada layar sempit. */
+  /** For a button that shrinks to an icon on narrow screens. */
   badgeClassName?: string;
   children: ReactNode;
   className?: string;
@@ -172,7 +168,7 @@ export function NexusWorkspacePlannedButton({
   );
 }
 
-/** Penanda tertulis untuk bagian rancangan yang segera tersedia. */
+/** Written marker for a designed section that is coming soon. */
 export function NexusWorkspacePlannedBadge({
   children = "Segera",
 }: {
@@ -248,8 +244,8 @@ export function NexusWorkspaceNotice({
 }
 
 /**
- * Baris jumlah hasil dan tombol atur ulang filter. Dipakai bersama oleh setiap
- * ruang kerja yang menampilkan daftar hasil pencarian.
+ * Result count row and filter reset button. Shared by every workspace that shows a list of search
+ * results.
  */
 export function NexusWorkspaceResultMeta({
   isUpdating = false,
@@ -270,9 +266,8 @@ export function NexusWorkspaceResultMeta({
 }
 
 /**
- * Keadaan sebuah daftar yang tidak menampilkan baris: belum ada data, tidak ada
- * yang cocok dengan filter, atau gagal dimuat. Satu tampilan untuk ketiganya,
- * sehingga setiap ruang kerja terasa sama ketika daftarnya kosong.
+ * State of a list that shows no rows: no data yet, nothing matches the filter, or failed to load.
+ * One view for all three, so every workspace feels the same when its list is empty.
  */
 export function NexusWorkspaceEmptyState({
   actions,
@@ -306,7 +301,7 @@ export function NexusWorkspaceEmptyState({
   );
 }
 
-/** Daftar yang gagal dimuat, dengan tombol untuk mencoba lagi. */
+/** A list that failed to load, with a retry button. */
 export function NexusWorkspaceLoadError({
   description,
   onRetry,

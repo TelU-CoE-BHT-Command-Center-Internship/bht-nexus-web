@@ -10,8 +10,8 @@ function initialsFromName(name: string): string {
 }
 
 /**
- * Identitas header dan pelaku tindakan selalu berasal dari sesi server. Label
- * peran memakai peran pertama akun; akun tanpa peran tidak diberi label.
+ * Header identity and action actor always come from the server session. The role label uses the
+ * account's first role; an account without roles gets no label.
  */
 export function deriveDashboardViewer(
   user: NexusSessionUser,

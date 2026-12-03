@@ -11,7 +11,7 @@ type NexusWorkspaceConfirmDialogProps = {
   onCancel: () => void;
   onConfirm: () => void;
   title: string;
-  /** `primary` untuk konfirmasi penyimpanan yang tidak merusak data. */
+  /** `primary` for a save confirmation that does not destroy data. */
   tone?: "danger" | "primary" | "warning";
 };
 

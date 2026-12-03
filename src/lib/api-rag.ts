@@ -87,7 +87,7 @@ export type ExtractionResult = {
   status: string;
 };
 
-/** Hasil pekerjaan ekstraksi; bidang dan baris kosong bila tidak ada data yang cocok. */
+/** Result of an extraction job; fields and rows are empty when nothing matches. */
 export function getExtractionResult(
   jobPublicId: string,
 ): Promise<ExtractionResult> {

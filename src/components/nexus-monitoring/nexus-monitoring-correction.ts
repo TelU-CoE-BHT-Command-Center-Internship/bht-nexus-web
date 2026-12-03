@@ -30,9 +30,9 @@ function workTypeFor(
 }
 
 /**
- * Nilai koreksi Monitoring dalam kunci koreksi server. Hanya bidang yang
- * berubah yang dikirim; triwulan kosong berarti triwulannya dihapus dan
- * kaitan KM kosong berarti rekam tidak terkait indikator KM.
+ * Monitoring correction values in server correction keys. Only changed fields are sent; an empty
+ * quarter means the quarter is removed and an empty KM link means the record is not tied to a KM
+ * indicator.
  */
 export function monitoringCorrectionChanges(
   record: MonitoringRecordView,
@@ -65,7 +65,7 @@ export function monitoringCorrectionChanges(
   return changes;
 }
 
-/** Menerapkan koreksi Monitoring langsung pada rekam resmi di server. */
+/** Applies a Monitoring correction directly to the official record on the server. */
 export function applyMonitoringCorrection(
   record: MonitoringRecordView,
   values: OfficialRecordCorrectionValues,

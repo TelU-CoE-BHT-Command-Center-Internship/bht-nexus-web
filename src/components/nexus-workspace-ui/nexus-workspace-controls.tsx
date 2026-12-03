@@ -4,7 +4,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import styles from "@/components/nexus-workspace-ui/nexus-workspace-controls.module.css";
 
 export type NexusWorkspaceTab = {
-  /** Jumlah hanya ditampilkan ketika angkanya memang bermakna bagi tab itu. */
+  /** The count is only shown when the number means something for that tab. */
   count?: number;
   id: string;
   label: string;
@@ -52,10 +52,8 @@ function getAdjacentTabIndex(
 }
 
 /**
- * Baris pencarian dan filter satu halaman ruang kerja. Seluruh halaman memakai
- * bingkai ini supaya tinggi kontrol, jarak antarkontrol, dan cara barisnya
- * menyempit tetap sama di mana pun, tanpa ada halaman yang menyetel lebar
- * kolomnya sendiri.
+ * Search and filter row of a workspace page. All pages use this frame so control height, spacing
+ * and the way the row narrows stay the same everywhere, with no page setting its own column widths.
  */
 export function NexusWorkspaceToolbar({
   children,
@@ -63,7 +61,7 @@ export function NexusWorkspaceToolbar({
   role,
 }: {
   children: ReactNode;
-  /** Diisi ketika baris ini sekaligus menjadi panel dari sederet tab. */
+  /** Filled when this row is also the panel of a row of tabs. */
   id?: string;
   role?: "tabpanel";
 }) {

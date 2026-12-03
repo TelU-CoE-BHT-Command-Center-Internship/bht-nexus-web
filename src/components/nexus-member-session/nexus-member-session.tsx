@@ -73,7 +73,7 @@ export function useNexusMemberSession() {
   return session;
 }
 
-/** Untuk permukaan bersama yang juga dipakai ruang kerja tanpa direktori anggota. */
+/** For shared surfaces also used by workspaces without a member directory. */
 export function useNexusMemberSessionIfAvailable() {
   return useContext(NexusMemberSessionContext);
 }

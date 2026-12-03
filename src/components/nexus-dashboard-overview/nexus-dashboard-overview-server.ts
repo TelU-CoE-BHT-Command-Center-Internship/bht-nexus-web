@@ -7,9 +7,8 @@ import type {
 import { getServerData } from "@/lib/api-server";
 
 /**
- * Satu-satunya penerjemah ringkasan dashboard server ke bentuk halamannya.
- * Server hanya membuka ringkasan bagi akun yang berhak; untuk akun lain bagian
- * ini kosong dan halaman menampilkan keadaan kosongnya.
+ * Translates the server dashboard summary to the page shape. The server only opens the summary to
+ * authorised accounts; for others this part is empty and the page shows its empty state.
  */
 
 type OverviewResponse = {
@@ -121,7 +120,7 @@ function recentActivities(
   });
 }
 
-/** Tautan pengumuman hanya dipakai bila menuju halaman web atau ruang kerja. */
+/** An announcement link is only used when it points to a web page or the workspace. */
 function usableHref(href: string | null | undefined) {
   if (!href) return undefined;
   return /^https?:\/\//.test(href) || href.startsWith("/nexus")

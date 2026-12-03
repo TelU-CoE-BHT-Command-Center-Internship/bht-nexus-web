@@ -68,10 +68,9 @@ const familyByManualDomain: Record<
 };
 
 /**
- * Indikator KM yang dapat dipilih reviewer untuk satu kandidat. Indikator yang
- * dipantau hanya ditawarkan bila realisasinya memang dibentuk dari rumah data
- * kandidat, karena kaitan lintas rumah data tidak pernah dapat dihitung.
- * Indikator yang belum dipantau tetap dapat dipilih sebagai klasifikasi.
+ * KM indicators a reviewer can choose for a candidate. A monitored indicator is only offered when
+ * its achievement is built from the candidate's own data home; unmonitored ones can still be chosen
+ * as classification.
  */
 function kpiChoicesFor(family: NexusMonitoringSourceFamily) {
   const evaluatedIds = new Set(
@@ -110,8 +109,10 @@ export function AuditReviewDecisionSection({
   selectedMatch,
   state,
 }: AuditReviewDecisionSectionProps) {
-  /* Kandidat yang belum lengkap tidak dapat diterima; server menolak
-     persetujuannya, jadi pilihan menerima dikunci sejak awal. */
+  /*
+   * An incomplete candidate cannot be accepted; the server rejects approval, so the accept option
+   * is locked from the start.
+   */
   const capabilities = record.promotionBlockedReason
     ? { ...grantedCapabilities, canApprove: false }
     : grantedCapabilities;
@@ -621,8 +622,8 @@ export function AuditReviewDecisionSection({
       setActionError(error);
       return;
     }
-    // Keputusan yang belum menutup kasus (mis. menunggu persetujuan kedua)
-    // tidak mengubah status, sehingga formulir dikosongkan di sini.
+    // A decision that does not close the case (for example waiting for a second approval) does not
+    // change the status, so the form is cleared here.
     setShowConfirmation(false);
     setDecisionChoice(null);
     setNote("");

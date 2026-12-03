@@ -24,7 +24,7 @@ type UnsavedChangesRegistration = UnsavedChangesCopy & {
 };
 
 type PendingNavigation = UnsavedChangesCopy & {
-  /** Kosong bila tindakan lanjutan bukan perpindahan halaman, misalnya keluar dari akun. */
+  /** Empty when the follow-up action is not a page change, e.g. signing out. */
   href?: string;
   onProceed?: () => void;
 };
@@ -86,9 +86,8 @@ export function NexusWorkspaceUnsavedChangesProvider({
   );
 
   /**
-   * Menjalankan tindakan yang meninggalkan ruang kerja tanpa berpindah lewat
-   * router (misalnya keluar dari akun) setelah perubahan yang belum disimpan
-   * dikonfirmasi untuk dibuang.
+   * Runs an action that leaves the workspace without going through the router (e.g. signing out)
+   * after discarding unsaved changes is confirmed.
    */
   const proceed = useCallback(
     (action: () => void) => {

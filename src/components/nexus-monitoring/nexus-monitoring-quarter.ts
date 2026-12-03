@@ -1,10 +1,7 @@
 /**
- * Triwulan evaluasi KM. TW adalah pembagian periode pelaporan:
- * TW1 Januari–Maret, TW2 April–Juni, TW3 Juli–September, TW4 Oktober–Desember.
- *
- * TW tidak sama dengan kuartil jurnal Q1–Q4. Kuartil adalah pemeringkatan
- * reputasi jurnal, sedangkan TW adalah waktu. Keduanya tidak boleh saling
- * menggantikan pada label, tooltip, maupun ringkasan teks.
+ * KM evaluation quarters: TW1 January-March, TW2 April-June, TW3 July-September, TW4
+ * October-December. TW is time, not the journal quartile Q1-Q4, so the two must not replace each
+ * other in labels, tooltips or text summaries.
  */
 export type NexusEvaluationQuarter = 1 | 2 | 3 | 4;
 
@@ -40,11 +37,10 @@ const monthNames = [
 ];
 
 /**
- * Seberapa rinci sumber mencatat tanggal peristiwanya. Sebagian sumber hanya
- * mencatat bulan—kolomnya memang berformat bulan-tahun—sehingga harinya tidak
- * pernah diketahui. Perbedaan ini disimpan supaya label tidak menyebut tanggal
- * yang tidak dicatat sumbernya, sedangkan triwulan tetap dapat ditentukan
- * karena TW hanya membutuhkan bulan.
+ * How precisely the source records the date of an event. Some sources only record the month (the
+ * column is formatted month-year), so the day is never known. This is kept so labels never state a
+ * date the source did not record, while the quarter can still be determined because TW only needs
+ * the month.
  */
 export type NexusBusinessDatePrecision = "bulan" | "tanggal";
 
@@ -92,11 +88,9 @@ function isRealDate(year: number, month: number, day: number) {
 }
 
 /**
- * Membaca tanggal bisnis sebuah rekam resmi. Format ISO lengkap dipakai rekam
- * yang berasal dari formulir, tanggal panjang berbahasa Indonesia dipakai
- * sumber yang mencatatnya sebagai teks, dan bentuk `YYYY-MM` dipakai sumber
- * yang memang hanya mencatat bulan terbitnya. Nilai yang tidak dapat dibaca
- * dengan pasti mengembalikan `undefined` supaya triwulan tidak pernah ditebak.
+ * Reads the business date of an official record: full ISO for records from the form, long
+ * Indonesian dates for sources that record text, `YYYY-MM` for sources that only record the month.
+ * A value that cannot be read with certainty returns `undefined` so the quarter is never guessed.
  */
 export function parseBusinessDate(
   value: string | undefined,

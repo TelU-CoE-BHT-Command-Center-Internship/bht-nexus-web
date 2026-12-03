@@ -36,7 +36,7 @@ export function publicationHasSource(
   );
 }
 
-/** Tab sumber hanya memuat sumber yang benar-benar membentuk rekam resmi. */
+/** The source tab only holds sources that really form the official record. */
 export function getPublicationSourceTabs(
   publications: readonly NexusPublicationView[],
 ) {

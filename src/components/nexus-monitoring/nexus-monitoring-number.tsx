@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 
 type MonitoringNumberProps = {
-  /** Teks pengganti ketika nilainya memang belum diketahui. */
+  /** Replacement text when the value is not known yet. */
   fallback?: string;
   fractionDigits?: number;
   signDisplay?: Intl.NumberFormatOptions["signDisplay"];
@@ -36,9 +36,8 @@ function prefersReducedMotion() {
 }
 
 /**
- * Tab yang tersembunyi menahan frame animasi, sehingga hitungan bisa berhenti
- * di angka antara. Halaman yang dimuat di latar karena itu langsung
- * menampilkan angka akhirnya.
+ * A hidden tab holds back animation frames, so the count could stop at an intermediate number. A
+ * page loaded in the background therefore shows the final number at once.
  */
 function isHidden() {
   return (
@@ -47,13 +46,10 @@ function isHidden() {
 }
 
 /**
- * Angka metrik yang berjalan menuju nilai akhirnya saat pertama kali terlihat
- * dan saat nilainya berganti. Nilai akhir selalu dirender lebih dahulu supaya
- * hasil server dan klien sama, lalu animasi dimulai setelah komponen terpasang.
- *
- * Pembaca layar menerima nilai akhirnya seketika; hanya lapisan visual yang
- * dianimasikan. Preferensi `prefers-reduced-motion` langsung menampilkan nilai
- * akhir tanpa animasi.
+ * Metric number that counts up to its final value when first visible and when the value changes.
+ * The final value is rendered first so server and client agree; the animation starts after mount.
+ * Screen readers get the final value at once, and `prefers-reduced-motion` shows it without
+ * animation.
  */
 export function MonitoringNumber({
   fallback = "—",
@@ -64,10 +60,8 @@ export function MonitoringNumber({
 }: MonitoringNumberProps) {
   const [running, setRunning] = useState<number | null>(null);
   /**
-   * Angka yang sedang terlihat. Nilai inilah titik mulai animasi berikutnya,
-   * bukan nilai target sebelumnya, sehingga effect yang dijalankan ulang tetap
-   * melanjutkan dari tampilan yang sudah ada dan tidak pernah membatalkan
-   * hitungan pertama.
+   * The number currently visible. It is the starting point of the next animation, not the previous
+   * target, so a re-run effect continues from what is shown and never cancels the first count.
    */
   const shown = useRef<number | null>(null);
   const frame = useRef<number | null>(null);
@@ -106,14 +100,14 @@ export function MonitoringNumber({
         frame.current = requestAnimationFrame(step);
         return;
       }
-      // Setelah selesai, angka kembali menjadi satu simpul teks biasa supaya
-      // penyalinan teks tidak ikut membawa nilai antara.
+      // When done, the number becomes one plain text node again so copying text does not carry
+      // intermediate values.
       shown.current = value;
       setRunning(null);
     };
 
     frame.current = requestAnimationFrame(step);
-    /* Pengaman bila frame animasi tertahan: angka akhir tetap muncul. */
+    /* Safeguard when animation frames are held back: the final number still appears. */
     const settle = window.setTimeout(() => {
       if (frame.current !== null) cancelAnimationFrame(frame.current);
       shown.current = value;

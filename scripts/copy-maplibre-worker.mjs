@@ -12,7 +12,7 @@ const dist = path.join(
 );
 const destination = path.join(root, "public", "maplibre");
 
-// Worker ESM memuat modul shared melalui path relatif; keduanya harus berdampingan.
+// The ESM worker loads the shared module by a relative path, so both files must sit side by side.
 mkdirSync(destination, { recursive: true });
 for (const file of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) {
   copyFileSync(path.join(dist, file), path.join(destination, file));

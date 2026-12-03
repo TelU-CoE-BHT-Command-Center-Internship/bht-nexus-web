@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api-client";
 
-/** Satu klaster riset CoE BHT sebagaimana dicatat server. */
+/** One CoE BHT research cluster as the server records it. */
 export type NexusDivision = {
   description?: string | null;
   leader?: { publicId: string; name: string } | null;
@@ -10,9 +10,8 @@ export type NexusDivision = {
 };
 
 /**
- * Cakupan data akun yang sedang masuk menurut server. Ketua klaster hanya
- * melihat rekam yang melibatkan anggota klasternya; peran lain melihat semua
- * klaster dan boleh memilih satu klaster sebagai filter.
+ * Data scope of the signed-in account per the server. A cluster head only sees records involving
+ * their cluster's members; other roles see all clusters and may pick one as a filter.
  */
 export type NexusDataScope =
   | { kind: "all" }
@@ -46,7 +45,7 @@ export function updateDivision(
   });
 }
 
-/** Parameter kueri klaster, kosong bila semua klaster ditampilkan. */
+/** Cluster query parameter, empty when all clusters are shown. */
 export function divisionQuery(divisionPublicId: string | undefined) {
   return divisionPublicId
     ? `divisionPublicId=${encodeURIComponent(divisionPublicId)}`

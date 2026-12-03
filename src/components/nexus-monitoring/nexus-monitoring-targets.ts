@@ -6,9 +6,9 @@ import {
 import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 
 /**
- * Periode evaluasi yang terdaftar pada Monitoring KM. Periode dari workbook
- * KM 2026 menjadi titik awal; periode berikutnya ditambahkan pengelola dari
- * Monitoring sendiri, bukan dari workbook baru.
+ * Evaluation periods registered in KM Monitoring. The period from the KM 2026 workbook is the
+ * starting point; later periods are added by managers in Monitoring itself, not from a new
+ * workbook.
  */
 export type NexusMonitoringPeriodRecord = {
   copiedFromPeriodId?: string;
@@ -20,9 +20,8 @@ export type NexusMonitoringPeriodRecord = {
 };
 
 /**
- * Satu versi target sebuah indikator pada satu periode. Perubahan target
- * selalu menambah versi baru, sehingga angka lama tetap dapat ditelusuri
- * (SRS REQ-FUNC-025) dan tidak ada target yang ditimpa tanpa jejak.
+ * One target version of an indicator in one period. A target change always adds a new version, so
+ * old figures stay traceable (SRS REQ-FUNC-025) and no target is overwritten without a trace.
  */
 export type NexusIndicatorTargetVersion = {
   actorName: string;
@@ -33,7 +32,7 @@ export type NexusIndicatorTargetVersion = {
   origin: "copied" | "manual" | "workbook";
   periodId: string;
   reason: string;
-  /** Instant mesin; format WIB baru dibuat ketika ditampilkan. */
+  /** Machine instant; the WIB format is only made when displayed. */
   recordedAt: string | null;
   value: number | null;
   version: number;
@@ -53,7 +52,7 @@ export const nexusWorkbookPeriods: readonly NexusMonitoringPeriodRecord[] = [
   },
 ];
 
-/** Versi pertama setiap target, diambil apa adanya dari workbook KM 2026. */
+/** First version of each target, taken as is from the KM 2026 workbook. */
 export const nexusWorkbookTargetVersions: readonly NexusIndicatorTargetVersion[] =
   nexusEvaluationTargetSeeds.map((seed) => ({
     actorName: WORKBOOK_ACTOR,
@@ -68,7 +67,7 @@ export const nexusWorkbookTargetVersions: readonly NexusIndicatorTargetVersion[]
     version: 1,
   }));
 
-/** Versi target terbaru sebuah indikator pada satu periode. */
+/** Latest target version of an indicator in one period. */
 export function nexusCurrentTargetVersion(
   versions: readonly NexusIndicatorTargetVersion[],
   periodId: string,
@@ -85,8 +84,8 @@ export function nexusCurrentTargetVersion(
 }
 
 /**
- * Target yang berlaku untuk setiap indikator pada satu periode. Indikator
- * tanpa versi target dibaca sebagai target belum tersedia, bukan target nol.
+ * Target in force for each indicator in one period. An indicator without a target version reads as
+ * target not available, not target zero.
  */
 export function nexusTargetLookup(
   versions: readonly NexusIndicatorTargetVersion[],
@@ -122,7 +121,7 @@ export function nexusTargetLookup(
     };
 }
 
-/** Riwayat target satu periode, terbaru lebih dahulu. */
+/** Target history of one period, newest first. */
 export function nexusTargetHistory(
   versions: readonly NexusIndicatorTargetVersion[],
   periodId: string,
@@ -144,7 +143,7 @@ export function nexusTargetHistory(
     );
 }
 
-/** Nilai target untuk ditampilkan, termasuk target gabungan seperti `9/1M`. */
+/** Target value to display, including combined targets like `9/1M`. */
 export function nexusTargetDisplay(target: {
   literal: string | null;
   value: number | null;

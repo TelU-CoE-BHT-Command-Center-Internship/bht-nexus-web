@@ -26,13 +26,10 @@ import {
 } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 
 /**
- * Satu proyeksi profil untuk seluruh permukaan BHT Nexus.
- *
- * Akun dan anggota tetap dua entitas terpisah. Ketika akun terhubung ke sebuah
- * anggota, informasi pribadi yang beririsan dibaca dan ditulis langsung pada
- * rekam anggota kanonis. Akun tanpa hubungan anggota memakai informasi pribadi
- * miliknya sendiri, sehingga tidak pernah ada dua salinan profil yang dapat
- * disunting untuk satu orang yang sama.
+ * One profile projection for all BHT Nexus surfaces. Account and member stay separate entities.
+ * When an account is linked to a member, overlapping personal information is read and written on
+ * the canonical member record; an unlinked account uses its own. So one person never has two
+ * editable copies of a profile.
  */
 
 export type NexusProfileRelationship =
@@ -45,7 +42,7 @@ export type NexusProfileRelationship =
       member?: NexusMemberRecord;
     };
 
-/** Menandai dari mana informasi pribadi pada proyeksi ini berasal. */
+/** Marks where the personal information of this projection comes from. */
 export type NexusProfileSource = "ACCOUNT" | "MEMBER";
 
 export type NexusProfileRequiredField = "fullName" | "phone";
@@ -57,7 +54,7 @@ export type NexusProfileView = {
   avatarPosition: NexusMemberAvatarPosition;
   avatarSrc?: ImageProps["src"];
   biography: string;
-  /** Nama yang dipakai pada identitas header dan sapaan singkat. */
+  /** Name used in the header identity and short greetings. */
   displayName: string;
   fullName: string;
   hasPersonalData: boolean;
@@ -129,8 +126,8 @@ function hasPersonalProfileData(
 }
 
 /**
- * Nama tampilan mengikuti urutan yang sama di setiap permukaan: nama panggilan,
- * nama lengkap, nama tampilan akun, lalu email masuk sebagai jalan terakhir.
+ * Display name follows the same order on every surface: nickname, full name, account display name,
+ * then sign-in email as a last resort.
  */
 function profileDisplayName(
   preferredName: string,
@@ -295,10 +292,9 @@ export function validateNexusProfileDraft(
 }
 
 /**
- * Menuliskan bidang pribadi bersama ke rekam anggota kanonis. Hanya nama,
- * nama panggilan, kontak personal, ringkasan, dan foto yang ditulis; bidang
- * organisasi, bidang keahlian, serta pengenal akademik pada rekam yang sama
- * dipertahankan apa adanya.
+ * Writes the shared personal fields to the canonical member record. Only name, nickname, personal
+ * contact, summary and photo are written; organisation fields, expertise fields and academic
+ * identifiers on the same record are kept as they are.
  */
 export function applyNexusPersonalProfileToMember(
   member: NexusMemberRecord,
@@ -326,14 +322,9 @@ export function applyNexusPersonalProfileToMember(
 }
 
 /**
- * Batas kepemilikan penyuntingan profil sendiri.
- *
- * Setiap editor pada halaman Profil Saya hanya boleh menyerahkan bidang yang
- * memang dimilikinya. Bidang milik organisasi—penugasan CoE, unit utama,
- * status keanggotaan, dan tanggal bergabung—sengaja tidak pernah menjadi
- * bagian dari kontrak ini, sehingga pemilik akun tidak dapat menulisnya
- * meskipun sedang menyunting bidang lain. Perubahan bidang tersebut tetap
- * menjadi kewenangan direktori Anggota.
+ * Ownership boundary of self-profile editing. Each editor on My Profile may only submit the fields
+ * it owns. Organisation-owned fields (CoE assignment, main unit, membership status, join date) are
+ * never part of this contract; changing them stays with the Members directory.
  */
 export type NexusMemberProfileSettingsPatch = {
   office: string;
@@ -359,11 +350,9 @@ export type NexusSelfMemberPatch =
   | { kind: "member"; value: NexusMemberProfileSettingsPatch };
 
 /**
- * Menerapkan satu patch profil sendiri ke rekam anggota kanonis. Hanya
- * kelompok bidang yang disebut patch yang ditulis ulang; bidang lain pada
- * rekam dipertahankan apa adanya sehingga penyuntingan satu kartu tidak
- * pernah menyentuh nilai kartu lain. Normalisasi pengenal akademik memakai
- * aturan yang sama dengan direktori Anggota.
+ * Applies one self-profile patch to the canonical member record. Only the field groups named by the
+ * patch are rewritten; other fields are kept, so editing one card never touches another card's
+ * values. Academic identifier normalisation uses the same rules as the Members directory.
  */
 export function applyNexusSelfMemberPatch(
   member: NexusMemberRecord,

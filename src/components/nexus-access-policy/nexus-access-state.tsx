@@ -1,8 +1,8 @@
 import styles from "@/components/nexus-access-policy/nexus-access-state.module.css";
 
 /**
- * Penanda keadaan izin. Bentuk ikon, teks, dan warna dipakai bersama supaya
- * aktif dan nonaktif tetap terbaca tanpa mengandalkan warna saja.
+ * Icon, text and colour are used together so that active and inactive stay readable without colour
+ * alone.
  */
 export function NexusAccessStateBadge({
   size = "medium",

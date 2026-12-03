@@ -5,8 +5,8 @@ const apiProxyTarget = process.env.API_PROXY_TARGET?.replace(/\/+$/, "");
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   output: "standalone",
-  // Bila API_PROXY_TARGET diisi, /api/* diteruskan ke server itu sehingga
-  // browser hanya berbicara dengan alamat web dan cookie sesi berada di sana.
+  // With API_PROXY_TARGET set, /api/* is forwarded to that server, so the browser talks to the web
+  // address only and the session cookie stays there.
   async rewrites() {
     return apiProxyTarget
       ? [

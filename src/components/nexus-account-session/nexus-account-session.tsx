@@ -25,12 +25,11 @@ import { nexusAccountRelationshipMemberId } from "@/components/nexus-accounts/ne
 import { formatAuditTimestamp } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 
 /**
- * Penyimpan direktori akun di server. Bila diberikan, setiap perubahan ditulis
- * ke sana lebih dahulu, lalu direktori diisi ulang dari jawaban server supaya
- * yang tampil selalu keadaan yang benar-benar tersimpan.
+ * Server store of the account directory. Every change is written to it first, then the directory is
+ * refilled from the answer, so the page shows what was really stored.
  */
 export type NexusAccountRemote = {
-  /** Membuat akun menunggu aktivasi dan menjawab ID akunnya. */
+  /** Creates an account waiting for activation and returns its ID. */
   createInvitation: (input: NexusAccountInvitationInput) => Promise<string>;
   list: () => Promise<NexusAccountDirectoryRecord[]>;
   updateRelationship: (
@@ -49,13 +48,12 @@ export type NexusAccountRemote = {
 
 type NexusAccountSessionValue = {
   accounts: NexusAccountDirectoryRecord[];
-  /** Kirim ulang dan pembatalan undangan hanya tersedia tanpa penyimpan server. */
+  /** Resending and cancelling an invitation are only available without a server store. */
   canManageInvitations: boolean;
   cancelInvitation: (accountId: string) => void;
   createInvitation: (
     input: NexusAccountInvitationInput,
   ) => Promise<NexusAccountDirectoryRecord>;
-  /** ID akun yang sedang masuk, bila diketahui. */
   currentAccountId?: string;
   refreshInvitation: (accountId: string) => void;
   restoreAccount: (accountId: string) => Promise<void>;
@@ -119,23 +117,22 @@ export function NexusAccountSessionProvider({
   initialAccounts,
   remote,
 }: {
-  /** Akun yang sedang masuk; dicatat sebagai pelaku perubahan pada direktori ini. */
+  /** Recorded as the actor of changes in this directory. */
   actor?: { id: string; name: string };
   children: ReactNode;
   initialAccounts: NexusAccountDirectoryRecord[];
   remote?: NexusAccountRemote;
 }) {
   const [accounts, setAccounts] = useState(initialAccounts);
-  /* Peran dirujuk lewat ID dari satu kebijakan akses bersama, bukan disalin. */
+  /* Roles are referenced by ID from one shared access policy, not copied. */
   const { roles } = useNexusAccessPolicySession();
   const sequence = useRef(accountSequence(initialAccounts));
   const currentActorName = actor?.name ?? "Pengguna BHT Nexus";
   const currentActorId = actor?.id;
 
   /**
-   * Menulis satu perubahan ke server lalu mengisi ulang direktori, juga ketika
-   * perubahan gagal di tengah jalan, supaya daftar tidak menampilkan keadaan
-   * yang hanya ada di peramban.
+   * Writes one change, then refills the directory, also when the change fails midway, so the list
+   * never shows a state that only exists in the browser.
    */
   const writeToRemote = useCallback(
     async <Result,>(
@@ -398,7 +395,7 @@ export function useNexusAccountSession() {
   return session;
 }
 
-/** Untuk permukaan bersama yang juga dipakai ruang kerja tanpa direktori akun. */
+/** For shared surfaces also used by workspaces without an account directory. */
 export function useNexusAccountSessionIfAvailable() {
   return useContext(NexusAccountSessionContext);
 }

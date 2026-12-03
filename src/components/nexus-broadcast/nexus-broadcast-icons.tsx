@@ -34,9 +34,8 @@ export type NexusBroadcastIconName =
   | NexusWorkspaceIconName;
 
 /**
- * Ikon khas Broadcast: perkakas editor dan tindakan halaman. Ikon yang
- * konsepnya dipakai lintas modul, seperti surat, orang, dan peringatan,
- * diambil dari `nexus-workspace-icons` supaya satu konsep tetap satu gambar.
+ * Broadcast-specific icons. Icons shared across modules come from `nexus-workspace-icons` so one
+ * concept keeps one image.
  */
 const broadcastPaths: Partial<Record<NexusBroadcastIconName, ReactNode>> = {
   bold: (

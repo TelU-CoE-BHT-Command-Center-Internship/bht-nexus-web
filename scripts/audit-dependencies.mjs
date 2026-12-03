@@ -2,19 +2,9 @@ import { spawn } from "node:child_process";
 import { appendFile } from "node:fs/promises";
 
 /**
- * Pemeriksaan kerentanan dependency terhadap basis data penasihat keamanan npm.
- *
- * `npm audit` memberi satu kode keluar untuk dua keadaan yang sangat berbeda:
- * ada kerentanan pada tingkat yang diperiksa, dan layanan penasihat keamanan
- * npm tidak dapat dihubungi. Keduanya dibedakan di sini karena hanya keadaan
- * pertama yang menerangkan kode di repository ini. Ketika layanannya sedang
- * bermasalah, hasil pemeriksaan menjadi bergantung pada waktu menjalankan,
- * bukan pada isi `package-lock.json`.
- *
- * Kerentanan pada tingkat `high` atau `critical` tetap menggagalkan
- * pemeriksaan seperti sebelumnya. Layanan yang tidak dapat dihubungi setelah
- * beberapa percobaan dinyatakan apa adanya sebagai peringatan yang menonjol,
- * termasuk pada ringkasan run, sehingga tidak pernah lolos diam-diam.
+ * Checks dependencies against the npm advisory database. `npm audit` uses one exit code for both
+ * vulnerabilities and an unreachable service, so they are told apart here: `high` or `critical`
+ * findings fail the check, an unreachable service is a prominent warning and never passes silently.
  */
 
 const LEVELS = ["info", "low", "moderate", "high", "critical"];
@@ -23,11 +13,8 @@ const ATTEMPTS = 3;
 const BACKOFF_MS = [0, 10_000, 20_000];
 
 /**
- * Batas satu percobaan. npm menunggu jauh lebih lama daripada ini sebelum
- * menyerah sendiri, sehingga tanpa batas eksplisit tiga percobaan dapat
- * melampaui jatah waktu seluruh job. Nilai `--fetch-timeout` membuat npm
- * berhenti lebih dulu, dan penghentian proses di bawah menjadi pengaman
- * ketika npm tetap menggantung.
+ * Time limit of one attempt. Without it, three attempts could exceed the time budget of the job.
+ * `--fetch-timeout` makes npm stop first; killing the process is the safeguard if npm hangs anyway.
  */
 const ATTEMPT_TIMEOUT_MS = 45_000;
 const FETCH_TIMEOUT_MS = 20_000;
@@ -82,9 +69,8 @@ function runAudit() {
 }
 
 /**
- * Jumlah kerentanan pada tingkat ambang ke atas. `null` berarti laporan tidak
- * dapat dibaca, yang diperlakukan sebagai layanan tidak terjangkau dan bukan
- * sebagai hasil pemeriksaan yang bersih.
+ * Vulnerabilities at the threshold level or above. `null` means the report could not be read, which
+ * counts as an unreachable service, not as a clean result.
  */
 function countAtOrAboveThreshold(stdout) {
   let report;

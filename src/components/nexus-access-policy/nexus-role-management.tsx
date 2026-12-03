@@ -64,7 +64,6 @@ const NexusRoleFormDrawer = dynamic(() =>
 );
 
 type NexusRoleManagementProps = {
-  /** Direktori Anggota boleh dibaca akun ini, sehingga nama anggota dapat ditampilkan. */
   canReadMembers: boolean;
   capabilities: NexusAdministrationCapabilities;
   hasInitialRoleContext: boolean;
@@ -91,7 +90,7 @@ type PendingDialog =
   | { kind: "deactivate" }
   | { kind: "discard"; nextAction: PendingRoleAction }
   | { kind: "restore" }
-  /* Jumlah akun tidak ada bila daftar akun tidak boleh dibaca akun ini. */
+  /* No count when this account may not read the account list. */
   | { accountCount?: number; kind: "save" };
 
 const ADMINISTRATION_HREF = "/nexus/administrasi";
@@ -112,8 +111,7 @@ function accountStatusTone(status: NexusAccountStatus) {
   return "danger";
 }
 
-/* Deskripsi yang disunting adalah yang tersimpan, bukan kalimat pengganti
-   yang ditampilkan selama peran belum punya deskripsi. */
+/* The edited description is the stored one, not the placeholder shown while the role has none. */
 function draftFromRole(role: NexusServerRoleRecord): RoleDraft {
   return {
     description: role.storedDescription,
@@ -139,10 +137,6 @@ function permissionChangeSummary(
   return { added, removed };
 }
 
-/**
- * Ringkasan cakupan peran dihitung dari hak akses yang sedang berlaku pada
- * baris matriks server, bukan dari teks terpisah.
- */
 function roleAccessSummary(
   permissions: readonly NexusPermissionId[],
   modules: readonly NexusPermissionMatrixModule[],
@@ -237,8 +231,10 @@ export function NexusRoleManagement({
     title: "Buang perubahan peran?",
   });
 
-  /* Tanpa daftar akun, jumlah pemakai peran tidak diketahui dan tidak pernah
-     ditampilkan sebagai nol. Akun berperan ganda terhitung pada setiap perannya. */
+  /*
+   * Without the account list, the number of users is unknown and never shown as zero. An account
+   * with several roles counts under each.
+   */
   const accountsKnown = accounts !== undefined;
   const accountsByRole = useMemo(
     () =>

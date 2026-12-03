@@ -132,7 +132,7 @@ const pageSizeConfig: NexusSelectConfig = {
   ],
 };
 
-/** Dokumen internal bukan metadata yang hilang, jadi nadanya bukan peringatan. */
+/** An internal document is not missing metadata, so its tone is not a warning. */
 function documentLabel(record: NexusIntellectualPropertyView) {
   const availableLabel =
     record.documentAccess === "internal"
@@ -237,7 +237,7 @@ export function NexusIntellectualProperty({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const isSearchUpdating = searchQuery !== deferredSearchQuery;
-  /* Filter anggota sudah diterapkan server lewat `memberPublicId`. */
+  /* The server already applies the member filter through `memberPublicId`. */
   const contextRecords = records;
 
   const indicatorConfig = useMemo(
@@ -270,7 +270,7 @@ export function NexusIntellectualProperty({
       if (filterValues.sort === "title") {
         return first.title.localeCompare(second.title, "id-ID");
       }
-      // Rekam tanpa tahun pengajuan selalu ditempatkan paling akhir.
+      // Records without a submission year are always placed last.
       if (first.year === undefined || second.year === undefined) {
         return (
           (first.year === undefined ? 1 : 0) -

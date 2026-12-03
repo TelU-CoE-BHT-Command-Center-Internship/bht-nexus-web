@@ -46,9 +46,8 @@ function periodSelectOption(option: NexusMonitoringPeriod) {
 }
 
 /**
- * Tindakan kanan atas Monitoring KM: pemilih periode, pengelolaan target, dan
- * unduhan laporan. Ketiganya berada di satu tempat supaya pengelola tidak perlu
- * berpindah halaman untuk menyesuaikan target periode yang sedang dilihat.
+ * Top-right actions of KM Monitoring: period picker, target management and report download. They
+ * sit together so managers need not change page to adjust the target of the period being viewed.
  */
 export function NexusMonitoringHeaderActions({
   manageLabel,
@@ -59,9 +58,9 @@ export function NexusMonitoringHeaderActions({
   periodOptions,
 }: {
   manageLabel: string;
-  /** Tidak diisi ketika periode belum terdaftar sehingga tidak ada yang diunduh. */
+  /** Not set when the period is not registered, so nothing is downloaded. */
   onDownload?: (format: DashboardExportFormat) => Promise<void>;
-  /** Tidak diisi ketika akun tidak berwenang mengelola target. */
+  /** Not set when the account may not manage targets. */
   onManageTargets?: () => void;
   onPeriodChange: (periodId: string) => void;
   period: NexusMonitoringPeriod;

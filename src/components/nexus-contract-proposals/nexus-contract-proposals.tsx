@@ -216,7 +216,7 @@ export function NexusContractProposals({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const isSearchUpdating = searchQuery !== deferredSearchQuery;
-  /* Filter anggota sudah diterapkan server lewat `memberPublicId`. */
+  /* The server already applies the member filter through `memberPublicId`. */
   const contextRecords = records;
 
   const indicatorConfig = useMemo(

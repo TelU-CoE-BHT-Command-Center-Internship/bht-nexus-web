@@ -16,9 +16,8 @@ import {
 import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
 /**
- * Status target satu domain pada periode berjalan. Domain yang belum punya
- * metadata evaluasi tidak dikirim ke sini; grafik menandainya sebagai belum
- * dihitung, bukan sebagai capaian nol.
+ * Target status of one domain in the current period. A domain without evaluation metadata is not
+ * sent here; the chart marks it as not computed, not as zero achievement.
  */
 export type NexusMonitoringDomainStatus = {
   category: NexusKmIndicatorCategory;

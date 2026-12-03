@@ -23,12 +23,12 @@ import { displayRecordId } from "@/components/nexus-workspace-ui/nexus-workspace
 import { useNexusWorkspaceUnsavedChanges } from "@/components/nexus-workspace-ui/nexus-workspace-unsaved-changes";
 
 type NexusAdministrationInviteDrawerProps = {
-  /** Katalog modul untuk ringkasan cakupan peran; kosong bila tidak terbaca. */
+  /** Module catalogue for the role coverage summary; empty when unreadable. */
   accessModules: readonly NexusAccessSummaryModule[];
   accountEmails: readonly string[];
   availableMembers: readonly NexusAdministrationMemberOption[];
   initialMemberId?: string;
-  /** Direktori Anggota terbaca, sehingga akun dapat ditautkan ke anggota. */
+  /** The Members directory is readable, so accounts can be linked to members. */
   membersReadable?: boolean;
   onClose: () => void;
   onInvite: (input: NexusAccountInvitationInput) => Promise<string> | string;

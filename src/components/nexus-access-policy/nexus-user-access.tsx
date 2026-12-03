@@ -51,11 +51,10 @@ import {
 type NexusUserAccessProps = {
   capabilities: NexusAdministrationCapabilities;
   initialAccountId?: string;
-  /** Modul beserta izinnya; bawaan memakai katalog izin ruang kerja. */
   modules?: readonly NexusPermissionMatrixModule[];
   /**
-   * Penyimpan akses khusus di server. Bila diberikan, penyesuaian baru berlaku
-   * di halaman setelah server menerimanya.
+   * Server store of the special access. When provided, a new adjustment applies on the page after
+   * the server accepts it.
    */
   onSaveOverrides?: (
     accountId: string,
@@ -263,8 +262,10 @@ export function NexusUserAccess({
         ? "Peran perlu ditinjau"
         : "Belum ditetapkan";
   const canEdit = capabilities.canManageUserOverrides && hasUsableRoleBaseline;
-  /* Penugasan peran akun dan permukaan Peran dimiliki kemampuan lain, sehingga
-     tindakannya hanya ditawarkan ketika kewenangannya memang tersedia. */
+  /*
+   * Role assignment and the Roles page belong to other capabilities, so their actions are only
+   * offered when that authority exists.
+   */
   const canAssignAccountRole = capabilities.canManageAccess;
   const canOpenRoleManagement = nexusCanOpenRoleManagement(capabilities);
 
@@ -295,7 +296,7 @@ export function NexusUserAccess({
     );
   }
 
-  /** Menyimpan seluruh penyesuaian akun; daftar kosong berarti kembali ke peran. */
+  /** Saves all adjustments of the account; an empty list means back to the role. */
   async function storeOverrides(
     accountId: string,
     drafts: readonly NexusAccountOverrideDraft[],

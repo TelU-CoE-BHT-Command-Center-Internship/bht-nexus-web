@@ -15,7 +15,7 @@ export type ReviewDecisionKind = "approve" | "reject" | "request_revision";
 export type ReviewCaseRecord = {
   candidateType: ReviewCandidateType;
   createdAt: string;
-  /** Isi kandidat; cukup untuk baris antrean tanpa membaca rincian. */
+  /** Candidate content; enough for a queue row without reading the detail. */
   payload?: Record<string, unknown>;
   publicId: string;
   status: ReviewCaseStatus;
@@ -29,7 +29,7 @@ export type ReviewCaseEdit = {
   nextValueJson: Record<string, unknown>;
   previousValueJson: Record<string, unknown>;
   publicId: string;
-  /** Catatan bukti yang menjadi dasar perbaikan; kosong pada versi lama. */
+  /** Evidence note behind a correction; empty on older versions. */
   reason: string | null;
 };
 
@@ -42,13 +42,16 @@ export type ReviewCaseDecisionEntry = {
   decidedAt: string;
   decidedByPublicId: string;
   decision: ReviewDecisionKind;
-  /** Keputusan indikator KM pemeriksa; null pada keputusan tanpa pilihan KM. */
+  /** Reviewer's KM indicator decision; null on a decision without a KM choice. */
   kmResolution?: ReviewKmResolution | null;
   publicId: string;
   reason: string | null;
 };
 
-/** Kesiapan kandidat menjadi rekam resmi beserta saran indikator KM sistem. */
+/**
+ * Readiness of the candidate to become an official record, with the system's KM indicator
+ * suggestion.
+ */
 export type ReviewCasePromotionPreview = {
   promotable: boolean;
   reason: string | null;
@@ -64,7 +67,7 @@ export type ReviewCaseDetail = {
   promotion?: ReviewCasePromotionPreview | null;
   publicId: string;
   status: ReviewCaseStatus;
-  /** Rekam resmi yang dibentuk, ditautkan, atau dilengkapi kasus ini. */
+  /** Official record formed, linked or completed by this case. */
   targetEntityPublicId?: string | null;
 };
 
@@ -77,7 +80,7 @@ export type ReviewPromotionResult = {
 export type ReviewDecisionResult = {
   decidedAt: string;
   decision: ReviewDecisionKind;
-  /** Rekam resmi yang dibentuk atau ditautkan; null bila tidak ada promosi. */
+  /** Official record formed or linked; null when there is no promotion. */
   promotion?: ReviewPromotionResult;
   publicId: string;
   reason: string | null;
@@ -123,9 +126,8 @@ export function listReviewCases(
 }
 
 /**
- * Seluruh kasus tinjauan pada satu status, dibaca per halaman. Server
- * memakai status menunggu bila status tidak dikirim, jadi status selalu
- * disebutkan.
+ * All review cases in one status, read page by page. The server uses the pending status when none
+ * is sent, so the status is always stated.
  */
 export async function listAllReviewCases(
   status: ReviewCaseStatus,
@@ -144,7 +146,7 @@ export function getReviewCase(publicId: string): Promise<ReviewCaseDetail> {
   return apiFetch(`/reviews/cases/${encodeURIComponent(publicId)}`);
 }
 
-/** Rekam resmi yang mirip kandidat, berdasarkan DOI atau judul. */
+/** Official records similar to the candidate, by DOI or title. */
 export function getReviewComparison(
   publicId: string,
 ): Promise<ReviewComparison> {
@@ -152,8 +154,8 @@ export function getReviewComparison(
 }
 
 /**
- * Keputusan pemeriksa. `linkTargetPublicId` menautkan kandidat publikasi ke
- * rekam resmi pilihan pemeriksa alih-alih membuat rekam baru.
+ * Reviewer's decision. `linkTargetPublicId` links a publication candidate to the official record
+ * the reviewer chose instead of creating a new one.
  */
 export function decideReviewCase(
   publicId: string,

@@ -71,18 +71,17 @@ export type OfficialActivityRecord = {
   provenance: ActivityProvenance[];
   publicId: string;
   /**
-   * Triwulan realisasi menurut pelapor atau auditor (1–4). Dipakai hanya bila
-   * tanggal bisnis rekam belum tercatat; tanggal selalu lebih menentukan.
+   * Quarter of the achievement per reporter or auditor (1-4). Used only when the record has no
+   * business date; the date wins.
    */
   reportedQuarter?: 1 | 2 | 3 | 4;
-  /** Asal nilai triwulan dilaporkan, misalnya sel workbook atau koreksi. */
+  /** Where the quarter value was reported from, for example a workbook cell or a correction. */
   reportedQuarterSource?: string;
   publicationFrequency?: string;
   quality: ActivityQuality;
   relatedMemberIds: string[];
   referenceNumber?: string;
   recordStatus: "Aktif" | "Diajukan" | "Dikelola" | "Tercatat";
-  /** Nilai atau pengecualian pelengkapan yang sudah disetujui. */
   resolvedMetadata?: MetadataCompletionResolutions;
   review: {
     candidateId: string;
@@ -97,27 +96,26 @@ export type OfficialActivityRecord = {
   };
   role?: string;
   scheme?: string;
-  /** Metadata khusus jenis yang berasal dari pengajuan dan tidak diwakili bidang kanonis di atas. */
+  /** Type-specific metadata from the submission that the canonical fields above do not cover. */
   sourceMetadata?: NexusOfficialSourceMetadataItem[];
-  /** Tanggal submit untuk subtype proposal; bukan tanggal pelaksanaan. */
+  /** Submission date of a proposal; not the implementation date. */
   submittedOn?: string;
   targetGroup?: string;
   team?: string;
-  /** Tidak dimiliki worksheet KM-20 dan KM-21. */
+  /** Not held by the KM-20 and KM-21 worksheets. */
   title?: string;
   updatedAt: string;
 };
 
 /**
- * Rekam kegiatan sebagaimana ditampilkan halaman Kegiatan & Pengabdian. Rekam
- * yang dibaca dari server membawa status kegiatannya sendiri, periode
- * pelaksanaan, dan waktu pencatatan, tetapi belum membawa keputusan tinjauan.
+ * Activity record as the Activities & Community Service page shows it. A record read from the
+ * server carries status, period and recording time but no review decision yet.
  */
 export type NexusActivityView = Omit<
   OfficialActivityRecord,
   "recordStatus" | "review"
 > & {
-  /** Periode pelaksanaan, dipakai sebagai konteks bila bidang khusus jenis kosong. */
+  /** Implementation period, context when the type-specific field is empty. */
   periodLabel?: string;
   recordStatus:
     | OfficialActivityRecord["recordStatus"]
@@ -125,7 +123,7 @@ export type NexusActivityView = Omit<
     | "Dibatalkan"
     | "Direncanakan"
     | "Selesai";
-  /** Waktu rekam resmi dicatat, dipakai bila waktu pembaruan belum tercatat. */
+  /** Time the official record was recorded, used when no update time exists. */
   recordedAt?: string;
   review?: OfficialActivityRecord["review"];
 };
@@ -217,7 +215,7 @@ export const activityIndicatorScope: readonly NexusKmIndicator[] = (
   ] as const
 ).map(kmIndicator);
 
-/** Batas adapter yang dapat diganti respons server tanpa mengubah halaman. */
+/** Adapter boundary that a server response can replace without changing the page. */
 export function getNexusActivitiesContent(): NexusActivitiesContent {
   return {
     description:

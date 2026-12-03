@@ -4,9 +4,8 @@ import type { NexusMemberAvatarPosition } from "@/components/nexus-members/nexus
 export type NexusAccountStatus = "ACTIVE" | "INVITED" | "SUSPENDED";
 
 /**
- * Informasi pribadi yang dimiliki akun sendiri. Dipakai ketika akun tidak
- * terhubung ke profil anggota, sehingga akun non-anggota tetap mempunyai
- * identitas personal tanpa membuat salinan kedua dari profil anggota.
+ * Personal information owned by the account itself, used when the account is not linked to a member
+ * profile, without making a second copy of a profile.
  */
 export type NexusAccountPersonalProfile = {
   alternateEmail?: string;
@@ -41,8 +40,8 @@ export type NexusAccountDirectoryRecord = {
   lastInvitationAt?: string;
   personalProfile?: NexusAccountPersonalProfile;
   /**
-   * `false` ketika informasi pribadi akun tidak ikut terbaca bersama daftar
-   * akun, sehingga tidak boleh disimpulkan kosong.
+   * `false` when the personal information was not read with the account list, so it must not be
+   * taken as empty.
    */
   personalProfileKnown?: boolean;
   relationship: NexusAccountMemberRelationship;
@@ -73,8 +72,8 @@ export function nexusAccountRelationshipMemberId(
 }
 
 /**
- * Menormalkan konflik yang dapat ditentukan hanya dari direktori akun. Dua
- * akun tidak boleh sama-sama dianggap terhubung secara sah ke satu anggota.
+ * Normalises conflicts decidable from the account directory alone: two accounts must not both count
+ * as validly linked to one member.
  */
 export function resolveNexusAccountRelationship(
   account: NexusAccountDirectoryRecord,

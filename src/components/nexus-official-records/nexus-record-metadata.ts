@@ -1,6 +1,6 @@
 import { nexusKmIndicators } from "@/content/nexus-km-indicators";
 
-/** Nilai teks tak kosong dari metadata rekam server, atau `undefined`. */
+/** Non-empty text value of server record metadata, or `undefined`. */
 export function metadataText(metadata: Record<string, unknown>, key: string) {
   const value = metadata[key];
   return typeof value === "string" && value.trim() !== ""
@@ -8,7 +8,7 @@ export function metadataText(metadata: Record<string, unknown>, key: string) {
     : undefined;
 }
 
-/** Keterkaitan indikator KM dari kode yang tercatat pada rekam server. */
+/** KM indicator links from the codes recorded on a server record. */
 export function kmLinksFromCodes(codes: readonly string[] | undefined) {
   return (codes ?? []).flatMap((code) => {
     const indicator = nexusKmIndicators.find((item) => item.id === code);
@@ -17,9 +17,9 @@ export function kmLinksFromCodes(codes: readonly string[] | undefined) {
 }
 
 /**
- * Rekam server berlabel domain rumah data lain tampil di rumahnya sendiri.
- * Daftar kegiatan server juga memuat tipe "other", yang dipakai rekam HKI,
- * sehingga rekam berlabel itu harus disaring dari Kegiatan & Pengabdian.
+ * A server record labelled with another data home's domain appears in its own home. The server
+ * activity list also holds type "other", used by IPR records, so records with that label must be
+ * filtered out of Activities & Community Service.
  */
 const otherHouseDomains = new Set([
   "academic",

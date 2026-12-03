@@ -7,21 +7,19 @@ import {
   safeWorkspaceReturnPath,
 } from "@/lib/nexus-request-path";
 
-/** Identitas akun yang sedang masuk, sebagaimana dijawab server. */
+/** Identity of the signed-in account, as the server answers it. */
 export type NexusSessionUser = {
   email: string;
   image?: string;
   name: string;
-  /** `public_id` akun bila profil dapat dibaca; tidak pernah ID internal. */
+  /** The account's `public_id` when the profile can be read; never the internal ID. */
   publicId?: string;
 };
 
 /**
- * Hasil penyelesaian sesi di server. `unavailable` dan `rate-limited` berarti
- * server belum dapat menjawab, sehingga pengguna tidak boleh dianggap keluar.
- * `roles` bernilai null bila peran akun belum dapat dibaca; `permissions`
- * bernilai null bila server belum menjawab izin efektif akun. `dataScope`
- * bernilai null bila server belum menjawab cakupan klaster akun.
+ * Result of resolving the session on the server. `unavailable` and `rate-limited` mean the server
+ * cannot answer yet, so the user must not be treated as signed out. `roles`, `permissions` and
+ * `dataScope` are null when the server has not answered them yet.
  */
 export type NexusServerSession =
   | { kind: "anonymous" }
@@ -37,7 +35,7 @@ export type NexusServerSession =
 
 type JsonResult = { body: unknown; status: number } | null;
 
-/** Satu permintaan per alamat dan cookie dalam satu render server. */
+/** One request per address and cookie within one server render. */
 const fetchJson = cache(
   async (path: string, cookieHeader: string): Promise<JsonResult> => {
     try {
@@ -119,9 +117,9 @@ function failureKind(result: JsonResult): NexusServerSession | null {
 }
 
 /**
- * Sesi dibaca dari profil akun (`/profile/me`): satu permintaan menjawab
- * identitas, peran, dan izin efektif. Server yang belum membuka profil untuk
- * akun biasa (403) tetap dilayani lewat `/auth/me`, tanpa informasi peran.
+ * The session is read from the account profile (`/profile/me`): one request answers identity, roles
+ * and effective permissions. A server that has not opened the profile to ordinary accounts (403) is
+ * still served through `/auth/me`, without role information.
  */
 async function resolveFromSessionEndpoint(
   cookies: string,
@@ -191,8 +189,8 @@ export const getServerSession = cache(async (): Promise<NexusServerSession> => {
 });
 
 /**
- * Isi `data` dari jawaban server untuk akun yang sedang masuk, atau `null`
- * bila server menolak atau tidak dapat dihubungi.
+ * The `data` of the server answer for the signed-in account, or `null` when the server refuses or
+ * cannot be reached.
  */
 export async function getServerData<T>(path: string): Promise<T | null> {
   const result = await fetchJson(path, await cookieHeader());
@@ -201,7 +199,7 @@ export async function getServerData<T>(path: string): Promise<T | null> {
   return data ?? null;
 }
 
-/** Halaman ruang kerja yang sedang diminta, bila aman dipakai sebagai tujuan kembali. */
+/** The requested workspace page, when it is safe to use as a return target. */
 export async function getRequestPath(): Promise<string | undefined> {
   return safeWorkspaceReturnPath(
     (await headers()).get(NEXUS_REQUEST_PATH_HEADER),

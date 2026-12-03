@@ -42,7 +42,7 @@ type ContractProposalKmLink = {
 };
 
 export type OfficialContractProposalRecord = {
-  /** Tidak dimiliki kontrak bisnis pada struktur sumber KM-19. */
+  /** Not held by the business contract in the KM-19 source structure. */
   applicant?: string;
   contractEnd?: string;
   contractStart?: string;
@@ -62,17 +62,16 @@ export type OfficialContractProposalRecord = {
   provenance: ContractProposalProvenance[];
   publicId: string;
   /**
-   * Triwulan realisasi menurut pelapor atau auditor (1–4). Dipakai hanya bila
-   * tanggal bisnis rekam belum tercatat; tanggal selalu lebih menentukan.
+   * Quarter of the achievement per reporter or auditor (1-4). Used only when the record has no
+   * business date; the date wins.
    */
   reportedQuarter?: 1 | 2 | 3 | 4;
-  /** Asal nilai triwulan dilaporkan, misalnya sel workbook atau koreksi. */
+  /** Where the quarter value was reported from, for example a workbook cell or a correction. */
   reportedQuarterSource?: string;
   quality: ContractProposalQuality;
   relatedMemberIds: string[];
   referenceNumber?: string;
   recordStatus: "Aktif" | "Diajukan" | "Tercatat";
-  /** Nilai atau pengecualian pelengkapan yang sudah disetujui. */
   resolvedMetadata?: MetadataCompletionResolutions;
   review: {
     candidateId: string;
@@ -86,18 +85,17 @@ export type OfficialContractProposalRecord = {
     reviewer: string;
   };
   scheme?: string;
-  /** Metadata khusus jenis yang berasal dari pengajuan dan tidak diwakili bidang kanonis di atas. */
+  /** Type-specific metadata from the submission that the canonical fields above do not cover. */
   sourceMetadata?: NexusOfficialSourceMetadataItem[];
-  /** Tanggal submit proposal; berbeda dari tanggal mulai kontrak. */
+  /** Proposal submission date; differs from the contract start date. */
   submittedOn?: string;
   title: string;
   updatedAt: string;
 };
 
 /**
- * Rekam kontrak atau proposal sebagaimana ditampilkan halamannya. Rekam yang
- * dibaca dari server belum membawa keputusan tinjauannya, sehingga bagian itu
- * boleh kosong dan ditampilkan apa adanya.
+ * Contract or proposal record as its page shows it. A record read from the server has no review
+ * decision yet, so that part may be empty.
  */
 export type NexusContractProposalView = Omit<
   OfficialContractProposalRecord,
@@ -157,7 +155,7 @@ export const contractProposalIndicatorScope: readonly NexusKmIndicator[] = (
   ["KM-17", "KM-18", "KM-19", "KM-37", "KM-38", "KM-39"] as const
 ).map(kmIndicator);
 
-/** Batas adapter yang dapat diganti respons server tanpa mengubah halaman. */
+/** Adapter boundary that a server response can replace without changing the page. */
 export function getNexusContractProposalContent(): NexusContractProposalContent {
   return {
     description:

@@ -8,10 +8,9 @@ export type OfficialRecordCorrectionResult = {
 };
 
 /**
- * Koreksi langsung satu rekam resmi oleh pemegang izin keputusan tinjauan.
- * Koreksi berlaku seketika, dan server mencatat pengoreksi, alasan, serta
- * nilainya pada jejak rekam. Bila ada satu nilai yang tidak sah, seluruh
- * koreksi ditolak.
+ * Direct correction of one official record by a holder of the review decision permission. The
+ * correction applies at once, and the server records the corrector, reason and values in the record
+ * trail. If one value is invalid, the whole correction is rejected.
  */
 export function correctOfficialRecord(
   house: RecordTrailHouse,

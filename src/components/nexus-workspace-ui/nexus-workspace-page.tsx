@@ -8,7 +8,7 @@ export type NexusWorkspaceMetric = {
   label: string;
   tone: "completed" | "needs-fix" | "waiting";
   unit: string;
-  /** `null` selama angka masih dimuat. */
+  /** `null` while the numbers are still loading. */
   value: number | null;
 };
 
@@ -25,7 +25,7 @@ type NexusWorkspacePageProps = {
 
 type NexusWorkspaceMetricsProps = {
   metrics: readonly NexusWorkspaceMetric[];
-  /** Data sumber gagal dimuat: angka ditampilkan kosong, bukan nol. */
+  /** Source data failed to load: the numbers are shown empty, not zero. */
   unavailable?: boolean;
 };
 

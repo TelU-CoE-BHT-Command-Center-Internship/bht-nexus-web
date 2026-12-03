@@ -16,8 +16,8 @@ export type NexusWorkspaceNavigationId =
   | "reviews";
 
 /**
- * Bentuk akses yang dibutuhkan UI, terpisah dari nama permission server.
- * Adapter API kelak menerjemahkan policy server ke kontrak kecil ini.
+ * Access shape the UI needs, separate from server permission names. The API adapter will translate
+ * server policy to this small contract.
  */
 export type NexusWorkspaceAccess = {
   administrationCapabilities: NexusAdministrationCapabilities;
@@ -30,19 +30,17 @@ export type NexusWorkspaceAccess = {
 };
 
 /**
- * Kemampuan pada Broadcast / Newsletter. Membuka halaman mengikuti izin
- * melihat (`broadcast.view`), sedangkan menyusun dan meninjau pengiriman
- * mengikuti izin mengelola (`broadcast.manage`) yang pada Meeting Minggu 12
- * ditetapkan hanya untuk pengurus.
+ * Capabilities on Broadcast / Newsletter. Opening the page follows the view permission
+ * (`broadcast.view`); composing and reviewing a send follows the manage permission
+ * (`broadcast.manage`), set at the Week 12 meeting for board members only.
  */
 export type NexusBroadcastCapabilities = {
   canCompose: boolean;
 };
 
 /**
- * Kemampuan pada Pengumpulan: melihat riwayat terpisah dari mengajukan
- * pekerjaan baru (`job.create`) dan mengirim hasil pekerjaan ke Tinjauan
- * (`review.edit`).
+ * Capabilities on Collection: viewing history is separate from submitting new work (`job.create`)
+ * and sending results to Review (`review.edit`).
  */
 export type NexusCollectionCapabilities = {
   canCreateJob: boolean;
@@ -50,9 +48,9 @@ export type NexusCollectionCapabilities = {
 };
 
 /**
- * Kemampuan pada Monitoring KM. Mengelola periode dan target (`monitoring.manage`)
- * terpisah dari mengoreksi rekam pembentuk realisasi (`monitoring.update`).
- * Mengunduh laporan mengikuti izin melihat Monitoring.
+ * Capabilities on KM Monitoring. Managing periods and targets (`monitoring.manage`) is separate
+ * from correcting the records behind the achievement (`monitoring.update`). Downloading the report
+ * follows the view permission.
  */
 export type NexusMonitoringCapabilities = {
   canCorrectRecords: boolean;
@@ -67,11 +65,8 @@ export type NexusAdministrationCapabilities = {
   canManageRolePermissions: boolean;
   canManageRoles: boolean;
   canManageUserOverrides: boolean;
-  /** Membuka daftar akun pada halaman Administrasi. */
   canReadAccounts: boolean;
-  /** Membuka catatan penolakan akses. */
   canReadAudit: boolean;
-  /** Mengembalikan hak akses peran bawaan ke bawaan BHT Nexus. */
   canRestoreRoleDefaults: boolean;
 };
 
@@ -134,7 +129,7 @@ export const nexusPreviewWorkspaceAccess = {
   },
 } satisfies NexusWorkspaceAccess;
 
-/** Nama peran sistem pada server BHT Nexus. */
+/** Names of the system roles on the BHT Nexus server. */
 export type NexusServerRoleName =
   | "admin"
   | "auditor"
@@ -176,10 +171,10 @@ type NexusServerPermission =
   | "user_role.read";
 
 /**
- * Cermin izin bawaan setiap peran sistem pada server. Peta ini hanya dipakai
- * bila server belum menjawab izin efektif akun; selama itu peran kustom dan
- * akses khusus per akun tidak tercermin pada navigasi. Server tetap menolak
- * setiap permintaan yang tidak diizinkan.
+ * Mirror of the default permissions of each system role on the server. Used only while the server
+ * has not answered the account's effective permissions; meanwhile custom roles and per-account
+ * special access are not reflected in navigation. The server still rejects every request that is
+ * not allowed.
  */
 const serverRolePermissions: Record<
   NexusServerRoleName,
@@ -290,12 +285,12 @@ function isServerRoleName(value: string): value is NexusServerRoleName {
   return Object.hasOwn(serverRolePermissions, value);
 }
 
-/** Label peran untuk identitas pengguna; peran di luar katalog sistem ditampilkan apa adanya. */
+/** Role label for the user identity; roles outside the system catalogue are shown as they are. */
 export function nexusServerRoleLabel(roleName: string): string {
   return isServerRoleName(roleName) ? serverRoleLabels[roleName] : roleName;
 }
 
-/** Navigasi dan kemampuan yang dibuka oleh satu himpunan izin server. */
+/** Navigation and capabilities opened by one set of server permissions. */
 function accessFromPermissions(
   permissions: ReadonlySet<string>,
 ): NexusWorkspaceAccess {
@@ -369,9 +364,9 @@ function accessFromPermissions(
 }
 
 /**
- * Akses ruang kerja dari nama peran saja. Bila peran belum dapat dibaca dari
- * server, navigasi tetap lengkap dan setiap halaman mengikuti jawaban server
- * (termasuk keadaan tanpa akses).
+ * Workspace access from the role name alone. When the role cannot be read from the server,
+ * navigation stays complete and each page follows the server answer (including the no-access
+ * state).
  */
 export function nexusWorkspaceAccessFromRoles(
   roles: readonly string[] | null,
@@ -388,9 +383,8 @@ export function nexusWorkspaceAccessFromRoles(
 }
 
 /**
- * Akses ruang kerja akun yang sedang masuk. Izin efektif dari server sudah
- * memperhitungkan seluruh peran akun, peran kustom, dan akses khusus per
- * akun; bila server belum menjawabnya, izin bawaan peran dipakai.
+ * Workspace access of the signed-in account. The server's effective permissions already include all
+ * roles, custom roles and special access; until the server answers, the role defaults are used.
  */
 export function nexusWorkspaceAccessFromSession(
   roles: readonly string[] | null,
@@ -409,9 +403,8 @@ export function nexusWorkspaceCanOpen(
 }
 
 /**
- * Pengelolaan siklus peran dan penyetelan izin peran merupakan kemampuan yang
- * berdiri sendiri. Salah satunya cukup untuk membuka permukaan Peran, sementara
- * setiap tindakan di dalam halaman tetap mengikuti kemampuannya sendiri.
+ * Managing the role lifecycle and setting role permissions are separate capabilities. Either one
+ * opens the Roles page, while each action on the page follows its own capability.
  */
 export function nexusCanOpenRoleManagement(
   capabilities: NexusAdministrationCapabilities,
@@ -420,8 +413,8 @@ export function nexusCanOpenRoleManagement(
 }
 
 /**
- * Permukaan Administrasi pertama yang boleh dibuka akun: daftar akun, lalu
- * Peran & Hak Akses, lalu catatan penolakan akses.
+ * First Administration page the account may open: the account list, then Roles & Access, then the
+ * access denial log.
  */
 export function nexusAdministrationHomeHref(
   capabilities: NexusAdministrationCapabilities,

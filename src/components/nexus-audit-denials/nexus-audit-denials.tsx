@@ -97,7 +97,6 @@ function denialRow(entry: PermissionDenialEntry, index: number): DenialRow {
 }
 
 type NexusAuditDenialsProps = {
-  /** Halaman Administrasi yang boleh dibuka akun ini, untuk jejak halaman. */
   administrationHref?: string;
 };
 
@@ -161,8 +160,10 @@ export function NexusAuditDenials({
   }, [deferredSearchQuery, denials]);
 
   const isLoading = state === "loading";
-  /* Angka hanya tampil dari catatan yang benar-benar terbaca; saat memuat
-     atau gagal, ringkasan menunggu alih-alih menampilkan nol. */
+  /*
+   * Figures only show from records that were really read; while loading or after a failure the
+   * summary waits instead of showing zero.
+   */
   const isReady = state === "ready";
   const totalDenials = denials.reduce((sum, denial) => sum + denial.count, 0);
   const highestCount = denials[0]?.count ?? 0;

@@ -77,8 +77,9 @@ type PersonalEditorState = {
   value: NexusProfileDraft;
 };
 
-/** Urutan bidang mengikuti tata letak formulirnya agar fokus jatuh ke bidang
- *  bermasalah yang terbaca lebih dahulu. */
+/**
+ * Field order follows the form layout so focus goes to the first problem field that is read first.
+ */
 const memberEditorFields: Record<
   MemberEditorKind,
   readonly (keyof MemberProfileDraft)[]
@@ -95,12 +96,11 @@ const memberEditorFields: Record<
 };
 
 /*
- * Bidang yang dapat disimpan pemilik akun mengikuti layanan: informasi pribadi
- * akun (nama lengkap, nomor HP, ringkasan) dan pengenal SINTA, Scopus, serta
- * Google Scholar pada anggota yang tertaut. Bidang lain tetap tampil sebagai
- * informasi sampai layanan menyediakan penyimpanannya.
+ * Fields the account owner can save follow the service: account personal information (full name,
+ * phone number, summary) and the SINTA, Scopus and Google Scholar identifiers on the linked member.
+ * Other fields stay as information until the service provides storage.
  */
-/** Bidang informasi pribadi yang disimpan pada profil anggota. */
+/** Personal information fields saved on the member profile. */
 const memberOnlyPersonalFields: ReadonlySet<NexusProfileField> = new Set([
   "alternateEmail",
   "institutionalEmail",
@@ -108,9 +108,8 @@ const memberOnlyPersonalFields: ReadonlySet<NexusProfileField> = new Set([
 ]);
 
 /**
- * Memindahkan fokus ke kontrol pertama yang bermasalah. Kontrolnya sudah ada
- * pada dokumen ketika validasi berjalan, sehingga pemindahan fokus tidak perlu
- * menunggu bingkai gambar berikutnya.
+ * Moves focus to the first invalid control. The control is already in the document when validation
+ * runs, so focus need not wait for the next animation frame.
  */
 function focusInvalidField(field?: string) {
   if (!field) return;
@@ -123,7 +122,7 @@ const emptyPasswordDraft: NexusPasswordDraft = {
   newPassword: "",
 };
 
-/** Pesan galat ganti kata sandi dari kode jawaban layanan masuk. */
+/** Change-password error message from the sign-in service's response code. */
 function passwordChangeError(error: unknown): {
   field?: keyof NexusPasswordDraft;
   message: string;
@@ -206,8 +205,8 @@ function InfoItem({
 }
 
 /**
- * Tombol ubah pada setiap kartu memakai teks pendek yang sama, sehingga nama
- * aksesibelnya harus menyebut bagian yang disunting agar tetap dapat dibedakan.
+ * The edit button on every card uses the same short text, so its accessible name must state the
+ * section being edited to stay distinguishable.
  */
 function EditAction({
   onClick,
@@ -513,7 +512,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
     setPersonalEditor(null);
     setPersonalErrors({});
     setAnnouncement("Informasi pribadi berhasil diperbarui.");
-    /* Nama pada identitas header dibaca ulang dari server. */
+    /* Name in the header identity is re-read from the server. */
     router.refresh();
   }
 

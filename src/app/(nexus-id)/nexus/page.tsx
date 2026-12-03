@@ -5,8 +5,8 @@ import { NexusWorkspaceUnavailable } from "@/components/nexus-dashboard-shell/ne
 import { getServerSession } from "@/lib/api-server";
 
 /**
- * Pintu masuk ruang kerja: pengguna yang sudah masuk diarahkan ke halaman
- * pertama yang boleh ia buka (bukan dashboard), selain itu ke halaman masuk.
+ * Entry of the workspace: a signed-in user goes to the first page they may open, anyone else to
+ * sign-in.
  */
 export default async function IndonesianNexusGatewayPage() {
   const session = await getServerSession();

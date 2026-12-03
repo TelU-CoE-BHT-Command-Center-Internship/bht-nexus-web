@@ -3,14 +3,10 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Menjalankan pemuat data saat komponen dipasang dan setiap kali pemuatnya
- * berganti, misalnya ketika filter yang ia baca berubah.
- *
- * React menyambung ulang efek ketika halaman yang sempat disembunyikan batas
- * Suspense tampil lagi, contohnya saat kode laci rincian baru dimuat pada
- * pembukaan pertama. Pemuat yang sama tidak dijalankan ulang pada saat itu,
- * sehingga halaman tidak membaca ulang data yang sudah ada dan tidak berkedip
- * di belakang laci.
+ * Runs the data loader when the component mounts and whenever the loader changes. React reconnects
+ * effects when a page hidden by a Suspense boundary shows again (e.g. when the detail drawer code
+ * first loads); the same loader is not run again then, so the page does not re-read data or flicker
+ * behind the drawer.
  */
 export function useLoadEffect(load: () => void) {
   const started = useRef<() => void>(undefined);

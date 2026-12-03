@@ -17,7 +17,7 @@ type NexusWorkspaceRecordTableProps = {
   caption: string;
   columns: readonly NexusWorkspaceRecordColumn[];
   empty: ReactNode;
-  /** Bila daftar gagal dimuat, hanya keadaan ini yang ditampilkan. */
+  /** If the list fails to load, only this state is shown. */
   error?: ReactNode;
   isLoading?: boolean;
   pagination: ReactNode;
@@ -44,9 +44,9 @@ type NexusWorkspaceTablePrimaryProps = {
 type NexusWorkspaceTableSignalProps = {
   primary: ReactNode;
   secondary?: ReactNode;
-  /** Penanda berupa kalimat (bukan kode atau angka) ditampilkan lebih tenang. */
+  /** A marker that is a sentence (not a code or number) is shown more quietly. */
   subdued?: boolean;
-  /** Keterangan lengkap bila `primary` berupa penanda ringkas. */
+  /** Full description when `primary` is a compact marker. */
   title?: string;
   tone?: "danger" | "info" | "neutral" | "success" | "waiting";
 };
@@ -70,9 +70,8 @@ function DetailIcon() {
 }
 
 /**
- * Wadah satu daftar rekam resmi. Halaman tetap boleh menambahkan `className`
- * sendiri untuk mengatur lebar kolom tabelnya, sedangkan jarak dan perilaku
- * menyempitnya berasal dari satu tempat.
+ * Container of one official record list. A page may still add its own `className` to set table
+ * column widths, while spacing and narrowing behaviour come from one place.
  */
 export function NexusWorkspaceCatalog({
   children,
@@ -93,7 +92,7 @@ export function NexusWorkspaceCatalog({
   );
 }
 
-/** Keterangan pendek di bawah judul kartu ringkas. */
+/** Short note under the title of a compact card. */
 export function NexusWorkspaceMobileSubtitle({
   children,
 }: {
@@ -102,7 +101,7 @@ export function NexusWorkspaceMobileSubtitle({
   return <p className={styles.mobileSubtitle}>{children}</p>;
 }
 
-/** Nilai sel tabel yang tidak memerlukan penekanan tersendiri. */
+/** Table cell value that needs no emphasis of its own. */
 export function NexusWorkspaceTableText({ children }: { children: ReactNode }) {
   return <span className={styles.plainCell}>{children}</span>;
 }
@@ -223,9 +222,9 @@ export function NexusWorkspaceMobileAction({
 }
 
 /**
- * Tabel rekam beserta kartu ringkasnya untuk layar sempit. Tepat satu keadaan
- * yang tampil: kerangka saat memuat, keadaan gagal, keadaan kosong, atau baris
- * data. Kepala tabel dan navigasi halaman hanya tampil bila ada baris.
+ * Records table with its compact cards for narrow screens. Exactly one state is shown: skeleton
+ * while loading, failure, empty, or data rows. The table head and pagination only show when there
+ * are rows.
  */
 export function NexusWorkspaceRecordTable({
   caption,

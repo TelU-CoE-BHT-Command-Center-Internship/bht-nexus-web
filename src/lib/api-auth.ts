@@ -10,9 +10,9 @@ export type OtpPurpose =
   | "sign-in";
 
 /**
- * Hasil masuk dengan email dan kata sandi. Server dapat meminta langkah kedua:
- * kode OTP email untuk akun yang baru diundang, atau kode autentikator (TOTP)
- * untuk akun yang mengaktifkan autentikasi dua faktor.
+ * Result of signing in with email and password. The server may ask for a second step: an email OTP
+ * code for a newly invited account, or an authenticator (TOTP) code for an account with two-factor
+ * authentication.
  */
 export type SignInOutcome =
   | { kind: "signed-in" }
@@ -121,8 +121,8 @@ export function verifyEmailWithOtp(input: {
 }
 
 /**
- * Mengganti kata sandi akun yang sedang masuk. Sesi di perangkat lain diakhiri
- * dan sesi saat ini diperbarui oleh server.
+ * Changes the signed-in account's password. Sessions on other devices are ended and the current
+ * session is renewed by the server.
  */
 export function changePassword(input: {
   currentPassword: string;

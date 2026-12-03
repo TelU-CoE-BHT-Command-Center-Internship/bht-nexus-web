@@ -20,13 +20,9 @@ function CloseIcon() {
 }
 
 /**
- * Kerangka pop-up terpusat untuk penyuntingan profil pribadi.
- *
- * Berbeda dengan drawer rincian ruang kerja, formulir profil milik pengguna
- * sendiri tampil di tengah layar dengan isi yang menggulir di dalam panel dan
- * baris aksi yang tetap terjangkau. Kendali papan ketik mengikuti aturan yang
- * sama dengan drawer: lapisan teratas menerima Escape lebih dahulu dan fokus
- * dikembalikan ke pemicunya setelah ditutup.
+ * Centred pop-up frame for editing a personal profile. Content scrolls inside the panel and the
+ * action row stays reachable. Keyboard control follows the drawer's rules: the top layer takes
+ * Escape first and focus returns to its trigger after closing.
  */
 export function NexusProfileModal({
   children,
@@ -56,7 +52,7 @@ export function NexusProfileModal({
     closeButtonRef.current?.focus({ preventScroll: true });
 
     const handleDialogKeyboard = (event: KeyboardEvent) => {
-      /* Editor foto memakai dialog bawaan peramban dan memegang lapisan atas. */
+      /* The photo editor uses the browser's native dialog and holds the top layer. */
       if (document.querySelector("dialog[open]")) return;
 
       const topModal = Array.from(

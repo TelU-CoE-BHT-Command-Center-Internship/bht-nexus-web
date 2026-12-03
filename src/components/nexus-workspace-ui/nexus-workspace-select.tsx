@@ -29,7 +29,7 @@ export type NexusSelectConfig = {
 type NexusWorkspaceSelectProps = {
   config: NexusSelectConfig;
   isOpen: boolean;
-  /** Ikon opsional di depan nilai, untuk kendali yang perlu penanda jenisnya. */
+  /** Optional icon before the value, for controls that need a type marker. */
   leadingIcon?: ReactNode;
   name: string;
   onOpenChange: (isOpen: boolean) => void;
@@ -247,10 +247,9 @@ export function NexusWorkspaceSelect({
   };
 
   /*
-   * Pilihan berketerangan ditulis dua baris, sehingga tombol dan barisnya lebih
-   * tinggi. Keadaan itu ditandai dari isi pilihannya, bukan dari nama filternya,
-   * supaya dua filter bernama sama tidak ikut meninggi ketika hanya salah satu
-   * yang benar-benar mempunyai keterangan.
+   * An option with a description is written on two lines, so the button and its row are taller.
+   * This is detected from the options' content, not the filter's name, so two filters with the same
+   * name do not both grow when only one has a description.
    */
   const hasDescriptions = config.options.some((option) => option.description);
 

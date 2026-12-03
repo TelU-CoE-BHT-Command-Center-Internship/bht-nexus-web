@@ -6,15 +6,12 @@ import type { NexusKmIndicatorId } from "@/content/nexus-km-indicators";
 export type OfficialRecordQuarter = 1 | 2 | 3 | 4;
 
 /**
- * Bidang rekam resmi yang dapat dikoreksi langsung dari Monitoring KM. Hanya
- * bidang yang menentukan apakah dan kapan sebuah rekam dihitung yang tersedia;
- * metadata lain tetap dilengkapi melalui rumah Data Resmi dan Tinjauan.
- *
- * Bidang yang tidak disertakan berarti tidak diubah. Nilai `null` pada
- * triwulan dilaporkan berarti triwulannya dikosongkan dengan sengaja.
+ * Official record fields that can be corrected directly from KM Monitoring. Only fields that decide
+ * whether and when a record is counted are available. A field that is left out is unchanged; a
+ * `null` reported quarter empties the quarter on purpose.
  */
 export type OfficialRecordCorrectionValues = {
-  /** Tanggal bisnis `YYYY-MM-DD` pada bidang tanggal milik rumah datanya. */
+  /** Business date `YYYY-MM-DD` on the data home's own date field. */
   businessDate?: string;
   kmIds?: NexusKmIndicatorId[];
   protection?: NexusIntellectualPropertyView["protection"];
@@ -49,14 +46,17 @@ export const officialRecordCorrectionLabels: Record<
   year: "Tahun",
 };
 
-/** Proposal abdimas mencatat tanggal pengajuan, kegiatan lain tanggal pelaksanaan. */
+/**
+ * A community service proposal records its submission date, other activities their implementation
+ * date.
+ */
 export function activityUsesSubmissionDate(activity: NexusActivityView) {
   return activity.kind.startsWith("Proposal");
 }
 
 /**
- * Baris rincian "Triwulan dilaporkan" untuk rumah Data Resmi. Muncul hanya
- * bila rekam memang membawa triwulan dilaporkan, beserta asal nilainya.
+ * "Reported quarter" detail row for the Official Data home. Shown only when the record carries a
+ * reported quarter, with its origin.
  */
 export function officialReportedQuarterItems(record: {
   reportedQuarter?: OfficialRecordQuarter;

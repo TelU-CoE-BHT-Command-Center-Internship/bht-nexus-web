@@ -16,7 +16,7 @@ import { useNexusWorkspaceUnsavedChanges } from "@/components/nexus-workspace-ui
 type NexusRoleFormDrawerProps = {
   duplicateSource?: NexusRoleRecord;
   onClose: () => void;
-  /** Menyimpan peran; mengembalikan pesan bila layanan menolaknya. */
+  /** Saves the role; returns a message when the service rejects it. */
   onSubmit: (input: NexusRoleDraftInput) => Promise<string | undefined>;
   roles: readonly NexusRoleRecord[];
 };

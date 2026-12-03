@@ -49,16 +49,16 @@ type AcademicKmLink = {
 };
 
 /**
- * Bukti internal ada, tetapi URL-nya tidak boleh dipublikasikan. Keadaan itu
- * berbeda dari bukti yang memang belum tercatat.
+ * Internal evidence exists but its URL must not be published; this differs from evidence that was
+ * never recorded.
  */
 type AcademicEvidenceStatus = "internal" | "public" | "unrecorded";
 
 export type OfficialAcademicRecord = {
   activity: AcademicActivity;
-  /** Lama kegiatan hanya relevan untuk magang. */
+  /** Only relevant for internships. */
   duration?: string;
-  /** Periode evaluasi KM, bukan tahun kegiatan. */
+  /** KM evaluation period, not the year of the activity. */
   evaluationPeriod: string;
   evidenceNote: string;
   evidenceStatus: AcademicEvidenceStatus;
@@ -68,20 +68,19 @@ export type OfficialAcademicRecord = {
   kpiResolutionStatus?: "not_applicable" | "resolved" | "undetermined";
   mentors: AcademicMentor[];
   missingFields: AcademicCompletionFieldKey[];
-  /** Penanda netral; identitas mahasiswa disediakan server sesuai hak akses. */
+  /** Neutral marker; the server provides the student identity according to access rights. */
   participantCode: string;
   programStudy?: string;
   provenance: AcademicProvenance[];
   publicId: string;
   /**
-   * Triwulan realisasi menurut pelapor atau auditor (1–4). Dipakai hanya bila
-   * tanggal bisnis rekam belum tercatat; tanggal selalu lebih menentukan.
+   * Quarter of the achievement per reporter or auditor (1-4). Used only when the record has no
+   * business date; the date wins.
    */
   reportedQuarter?: 1 | 2 | 3 | 4;
-  /** Asal nilai triwulan dilaporkan, misalnya sel workbook atau koreksi. */
+  /** Where the quarter value was reported from, for example a workbook cell or a correction. */
   reportedQuarterSource?: string;
   quality: AcademicQuality;
-  /** Nilai atau pengecualian pelengkapan yang sudah disetujui. */
   resolvedMetadata?: MetadataCompletionResolutions;
   review: {
     candidateId: string;
@@ -94,21 +93,20 @@ export type OfficialAcademicRecord = {
     reviewedAt: string;
     reviewer: string;
   };
-  /** Metadata khusus jenis yang berasal dari pengajuan dan tidak diwakili bidang kanonis di atas. */
+  /** Type-specific metadata from the submission that the canonical fields above do not cover. */
   sourceMetadata?: NexusOfficialSourceMetadataItem[];
   title: string;
   updatedAt: string;
-  /** `undefined` ketika sumber belum mencatat tahun kegiatan. */
+  /** `undefined` when the source did not record the year. */
   year?: number;
 };
 
 /**
- * Rekam akademik sebagaimana ditampilkan halamannya. Rekam yang dibaca dari
- * server belum membawa keputusan tinjauannya, sehingga bagian itu boleh kosong
- * dan ditampilkan apa adanya.
+ * Academic record as its page shows it. A record read from the server has no review decision yet,
+ * so that part may be empty.
  */
 export type NexusAcademicView = Omit<OfficialAcademicRecord, "review"> & {
-  /** `false` bila rekam dibaca dari daftar server yang belum memuat peserta. */
+  /** `false` when the server list does not include participants. */
   mentorsKnown?: boolean;
   review?: OfficialAcademicRecord["review"];
 };
@@ -153,7 +151,7 @@ export const academicIndicatorScope: readonly NexusKmIndicator[] = (
   ["KM-28", "KM-29", "KM-30", "KM-31", "KM-32"] as const
 ).map(kmIndicator);
 
-/** Batas adapter yang dapat diganti layanan server tanpa mengubah halaman. */
+/** Adapter boundary that a server service can replace without changing the page. */
 export function getNexusAcademicContent(): NexusAcademicContent {
   return {
     description:

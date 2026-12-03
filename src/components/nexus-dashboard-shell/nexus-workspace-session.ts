@@ -7,8 +7,8 @@ import {
 import { getServerSession } from "@/lib/api-server";
 
 /**
- * Akses ruang kerja akun yang sedang masuk, untuk halaman server. Layout dan
- * halaman memakai sesi yang sama dalam satu permintaan.
+ * Workspace access of the signed-in account, for server pages. The layout and page use the same
+ * session within one request.
  */
 export const getNexusWorkspaceAccess = cache(
   async (): Promise<NexusWorkspaceAccess> => {

@@ -27,9 +27,8 @@ const ACCEPTED_PROFILE_PHOTO_TYPES = [
 ] as const;
 
 /**
- * Satu kendali foto profil untuk seluruh formulir orang di ruang kerja.
- * Direktori Anggota dan halaman Profil Saya memakai kendali dan editor yang
- * sama; hanya sebutan orangnya yang menyesuaikan permukaannya.
+ * One profile photo control for all person forms in the workspace. The Members directory and My
+ * Profile use the same control and editor; only the word for the person adapts to the surface.
  */
 type NexusMemberProfilePhotoProps = {
   onChange: (value: {
@@ -39,7 +38,7 @@ type NexusMemberProfilePhotoProps = {
   }) => void;
   originalValue?: ImageProps["src"];
   loadOriginalImage?: () => Promise<string>;
-  /** Sebutan orang pada nama aksesibel, misalnya "anggota" atau "pengguna". */
+  /** Word for the person in the accessible name, for example "member" or "user". */
   personLabel?: string;
   personName: string;
   position: NexusMemberAvatarPosition;

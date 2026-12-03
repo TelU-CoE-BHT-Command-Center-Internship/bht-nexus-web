@@ -78,7 +78,7 @@ export type ManualSubtypeDefinition = {
     | KmSuggestionDefinition
     | ((values: ManualSubmissionValues) => KmSuggestionDefinition | null);
   titleFieldLabel?: string;
-  /** Judul boleh dicatat, tetapi tidak tersedia pada seluruh baris sumber. */
+  /** A title may be recorded but is not available on all source rows. */
   titleOptional?: boolean;
   titlePlaceholder?: string;
   titleRequired?: boolean;
@@ -1090,11 +1090,9 @@ export function createEmptyManualSubmissionValues(): ManualSubmissionValues {
 }
 
 /**
- * Triwulan realisasi menurut pengaju. Bidang ini opsional dan hanya dipakai
- * Monitoring ketika tanggal bisnis rekam belum tercatat; tanggal yang terisi
- * selalu lebih menentukan. Worksheet KM tanpa kolom tanggal (misalnya kontrak
- * riset, proposal, dan bimbingan) memerlukannya supaya realisasi dapat
- * dipetakan ke TW1–TW4.
+ * Quarter of the achievement per submitter. Optional; Monitoring uses it only when the record has
+ * no business date, and a filled date always wins. KM worksheets without a date column (for example
+ * research contracts, proposals and supervision) need it to map achievement to Q1-Q4.
  */
 export const manualReportedQuarterField: ManualFieldDefinition = {
   choices: [

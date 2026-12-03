@@ -9,9 +9,8 @@ import {
 } from "@/content/nexus-km-indicators";
 
 /**
- * Keadaan pemantauan sebuah kategori KM. Kategori yang belum dipantau tidak
- * pernah ditampilkan sebagai capaian 0%: yang belum diketahui berbeda dari yang
- * memang bernilai nol.
+ * Monitoring state of a KM category. A category not monitored yet is never shown as 0% achievement:
+ * unknown differs from zero.
  */
 export type NexusCategoryMonitoringState =
   | "monitored"
@@ -21,14 +20,14 @@ export type NexusCategoryMonitoringState =
 
 export type NexusMonitoringCategory = {
   category: NexusKmIndicatorCategory;
-  /** Indikator yang sudah punya rekam resmi berkait pada periode berjalan. */
+  /** Indicators with an official record linked in the current period. */
   connectedIndicators: number;
   detail: string;
   href?: string;
   indicators: number;
-  /** Nomor indikator terkecil pada kategori; dipakai menjaga urutan workbook. */
+  /** Smallest indicator number in the category; keeps the workbook order. */
   order: number;
-  /** Rekam resmi berbeda yang berkait dengan indikator kategori ini. */
+  /** Distinct official records linked to indicators of this category. */
   records: number;
   state: NexusCategoryMonitoringState;
   stateLabel: string;
@@ -56,9 +55,9 @@ function categoryDetail(
 }
 
 /**
- * Ringkasan kategori untuk halaman Monitoring KM. Daftar kategori dan jumlah
- * indikatornya diturunkan dari registry KM kanonis, sedangkan keterhubungan
- * sumber dihitung dari rumah data resmi yang sama dengan halaman Data Resmi.
+ * Category summary for the KM Monitoring page. The category list and indicator counts derive from
+ * the canonical KM registry, while source connection is counted from the same official data homes
+ * as the Official Data page.
  */
 export function getNexusMonitoringCategories(
   records: readonly NexusMonitoringRecord[],
@@ -81,7 +80,7 @@ export function getNexusMonitoringCategories(
       records: new Set<string>(),
     };
     bucket.indicators += 1;
-    // Urutan kategori mengikuti workbook: nomor indikator terkecil lebih dulu.
+    // Category order follows the workbook: smallest indicator number first.
     bucket.order = Math.min(bucket.order, indicator.number);
     categories.set(indicator.category, bucket);
   }

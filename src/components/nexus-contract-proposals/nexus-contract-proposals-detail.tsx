@@ -39,7 +39,7 @@ import { displayRecordId } from "@/components/nexus-workspace-ui/nexus-workspace
 
 type NexusContractProposalDetailProps = {
   onClose: () => void;
-  /** Pengajuan pelengkapan; tanpa pengaju, bagian ini tidak ditampilkan. */
+  /** Without a requester, this section is not shown. */
   onSubmitProposal?: (
     recordId: string,
     resolutions: MetadataCompletionResolutions,

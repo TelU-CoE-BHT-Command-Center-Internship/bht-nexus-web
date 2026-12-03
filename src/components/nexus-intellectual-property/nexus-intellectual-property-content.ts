@@ -54,7 +54,7 @@ export type OfficialIntellectualProperty = {
   documentAccess: IntellectualPropertyDocumentAccess;
   documentNote?: string;
   documentUrl?: string;
-  /** Periode evaluasi KM, bukan tahun pengajuan. */
+  /** KM evaluation period, not the submission year. */
   evaluationPeriod: string;
   filedOn?: string;
   id: string;
@@ -65,16 +65,15 @@ export type OfficialIntellectualProperty = {
   provenance: IntellectualPropertyProvenance[];
   publicId: string;
   /**
-   * Triwulan realisasi menurut pelapor atau auditor (1–4). Dipakai hanya bila
-   * tanggal bisnis rekam belum tercatat; tanggal selalu lebih menentukan.
+   * Quarter of the achievement per reporter or auditor (1-4). Used only when the record has no
+   * business date; the date wins.
    */
   reportedQuarter?: 1 | 2 | 3 | 4;
-  /** Asal nilai triwulan dilaporkan, misalnya sel workbook atau koreksi. */
+  /** Where the quarter value was reported from, for example a workbook cell or a correction. */
   reportedQuarterSource?: string;
   quality: IntellectualPropertyQuality;
   registrationNumber?: string;
   registry: string;
-  /** Nilai atau pengecualian pelengkapan yang sudah disetujui. */
   resolvedMetadata?: MetadataCompletionResolutions;
   review: {
     candidateId: string;
@@ -89,14 +88,13 @@ export type OfficialIntellectualProperty = {
   };
   title: string;
   updatedAt: string;
-  /** `undefined` ketika sumber belum mencatat tahun pengajuan. */
+  /** `undefined` when the source did not record the submission year. */
   year?: number;
 };
 
 /**
- * Rekam kekayaan intelektual sebagaimana ditampilkan halamannya. Rekam yang
- * dibaca dari server belum membawa keputusan tinjauannya, sehingga bagian itu
- * boleh kosong dan ditampilkan apa adanya.
+ * Intellectual property record as its page shows it. A record read from the server has no review
+ * decision yet, so that part may be empty.
  */
 export type NexusIntellectualPropertyView = Omit<
   OfficialIntellectualProperty,
@@ -119,10 +117,9 @@ const kmLinkNotes: Record<IntellectualPropertyIndicatorId, string> = {
 };
 
 /**
- * Kaitan KM baru dibentuk setelah keputusan pelengkapan menghasilkan jenis
- * perlindungan yang jelas dan nomor registrasi yang benar-benar tersedia.
- * Pengecualian atas nomor registrasi tetap menyelesaikan metadata, tetapi tidak
- * cukup untuk menyatakan rekam memenuhi bukti indikator.
+ * The KM link is only made once the completion decision gives a clear protection type and a
+ * registration number that really exists. An exception for the registration number still completes
+ * the metadata but does not show the record meets the indicator evidence.
  */
 export function normalizeProjectedIntellectualProperty<
   Record extends NexusIntellectualPropertyView,
@@ -164,7 +161,7 @@ export function intellectualPropertyKmLabel(
   return record.kmLinks.map((link) => link.indicator.id).join(", ");
 }
 
-/** Batas adapter yang dapat diganti layanan server tanpa mengubah halaman. */
+/** Adapter boundary that a server service can replace without changing the page. */
 export function getNexusIntellectualPropertyContent(): NexusIntellectualPropertyContent {
   return {
     description:

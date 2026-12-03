@@ -4,7 +4,7 @@ import type { NexusContractProposalView } from "@/components/nexus-contract-prop
 import type { NexusIntellectualPropertyView } from "@/components/nexus-intellectual-property/nexus-intellectual-property-content";
 import type { NexusPublicationView } from "@/components/nexus-publications/nexus-publications-content";
 
-/** Seluruh rekam resmi kelima rumah Data Resmi. */
+/** All official records of the five Official Data homes. */
 export type NexusOfficialRecordSet = {
   academic: readonly NexusAcademicView[];
   activities: readonly NexusActivityView[];

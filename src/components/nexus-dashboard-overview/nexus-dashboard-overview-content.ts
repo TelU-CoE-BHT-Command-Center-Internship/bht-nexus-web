@@ -99,7 +99,7 @@ function formatDashboardIsoDate(now: Date) {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-/** Bagian dashboard yang dibaca dari server; kosong bila server menolaknya. */
+/** Dashboard part read from the server; empty when the server rejects it. */
 export type NexusDashboardLiveContent = {
   announcements: DashboardAnnouncement[];
   metrics: DashboardMetric[];

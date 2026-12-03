@@ -22,9 +22,8 @@ function ChevronRightIcon() {
 }
 
 /**
- * Jejak lokasi untuk halaman turunan ruang kerja. Halaman yang menyimpan
- * perubahan belum tersimpan dapat memakai `onNavigate` untuk meminta
- * konfirmasi lebih dahulu tanpa membuat pola tautan kedua.
+ * Location trail for workspace child pages. A page holding unsaved changes can use `onNavigate` to
+ * ask for confirmation first without creating a second link pattern.
  */
 export function NexusWorkspaceBreadcrumb({
   current,

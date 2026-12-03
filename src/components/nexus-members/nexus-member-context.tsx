@@ -5,7 +5,7 @@ import { NexusWorkspaceLinkButton } from "@/components/nexus-workspace-ui/nexus-
 type NexusMemberContextProps = {
   action?: ReactNode;
   description?: string;
-  /** Ikon pengganti bila konteksnya bukan satu anggota, misalnya klaster. */
+  /** Replacement icon when the context is not a single member, for example a cluster. */
   icon?: ReactNode;
   label: string;
   memberName: string;
@@ -65,11 +65,11 @@ export function NexusMemberContextFilter({
 }: {
   clearHref: string;
   memberId?: string;
-  /** Nama anggota dari direktori, bila akun boleh membacanya. */
+  /** Member name from the directory, when the account may read it. */
   memberName?: string;
   /**
-   * Diisi bila katalog ini belum dapat disaring per anggota. Kartu lalu
-   * menjelaskan bahwa daftar di bawahnya tidak disaring, bukan berpura-pura.
+   * Set when this catalogue cannot be filtered per member yet. The card then says the list below is
+   * not filtered instead of pretending.
    */
   unsupportedDescription?: string;
 }) {

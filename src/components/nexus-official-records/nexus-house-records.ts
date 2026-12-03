@@ -31,8 +31,8 @@ type HouseRecordShapes = {
 };
 
 /**
- * Katalog satu rumah data dari server. Dibaca saat halaman dibuka dan setiap
- * kali filter anggotanya berganti; filter anggota diterapkan server.
+ * Catalogue of one data home from the server. Read when the page opens and whenever its member
+ * filter changes; the server applies the member filter.
  */
 export function useNexusHouseCatalog<House extends OfficialHouse, View>(
   house: House,
@@ -69,7 +69,7 @@ export function useNexusHouseCatalog<House extends OfficialHouse, View>(
   return { errorMessage, loadedAt, records, retry: load, state };
 }
 
-/** Rincian satu rekam beserta pihak yang terlibat. */
+/** Detail of one record with the people involved. */
 export function useNexusHouseDetail<House extends OfficialHouse, View>(
   house: House,
   publicId: string | null,

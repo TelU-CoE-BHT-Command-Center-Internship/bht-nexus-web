@@ -142,9 +142,8 @@ function BroadcastHistory({ entries }: { entries: BroadcastHistoryEntry[] }) {
 }
 
 /**
- * Halaman Broadcast / Newsletter. Penerima dihitung dari satu sumber anggota
- * kanonis yang sama dengan halaman Anggota, sehingga email yang dilengkapi di
- * sana langsung mengubah jumlah penerima di sini.
+ * Broadcast / Newsletter page. Recipients are counted from the same canonical member source as the
+ * Members page, so emails completed there change the recipient count here.
  */
 export function NexusBroadcast({
   capabilities,

@@ -4,7 +4,7 @@ import styles from "@/components/nexus-workspace-ui/nexus-workspace-table.module
 type NexusWorkspaceTableSectionProps = {
   children: ReactNode;
   guidance: string;
-  /** Ringkasan hasil; dikosongkan selama daftar belum dapat dimuat. */
+  /** Result summary; emptied while the list cannot be loaded yet. */
   summary?: ReactNode;
   title: string;
   titleId: string;

@@ -28,7 +28,7 @@ type StatusFilter = (typeof statusDefinitions)[number]["id"];
 type MemberDirectoryProps = {
   activeStatus: StatusFilter;
   canCreateMember: boolean;
-  /** Penambahan anggota sudah dapat dipakai; bila belum, tombol tampil sebagai "Segera". */
+  /** Adding members is available; when it is not, the button shows as "Soon". */
   creationAvailable: boolean;
   currentPage: number;
   description: string;

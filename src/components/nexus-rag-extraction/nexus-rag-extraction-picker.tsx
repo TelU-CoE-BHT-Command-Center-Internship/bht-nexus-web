@@ -109,7 +109,7 @@ export function NexusRagExtractionPicker({
     getExtractionResult(succeededJobId)
       .then((result) => {
         if (cancelled) return;
-        // Hasil tanpa bidang dan tanpa baris tetap membawa satu kasus tinjauan kosong.
+        // A result with no fields and no rows still carries one empty review case.
         const hasData = result.fields.length > 0 || result.records.length > 0;
         setCandidateCount(hasData ? result.reviewCasePublicIds.length : 0);
       })

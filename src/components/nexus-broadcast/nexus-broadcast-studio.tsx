@@ -159,9 +159,8 @@ function revealHeading(id: string) {
 }
 
 /**
- * Pemilik satu draf broadcast. Judul, dokumen editor, dan gambar lokal disimpan
- * di sini; pemeriksaan, tampilan email, status perubahan, dan peninjauan
- * pengiriman seluruhnya diturunkan dari draf yang sama.
+ * Owner of one broadcast draft. Title, editor document and local images are kept here; the checks,
+ * email view, change state and send review are all derived from the same draft.
  */
 export function NexusBroadcastStudio({
   recipients,
@@ -392,7 +391,7 @@ export function NexusBroadcastStudio({
 
   function closeReview() {
     setIsReviewOpen(false);
-    /* Tombol pemicu baru dapat difokus setelah dialog modal benar-benar tertutup. */
+    /* The trigger button can only be focused after the modal dialog is really closed. */
     window.requestAnimationFrame(() =>
       document.getElementById(ids.reviewButton)?.focus(),
     );
@@ -656,7 +655,7 @@ export function NexusBroadcastStudio({
                 </div>
               </header>
 
-              {/* Baris amplop email: pengirim, penerima, dan judul, seperti menulis email. */}
+              {/* Email envelope row: sender, recipient and title, like writing an email. */}
               <div className={styles.envelope}>
                 <div className={styles.envelopeRow}>
                   <span className={styles.envelopeLabel}>Dari</span>

@@ -57,8 +57,8 @@ import {
 } from "@/lib/api-dashboard-export";
 
 /**
- * Menyelaraskan alamat dengan periode dan domain yang sedang dilihat tanpa
- * memuat ulang halaman, supaya tautan yang disalin membuka konteks yang sama.
+ * Keeps the address in line with the period and domain being viewed without reloading, so a copied
+ * link opens the same context.
  */
 function replaceMonitoringUrl(
   domain: NexusMonitoringDomainId,
@@ -78,8 +78,8 @@ function replaceMonitoringUrl(
 }
 
 /**
- * Perpindahan domain memakai kontrak papan ketik yang sama dengan tab ruang
- * kerja: panah berpindah pilihan, Home dan End melompat ke ujung daftar.
+ * Domain switching uses the same keyboard contract as workspace tabs: arrows move the choice, Home
+ * and End jump to the ends.
  */
 function adjacentDomainIndex(
   event: KeyboardEvent<HTMLButtonElement>,
@@ -102,11 +102,9 @@ const DOMAIN_PANEL_ID = "monitoring-domain-panel";
 const DRAG_THRESHOLD_PX = 4;
 
 /**
- * Pengendali geser baris domain. Barisnya tidak memakai batang gulir, sehingga
- * penggeserannya disediakan langsung pada kartunya: kartu dapat diseret dengan
- * tetikus, roda tetikus menggeser mendatar, dan bayangan tepi menandakan masih
- * ada domain di arah tersebut. Sentuhan dan papan ketik memakai perilaku
- * bawaan peramban.
+ * Drag control of the domain row. The row has no scroll bar, so scrolling is built into the card:
+ * it can be dragged with the mouse, the wheel scrolls horizontally, and edge shadows show more
+ * domains in that direction. Touch and keyboard use browser defaults.
  */
 function useDomainScroller() {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -134,9 +132,8 @@ function useDomainScroller() {
     if (!row) return;
 
     /*
-     * Roda tetikus hanya dialihkan selama baris masih dapat digeser ke arah
-     * itu; setelah mentok, halaman kembali menggulir seperti biasa sehingga
-     * kursor di atas baris tidak pernah mengunci halaman.
+     * The wheel is only redirected while the row can still scroll that way; at the end the page
+     * scrolls normally, so a cursor over the row never locks the page.
      */
     const scrollSideways = (event: WheelEvent) => {
       if (event.deltaX !== 0 || event.shiftKey) return;
@@ -170,9 +167,8 @@ function useDomainScroller() {
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {
     const row = rowRef.current;
     /*
-     * Penanda seretan selalu dibersihkan lebih dahulu. Bila sisa penanda dari
-     * interaksi sebelumnya dibiarkan, klik berikutnya ikut ditelan dan domain
-     * tidak pernah terpilih.
+     * The drag marker is always cleared first. A leftover marker from an earlier interaction would
+     * swallow the next click and the domain would never be selected.
      */
     dragRef.current = {
       armed: false,
@@ -194,9 +190,8 @@ function useDomainScroller() {
     if (!dragRef.current.moved) {
       if (Math.abs(distance) <= DRAG_THRESHOLD_PX) return;
       /*
-       * Pointer baru dikunci setelah kursor benar-benar digeser. Menguncinya
-       * sejak tombol ditekan membuat event klik pindah dari chip ke barisnya,
-       * sehingga domain tidak pernah terpilih pada klik biasa.
+       * The pointer is only captured after the cursor really moved. Capturing it on press moves the
+       * click event from the chip to the row, so a plain click would never select a domain.
        */
       dragRef.current.moved = true;
       setIsDragging(true);
@@ -216,7 +211,7 @@ function useDomainScroller() {
     setIsDragging(false);
   };
 
-  /** Seretan tidak boleh ikut memilih domain yang kebetulan berada di bawah kursor. */
+  /** A drag must not select the domain that happens to be under the cursor. */
   const suppressClickAfterDrag = (event: MouseEvent<HTMLDivElement>) => {
     if (!dragRef.current.moved) return;
     dragRef.current.moved = false;
@@ -244,9 +239,9 @@ function NexusMonitoringLandingContent({
   requestedPeriodId = NEXUS_DEFAULT_MONITORING_PERIOD_ID,
 }: {
   capabilities: NexusMonitoringCapabilities;
-  /** Domain yang aktif saat halaman dibuka; alamat domain masuk lewat sini. */
+  /** Domain active when the page opens; domain addresses enter here. */
   initialDomain?: NexusMonitoringDomainId;
-  /** Periode dari alamat `?periode=`; kosong berarti periode bawaan. */
+  /** Period from the `?periode=` address; empty means the default period. */
   requestedPeriodId?: string;
 }) {
   const { divisionPublicId } = useNexusClusterScope();

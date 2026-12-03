@@ -38,7 +38,7 @@ export type NexusReviewActor = {
 export type NexusReviewCapabilities = {
   canReview: boolean;
   canSubmitCorrection: boolean;
-  /** Mengajukan rekam baru ke Tinjauan lewat formulir pengajuan. */
+  /** Submits a new record to Review through the submission form. */
   canSubmitRecord: boolean;
 };
 
@@ -50,17 +50,15 @@ export type NexusRecordCapabilities = Omit<
   canReject: boolean;
   canRequestChanges: boolean;
   reviewBlockReason?: "not_authorized" | "self_submitted" | "unknown_submitter";
-  /** Pemeriksa sedang memutuskan kiriman yang ia ajukan sendiri. */
+  /** The reviewer is deciding a submission they filed themselves. */
   selfReview: boolean;
 };
 
 /**
- * Kebijakan pemisahan tugas Tinjauan. SRS REQ-FUNC-024 hanya melarang pembuat
- * menyetujui sendiri perubahan yang ditetapkan sensitif oleh kebijakan. Tim
- * CoE BHT saat ini dijalankan oleh satu sampai dua auditor, sehingga pengaju
- * boleh memutuskan kirimannya sendiri dan keputusan itu dicatat sebagai
- * persetujuan mandiri. Ubah menjadi `false` ketika tim sudah memakai dua
- * pemeriksa berbeda.
+ * Separation-of-duties policy of Review. SRS REQ-FUNC-024 only forbids creators from self-approving
+ * changes the policy marks as sensitive. The team currently has one or two auditors, so a submitter
+ * may decide their own submission and it is recorded as self-approval. Set to `false` once two
+ * different reviewers exist.
  */
 export const NEXUS_REVIEW_POLICY = {
   allowSelfReview: true,
@@ -156,9 +154,8 @@ export function initialAuditRuntimeState(
 }
 
 /**
- * Hasil pencocokan hanya sah bila dibuat untuk versi kandidat yang sedang
- * ditinjau. `not_required` dipakai pada pelengkapan rekam yang targetnya sudah
- * ditentukan sejak usulan dibuat.
+ * A match result is only valid when made for the candidate version under review. `not_required` is
+ * used when completing a record whose target was set when the proposal was made.
  */
 export function auditMatchingIsCurrent(state: AuditRuntimeState) {
   return (
@@ -241,8 +238,8 @@ export function NexusReviewSessionProvider({
   }, []);
   const applyOfficialMetadataCompletion = useCallback(
     (recordId: string, projection: OfficialMetadataProjection) => {
-      // Pelengkapan berikutnya pada rekam yang sama menambah resolusinya,
-      // tidak menghapus bidang yang sudah disetujui sebelumnya.
+      // A later completion on the same record adds to its resolution and does not remove fields
+      // approved earlier.
       setOfficialMetadataByRecordId((current) => ({
         ...current,
         [recordId]: {
@@ -364,8 +361,8 @@ export function NexusReviewSessionProvider({
 }
 
 /**
- * Mengikat Tinjauan ke akun yang sedang masuk, sama dengan identitas header.
- * Pelaku selalu berasal dari sesi server, bukan dari data contoh.
+ * Binds Review to the signed-in account, the same as the header identity. The actor always comes
+ * from the server session, not sample data.
  */
 export function NexusCurrentUserReviewSessionProvider({
   actor,

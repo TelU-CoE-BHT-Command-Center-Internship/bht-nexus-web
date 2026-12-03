@@ -34,7 +34,7 @@ const markerByState = {
   unresolved: "?",
 } satisfies Record<MetadataCompletionFieldState, string>;
 
-/** Satu presentasi status metadata untuk seluruh rumah data resmi. */
+/** One presentation of metadata status for all official data homes. */
 export function NexusMetadataCompletenessList({
   items,
   proposal,

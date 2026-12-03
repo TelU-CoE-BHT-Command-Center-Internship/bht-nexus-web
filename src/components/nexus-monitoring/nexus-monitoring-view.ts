@@ -58,9 +58,8 @@ import type {
 } from "@/content/nexus-km-indicators";
 
 /**
- * Bentuk tampilan untuk ikhtisar satu domain KM dan untuk rincian satu
- * indikator. Keduanya berangkat dari pengukuran yang sama supaya angka pada
- * ikhtisar domain dan pada halaman rinciannya tidak pernah berbeda.
+ * View shape for the overview of one KM domain and the detail of one indicator. Both start from the
+ * same measurement, so figures on the domain overview and its detail page never differ.
  */
 export type MonitoringIndicatorSummary = {
   detailHref: string;
@@ -69,14 +68,14 @@ export type MonitoringIndicatorSummary = {
   id: NexusKmIndicatorId;
   label: string;
   number: number;
-  /** Rasio realisasi terhadap target dalam persen; boleh melebihi 100. */
+  /** Ratio of achievement to target in percent; may exceed 100. */
   progressPercent: number | null;
   realization: number | null;
   status: NexusIndicatorStatus;
   statusLabel: string;
   statusTone: MonitoringTone;
   target: number | null;
-  /** Tulisan target apa adanya ketika workbook tidak memuat satu angka. */
+  /** Target text as written when the workbook has no single number. */
   targetLiteral: string | null;
 };
 
@@ -90,9 +89,8 @@ export type MonitoringSourceShareView = {
 };
 
 /**
- * Jarak realisasi sebuah indikator terhadap targetnya sendiri. Nilainya adalah
- * selisih apa adanya; tidak ada ambang "berisiko" atau "kritis" karena workbook
- * KM 2026 tidak menetapkan aturan seperti itu.
+ * Gap between an indicator's achievement and its own target. The value is the plain difference;
+ * there is no "at risk" or "critical" threshold because the KM 2026 workbook sets none.
  */
 export type MonitoringGapView = {
   detailHref: string;
@@ -105,9 +103,8 @@ export type MonitoringGapView = {
 };
 
 /**
- * Satu irisan sebuah komposisi, dengan nilai aslinya tetap dibawa supaya
- * legenda dan ringkasan teks tidak pernah membulatkan proporsi yang sama
- * dengan dua cara berbeda.
+ * One slice of a composition. The original value is kept so the legend and text summary never round
+ * the same proportion two ways.
  */
 export type MonitoringBreakdownSlice = {
   detail: string;
@@ -118,9 +115,8 @@ export type MonitoringBreakdownSlice = {
 };
 
 /**
- * Sebuah sebaran beserta populasi yang diwakilinya. `population` selalu sama
- * dengan jumlah seluruh irisan, termasuk irisan "belum terklasifikasi",
- * sehingga grafik tidak pernah diam-diam menghilangkan rekam.
+ * A distribution and the population it represents. `population` always equals the sum of all
+ * slices, including the "unclassified" slice, so the chart never silently drops records.
  */
 export type MonitoringBreakdownView = {
   centerLabel: string;
@@ -132,7 +128,7 @@ export type MonitoringBreakdownView = {
   unitLabel: string;
 };
 
-/** Perbandingan rekam tertaut dengan rekam yang benar-benar dihitung. */
+/** Linked records compared with the records actually counted. */
 export type MonitoringCountingView = {
   items: readonly MonitoringBreakdownSlice[];
   linked: number;
@@ -141,20 +137,20 @@ export type MonitoringCountingView = {
 
 export type MonitoringDomainView = {
   category: NexusKmIndicatorCategory;
-  /** Indikator domain yang capaiannya dapat dibandingkan dengan targetnya. */
+  /** Domain indicators whose achievement can be compared with their target. */
   computable: number;
   contributingRecords: number;
-  /** Bentuk rekam resmi pembentuk realisasi domain ini. */
+  /** Shape of the official records that form this domain's achievement. */
   recordForms: MonitoringBreakdownView | null;
   counting: MonitoringCountingView;
   gaps: readonly MonitoringGapView[];
   indicators: readonly MonitoringIndicatorSummary[];
-  /** Rentang indikator domain, mis. `KM-9 sampai KM-18`. */
+  /** Indicator range of the domain, e.g. `KM-9 to KM-18`. */
   indicatorRange: string;
-  /** Nama domain apa adanya, dipakai seluruh teks ikhtisar. */
+  /** Domain name as is, used in all overview text. */
   label: string;
   notComputable: number;
-  /** Alasan sebuah indikator belum dapat dihitung, apa adanya menurut sumber. */
+  /** Why an indicator cannot be computed yet, as the source states it. */
   notes: readonly string[];
   notReached: number;
   period: NexusEvaluationPeriodId;
@@ -194,9 +190,8 @@ function indicatorSummary(
 }
 
 /**
- * Indikator yang realisasinya masih di bawah target, diurutkan dari selisih
- * terbesar. Daftar ini menjawab "mana yang paling jauh dari targetnya sendiri",
- * bukan menilai laju pencapaian.
+ * Indicators whose achievement is still below target, largest gap first. This answers "which is
+ * furthest from its own target", not how fast it is progressing.
  */
 function targetGaps(
   indicators: readonly MonitoringIndicatorSummary[],
@@ -227,10 +222,9 @@ function targetGaps(
 }
 
 /**
- * Keterangan mengapa sebagian indikator belum dapat dihitung. Alasannya diambil
- * dari sumbernya sendiri—target yang belum tercatat, target gabungan yang tidak
- * dapat dibandingkan sebagai satu angka, atau nilai yang memang bukan jumlah
- * rekam—supaya keadaan itu tidak berhenti sebagai label tanpa penjelasan.
+ * Explains why some indicators cannot be computed yet. The reason comes from the source itself
+ * (target not recorded, combined target that cannot be compared as one number, or a value that is
+ * not a record count), so the state is never a label without explanation.
  */
 function computabilityNotes(
   measurements: readonly NexusIndicatorMeasurement[],
@@ -271,10 +265,9 @@ function indicatorRange(indicators: readonly MonitoringIndicatorSummary[]) {
 }
 
 /**
- * Bentuk sebuah rekam resmi menurut rumah data asalnya. Tiap rumpun memakai
- * kosakata tertutupnya sendiri—bentuk karya, jenis kegiatan, jenis kontrak,
- * bentuk perlindungan, atau bentuk kegiatan akademik—sehingga nilainya selalu
- * berasal dari daftar yang memang dikenal sumbernya, bukan dari teks bebas.
+ * Form of an official record per its data home. Each family uses its own closed vocabulary (work
+ * form, activity type, contract type, protection form, academic activity form), so values always
+ * come from a list the source knows, not free text.
  */
 function recordFormLabel(record: NexusMonitoringRecord) {
   switch (record.family) {
@@ -292,9 +285,8 @@ function recordFormLabel(record: NexusMonitoringRecord) {
 }
 
 /**
- * Sebaran sebuah populasi rekam menurut satu bidang. Rekam yang bidangnya
- * belum terisi tetap muncul sebagai irisan tersendiri, sehingga jumlah seluruh
- * irisan selalu sama dengan populasinya.
+ * Distribution of a record population by one field. Records whose field is empty still appear as
+ * their own slice, so the slices always add up to the population.
  */
 function buildBreakdown(
   id: string,
@@ -304,9 +296,9 @@ function buildBreakdown(
   centerLabel: string,
   values: readonly (string | undefined)[],
   /**
-   * Keterangan tiap irisan. Bentuk terpusat menyebut jumlah rekamnya di sini
-   * karena kolom nilai di tepi kanan memang ditiadakan, sehingga angkanya tetap
-   * terbaca sebagai teks dan tidak hanya tersirat dari besar irisan cincin.
+   * Label of each slice. The centred shape states the record count here because the value column at
+   * the right edge is omitted, so the number stays readable as text and not only implied by ring
+   * size.
    */
   detail: (value: number, percent: number, population: number) => string = (
     _value,
@@ -437,8 +429,8 @@ export function buildDomainView(
 }
 
 /**
- * Satu triwulan pada sebaran realisasi. Nilainya adalah jumlah rekam resmi yang
- * tanggal bisnisnya jatuh pada triwulan tersebut.
+ * One quarter in the achievement distribution: the number of official records whose business date
+ * falls in it.
  */
 export type MonitoringQuarterPoint = {
   id: NexusEvaluationQuarter;
@@ -448,25 +440,24 @@ export type MonitoringQuarterPoint = {
 };
 
 /**
- * Sebaran realisasi per triwulan. Triwulan hanya dapat dibentuk ketika rumah
- * data resmi mencatat tanggal peristiwanya; waktu pembaruan dan waktu tinjauan
- * tidak pernah dipakai sebagai penggantinya karena keduanya menerangkan
- * pencatatan, bukan peristiwanya.
+ * Achievement distribution per quarter. A quarter can only be built when the official data home
+ * records the event date; update time and review time are never used instead because they describe
+ * recording, not the event.
  */
 export type MonitoringQuarterlyView =
   | {
       available: true;
-      /** Nama tanggal yang menentukan triwulan, misalnya Tanggal kegiatan. */
+      /** Name of the date that sets the quarter, e.g. Activity date. */
       field: string;
       points: readonly MonitoringQuarterPoint[];
-      /** Rekam yang tanggalnya belum tercatat sehingga di luar keempat triwulan. */
+      /** Records without a recorded date, so outside the four quarters. */
       undated: number;
     }
   | { available: false; field: string; reason: string };
 
 /**
- * Satu bidang metadata rekam. Bidang panjang seperti daftar nama atau nama
- * wadah terbit menempati satu baris penuh supaya nilainya tidak terpotong.
+ * One metadata field of a record. Long fields such as name lists or venue names take a full row so
+ * the value is not cut off.
  */
 export type MonitoringRecordField = {
   label: string;
@@ -475,20 +466,20 @@ export type MonitoringRecordField = {
 };
 
 /**
- * Nilai rekam yang dapat dikoreksi langsung dari Monitoring, dibaca dari rekam
- * resmi yang sama. Tanggal hanya diisi bila sumbernya mencatat tanggal penuh;
- * tanggal berpresisi bulan tidak pernah diubah menjadi tanggal rekaan.
+ * Record values that can be corrected directly from Monitoring, read from the same official record.
+ * The date is only filled when the source records a full date; a month-precision date is never
+ * turned into an invented date.
  */
 export type MonitoringRecordCorrectionSnapshot = {
-  /** Nama bidang tanggal milik rumah datanya; `null` bila rumah itu tidak punya tanggal. */
+  /** Name of the data home's date field; `null` when that home has no date. */
   businessDateField: string | null;
   businessDateIso: string;
   /**
-   * Kunci tanggal pada koreksi server untuk rumah datanya, misalnya
-   * `publicationDate` atau `contractStart`; `null` bila tidak punya tanggal.
+   * Date key of the server correction for the data home, e.g. `publicationDate` or `contractStart`;
+   * `null` when it has no date.
    */
   businessDateKey: string | null;
-  /** Keterangan tanggal berpresisi bulan yang belum dapat dijadikan tanggal. */
+  /** Note for a month-precision date that cannot become a date yet. */
   businessDateNote: string | null;
   family: NexusMonitoringSourceFamily;
   kmIds: readonly NexusKmIndicatorId[];
@@ -500,16 +491,15 @@ export type MonitoringRecordCorrectionSnapshot = {
   year: number | null;
 };
 
-/** Satu rekam resmi yang tertaut ke indikator, siap ditampilkan apa adanya. */
+/** One linked official record, ready to display as is. */
 export type MonitoringRecordView = {
-  /** Nilai yang dapat dikoreksi dari Monitoring. */
+  /** Values that can be corrected from Monitoring. */
   correction: MonitoringRecordCorrectionSnapshot;
-  /** Tanggal peristiwanya; kosong ketika sumbernya belum mencatatnya. */
+  /** Date of the event; empty when the source has not recorded it. */
   businessDateLabel: string | null;
   /**
-   * Apakah rekam ini ikut membentuk realisasi indikator, beserta alasannya
-   * ketika tidak. Alasannya ditulis sebagai kalimat untuk pengguna, bukan
-   * sebagai pengenal aturan.
+   * Whether this record helps form the indicator's achievement, with the reason when it does not.
+   * The reason is a sentence for users, not a rule identifier.
    */
   counting: {
     label: string;
@@ -529,33 +519,33 @@ export type MonitoringRecordView = {
     capturedAt: string;
     note?: string;
   }[];
-  /** Kosong ketika server belum menyajikan keputusan tinjauan rekam. */
+  /** Empty when the server has not served the record's review decision. */
   review?: {
     decision: string;
     note: string;
     reviewedAt: string;
     reviewer: string;
   };
-  /** Rumah data resmi asal rekam; dapat berbeda dari rumah utama indikator. */
+  /** Official data home of the record; may differ from the indicator's main home. */
   houseLabel: string;
   id: string;
-  /** Bidang penting rekam menurut rumah data asalnya. */
+  /** Key fields of the record per its data home. */
   metadata: readonly MonitoringRecordField[];
   publicId: string;
   quality: "Lengkap" | "Perlu dilengkapi";
   quarter: NexusEvaluationQuarter | null;
-  /** Asal triwulan rekam: tanggal bisnis atau triwulan dilaporkan. */
+  /** Basis of the record's quarter: business date or reported quarter. */
   quarterBasis: NexusMonitoringQuarterBasis | null;
   quarterLabel: string | null;
-  /** Asal nilai triwulan dilaporkan, bila ada. */
+  /** Where the reported quarter value came from, if any. */
   reportedQuarterSource: string | null;
   subtitle: string;
   title: string;
-  /** Waktu rekam terakhir diperbarui pada rumah Data Resmi. */
+  /** Time the record was last updated in the Official Data home. */
   updatedAt: string;
 };
 
-/** Indikator sebelum atau sesudahnya di dalam domain yang sama. */
+/** Previous or next indicator in the same domain. */
 export type MonitoringIndicatorNeighbour = {
   href: string;
   id: NexusKmIndicatorId;
@@ -564,21 +554,21 @@ export type MonitoringIndicatorNeighbour = {
 
 export type MonitoringIndicatorView = {
   /**
-   * Sebaran khusus indikator ini; `null` ketika rekam resminya memang tidak
-   * membawa dimensi yang menambah keterangan di luar angka realisasinya.
+   * Distribution specific to this indicator; `null` when its official records carry no dimension
+   * that adds information beyond the achievement figure.
    */
   analytics: MonitoringBreakdownView | null;
-  /** Nama tanggal yang menentukan triwulan sebuah rekam. */
+  /** Name of the date that sets a record's quarter. */
   businessDateLabel: string;
   calculation: string;
   category: NexusKmIndicatorCategory;
-  /** Perbandingan rekam tertaut dengan rekam yang benar-benar dihitung. */
+  /** Linked records compared with the records actually counted. */
   counting: MonitoringCountingView;
   definition: string;
-  /** Selisih realisasi terhadap target; nilai negatif berarti masih kurang. */
+  /** Achievement minus target; a negative value means still short. */
   difference: number | null;
   domainHref: string;
-  /** Syarat eviden menurut workbook; kosong ketika kolomnya memang belum diisi. */
+  /** Evidence requirement per the workbook; empty when the column is not filled. */
   evidenceValue: string | null;
   houseHref: string;
   houseLabel: string;
@@ -597,9 +587,9 @@ export type MonitoringIndicatorView = {
   statusTone: MonitoringTone;
   target: number | null;
   targetLiteral: string | null;
-  /** Versi target yang berlaku; `0` berarti target periode belum ditetapkan. */
+  /** Target version in force; `0` means the period target is not set yet. */
   targetVersion: number;
-  /** Alasan realisasi belum dapat dihitung; kosong ketika memang terhitung. */
+  /** Why the achievement cannot be computed yet; empty when it is computed. */
   unavailableReason: string | null;
   unit: string | null;
 };
@@ -641,7 +631,7 @@ function quarterlyView(
   };
 }
 
-/** Bidang yang hanya ikut tampil ketika sumbernya memang mengisinya. */
+/** Fields shown only when the source fills them. */
 function optionalField(
   label: string,
   value: string | number | undefined,
@@ -651,7 +641,7 @@ function optionalField(
   return text ? [{ label, value: text, wide }] : [];
 }
 
-/** Bidang inti yang tetap tampil walau kosong, supaya ketiadaannya terbaca. */
+/** Core fields always shown even when empty, so their absence is visible. */
 function requiredField(
   label: string,
   value: string | number | undefined,
@@ -751,9 +741,8 @@ function academicFields(
 }
 
 /**
- * Bidang penting sebuah rekam menurut rumah data asalnya. Daftarnya dibentuk
- * per rumpun karena bidang yang berarti memang berbeda; Monitoring hanya
- * menampilkan ulang nilai rekam resmi dan tidak pernah menyusun nilai baru.
+ * Key fields of a record per its data home. The list is built per family because the meaningful
+ * fields differ; Monitoring only re-displays official record values and never builds new ones.
  */
 function recordMetadata(
   record: NexusMonitoringRecord,
@@ -917,8 +906,8 @@ function recordView(
 }
 
 /**
- * Indikator tetangga di dalam domain yang sama, mengikuti urutan registry KM
- * sehingga sama dengan urutan pada tabel ikhtisar domain.
+ * Neighbouring indicators in the same domain, in KM registry order, the same as the domain overview
+ * table.
  */
 function neighbours(
   category: NexusKmIndicatorCategory,
@@ -951,18 +940,15 @@ function neighbours(
 }
 
 /**
- * Rincian satu indikator KM. Seluruh angkanya berasal dari pengukuran yang
- * sama dengan ikhtisar domain, dan daftar rekamnya adalah rekam yang memang
- * membentuk realisasi, bukan salinan rumah data resmi.
+ * Detail of one KM indicator. All figures come from the same measurement as the domain overview,
+ * and the record list holds the records that really form the achievement, not a copy of the
+ * official data home.
  */
 /**
- * Sebaran khusus satu indikator.
- *
- * Hanya indikator yang rekam resminya memang membawa dimensi bermakna yang
- * mempunyai sebaran di sini. Indikator lain sengaja tidak diberi grafik kedua:
- * bidang penentunya berupa teks bebas, bernilai sama untuk seluruh rekamnya,
- * atau memang tidak dicatat sumbernya, sehingga grafiknya hanya akan
- * mengulang angka realisasi tanpa menambah keterangan.
+ * Distribution specific to one indicator. Only indicators whose official records carry a meaningful
+ * dimension have one. For the others no second chart is given on purpose: the deciding field is
+ * free text, identical for all records, or not recorded, so the chart would only repeat the
+ * achievement figure.
  */
 function indicatorBreakdown(
   measurement: NexusIndicatorMeasurement,

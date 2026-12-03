@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 
-/** Konfirmasi singkat setelah perubahan berhasil, tanpa menggeser isi halaman. */
+/** Short confirmation after a successful change, without shifting page content. */
 export function NexusMonitoringToast({
   message,
   onDismiss,

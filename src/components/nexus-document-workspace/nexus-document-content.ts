@@ -23,7 +23,7 @@ export type NexusDocumentRecord = {
   capabilities: NexusDocumentCapability[];
   fileLabel: string;
   id: string;
-  /** Jenis berkas yang tidak dibaca pengindeks; tidak dapat diindeks ulang. */
+  /** File types the indexer does not read; they cannot be re-indexed. */
   notIndexed: boolean;
   ownerUnit: string;
   processingHistory: NexusDocumentProcessingJob[];

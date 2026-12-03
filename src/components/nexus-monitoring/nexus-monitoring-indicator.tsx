@@ -42,7 +42,7 @@ import {
 } from "@/components/nexus-workspace-ui/nexus-workspace-records";
 import type { NexusSelectConfig } from "@/components/nexus-workspace-ui/nexus-workspace-select";
 
-/** Penanda saringan yang berarti seluruh triwulan, bukan salah satu di antaranya. */
+/** Filter marker meaning all quarters, not one of them. */
 const ALL_QUARTERS = "semua";
 
 type QuarterFilter = NexusEvaluationQuarter | typeof ALL_QUARTERS;
@@ -79,8 +79,8 @@ function lowerFirst(value: string) {
 }
 
 /**
- * Kalimat capaian yang seluruhnya ditentukan angka. Tidak ada penilaian laju
- * seperti "sesuai jalur" karena workbook KM 2026 tidak menetapkan aturan itu.
+ * Achievement sentence fully determined by numbers. No pace judgement such as "on track" because
+ * the KM 2026 workbook sets no such rule.
  */
 function progressSentence(view: MonitoringIndicatorView) {
   const { difference, progressPercent, realization, target } = view;
@@ -118,9 +118,9 @@ export function NexusMonitoringIndicator({
     useState<QuarterFilter>(ALL_QUARTERS);
   const [currentPage, setCurrentPage] = useState(1);
   /*
-   * Rekam terpilih dirujuk lewat ID, bukan salinan tampilannya, supaya panel
-   * langsung memuat nilai terbaru setelah koreksi. Bila koreksi melepas rekam
-   * dari indikator ini, panelnya tertutup dengan sendirinya.
+   * The selected record is referenced by ID, not a copy of its display, so the panel loads the
+   * latest value after a correction. If a correction detaches the record from this indicator, the
+   * panel closes by itself.
    */
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
   const selectedRecord =
@@ -148,9 +148,9 @@ export function NexusMonitoringIndicator({
 
   const businessDateColumn = view.businessDateLabel;
   /*
-   * Panel kesiapan hanya muncul ketika memang ada yang perlu dijelaskan.
-   * Saat seluruh rekam tertaut sudah dihitung, kartu metrik sudah menyebut
-   * hubungan itu dan panel tambahan hanya mengulanginya.
+   * The readiness panel only appears when there is something to explain. When all linked records
+   * are already counted, the metric card already states the relation and an extra panel would
+   * repeat it.
    */
   const showCountingPanel = view.counting.items.some(
     (item) => item.id !== "counted" && item.value > 0,

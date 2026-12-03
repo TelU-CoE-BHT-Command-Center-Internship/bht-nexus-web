@@ -25,9 +25,9 @@ import type {
 } from "@/content/nexus-km-indicators";
 
 /**
- * Masukan satu pengukuran Monitoring: periode yang diukur, rekam resmi yang
- * berlaku pada sesi, dan target periode tersebut. Tidak ada fungsi pengukuran
- * yang membaca data sendiri, sehingga seluruh halaman memakai satu kebenaran.
+ * Input of one Monitoring measurement: the measured period, the official records in force in the
+ * session and the target of that period. No measurement function reads data by itself, so all pages
+ * share one truth.
  */
 export type NexusMonitoringInput = {
   period: NexusEvaluationPeriodId;
@@ -36,9 +36,8 @@ export type NexusMonitoringInput = {
 };
 
 /**
- * Keadaan indikator yang seluruhnya objektif. Ambang seperti "on track" atau
- * "at risk" tidak dipakai karena workbook KM 2026 tidak menetapkan aturan laju
- * pencapaian; menambahkannya berarti mengarang penilaian.
+ * Fully objective indicator state. Thresholds like "on track" or "at risk" are not used because the
+ * KM 2026 workbook sets no pace rule; adding them would invent a judgement.
  */
 export type NexusIndicatorStatus =
   | "belum-ada-realisasi"
@@ -74,13 +73,10 @@ export const nexusIndicatorStatusTones: Record<
 };
 
 /**
- * Keadaan satu rekam resmi terhadap realisasi satu indikator pada satu periode.
- *
- * Rekam yang tertaut belum tentu dihitung: tahunnya dapat berada di luar
- * periode, ketentuan indikatornya dapat tidak terpenuhi, atau bidang yang
- * menentukan belum tercatat sehingga ketentuannya belum dapat diperiksa.
- * Ketiganya dibedakan supaya selisih antara jumlah rekam tertaut dan angka
- * realisasi selalu dapat dijelaskan.
+ * State of one official record against one indicator's achievement in one period. A linked record
+ * is not necessarily counted: its year can be outside the period, the indicator's rule may not be
+ * met, or the deciding field is not recorded. The three are kept apart so the gap between linked
+ * records and achievement can always be explained.
  */
 export type NexusRecordCountingStatus =
   | { state: "counted" }
@@ -95,7 +91,7 @@ export const nexusCountingLabels: Record<NexusCountingState, string> = {
   "not-counted": "Belum dihitung",
 };
 
-/** Satu rekam resmi tertaut beserta alasan dihitung atau tidaknya. */
+/** One linked official record with the reason it is counted or not. */
 export type NexusAssessedRecord = {
   counting: NexusRecordCountingStatus;
   eligibility: NexusMonitoringEligibility;
@@ -107,20 +103,20 @@ export type NexusQuarterBreakdown =
       available: true;
       counts: Record<NexusEvaluationQuarter, number>;
       field: string;
-      /** Rekam dihitung yang tanggalnya belum tercatat, jadi di luar keempat TW. */
+      /** Counted records whose date is not recorded, so they fall outside the four quarters. */
       undated: number;
     }
   | { available: false; field: string; reason: string };
 
 export type NexusIndicatorMeasurement = {
-  /** `false` ketika sumber realisasinya belum dimodelkan sama sekali. */
+  /** `false` when the achievement source is not modelled at all. */
   computable: boolean;
-  /** Rekam resmi yang benar-benar membentuk realisasi indikator ini. */
+  /** Official records that really form this indicator's achievement. */
   contributing: readonly NexusMonitoringRecord[];
-  /** Selisih realisasi terhadap target; `null` bila salah satunya tidak ada. */
+  /** Achievement minus target; `null` when either is missing. */
   difference: number | null;
   evaluation: NexusIndicatorEvaluation;
-  /** Seluruh rekam tertaut, termasuk yang belum dihitung, beserta alasannya. */
+  /** All linked records, including those not counted, with their reasons. */
   linked: readonly NexusAssessedRecord[];
   needsVerification: number;
   notCounted: number;
@@ -130,7 +126,7 @@ export type NexusIndicatorMeasurement = {
   quarterly: NexusQuarterBreakdown;
   realization: number | null;
   status: NexusIndicatorStatus;
-  /** Target periode yang berlaku saat pengukuran dibuat. */
+  /** Period target in force when the measurement was made. */
   target: NexusIndicatorTarget;
 };
 
@@ -143,11 +139,10 @@ const modeledFamilies: readonly NexusMonitoringSourceFamily[] = [
 ];
 
 /**
- * Rekam resmi yang tertaut ke satu indikator. Kaitan KM menyatakan rekam itu
- * dilaporkan pada indikator tersebut; apakah rekam itu ikut membentuk
- * realisasinya ditentukan kemudian oleh periode dan ketentuan indikatornya.
- * Kandidat yang masih berada di Tinjauan tidak pernah sampai ke sini karena
- * rumah data resmi hanya memuat rekam yang sudah lolos.
+ * Official records linked to one indicator. The KM link says the record was reported on that
+ * indicator; whether it forms the achievement is decided later by the period and the indicator's
+ * rule. Candidates still in Review never reach here because official data homes only hold records
+ * that passed.
  */
 function linkedRecords(
   indicatorId: NexusKmIndicatorId,
@@ -157,7 +152,7 @@ function linkedRecords(
 
   for (const record of records) {
     if (!record.kmIds.includes(indicatorId)) continue;
-    // Satu rekam resmi hanya boleh muncul sekali untuk indikator yang sama.
+    // One official record may appear only once for the same indicator.
     if (byPublicId.has(record.publicId)) continue;
     byPublicId.set(record.publicId, record);
   }
@@ -166,8 +161,8 @@ function linkedRecords(
 }
 
 /**
- * Menilai satu rekam tertaut: periode dulu, baru ketentuan indikatornya.
- * Ketentuan yang belum dapat diperiksa tidak pernah dianggap terpenuhi.
+ * Judges one linked record: period first, then the indicator's rule. A rule that cannot be checked
+ * yet is never treated as met.
  */
 function assessRecord(
   indicatorId: NexusKmIndicatorId,
@@ -258,9 +253,8 @@ function quarterBreakdown(
 }
 
 /**
- * Status indikator. Target gabungan seperti `9/1M` memang tercatat pada
- * workbook, tetapi tidak dapat dibandingkan sebagai satu angka, sehingga
- * indikatornya dinyatakan belum dapat dihitung dan bukan tanpa target.
+ * Indicator status. A combined target like `9/1M` is recorded in the workbook but cannot be
+ * compared as one number, so the indicator is declared not computable rather than without target.
  */
 function resolveStatus(
   realization: number | null,
@@ -346,7 +340,7 @@ function measureEvaluations(
     );
 }
 
-/** Pengukuran seluruh indikator satu kategori KM. */
+/** Measurement of all indicators of one KM category. */
 export function measureCategoryIndicators(
   category: NexusKmIndicatorCategory,
   input: NexusMonitoringInput,
@@ -354,7 +348,7 @@ export function measureCategoryIndicators(
   return measureEvaluations(nexusCategoryEvaluations(category), input);
 }
 
-/** Pengukuran seluruh indikator yang metadata evaluasinya sudah tersedia. */
+/** Measurement of all indicators whose evaluation metadata exists. */
 export function measureMonitoredIndicators(
   input: NexusMonitoringInput,
 ): readonly NexusIndicatorMeasurement[] {
@@ -362,9 +356,9 @@ export function measureMonitoredIndicators(
 }
 
 /**
- * Perbandingan rekam tertaut dengan rekam yang benar-benar dihitung pada satu
- * domain. Selisihnya menjawab "mengapa realisasi lebih kecil daripada jumlah
- * rekam", dan ketiga angkanya selalu berjumlah sama dengan rekam tertaut.
+ * Compares linked records with the records really counted in one domain. The difference answers
+ * "why is the achievement smaller than the number of records", and the three numbers always add up
+ * to the linked records.
  */
 export type NexusMonitoringCountingSummary = {
   counted: number;
@@ -374,9 +368,9 @@ export type NexusMonitoringCountingSummary = {
 };
 
 export type NexusMonitoringSummary = {
-  /** Indikator yang capaiannya sudah dapat dibandingkan dengan targetnya. */
+  /** Indicators whose achievement can already be compared with their target. */
   computable: number;
-  /** Rekam resmi berbeda yang membentuk realisasi seluruh indikator dihitung. */
+  /** Distinct official records that form the achievement of all counted indicators. */
   contributingRecords: number;
   counting: NexusMonitoringCountingSummary;
   measurements: readonly NexusIndicatorMeasurement[];
@@ -385,9 +379,8 @@ export type NexusMonitoringSummary = {
   period: NexusEvaluationPeriodId;
   reached: number;
   /**
-   * Bagian indikator terhitung yang sudah mencapai target, 0–1. Penyebutnya
-   * adalah indikator yang dapat dihitung, sama seperti gauge Ringkasan, supaya
-   * kedua halaman tidak pernah menyebut proporsi yang berbeda.
+   * Share of counted indicators that reached their target, 0-1. The denominator is the computable
+   * indicators, as in the Summary gauge, so both pages never state a different proportion.
    */
   reachedShare: number;
   sourceBreakdown: readonly NexusMonitoringSourceShare[];
@@ -409,10 +402,9 @@ function summarize(
 ): NexusMonitoringSummary {
   const reached = measurements.filter((item) => item.status === "tercapai");
   /*
-   * Indikator dihitung ketika capaiannya benar-benar dapat dibandingkan dengan
-   * target. Indikator yang realisasinya diketahui tetapi targetnya belum ada
-   * juga masuk ke sini supaya kartu, gauge, dan batang capaian menyebut
-   * keadaan yang sama untuk indikator yang sama.
+   * An indicator is counted when its achievement can really be compared with the target. Indicators
+   * with a known achievement but no target also enter here, so cards, gauge and achievement bars
+   * state the same state for the same indicator.
    */
   const notComputable = measurements.filter(
     (item) =>
@@ -425,9 +417,8 @@ function summarize(
     { indicators: number; records: Set<string> }
   >();
   /*
-   * Rekam dihitung sekali per domain walaupun tertaut ke beberapa indikator,
-   * sehingga ketiga angka perbandingan tetap berjumlah sama dengan rekam
-   * tertaut yang berbeda.
+   * A record is counted once per domain even if linked to several indicators, so the three
+   * comparison numbers still add up to the distinct linked records.
    */
   const linkedIds = new Set<string>();
   const countedIds = new Set<string>();
@@ -472,8 +463,8 @@ function summarize(
     .sort((first, second) => second.records - first.records);
 
   const computable = measurements.length - notComputable.length;
-  // Rekam yang sudah dihitung pada satu indikator tidak lagi dihitung sebagai
-  // rekam yang menunggu verifikasi pada indikator lain.
+  // A record already counted on one indicator is no longer counted as awaiting verification on
+  // another.
   const needsVerification = [...verifyIds].filter(
     (id) => !countedIds.has(id),
   ).length;
@@ -498,7 +489,7 @@ function summarize(
   };
 }
 
-/** Ringkasan capaian satu kategori KM pada satu periode evaluasi. */
+/** Achievement summary of one KM category in one evaluation period. */
 export function summarizeCategory(
   category: NexusKmIndicatorCategory,
   input: NexusMonitoringInput,

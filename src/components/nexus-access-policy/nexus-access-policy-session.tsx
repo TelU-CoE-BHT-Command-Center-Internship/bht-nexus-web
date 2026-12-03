@@ -109,8 +109,8 @@ export function NexusAccessPolicySessionProvider({
   initialOverrides: NexusUserPermissionOverride[];
   initialRoles: NexusRoleRecord[];
   /**
-   * Pemeriksa izin yang sah. Bawaannya katalog izin ruang kerja; halaman yang
-   * memakai katalog izin server memberikan pemeriksanya sendiri.
+   * The permission checker. Defaults to the workspace catalogue; pages with the server catalogue
+   * pass their own.
    */
   isKnownPermission?: (permissionId: NexusPermissionId) => boolean;
 }) {
@@ -254,7 +254,7 @@ export function useNexusAccessPolicySession() {
   return session;
 }
 
-/** Untuk permukaan bersama yang juga dipakai ruang kerja tanpa kebijakan akses. */
+/** For shared surfaces also used by workspaces without an access policy. */
 export function useNexusAccessPolicySessionIfAvailable() {
   return useContext(NexusAccessPolicySessionContext);
 }

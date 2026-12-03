@@ -14,9 +14,8 @@ import {
 import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
 /**
- * Satu penyiapan data untuk kerangka Monitoring KM. Ringkasan dan setiap
- * ikhtisar domain memakai fungsi yang sama supaya kartu, grafik, tabel, dan
- * pembaruan selalu dibaca dari satu perhitungan yang sama.
+ * One data preparation for the KM Monitoring frame. The Summary and every domain overview use the
+ * same function so cards, charts, tables and updates read from one calculation.
  */
 export function getNexusMonitoringLandingData(input: NexusMonitoringInput) {
   const records = input.records.filter(

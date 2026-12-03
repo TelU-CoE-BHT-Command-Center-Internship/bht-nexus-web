@@ -11,9 +11,9 @@ export type NexusWorkspaceFormOption = {
 };
 
 type NexusWorkspaceFormFieldProps = {
-  /** Petunjuk isi otomatis peramban, misalnya `current-password`. */
+  /** Browser autofill hint, e.g. `current-password`. */
   autoComplete?: InputHTMLAttributes<HTMLInputElement>["autoComplete"];
-  /** Bidang tampil sebagai informasi tetapi tidak dapat diubah. */
+  /** The field is shown as information but cannot be changed. */
   disabled?: boolean;
   error?: string;
   hint?: string;

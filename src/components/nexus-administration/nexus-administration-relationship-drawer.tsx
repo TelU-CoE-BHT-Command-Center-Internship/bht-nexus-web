@@ -20,7 +20,7 @@ type RelationshipChoice = "" | "linked" | "non-member";
 
 type NexusAdministrationRelationshipDrawerProps = {
   availableMembers: readonly NexusAdministrationMemberOption[];
-  /** Direktori Anggota terbaca, sehingga akun dapat ditautkan ke anggota. */
+  /** The Members directory is readable, so accounts can be linked to members. */
   membersReadable?: boolean;
   onClose: () => void;
   onSave: (

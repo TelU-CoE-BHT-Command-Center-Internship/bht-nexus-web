@@ -2,7 +2,7 @@ import { MAX_PAGE_SIZE } from "@configs/limits";
 import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
 import type { ProfileAccountStatus } from "@/lib/api-profile";
 
-/** Ringkasan akun pada daftar Administrasi, sebagaimana dijawab server. */
+/** Account summary in the Administration list, as the server answers it. */
 export type AccountSummary = {
   createdAt: string;
   email: string;
@@ -18,7 +18,7 @@ export type AccountSummary = {
 export function listAccounts(
   params: { limit?: number; page?: number } = {},
 ): Promise<{ data: AccountSummary[]; meta: { total: number } }> {
-  /* Urutan bawaan server: akun terbaru lebih dahulu. */
+  /* Server default order: newest account first. */
   const search = new URLSearchParams();
   if (params.limit !== undefined) search.set("limit", String(params.limit));
   if (params.page !== undefined) search.set("page", String(params.page));
@@ -26,8 +26,8 @@ export function listAccounts(
 }
 
 /**
- * Seluruh akun terdaftar. Direktori akun CoE berukuran kecil, sehingga
- * pencarian dan filter dilakukan di halaman tanpa kehilangan hitungan ringkasan.
+ * All registered accounts. The CoE account directory is small, so search and filter run on the page
+ * without losing the summary counts.
  */
 export async function listAllAccounts(): Promise<AccountSummary[]> {
   const accounts: AccountSummary[] = [];
@@ -40,7 +40,7 @@ export async function listAllAccounts(): Promise<AccountSummary[]> {
   }
 }
 
-/** Akun sebagaimana dijawab server setelah sebuah perubahan. */
+/** Account as the server answers after a change. */
 export type AccountDetail = Omit<AccountSummary, "createdAt">;
 
 function accountPath(publicId: string, suffix: string) {
@@ -48,8 +48,8 @@ function accountPath(publicId: string, suffix: string) {
 }
 
 /**
- * Membuat akun berstatus menunggu aktivasi. Pemilik akun mengaktifkannya saat
- * masuk pertama kali dengan kode yang dikirim ke emailnya.
+ * Creates an account awaiting activation. The owner activates it at first sign-in with the code
+ * sent to their email.
  */
 export function inviteAccount(input: {
   email: string;
@@ -63,7 +63,7 @@ export function inviteAccount(input: {
   });
 }
 
-/** Menambahkan satu peran pada akun; peran lain yang sudah ada tidak dicabut. */
+/** Adds one role to the account; other existing roles are not revoked. */
 export function assignAccountRole(
   publicId: string,
   rolePublicId: string,
@@ -74,7 +74,7 @@ export function assignAccountRole(
   });
 }
 
-/** Mencabut satu peran dari akun. */
+/** Revokes one role from the account. */
 export function revokeAccountRole(
   publicId: string,
   rolePublicId: string,
@@ -95,7 +95,7 @@ export function updateAccountStatus(
   });
 }
 
-/** Menautkan akun ke satu anggota, atau melepas tautannya dengan `null`. */
+/** Links the account to one member, or removes the link with `null`. */
 export function linkAccountMember(
   publicId: string,
   memberPublicId: string | null,
@@ -107,8 +107,8 @@ export function linkAccountMember(
 }
 
 /**
- * Satu izin pada akun: berasal dari peran (`isInherited`), lalu dapat ditambah
- * atau dibatasi khusus untuk akun itu.
+ * One permission on an account: it comes from the role (`isInherited`), then can be added or
+ * restricted for that account only.
  */
 export type AccountPermissionEntry = {
   isEffective: boolean;
@@ -124,7 +124,7 @@ export type AccountPermissions = {
   userPublicId: string;
 };
 
-/** Seluruh izin pada satu akun beserta penyesuaian khususnya. */
+/** All permissions on one account with its special adjustments. */
 export function getAccountPermissions(
   publicId: string,
 ): Promise<AccountPermissions> {
@@ -132,8 +132,8 @@ export function getAccountPermissions(
 }
 
 /**
- * Menyetel penyesuaian izin khusus akun. `isGranted: null` menghapus
- * penyesuaian sehingga izin itu kembali mengikuti peran.
+ * Sets an account's special permission adjustment. `isGranted: null` removes the adjustment so the
+ * permission follows the role again.
  */
 export function overrideAccountPermissions(
   publicId: string,

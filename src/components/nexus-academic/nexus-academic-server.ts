@@ -16,10 +16,8 @@ import {
 import type { AcademicDetail, AcademicSummary } from "@/lib/api-house-records";
 
 /**
- * Satu-satunya penerjemah kegiatan akademik server ke bentuk halamannya.
- * Server menyajikan jenis kegiatan, kode peserta, program studi, durasi,
- * tahun, tautan bukti, dan pembimbing sebagai bidang tersendiri. Identitas
- * mahasiswa tidak ditampilkan dan diganti kode peserta dari server.
+ * Translates server academic activities to the shape of their page. The student identity is
+ * replaced by the participant code from the server.
  */
 
 type Activity = NexusAcademicView["activity"];
@@ -45,7 +43,7 @@ export function nexusAcademicFromServer(
 ): NexusAcademicView {
   const activity = activityLabels[summary.activityType];
   const isInternship = activity === "Magang Mahasiswa";
-  /* Kompetisi mahasiswa dicatat per tim tanpa program studi tunggal. */
+  /* Student competitions are recorded per team, without a single study program. */
   const programStudyApplies = activity !== "Kompetisi Mahasiswa";
   const year = summary.year ?? undefined;
   const title = summary.title.trim();

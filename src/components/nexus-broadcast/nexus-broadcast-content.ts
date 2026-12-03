@@ -1,13 +1,9 @@
 import type { JSONContent } from "@tiptap/react";
 
 /**
- * Model isi broadcast yang dinormalisasi dari dokumen editor.
- *
- * Pemeriksaan kesiapan, tampilan email, dan permintaan kirim membaca model ini,
- * bukan dokumen editor secara langsung, sehingga tidak ada dua tafsiran untuk
- * isi yang sama. Bentuknya sengaja terbatas pada hal yang aman untuk email:
- * paragraf, dua gaya judul, huruf tebal dan miring, daftar, tautan http/https,
- * serta gambar berdeskripsi.
+ * Broadcast content model normalised from the editor document. Readiness check, email view and send
+ * request read this one model. Its shape is limited to what is safe for email: paragraphs, two
+ * heading styles, bold, italic, lists, http/https links and described images.
  */
 
 export type BroadcastHeadingStyle = "subtitle" | "title";
@@ -16,7 +12,7 @@ export type BroadcastListStyle = "bulleted" | "numbered";
 
 export type BroadcastLink = {
   href: string;
-  /** Tautan yang alamatnya tidak lolos pemeriksaan tidak dirender sebagai tautan. */
+  /** A link whose address fails the check is not rendered as a link. */
   isValid: boolean;
 };
 
@@ -59,7 +55,7 @@ export type BroadcastBlock =
       imageId: string;
       key: string;
       kind: "image";
-      /** Lebar dalam persen dari lebar isi email. */
+      /** Width in percent of the email content width. */
       width: number;
     };
 
@@ -67,26 +63,24 @@ export type BroadcastDocument = {
   blocks: BroadcastBlock[];
 };
 
-/** Nama node gambar pada editor; gambar dirujuk lewat ID berkas lokal. */
+/** Name of the image node in the editor; images are referenced by local file ID. */
 export const BROADCAST_IMAGE_NODE = "broadcastImage";
 
 /**
- * Posisi gambar di dalam isi pesan. `left` dan `right` membuat teks mengalir
- * di sampingnya, seperti gambar rata kiri atau kanan pada pengolah dokumen.
+ * Position of the image in the message. `left` and `right` let text flow beside it, like left or
+ * right aligned images in a word processor.
  */
 export type BroadcastImageAlign = "center" | "left" | "right";
 
 /**
- * Lebar isi email pada templat `baseEmailLayout`: kartu 600 px dikurangi
- * padding 32 px di kiri dan kanan. Area tulis dan tampilan email memakai lebar
- * yang sama sehingga ukuran gambar di editor sama dengan ukuran di email.
+ * Width of the email content in `baseEmailLayout`: the 600 px card minus 32 px padding on each
+ * side. Editor and email use the same width, so image sizes match.
  */
 export const BROADCAST_EMAIL_CONTENT_WIDTH = 536;
 
 /**
- * Batas lebar gambar dalam persen. Gambar yang diapit teks dibatasi 60% agar
- * kolom teks di sampingnya tetap terbaca, mengikuti saran pengolah blog untuk
- * membungkus teks hanya di sekitar gambar yang kecil.
+ * Largest image width in percent. An image with text beside it is limited to 60% so the text stays
+ * readable.
  */
 export const BROADCAST_IMAGE_WIDTH = {
   floatMax: 60,
@@ -117,7 +111,7 @@ export function clampBroadcastImageWidth(
   return Math.round(Math.min(max, Math.max(BROADCAST_IMAGE_WIDTH.min, width)));
 }
 
-/** Lebar awal gambar: ukuran aslinya, tetapi tidak melebihi lebar isi email. */
+/** Starting image width: its original size, but not wider than the email content. */
 export function initialBroadcastImageWidth(naturalWidth: number) {
   return clampBroadcastImageWidth(
     (naturalWidth / BROADCAST_EMAIL_CONTENT_WIDTH) * 100,
@@ -125,14 +119,14 @@ export function initialBroadcastImageWidth(naturalWidth: number) {
   );
 }
 
-/** Lebar gambar dalam piksel email, dipakai atribut `width` pada email. */
+/** Image width in email pixels, used for the `width` attribute in the email. */
 export function broadcastImagePixelWidth(width: number) {
   return Math.round((BROADCAST_EMAIL_CONTENT_WIDTH * width) / 100);
 }
 
 /**
- * Tingkat judul pada editor untuk dua gaya judul yang dilihat penulis. Judul
- * email sendiri memakai subjek, sehingga isi pesan dimulai dari tingkat kedua.
+ * Editor heading levels for the two heading styles the writer sees. The email title itself uses the
+ * subject, so the message body starts at level two.
  */
 export const BROADCAST_HEADING_LEVELS = {
   subtitle: 3,
@@ -144,9 +138,8 @@ const EXPLICIT_SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
 const OPAQUE_SCHEME = /^(?:data|file|ftp|javascript|mailto|sms|tel|vbscript):/i;
 
 /**
- * Satu aturan alamat tautan broadcast: hanya http/https dengan nama host yang
- * lengkap, tanpa kredensial di dalam alamat. Mengembalikan alamat yang sudah
- * dinormalisasi atau `null` bila alamat tidak dapat dipakai.
+ * The one rule for broadcast link addresses: only http/https with a full host name and no
+ * credentials in the address. Returns the normalised address or `null` when it cannot be used.
  */
 export function parseBroadcastLinkUrl(value: string): string | null {
   if (!value || value.length > BROADCAST_LINK_MAX_LENGTH) return null;
@@ -170,9 +163,8 @@ export function parseBroadcastLinkUrl(value: string): string | null {
 }
 
 /**
- * Masukan penulis boleh tanpa skema, misalnya `telkomuniversity.ac.id`.
- * Alamat seperti itu dilengkapi `https://`, sedangkan skema lain seperti
- * `javascript:` atau `mailto:` tetap ditolak oleh aturan di atas.
+ * Writer input may omit the scheme, for example `telkomuniversity.ac.id`. Such addresses get
+ * `https://`, while other schemes like `javascript:` or `mailto:` stay rejected by the rule above.
  */
 export function normalizeBroadcastLinkInput(value: string): string | null {
   const trimmed = value.trim();
@@ -309,9 +301,8 @@ function blocksFrom(nodes: JSONContent[] | undefined, key: string) {
 }
 
 /**
- * Paragraf, judul, dan butir daftar yang kosong tidak ikut dinormalisasi:
- * email tidak menampilkannya, sehingga tampilan email di halaman ini juga
- * tidak menampilkannya.
+ * Empty paragraphs, headings and list items are not normalised: the email does not show them, so
+ * the email view on this page does not either.
  */
 export function normalizeBroadcastDocument(
   content: JSONContent | null | undefined,
@@ -454,24 +445,13 @@ export function summarizeBroadcastDocument(
 }
 
 /*
- * Serialisasi Markdown untuk penyimpanan dan pengiriman.
- *
- * Meeting Minggu 12 menyepakati isi broadcast disimpan sebagai Markdown.
- * Penulis tidak pernah melihat atau mengetik sintaks ini; Markdown dibentuk
- * dari model di atas. Dialeknya CommonMark dengan batasan berikut agar hasil
- * render tidak pernah berbeda dari tampilan email di halaman:
- *
- * - huruf tebal dan miring ditulis sebagai tag `<strong>` dan `<em>`, karena
- *   aturan pembatas `*` CommonMark dapat gagal di dekat tanda baca;
- * - pindah baris di dalam paragraf memakai garis miring terbalik di akhir baris,
- *   dan `<br>` di dalam judul;
- * - seluruh tanda baca Markdown pada teks penulis di-escape, termasuk alamat
- *   web polos agar tidak berubah menjadi tautan otomatis;
- * - dua daftar sejenis yang berurutan memakai penanda berbeda supaya tidak
- *   tergabung menjadi satu daftar;
- * - gambar ditulis sebagai tag `<img>` dengan `width` piksel email dan
- *   `data-align`, karena sintaks gambar Markdown tidak dapat membawa ukuran
- *   maupun posisi.
+ * Markdown serialisation for storage and sending (agreed at the Week 12 meeting). Writers never see
+ * this syntax. CommonMark with these limits so the render matches the email view:
+ * - bold and italic are `<strong>` and `<em>` tags;
+ * - a line break is a trailing backslash in paragraphs and `<br>` in headings;
+ * - Markdown punctuation in writer text is escaped, so bare addresses do not become links;
+ * - consecutive lists of the same kind use different markers so they do not merge;
+ * - images are `<img>` tags with `width` and `data-align`.
  */
 
 function escapeHtmlAttribute(value: string) {
@@ -561,12 +541,9 @@ function serializeImage(
 }
 
 /**
- * Daftar "rapat" menaruh isi butirnya langsung di dalam butir tanpa jarak
- * paragraf. Aturannya mengikuti CommonMark: butir hanya boleh berisi satu blok
- * teks di awal dan daftar bertingkat sesudahnya, sedangkan gambar selalu
- * berdiri sendiri karena tag gambar berlanjut sampai baris kosong berikutnya.
- * Tampilan email memakai fungsi yang sama supaya jarak antarbutir tidak
- * berbeda dari hasil kirimnya.
+ * A tight list puts item content directly in the item. Following CommonMark, an item holds one text
+ * block first and nested lists after it, and an image always stands alone. The email view uses the
+ * same function, so spacing matches what is sent.
  */
 export function broadcastListIsTight(
   block: Extract<BroadcastBlock, { kind: "list" }>,
@@ -577,7 +554,7 @@ export function broadcastListIsTight(
       item.blocks.every((child, index) => {
         if (index === 0) return true;
         if (child.kind !== "list") return false;
-        /* Daftar bernomor yang tidak dimulai dari 1 tidak dapat menyela paragraf. */
+        /* A numbered list that does not start at 1 cannot interrupt a paragraph. */
         return child.style === "bulleted" || child.start === 1;
       }),
   );
@@ -657,9 +634,9 @@ function serializeBlocks(
 }
 
 /**
- * Membentuk Markdown dari isi broadcast. `imageUrl` memetakan ID gambar lokal
- * ke alamat publik hasil unggahan; gambar yang belum diunggah menghentikan
- * serialisasi karena alamat lokal peramban tidak pernah boleh terkirim.
+ * Builds Markdown from the broadcast content. `imageUrl` maps local image IDs to the public address
+ * from the upload; an image that is not uploaded yet stops serialisation, because a local browser
+ * address must never be sent.
  */
 export function serializeBroadcastMarkdown(
   document: BroadcastDocument,

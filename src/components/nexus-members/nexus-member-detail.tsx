@@ -79,19 +79,19 @@ const SINTA_PROFILE_URL =
   "https://sinta.kemdiktisaintek.go.id/authors/profile/";
 
 type MemberDetailProps = {
-  /** Pengelolaan akun dari halaman Anggota; bila belum tersedia tombolnya tampil sebagai "Segera". */
+  /** Account management from the Members page; when unavailable, the button shows as "Soon". */
   accountManagementAvailable?: boolean;
   activeTab: MemberDetailTab;
   canStartCollection: boolean;
   capabilities: NexusMemberCapabilities;
-  /** Penyuntingan profil; bila belum tersedia tombolnya tampil sebagai "Segera". */
+  /** Profile editing; when unavailable, the button shows as "Soon". */
   editingAvailable: boolean;
   member: NexusMemberViewRecord;
   onBack: () => void;
   onEdit: () => void;
   onOpenAcademicEditor: () => void;
   onTabChange: (tab: MemberDetailTab) => void;
-  /** Katalog data resmi yang dapat dibuka dengan filter anggota ini. */
+  /** Official data catalogues that can be opened with this member filter. */
   relatedCatalogIds?: readonly MemberRelatedCatalogId[];
 };
 
@@ -134,8 +134,10 @@ export function NexusMemberDetail({
   const hasAcademicSource = Boolean(
     member.academic.sintaId || member.academic.googleScholar,
   );
-  /* Tindakan yang belum tersedia tampil bagi semua dengan penanda "Segera";
-     setelah tersedia, tampilnya mengikuti kewenangan akun. */
+  /*
+   * An unavailable action shows to everyone with a "Soon" marker; once available, it follows the
+   * account's authority.
+   */
   const showsEditing = !editingAvailable || capabilities.canEditMember;
   const showsAccountManagement =
     !accountManagementAvailable || capabilities.canGrantAccess;

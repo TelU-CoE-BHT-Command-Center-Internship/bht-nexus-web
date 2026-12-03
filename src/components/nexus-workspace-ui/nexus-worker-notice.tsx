@@ -9,7 +9,7 @@ import {
   workerUnavailableMessage,
 } from "@/lib/worker-unavailable";
 
-/** Pemberitahuan singkat di kanan atas ketika RAG atau Scraper dipanggil saat worker nonaktif. */
+/** Short top-right notice when RAG or Scraper is called while the worker is off. */
 export function NexusWorkerNotice() {
   const [notice, setNotice] = useState<{
     id: number;

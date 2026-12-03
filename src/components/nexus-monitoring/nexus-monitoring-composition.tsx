@@ -11,12 +11,11 @@ import {
 import { MonitoringChartFrame } from "@/components/nexus-monitoring/nexus-monitoring-ui";
 
 /**
- * Satu bagian dari sebuah keseluruhan. `share` sudah dihitung di tempat
- * datanya disusun supaya cincin dan legenda tidak pernah membulatkan
- * proporsi yang sama dengan dua cara berbeda.
+ * One part of a whole. `share` is computed where the data is built so the ring and legend never
+ * round the same proportion two ways.
  */
 export type MonitoringCompositionItem = {
-  /** Keterangan pendek di bawah nama, misalnya jumlah indikator terkait. */
+  /** Short note below the name, for example the number of related indicators. */
   detail: string;
   href?: string;
   id: string;
@@ -30,10 +29,9 @@ function percentLabel(share: number) {
 }
 
 /**
- * Cincin komposisi beserta legendanya. Legenda memuat angka aslinya, sehingga
- * seluruh isi kartu tetap terbaca tanpa warna—cincin hanya menambahkan
- * proporsinya. Baris legenda yang mempunyai alamat menjadi jalan masuk ke
- * rumah datanya, sama seperti irisan cincin yang ditekan.
+ * Composition ring with its legend. The legend holds the real numbers, so the whole card stays
+ * readable without colour; the ring only adds proportion. A legend row with an address is an entry
+ * to its data home, like a pressed ring slice.
  */
 export function MonitoringComposition({
   centerLabel,
@@ -47,11 +45,9 @@ export function MonitoringComposition({
   items: readonly MonitoringCompositionItem[];
   unitLabel: string;
   /**
-   * `centered` memusatkan cincin beserta legendanya pada kartu selebar penuh
-   * dan menghilangkan kolom nilai di tepi kanan. Kolom itu hanya berguna saat
-   * legendanya melebar mengikuti kartu; pada bentuk terpusat, nilainya sudah
-   * disebut pada keterangan tiap baris sehingga menuliskannya dua kali justru
-   * mengulang informasi yang sama.
+   * `centered` centres the ring and legend on a full-width card and drops the value column at the
+   * right edge. That column only helps when the legend widens with the card; in the centred form
+   * the value is already in each row's note, so writing it twice repeats the same information.
    */
   variant?: "centered" | "default";
 }) {

@@ -37,10 +37,10 @@ import { NexusWorkspaceDrawer } from "@/components/nexus-workspace-ui/nexus-work
 import { displayRecordId } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 
 type NexusActivityDetailProps = {
-  /** Antrean Tinjauan dapat dibuka oleh akun ini. */
+  /** The Review queue can be opened by this account. */
   canOpenReviews?: boolean;
   onClose: () => void;
-  /** Pengajuan pelengkapan metadata; tanpa ini bagian pengajuan tidak tampil. */
+  /** Without this, the submission section is not shown. */
   onSubmitProposal?: (
     recordId: string,
     resolutions: MetadataCompletionResolutions,

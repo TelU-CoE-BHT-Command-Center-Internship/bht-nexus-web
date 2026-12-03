@@ -72,9 +72,9 @@ const NexusActivityDetail = dynamic(() =>
 );
 
 type NexusActivitiesProps = {
-  /** Antrean Tinjauan dapat dibuka oleh akun ini. */
+  /** The Review queue can be opened by this account. */
   canOpenReviews: boolean;
-  /** Direktori anggota dapat dibaca, sehingga kartu filter menampilkan nama. */
+  /** The member directory can be read, so the filter card shows names. */
   canReadMembers: boolean;
   content: Pick<
     NexusActivitiesContent,
@@ -231,8 +231,10 @@ export function NexusActivities({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const isSearchUpdating = searchQuery !== deferredSearchQuery;
-  /* Daftar kegiatan server belum dapat disaring per anggota; kartu filter
-     menjelaskannya dan daftar tetap memuat seluruh rekam resmi. */
+  /*
+   * The server activity list cannot be filtered per member yet; the filter card says so and the
+   * list still shows all official records.
+   */
   const contextRecords = records;
 
   const submitCompletionProposal = (

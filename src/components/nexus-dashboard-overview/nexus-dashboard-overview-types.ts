@@ -7,7 +7,7 @@ export type DashboardMetricIconName =
   | "researchers";
 
 export type DashboardMetric = {
-  /** Perubahan terhadap periode lain; kosong bila server belum menyajikannya. */
+  /** Change against another period; empty when the server does not provide it. */
   changeLabel?: string;
   changeDescription?: string;
   changeDirection?: "down" | "steady" | "up";

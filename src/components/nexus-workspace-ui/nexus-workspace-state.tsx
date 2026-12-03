@@ -6,7 +6,7 @@ type NexusWorkspaceStateProps = {
   actions?: ReactNode;
   description: string;
   eyebrow: string;
-  /** `false` bila keadaan berada di dalam panel yang sudah berbingkai. */
+  /** `false` when the state sits inside an already framed panel. */
   framed?: boolean;
   title: string;
   tone?: "danger" | "info";
@@ -27,10 +27,9 @@ function StateIcon({ tone }: { tone: "danger" | "info" }) {
 }
 
 /**
- * Keadaan satu halaman atau bagian halaman yang tidak dapat menampilkan isinya:
- * gagal dimuat, tidak ditemukan, belum tersedia, atau akses dibatasi. Tampil
- * sebagai panel selebar konten dengan isi di tengah, sama seperti keadaan
- * kosong pada daftar.
+ * State of a page or page section that cannot show its content: failed to load, not found, not
+ * available or access restricted. Shown as a content-width panel with centred content, like the
+ * empty state of a list.
  */
 export function NexusWorkspaceState({
   actions,

@@ -53,7 +53,7 @@ type StatusFilter = (typeof statusDefinitions)[number]["id"];
 
 type NexusMembersProps = {
   capabilities: NexusMemberCapabilities;
-  /** Pengumpulan data dapat dimulai dari identitas akademik anggota. */
+  /** Collection can start from the member's academic identities. */
   canStartCollection: boolean;
   content: NexusMembersContent;
   initialMemberId?: string;
@@ -308,8 +308,10 @@ export function NexusMembers({
   }
 
   function renderDetail() {
-    /* Status muat dan galat direktori sudah tampil di daftar anggota; panel
-       rincian tidak mengulanginya. */
+    /*
+     * Directory load and error states already show in the member list; the detail panel does not
+     * repeat them.
+     */
     if (directory.state === "loading") {
       return (
         <article

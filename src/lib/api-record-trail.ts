@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api-client";
 
-/** Rumah Data Resmi yang menyajikan jejak rekam, menurut alamat API-nya. */
+/** Official Data home that serves the record trail, per its API address. */
 export type RecordTrailHouse =
   | "academics"
   | "activities"
@@ -12,7 +12,7 @@ export type RecordTrailSource = {
   capturedAt: string;
   reference: string | null;
   reviewCasePublicId: string;
-  /** Asal kandidat: `manual`, `sinta`, `google_scholar`, atau asal lain. */
+  /** Candidate origin: `manual`, `sinta`, `google_scholar` or another origin. */
   source: string;
   sourceUrl: string | null;
 };
@@ -20,14 +20,14 @@ export type RecordTrailSource = {
 export type RecordTrailDecision = {
   decidedAt: string;
   decision: "approve" | "reject" | "request_revision";
-  /** `promotion` membentuk atau menautkan rekam; `completion` melengkapinya. */
+  /** `promotion` forms or links a record; `completion` completes it. */
   purpose: "completion" | "promotion";
   reason: string | null;
   reviewCasePublicId: string;
   reviewerName: string;
 };
 
-/** Koreksi langsung oleh petugas; `changes` memakai kunci koreksi server. */
+/** Direct correction by an officer; `changes` uses the server correction keys. */
 export type RecordTrailCorrection = {
   changes: Record<string, string>;
   correctedAt: string;
@@ -37,14 +37,14 @@ export type RecordTrailCorrection = {
 };
 
 export type RecordTrail = {
-  /** Terbaru lebih dahulu. */
+  /** Newest first. */
   corrections: RecordTrailCorrection[];
-  /** Terbaru lebih dahulu. */
+  /** Newest first. */
   decisions: RecordTrailDecision[];
   sources: RecordTrailSource[];
 };
 
-/** Sumber pembentuk, keputusan tinjauan, dan koreksi langsung satu rekam resmi. */
+/** Forming sources, review decisions and direct corrections of one official record. */
 export function getRecordTrail(
   house: RecordTrailHouse,
   publicId: string,

@@ -45,7 +45,7 @@ export function listDocuments(
   return apiFetchPaginated(`/documents?${search.toString()}`);
 }
 
-/** Seluruh dokumen yang boleh dibaca akun ini, dibaca per halaman. */
+/** All documents this account may read, read page by page. */
 export async function listAllDocuments(): Promise<DocumentSummary[]> {
   const documents: DocumentSummary[] = [];
   for (let page = 1; ; page += 1) {
@@ -57,7 +57,7 @@ export async function listAllDocuments(): Promise<DocumentSummary[]> {
   }
 }
 
-/** Mengantrekan ulang indeks dokumen yang indeksnya gagal. */
+/** Queues the index of a document whose indexing failed again. */
 export function reindexDocument(publicId: string): Promise<unknown> {
   return apiFetch(`/documents/${encodeURIComponent(publicId)}/reindex`, {
     method: "POST",

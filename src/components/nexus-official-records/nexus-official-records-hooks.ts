@@ -68,9 +68,8 @@ const emptyRecords: NexusOfficialRecordSet = {
 };
 
 /**
- * Rekam resmi kelima rumah data dari server. Monitoring
- * membaca hook ini sehingga angka realisasinya berasal dari rekam yang sama
- * dengan halaman Data Resmi.
+ * Official records of all five data homes from the server. Monitoring reads this hook so its
+ * achievement figures come from the same records as the Official Data page.
  */
 export function useNexusOfficialRecords() {
   const { divisionPublicId, scopeKey } = useNexusClusterScope();
@@ -106,8 +105,8 @@ export function useNexusOfficialRecords() {
   useLoadEffect(load);
 
   /**
-   * Membaca ulang rekam resmi dari server tanpa menampilkan keadaan memuat,
-   * misalnya setelah koreksi langsung. Rekam lama tetap tampil bila gagal.
+   * Re-reads official records from the server without showing a loading state, e.g. after a direct
+   * correction. The old records stay visible if it fails.
    */
   const refresh = useCallback(async () => {
     const request = ++latestRequest.current;

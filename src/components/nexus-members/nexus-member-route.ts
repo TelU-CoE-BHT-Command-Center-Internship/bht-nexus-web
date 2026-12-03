@@ -5,7 +5,7 @@ export type NexusMemberFilteredPageProps = {
 const memberPublicIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Penanda anggota dari `?member=`; nilai yang bukan penanda publik diabaikan. */
+/** Member marker from `?member=`; a value that is not a public marker is ignored. */
 export async function memberIdFromSearchParams(
   searchParams: NexusMemberFilteredPageProps["searchParams"],
 ) {

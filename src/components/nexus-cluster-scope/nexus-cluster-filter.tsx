@@ -22,8 +22,8 @@ function ClusterIcon() {
 }
 
 /**
- * Pilihan klaster pada baris filter halaman. Hanya tampil untuk akun yang
- * melihat semua klaster; ketua klaster dibatasi server ke klasternya sendiri.
+ * Cluster choice in the page filter row. Only shown to accounts that see all clusters; cluster
+ * heads are limited by the server to their own cluster.
  */
 export function NexusClusterSelect({
   isOpen,
@@ -70,8 +70,8 @@ export function NexusClusterSelect({
 }
 
 /**
- * Penjelasan cakupan untuk ketua klaster: daftar dan angka di halaman hanya
- * memuat rekam yang melibatkan ketua atau anggota klasternya.
+ * Scope note for cluster heads: lists and figures only hold records involving the head or the
+ * cluster's members.
  */
 export function NexusClusterScopeNotice({
   description = "Daftar dan angka di halaman ini hanya memuat rekam yang melibatkan ketua atau anggota klaster ini, termasuk rekam lintas klaster.",

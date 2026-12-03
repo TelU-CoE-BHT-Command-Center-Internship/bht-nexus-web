@@ -35,9 +35,9 @@ export type NexusProfilePhotoChange = {
 };
 
 type SaveState = {
-  /** Penyimpanan sedang berjalan; formulir menunggu jawaban layanan. */
+  /** Saving is in progress; the form waits for the service. */
   isSaving?: boolean;
-  /** Alasan penyimpanan terakhir ditolak, ditampilkan di atas tombol aksi. */
+  /** Reason the last save was rejected, shown above the action buttons. */
   saveError?: string;
 };
 
@@ -79,7 +79,7 @@ export function NexusProfilePersonalEditor({
 }: SaveState & {
   draft: NexusProfileDraft;
   errors: NexusProfileErrors;
-  /** Nama panggilan dan email kontak disimpan pada profil anggota yang tertaut. */
+  /** Nickname and contact email are saved on the linked member profile. */
   includeMemberFields: boolean;
   loadOriginalImage?: () => Promise<string>;
   onChange: FormChangeHandler;

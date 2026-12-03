@@ -59,7 +59,7 @@ export function getJob(publicId: string): Promise<JobRecord> {
   return apiFetch(`/jobs/${encodeURIComponent(publicId)}`);
 }
 
-/** Menjadwalkan ulang pekerjaan yang gagal. */
+/** Reschedules a failed job. */
 export function retryJob(publicId: string): Promise<JobRecord> {
   return apiFetch(`/jobs/${encodeURIComponent(publicId)}/retry`, {
     method: "POST",
@@ -84,7 +84,7 @@ export type JobReviewSyncResult = {
   reviewCases: Array<{ publicId: string; targetEntityType: string }>;
 };
 
-/** Membuat kasus tinjauan untuk kandidat pekerjaan yang belum ditinjau. */
+/** Creates review cases for the unreviewed candidates of a job. */
 export function syncReviewCasesFromJob(
   publicId: string,
 ): Promise<JobReviewSyncResult> {

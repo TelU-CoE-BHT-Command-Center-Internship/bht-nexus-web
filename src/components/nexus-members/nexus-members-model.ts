@@ -139,7 +139,7 @@ function normalizedIdentifier(field: MemberProfileField, value: string) {
   return normalizeWorkspaceSearch(value).replace(/[\s-]+/g, "");
 }
 
-/** Satu aturan bentuk alamat email untuk seluruh formulir ruang kerja. */
+/** One email address format rule for all workspace forms. */
 export function nexusValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
@@ -287,7 +287,7 @@ export function validateMemberProfile(
   return errors;
 }
 
-/** Satu pemisahan daftar bidang lain untuk setiap permukaan penyuntingan. */
+/** One way to split lists of other fields for every editing surface. */
 export function memberSecondaryExpertiseList(value: string) {
   return value
     .split(",")
@@ -307,9 +307,8 @@ export function normalizedMemberDraft(draft: MemberProfileDraft) {
 }
 
 /**
- * Satu pemetaan dari draft ke rekam anggota. Direktori Anggota dan halaman
- * Profil Saya menyimpan lewat fungsi yang sama supaya keduanya tidak pernah
- * menghasilkan bentuk rekam yang berbeda untuk anggota yang sama.
+ * One mapping from draft to member record. The Members directory and My Profile save through the
+ * same function, so they never produce different record shapes for the same member.
  */
 export function memberRecordFromDraft(
   draftValue: MemberProfileDraft,

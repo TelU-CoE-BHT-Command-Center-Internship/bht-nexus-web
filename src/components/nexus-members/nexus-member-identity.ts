@@ -16,8 +16,8 @@ type KnownMemberIdentity = {
 };
 
 /**
- * Identitas anggota untuk halaman Anggota situs publik. ID ditulis eksplisit agar
- * perubahan gelar atau nama tampilan tidak pernah menghasilkan identitas baru.
+ * Member identity for the Members page of the public site. The ID is written explicitly so a change
+ * of title or display name never produces a new identity.
  */
 const knownMemberIdentities: Record<
   NexusKnownMemberIdentityKey,

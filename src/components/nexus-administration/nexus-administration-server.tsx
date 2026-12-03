@@ -38,16 +38,14 @@ import { listRoles } from "@/lib/api-roles";
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Halaman Administrasi di atas akun nyata. Akun, peran, dan hubungan anggota
- * dibaca dari server lalu mengisi sesi halaman, sehingga tampilan dan perilaku
- * halamannya tetap sama.
+ * Administration page on real accounts. Accounts, roles and member relations are read from the
+ * server and fill the page session, so the page looks and behaves the same.
  */
 
 type AccountDirectory = {
   accessModules?: NexusPermissionMatrixModule[];
   accounts: NexusAccountDirectoryRecord[];
   members: NexusMemberRecord[];
-  /** Direktori Anggota benar-benar terbaca, bukan disusun dari daftar akun. */
   membersKnown: boolean;
   roles: NexusRoleRecord[];
 };
@@ -119,7 +117,6 @@ type NexusAdministrationLiveProps = Omit<
   NexusAdministrationProps,
   "accessModules" | "membersReadable" | "specialAccess"
 > & {
-  /** Direktori Anggota boleh dibaca akun ini, sehingga nama anggota dapat ditampilkan. */
   canReadMembers: boolean;
 };
 
@@ -171,7 +168,6 @@ export function NexusAdministrationLive({
   }
 
   return (
-    /* Sesi halaman diisi ulang setiap direktori dibaca lagi. */
     <NexusMemberSessionProvider
       initialRecords={directory.members}
       key={version}

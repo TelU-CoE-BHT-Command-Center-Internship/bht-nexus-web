@@ -7,15 +7,15 @@ import {
 } from "@/content/nexus-km-indicators";
 
 /**
- * Pengenal periode evaluasi, berupa tahun evaluasi seperti `2026`. Periode
- * berikutnya ditambahkan pengelola dari Monitoring KM.
+ * Evaluation period identifier, an evaluation year such as `2026`. Managers add later periods from
+ * KM Monitoring.
  */
 export type NexusEvaluationPeriodId = string;
 
-/** Periode yang target awalnya berasal dari workbook KM 2026. */
+/** Period whose initial target comes from the KM 2026 workbook. */
 export const NEXUS_EVALUATION_PERIOD: NexusEvaluationPeriodId = "2026";
 
-/** Rumah data resmi tempat realisasi sebuah indikator dibentuk. */
+/** Official data home where the achievement of an indicator is built. */
 export type NexusMonitoringSourceFamily =
   | "academic"
   | "activities"
@@ -61,24 +61,23 @@ export const nexusMonitoringSourceHouses: Record<
 };
 
 /**
- * Target sebuah indikator pada satu periode evaluasi. Target adalah milik
- * periode, bukan milik indikator: KM-14 tidak selamanya bertarget 6.
+ * Target of an indicator in one evaluation period. The target belongs to the period, not the
+ * indicator: KM-14 does not keep a target of 6 forever.
  */
 export type NexusIndicatorTarget = {
   /**
-   * Tulisan target apa adanya ketika workbook tidak memuat satu angka tunggal,
-   * misalnya `9/1M` untuk target yang menggabungkan jumlah dan nilai rupiah.
-   * Nilai gabungan tidak pernah dipecah sendiri menjadi angka pembanding.
+   * Target text as written when the workbook has no single number, for example `9/1M` for a target
+   * combining a count and a rupiah value. A combined value is never split into comparison numbers.
    */
   literal: string | null;
-  /** Asal nilai: letak pada workbook atau versi target yang menetapkannya. */
+  /** Where the value comes from: its place in the workbook or the target version that set it. */
   reference: string;
   value: number | null;
-  /** Versi target yang berlaku; `0` berarti target periode belum ditetapkan. */
+  /** Target version in force; `0` means the period target is not set yet. */
   version: number;
 };
 
-/** Target awal per indikator menurut workbook KM 2026 beserta letak barisnya. */
+/** Initial target per indicator from the KM 2026 workbook, with its row position. */
 export type NexusEvaluationTargetSeed = {
   indicatorId: NexusKmIndicatorId;
   literal: string | null;
@@ -87,9 +86,8 @@ export type NexusEvaluationTargetSeed = {
 };
 
 /**
- * Nilai yang tercatat pada workbook KM 2026 apa adanya. Nilai ini adalah
- * rujukan sumber, bukan hasil hitung dari data resmi BHT Nexus, sehingga tidak
- * pernah dipakai sebagai realisasi.
+ * Value recorded in the KM 2026 workbook as is. It is a source reference, not a result computed
+ * from BHT Nexus official data, so it is never used as achievement.
  */
 export type NexusIndicatorWorkbookNote = {
   previousPeriodLabel: string;
@@ -99,10 +97,9 @@ export type NexusIndicatorWorkbookNote = {
 };
 
 /**
- * Eviden yang diminta workbook KM 2026 untuk membuktikan realisasi sebuah
- * indikator. Kolom `Eviden` pada worksheet `List KM` tersedia sebagai kepala
- * kolom, tetapi belum diisi untuk indikator Riset. Ketiadaan itu disampaikan
- * apa adanya; syarat bukti tidak pernah dikarang sendiri.
+ * Evidence the KM 2026 workbook asks for to prove an indicator's achievement. The `Eviden` column
+ * of worksheet `List KM` exists as a header but is not filled for Research indicators. That absence
+ * is stated as it is; evidence requirements are never invented.
  */
 export type NexusIndicatorEvidence = {
   reference: string;
@@ -110,24 +107,19 @@ export type NexusIndicatorEvidence = {
 };
 
 /**
- * Cara realisasi sebuah indikator dibentuk dari data resmi. Sebagian besar
- * indikator dihitung sebagai jumlah rekam resmi berkait, tetapi ada indikator
- * yang nilainya bukan jumlah rekam—misalnya KM-30 yang bernilai kapasitas
- * magang, bukan jumlah peserta. Perbedaan itu dinyatakan, bukan dipaksakan.
+ * How an indicator's achievement is built from official data. Most indicators are the count of
+ * linked official records, but some are not a record count, for example KM-30 is internship
+ * capacity, not a number of participants. The difference is stated, not forced.
  */
 export type NexusIndicatorRealizationRule =
   | { kind: "record-count" }
   | { kind: "unavailable"; reason: string };
 
 /**
- * Metadata evaluasi satu indikator: satuan, definisi, cara perhitungan, eviden,
- * rumah data resmi, aturan realisasi, dan tanggal bisnis yang menentukan
- * triwulan. Target bukan bagian dari definisi karena target milik periode;
- * nilainya dibaca dari versi target periode yang sedang diukur.
- *
- * Definisi dan perhitungan ditulis ulang dalam ejaan baku yang setia pada
- * makna kolom `Definisi`, `Tujuan`, dan `Perhitungan Indikator` pada workbook
- * KM 2026; letak barisnya dicantumkan agar tetap dapat ditelusuri.
+ * Evaluation metadata of one indicator: unit, definition, calculation, evidence, official data
+ * home, achievement rule and the business date that sets the quarter. The target is not part of it
+ * because it belongs to the period. Text is rewritten in standard spelling, faithful to the KM 2026
+ * workbook columns, with row positions kept for traceability.
  */
 export type NexusIndicatorEvaluation = {
   businessDateLabel: string;
@@ -138,7 +130,7 @@ export type NexusIndicatorEvaluation = {
   purpose: string;
   realization: NexusIndicatorRealizationRule;
   sourceFamily: NexusMonitoringSourceFamily;
-  /** Satuan menurut workbook; `null` ketika kolomnya memang belum diisi. */
+  /** Unit per workbook; `null` when the column is not filled. */
   unit: string | null;
   workbookNote: NexusIndicatorWorkbookNote;
 };
@@ -147,17 +139,17 @@ type EvaluationSeed = {
   businessDateLabel: string;
   calculation: string;
   definition: string;
-  /** Diisi hanya bila kolom `Eviden` pada `List KM` memang bernilai. */
+  /** Filled only when the `Eviden` column of `List KM` has a value. */
   evidenceValue?: string;
   id: NexusKmIndicatorId;
   previousPeriodValue: number | null;
   purpose: string;
   quarterly: readonly (number | null)[];
-  /** Diisi ketika realisasi indikator tidak boleh dihitung dari jumlah rekam. */
+  /** Filled when the indicator's achievement must not be computed from a record count. */
   realizationUnavailableReason?: string;
   row: number;
   sourceFamily: NexusMonitoringSourceFamily;
-  /** Tulisan target apa adanya ketika workbook tidak memuat satu angka. */
+  /** Target text as written when the workbook has no single number. */
   targetLiteral?: string;
   targetValue: number | null;
   /** Satuan workbook; dihilangkan berarti mengikuti satuan bawaan `Jumlah`. */
@@ -593,7 +585,7 @@ const evaluationById = new Map<NexusKmIndicatorId, NexusIndicatorEvaluation>(
   ]),
 );
 
-/** Target awal periode workbook, sebagai versi pertama setiap target. */
+/** Initial period target from the workbook, as the first version of each target. */
 export const nexusEvaluationTargetSeeds: readonly NexusEvaluationTargetSeed[] =
   evaluationSeeds.map((seed) => ({
     indicatorId: seed.id,
@@ -603,9 +595,9 @@ export const nexusEvaluationTargetSeeds: readonly NexusEvaluationTargetSeed[] =
   }));
 
 /**
- * Seluruh indikator yang metadata evaluasinya sudah tersedia, mengikuti urutan
- * registry KM kanonis. Daftar diturunkan dari registry, bukan ditulis ulang,
- * sehingga penambahan indikator tidak pernah menghasilkan dua kebenaran.
+ * All indicators whose evaluation metadata exists, in the order of the canonical KM registry. The
+ * list is derived from the registry, not rewritten, so adding an indicator never creates two
+ * truths.
  */
 export const nexusEvaluations: readonly NexusIndicatorEvaluation[] =
   nexusKmIndicators
@@ -614,7 +606,7 @@ export const nexusEvaluations: readonly NexusIndicatorEvaluation[] =
       Boolean(evaluation),
     );
 
-/** Indikator satu kategori yang metadata evaluasinya sudah tersedia. */
+/** Indicators of one category whose evaluation metadata exists. */
 export function nexusCategoryEvaluations(
   category: NexusKmIndicatorCategory,
 ): readonly NexusIndicatorEvaluation[] {
@@ -624,9 +616,8 @@ export function nexusCategoryEvaluations(
 }
 
 /**
- * Kategori KM yang sudah dapat dipantau, yaitu kategori yang seluruh atau
- * sebagian indikatornya sudah mempunyai metadata evaluasi. Urutannya mengikuti
- * registry KM sehingga sama dengan urutan pemilih domain.
+ * KM categories that can be monitored: those with evaluation metadata for all or some indicators,
+ * in KM registry order, the same as the domain picker.
  */
 export const nexusMonitoredCategories: readonly NexusKmIndicatorCategory[] = [
   ...new Set(
@@ -644,7 +635,7 @@ export function nexusIndicatorEvaluation(
   return evaluationById.get(id);
 }
 
-/** Mengubah segmen route `km-14` menjadi ID indikator kanonis. */
+/** Turns the route segment `km-14` into the canonical indicator ID. */
 export function nexusIndicatorIdFromSlug(
   slug: string,
 ): NexusKmIndicatorId | undefined {
@@ -660,9 +651,8 @@ export function nexusIndicatorSlug(id: NexusKmIndicatorId) {
 }
 
 /**
- * Segmen alamat untuk tiap domain KM. Slug ditulis sekali di sini supaya route,
- * tautan, dan pemilih domain memakai pengenal yang sama dan tidak diturunkan
- * dari nama tampilan yang bisa berubah.
+ * Address segment of each KM domain. The slug is written once here so routes, links and the domain
+ * picker use the same identifier and do not derive it from a display name that can change.
  */
 const domainSlugs: Record<NexusKmIndicatorCategory, string> = {
   Akademik: "akademik",
@@ -687,7 +677,7 @@ export function nexusDomainSlug(category: NexusKmIndicatorCategory) {
   return domainSlugs[category];
 }
 
-/** Mengubah segmen route `pengabdian-masyarakat` menjadi kategori kanonis. */
+/** Turns the route segment `pengabdian-masyarakat` into the canonical category. */
 export function nexusCategoryFromDomainSlug(
   slug: string,
 ): NexusKmIndicatorCategory | undefined {
@@ -706,7 +696,7 @@ export function nexusIndicatorHref(id: NexusKmIndicatorId) {
   return `${nexusDomainHref(category)}/${nexusIndicatorSlug(id)}`;
 }
 
-/** Seluruh route Monitoring, dipakai kerangka ruang kerja untuk judul halaman. */
+/** All Monitoring routes, used by the workspace frame for page titles. */
 export const nexusMonitoringRoutes: readonly string[] = [
   NEXUS_MONITORING_HREF,
   ...nexusMonitoredCategories.map(nexusDomainHref),

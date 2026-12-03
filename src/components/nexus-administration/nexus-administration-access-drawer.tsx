@@ -22,7 +22,7 @@ import { NexusWorkspaceFormField } from "@/components/nexus-workspace-ui/nexus-w
 import { useNexusWorkspaceUnsavedChanges } from "@/components/nexus-workspace-ui/nexus-workspace-unsaved-changes";
 
 type NexusAdministrationAccessDrawerProps = {
-  /** Katalog modul untuk ringkasan cakupan peran; kosong bila tidak terbaca. */
+  /** Module catalogue for the role coverage summary; empty when unreadable. */
   accessModules: readonly NexusAccessSummaryModule[];
   account: NexusAdministrationAccount;
   allRoles: readonly NexusAdministrationRole[];

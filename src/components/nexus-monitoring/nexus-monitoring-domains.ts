@@ -2,7 +2,7 @@ import type { NexusMonitoringCategory } from "@/components/nexus-monitoring/nexu
 import type { NexusWorkspaceIconName } from "@/components/nexus-workspace-ui/nexus-workspace-icons";
 import type { NexusKmIndicatorCategory } from "@/content/nexus-km-indicators";
 
-/** Penanda domain gabungan; bukan kategori KM dan tidak pernah dihitung ganda. */
+/** Marker of the combined domain; not a KM category and never counted twice. */
 export const NEXUS_ALL_DOMAINS = "semua";
 
 export type NexusMonitoringDomainId =
@@ -10,9 +10,8 @@ export type NexusMonitoringDomainId =
   | NexusKmIndicatorCategory;
 
 /**
- * Identitas visual tiap domain pada pemilih Ringkasan. Ikon dan warnanya hanya
- * membantu pengenalan domain; keadaan dan capaian tetap disampaikan lewat teks,
- * tidak pernah lewat warna saja.
+ * Visual identity of each domain in the Summary picker. Icon and colour only help recognition;
+ * state and achievement are always stated in text.
  */
 export type NexusMonitoringDomainIdentity = {
   accent: string;
@@ -70,23 +69,21 @@ export function nexusMonitoringDomainIdentity(id: NexusMonitoringDomainId) {
 
 export type NexusMonitoringDomain = {
   accent: string;
-  /** Kategori KM yang diwakili; kosong untuk domain gabungan. */
+  /** KM category represented; empty for the combined domain. */
   category?: NexusKmIndicatorCategory;
-  /** Nama pendek untuk sumbu grafik; nama domain lengkap tetap dipakai tab. */
+  /** Short name for the chart axis; tabs use the full domain name. */
   chartLabel: string;
   icon: NexusWorkspaceIconName;
   id: NexusMonitoringDomainId;
   indicators: number;
   label: string;
-  /** Keterangan singkat di bawah nama domain pada pemilih. */
   meta: string;
   records: number;
 };
 
 /**
- * Daftar domain untuk pemilih Ringkasan: satu domain gabungan diikuti seluruh
- * kategori KM kanonis. Jumlah indikator dan rekam berasal dari registry KM dan
- * rumah Data Resmi, bukan dari daftar terpisah.
+ * Domains for the Summary picker: one combined domain followed by all canonical KM categories.
+ * Indicator and record counts come from the KM registry and the Official Data homes.
  */
 export function nexusMonitoringDomains(
   categories: readonly NexusMonitoringCategory[],

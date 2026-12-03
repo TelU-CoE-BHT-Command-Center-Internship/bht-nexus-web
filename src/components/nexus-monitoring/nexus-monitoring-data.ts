@@ -14,24 +14,24 @@ import { nexusTargetLookup } from "@/components/nexus-monitoring/nexus-monitorin
 import { useNexusOfficialRecords } from "@/components/nexus-official-records/nexus-official-records-hooks";
 
 export type NexusMonitoringData = {
-  /** Pesan kegagalan pemuatan rekam resmi dari server. */
+  /** Failure message for loading official records from the server. */
   errorMessage?: string;
   input: NexusMonitoringInput;
-  /** `false` ketika periode pada alamat belum terdaftar. */
+  /** `false` when the period in the address is not registered. */
   isKnownPeriod: boolean;
-  /** Keadaan pemuatan rekam resmi; angka baru bermakna setelah `ready`. */
+  /** Loading state of official records; figures are only meaningful after `ready`. */
   loadState: "error" | "loading" | "ready";
   period: NexusMonitoringPeriod;
   periodOptions: readonly NexusMonitoringPeriod[];
-  /** Membaca ulang rekam resmi tanpa keadaan memuat, misalnya setelah koreksi. */
+  /** Reads official records again without a loading state, for example after a correction. */
   refresh: () => Promise<void>;
   retry: () => void;
 };
 
 /**
- * Masukan pengukuran Monitoring untuk satu periode: rekam resmi dari server,
- * target versi terbaru periode itu, dan daftar periode terdaftar. Seluruh
- * halaman Monitoring membaca hook ini sehingga angkanya selalu sama.
+ * Monitoring measurement input for one period: official records from the server, the latest target
+ * version of the period and the list of registered periods. All Monitoring pages read this hook so
+ * figures are always the same.
  */
 export function useNexusMonitoringData(
   requestedPeriodId: string = NEXUS_DEFAULT_MONITORING_PERIOD_ID,

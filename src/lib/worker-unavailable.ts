@@ -12,7 +12,7 @@ export function workerUnavailableMessage(worker: NexusWorkerName) {
   return `${workerLabels[worker]} Worker sedang tidak Aktif`;
 }
 
-/** Memberi tahu pemberitahuan global bahwa server menolak panggilan karena worker nonaktif. */
+/** Tells the global notice that the server refused a call because the worker is off. */
 export function announceWorkerUnavailable(errors: unknown) {
   if (typeof window === "undefined") return;
   const worker =

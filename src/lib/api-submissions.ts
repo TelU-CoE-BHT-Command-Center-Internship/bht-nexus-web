@@ -1,6 +1,6 @@
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 
-/** Pengajuan manual sebagaimana diterima server. */
+/** Manual submission as the server receives it. */
 export type ManualSubmissionInput = {
   domain:
     | "academic"
@@ -15,7 +15,7 @@ export type ManualSubmissionInput = {
   values: Record<string, string>;
 };
 
-/** Tanda terima pengajuan yang sudah masuk ke antrean Tinjauan. */
+/** Receipt of a submission that entered the Review queue. */
 export type ManualSubmissionReceipt = {
   domain: string;
   publicId: string;
@@ -26,7 +26,7 @@ export type ManualSubmissionReceipt = {
   submittedAt: string;
 };
 
-/** Draf isian formulir pengajuan milik pengguna, satu untuk setiap domain. */
+/** The user's own submission form draft, one per domain. */
 export type ManualSubmissionDraft = {
   domain: ManualSubmissionInput["domain"];
   updatedAt: string;

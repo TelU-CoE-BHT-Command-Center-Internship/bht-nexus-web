@@ -38,15 +38,14 @@ export type NexusMonitoringEvidenceState = "internal" | "public" | "unrecorded";
 
 export type NexusMonitoringContributor = {
   id: string;
-  /** Terisi hanya ketika sumber memang menunjuk anggota kanonis. */
+  /** Filled only when the source points at a canonical member. */
   memberId?: string;
   name: string;
 };
 
 /**
- * Tanggal bisnis yang menentukan triwulan sebuah rekam. Waktu pembaruan,
- * waktu tinjauan, dan waktu pengambilan sumber tidak pernah dipakai untuk ini
- * karena ketiganya menerangkan pencatatan, bukan peristiwanya.
+ * Business date that sets the quarter of a record. Update time, review time and source fetch time
+ * are never used for this because they describe recording, not the event.
  */
 export type NexusMonitoringBusinessDate =
   | {
@@ -54,7 +53,7 @@ export type NexusMonitoringBusinessDate =
       field: string;
       iso: string;
       label: string;
-      /** Sebagian sumber hanya mencatat bulannya; harinya tidak pernah dikarang. */
+      /** Some sources only record the month; the day is never invented. */
       precision: NexusBusinessDatePrecision;
       quarter: NexusEvaluationQuarter;
       year: number;
@@ -62,13 +61,10 @@ export type NexusMonitoringBusinessDate =
   | { available: false; field: string; reason: string };
 
 /**
- * Apakah sebuah rekam resmi termasuk periode evaluasi yang sedang diukur.
- *
- * Urutan pertimbangannya mengikuti ketelitian sumbernya: tanggal peristiwa
- * lebih menentukan daripada tahun rekam, dan tahun rekam lebih menentukan
- * daripada periode evaluasi tempat rekam itu dicatat. Rekam yang tahunnya
- * diketahui berbeda dari periode tidak pernah ikut terhitung walaupun kolom
- * periode evaluasinya menyebut periode berjalan.
+ * Whether an official record belongs to the period being measured. Precision order: the event date
+ * outranks the record year, and the record year outranks the evaluation period the record was
+ * logged in. A record whose year differs from the period is never counted even if its evaluation
+ * period column names it.
  */
 export type NexusMonitoringPeriodMembership =
   | {
@@ -110,17 +106,15 @@ export function resolveRecordPeriod(
 }
 
 /**
- * Dasar triwulan sebuah rekam: tanggal bisnisnya, atau triwulan yang
- * dilaporkan ketika tanggalnya belum tercatat. Tanggal selalu lebih
- * menentukan; triwulan dilaporkan tidak pernah menimpa tanggal yang ada.
+ * Basis of a record's quarter: its business date, or the reported quarter when the date is not
+ * recorded. The date always wins; a reported quarter never overwrites an existing date.
  */
 export type NexusMonitoringQuarterBasis = "dilaporkan" | "tanggal";
 
 /**
- * Triwulan sebuah rekam pada periode yang sedang diukur. Rekam di luar periode
- * dan rekam yang tanggal maupun triwulan dilaporkannya belum tercatat tidak
- * pernah dialokasikan ke TW mana pun; keduanya tetap terbaca sebagai keadaan
- * yang berbeda pada tampilan.
+ * Quarter of a record in the period being measured. Records outside the period, and records with
+ * neither date nor reported quarter, are never allocated to any TW; they stay readable as different
+ * states in the display.
  */
 export function monitoringRecordQuarterBasis(
   record: NexusMonitoringRecord,
@@ -155,30 +149,29 @@ type NexusMonitoringRecordCore = {
   house: NexusMonitoringSourceHouse;
   id: string;
   kmIds: readonly NexusKmIndicatorId[];
-  /** Catatan sumber yang menerangkan keterbatasan atau perbedaan antar-sumber. */
+  /** Source note explaining a limitation or a difference between sources. */
   notes: readonly string[];
   publicId: string;
   quality: "Lengkap" | "Perlu dilengkapi";
-  /** Triwulan menurut pelapor; dipakai hanya bila tanggal bisnis belum tercatat. */
+  /** Quarter per reporter; used only when the business date is not recorded. */
   reportedQuarter?: NexusEvaluationQuarter;
-  /** Asal nilai triwulan dilaporkan. */
+  /** Where the quarter value was reported from. */
   reportedQuarterSource?: string;
   /**
-   * Tahun rekam menurut sumbernya, terpisah dari periode evaluasi tempat rekam
-   * dicatat. Terisi hanya pada rumpun yang memang mencatatnya; ketiadaannya
-   * berarti sumber tidak mencatat tahun, bukan tahun nol.
+   * Record year per its source, separate from the evaluation period the record was logged in.
+   * Filled only for families that record it; absence means the source records no year, not year
+   * zero.
    */
   sourceYear?: number;
-  /** Ringkas satu baris untuk konteks domain pada daftar data pembentuk. */
+  /** One-line summary for the domain context in the list of forming data. */
   subtitle: string;
   title: string;
   updatedAt: string;
 };
 
 /**
- * Rekam resmi yang dibaca Monitoring. Rekam aslinya ikut dibawa supaya modul
- * per rumpun dapat memakai bidang domainnya sendiri tanpa Monitoring menyalin
- * data resmi menjadi koleksi kedua.
+ * Official record read by Monitoring. The original record is carried along so each family module
+ * can use its own domain fields without Monitoring copying official data into a second collection.
  */
 export type NexusMonitoringRecord =
   | (NexusMonitoringRecordCore & {
@@ -361,9 +354,9 @@ function intellectualPropertyRecord(
 }
 
 /**
- * Tanggal bisnis sebuah rekam Kontrak & Proposal bergantung pada bentuknya.
- * Proposal diukur dari tanggal pengajuannya—sebuah proposal belum mempunyai
- * kontrak yang dimulai—sedangkan kontrak diukur dari tanggal mulainya.
+ * The business date of a Contracts & Proposals record depends on its form. A proposal is measured
+ * from its submission date (a proposal has no contract that has started), a contract from its start
+ * date.
  */
 function contractBusinessDate(contract: NexusContractProposalView) {
   if (contract.group === "Proposal") {
@@ -442,9 +435,8 @@ function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
 }
 
 /**
- * Satu pintu baca rekam resmi untuk Monitoring. Fungsi ini tidak menyimpan
- * salinan: rekamnya adalah set yang sama dengan yang ditampilkan halaman Data
- * Resmi pada sesi berjalan, sehingga tidak ada dua kebenaran untuk satu rekam.
+ * One read door for official records for Monitoring. It keeps no copy: the records are the same set
+ * the Official Data page shows in the current session, so a record has one truth.
  */
 export function nexusMonitoringRecordsFrom(
   set: NexusOfficialRecordSet,

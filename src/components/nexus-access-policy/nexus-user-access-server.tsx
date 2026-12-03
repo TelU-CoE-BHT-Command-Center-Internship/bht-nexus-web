@@ -41,9 +41,8 @@ import { listAllMembers } from "@/lib/api-members";
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Halaman Akses Khusus Pengguna di atas izin akun dari server. Setiap baris
- * mewakili satu izin server: asalnya dari peran, penyesuaian khusus akun, dan
- * hasil akhirnya dibaca apa adanya.
+ * User Special Access page on top of the server's account permissions. Each row is one server
+ * permission: where it comes from (role, account adjustment) and the final result.
  */
 
 const PAGE_TITLE = "Akses Khusus Pengguna";
@@ -72,7 +71,7 @@ function overridesFromServer(
   );
 }
 
-/** Penyesuaian sebagaimana dipahami server: tambah, batasi, atau ikuti peran. */
+/** Adjustment as the server understands it: add, restrict or follow the role. */
 function storedGrant(permission: AccountPermissionEntry) {
   if (permission.overrideStatus === "granted_override") return true;
   if (permission.overrideStatus === "revoked_override") return false;
@@ -98,8 +97,10 @@ function useNexusUserAccessDirectory(
   const [errorMessage, setErrorMessage] = useState<string>();
   const [version, setVersion] = useState(0);
   const latestRequest = useRef(0);
-  /* Izin akun sebagaimana terakhir dijawab server; dasar perbandingan saat
-     penyesuaian berikutnya disimpan. */
+  /*
+   * Account permissions as last answered by the server; basis for comparison when the next
+   * adjustment is saved.
+   */
   const storedPermissions = useRef<readonly AccountPermissionEntry[]>([]);
 
   const load = useCallback(() => {
@@ -115,7 +116,6 @@ function useNexusUserAccessDirectory(
         const account = accounts.find(
           (candidate) => candidate.publicId === accountId,
         );
-        // Akun yang tidak dikenal ditangani halaman sebagai tautan tidak berlaku.
         const permissions = account
           ? (await getAccountPermissions(account.publicId)).permissions
           : [];
@@ -136,8 +136,10 @@ function useNexusUserAccessDirectory(
           overrides: account
             ? overridesFromServer(account.publicId, permissions)
             : [],
-          /* Hak bawaan akun ini dibaca dari jawaban izinnya sendiri, sehingga
-             tetap benar untuk akun yang memegang lebih dari satu peran. */
+          /*
+           * Defaults are read from the account's own permission answer, so they stay correct for an
+           * account with several roles.
+           */
           roles: nexusAccountRoles(accounts).map((role) =>
             role.id === accountRoleId
               ? { ...role, permissions: inherited }
@@ -158,7 +160,7 @@ function useNexusUserAccessDirectory(
 
   useLoadEffect(load);
 
-  /** Mengirim hanya izin yang penyesuaiannya berubah terhadap keadaan tersimpan. */
+  /** Sends only the permissions whose adjustment changed. */
   const saveOverrides = useCallback(
     async (
       targetAccountId: string,
@@ -200,7 +202,6 @@ function useNexusUserAccessDirectory(
 }
 
 type NexusUserAccessLiveProps = {
-  /** Direktori Anggota boleh dibaca akun ini, sehingga nama anggota dapat ditampilkan. */
   canReadMembers: boolean;
   capabilities: NexusAdministrationCapabilities;
   initialAccountId?: string;
@@ -249,7 +250,6 @@ export function NexusUserAccessLive({
   }
 
   return (
-    /* Sesi halaman diisi ulang setiap izin akun dibaca lagi. */
     <NexusMemberSessionProvider
       initialRecords={directory.members}
       key={version}

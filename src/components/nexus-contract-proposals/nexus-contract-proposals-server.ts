@@ -16,9 +16,9 @@ import type {
 } from "@/lib/api-house-records";
 
 /**
- * Satu-satunya penerjemah kontrak dan proposal server ke bentuk halamannya.
- * Server menyajikan kelompok, jenis, status, pihak, skema, pendana, masa
- * kontrak, tanggal pengajuan, dan tautan bukti sebagai bidang tersendiri.
+ * Translates server contracts and proposals to the page shape. The server provides group, type,
+ * status, parties, scheme, funder, contract period, submission date and evidence link as separate
+ * fields.
  */
 
 type Kind = NexusContractProposalView["kind"];

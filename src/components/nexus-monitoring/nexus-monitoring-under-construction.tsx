@@ -20,9 +20,8 @@ const sourceHrefs: Partial<Record<NexusKmIndicatorCategory, string>> = {
 };
 
 /**
- * Keadaan "sedang disiapkan" pada Monitoring KM. Bentuknya satu supaya setiap
- * domain yang pemantauannya belum ada memakai bahasa visual yang sama,
- * sedangkan isinya ditentukan pemanggilnya.
+ * "Being prepared" state in KM Monitoring. One shape, so every domain without monitoring yet uses
+ * the same visual language, while the caller decides the content.
  */
 function MonitoringConstructionState({
   actions,

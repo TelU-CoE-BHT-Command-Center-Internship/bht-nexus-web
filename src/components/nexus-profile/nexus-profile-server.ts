@@ -34,9 +34,9 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Satu-satunya penerjemah profil akun server ke bentuk halaman Profil Saya.
- * Identitas pada halaman ini selalu akun yang sedang masuk, sama dengan yang
- * tampil pada header. Bidang yang belum dijawab server dibiarkan kosong.
+ * The only translator from the server account profile to the My Profile page shape. The identity on
+ * this page is always the signed-in account, the same as in the header. Fields the server has not
+ * answered are left empty.
  */
 
 const accountStatuses: Record<MyProfile["status"], NexusAccountStatus> = {
@@ -73,9 +73,7 @@ function roleResolution(profile: MyProfile): NexusRoleResolution {
   };
 }
 
-/**
- * Rekam milik pemilik sesi; tidak membutuhkan izin membaca anggota lain.
- */
+/** Record owned by the session owner; no permission to read other members is needed. */
 function memberFromProfile(profile: MyProfile): NexusMemberRecord | undefined {
   const member = profile.member;
   if (!member) return undefined;
@@ -131,8 +129,10 @@ export function nexusProfileFromServer(
   linkedMember?: NexusMemberRecord,
 ): NexusProfileView {
   const member = linkedMember ?? memberFromProfile(profile);
-  /* Akun yang terhubung ke anggota membaca informasi pribadinya dari rekam
-     anggota bila rekam itu berhasil dibaca; selain itu dari akun sendiri. */
+  /*
+   * An account linked to a member reads its personal information from the member record when that
+   * record can be read; otherwise from the account itself.
+   */
   const fullName = member ? member.name : profile.name;
   const preferredName = member?.identity.preferredName ?? "";
   const phone = member
@@ -148,8 +148,10 @@ export function nexusProfileFromServer(
       displayName: profile.name,
       email: profile.email,
       id: profile.publicId,
-      /* Server hanya mengenal akun yang tertaut ke anggota atau tidak; akun
-         tanpa tautan diperlakukan sebagai akun non-anggota. */
+      /*
+       * The server only knows whether an account is linked to a member; an unlinked account is
+       * treated as a non-member.
+       */
       relationship: member
         ? { kind: "LINKED", memberId: member.id }
         : { kind: "NON_MEMBER" },
@@ -184,12 +186,12 @@ export function nexusProfileFromServer(
 
 export type NexusProfileLoadState = "error" | "loading" | "ready";
 
-/** Hasil menyimpan dari Profil Saya; kosong bila tersimpan. */
+/** Result of saving from My Profile; empty when saved. */
 export type NexusProfileSaveResult<Errors> =
   | { fieldErrors?: Errors; message?: string }
   | undefined;
 
-/** Batas panjang yang diterima server untuk informasi pribadi akun. */
+/** Length limits the server accepts for an account's personal information. */
 function accountProfileLimitErrors(draft: NexusProfileDraft) {
   const errors: NexusProfileErrors = {};
   if (draft.fullName.trim().length > 255) {
@@ -204,7 +206,7 @@ function accountProfileLimitErrors(draft: NexusProfileDraft) {
   return errors;
 }
 
-/** Server menyimpan pengenal Google Scholar saja, bukan tautan profilnya. */
+/** The server stores only the Google Scholar identifier, not the profile link. */
 function googleScholarId(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -215,7 +217,7 @@ function googleScholarId(value: string): string | null {
   }
 }
 
-/** Pengenal akademik yang dapat disimpan pemilik akun lewat server. */
+/** Academic identifiers the account owner can save through the server. */
 export const nexusSelfAcademicFields = [
   "sintaId",
   "googleScholar",
@@ -224,14 +226,16 @@ export const nexusSelfAcademicFields = [
   "researcherId",
 ] as const satisfies readonly (keyof MemberProfileDraft)[];
 
-/** Profil akun yang sedang masuk, dibaca dari server setiap halaman dibuka. */
+/** Profile of the signed-in account, read from the server each time the page opens. */
 export function useNexusSessionProfile() {
   const [profile, setProfile] = useState<NexusProfileView>();
   const [state, setState] = useState<NexusProfileLoadState>("loading");
   const [errorMessage, setErrorMessage] = useState<string>();
   const latestRequest = useRef(0);
-  /* Foto terakhir dijawab server dipakai untuk membedakan ganti/hapus dan
-     penyimpanan informasi pribadi tanpa perubahan foto. */
+  /*
+   * The photo last answered by the server, used to tell replace/remove apart from saving personal
+   * information without a photo change.
+   */
   const latestProfile = useRef<MyProfile>(undefined);
 
   const load = useCallback(() => {
@@ -255,9 +259,7 @@ export function useNexusSessionProfile() {
 
   useLoadEffect(load);
 
-  /**
-   * Menyimpan informasi pribadi dan, bila berubah, foto milik pemilik sesi.
-   */
+  /** Saves the session owner's personal information and, when changed, the photo. */
   const saveAccountProfile = useCallback(
     async (
       draft: NexusProfileDraft,
@@ -319,16 +321,16 @@ export function useNexusSessionProfile() {
   );
 
   /**
-   * Menyimpan lima pengenal akademik anggota yang tertaut ke akun
-   * ini. Keunikannya diperiksa terhadap direktori Anggota bila boleh dibaca,
-   * supaya bentrok tampil pada bidangnya; server tetap menolak bentrok.
+   * Saves the five academic identifiers of the member linked to this account. Uniqueness is checked
+   * against the Members directory when readable, so a conflict shows on its field; the server still
+   * rejects conflicts.
    */
   const saveAcademicIdentifiers = useCallback(
     async (
       draft: MemberProfileDraft,
       memberId: string,
     ): Promise<NexusProfileSaveResult<MemberProfileErrors>> => {
-      /* Tanpa direktori Anggota, bentrok hanya diperiksa oleh server. */
+      /* Without the Members directory, conflicts are only checked by the server. */
       const records = await listAllMembers()
         .then((members) => members.map(nexusMemberFromSummary))
         .catch(() => undefined);

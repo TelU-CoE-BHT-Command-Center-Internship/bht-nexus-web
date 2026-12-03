@@ -42,9 +42,8 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Penerjemah peran dan izin server ke permukaan Peran & Hak Akses. Setiap sel
- * matriks mewakili tepat satu izin server, sehingga menyalakan atau mematikan
- * sel selalu berarti memberi atau mencabut izin itu.
+ * Translates server roles and permissions to the Roles & Access page. Each matrix cell is exactly
+ * one server permission.
  */
 
 export type NexusPermissionMatrixModule = {
@@ -61,19 +60,17 @@ export type NexusPermissionMatrixModule = {
 export type NexusServerRoleRecord = NexusRoleRecord & {
   category: RoleCategory | null;
   name: string;
-  /** Deskripsi yang benar-benar tersimpan; kosong bila peran belum punya. */
+  /** The stored description; empty when the role has none. */
   storedDescription: string;
 };
 
 /**
- * Akun untuk halaman Peran. `accounts` tidak ada bila akun yang sedang masuk
- * tidak berwenang membaca daftar akun, sehingga jumlahnya tidak pernah
- * dianggap nol.
+ * `accounts` is absent when the signed-in account may not read the account list, so the count is
+ * never taken as zero.
  */
 type RoleAccountDirectory = {
   accounts?: NexusAccountDirectoryRecord[];
   members: NexusMemberRecord[];
-  /** Direktori Anggota benar-benar terbaca, bukan disusun dari daftar akun. */
   membersKnown: boolean;
 };
 
@@ -96,7 +93,7 @@ function roleAccountDirectory(
 
 type LoadState = "error" | "loading" | "ready";
 
-/** Tindakan izin yang tidak punya kolom sendiri pada matriks hak akses. */
+/** Actions that have no column of their own in the matrix. */
 const separateSuffixLabels: Record<string, string> = {
   export: "ekspor",
 };
@@ -232,10 +229,7 @@ const categoryLabels: Record<RoleCategory, string> = {
   coe_member: "Anggota CoE",
 };
 
-/**
- * Nama izin server dalam bahasa produk: modul beserta tindakannya, sama dengan
- * baris dan kolom pada matriks hak akses.
- */
+/** Name of the server permission in product language: module and action, as in the matrix. */
 export function nexusServerPermissionLabel(name: string): {
   action?: string;
   description?: string;
@@ -257,7 +251,7 @@ export function nexusServerPermissionLabel(name: string): {
   };
 }
 
-/** Baris matriks dari katalog izin server, dikelompokkan per sumber daya. */
+/** Matrix rows from the server catalogue, grouped by resource. */
 export function permissionMatrixModules(
   permissions: readonly Pick<PermissionRecord, "name">[],
 ): NexusPermissionMatrixModule[] {
@@ -279,7 +273,7 @@ export function permissionMatrixModules(
     const action = actionBySuffix[suffix] ?? "manage";
     const copy = resourceCopy[resource];
     let moduleId = resource;
-    // Izin yang tidak cocok dengan sel yang tersedia mendapat barisnya sendiri.
+    // A permission that matches no available cell gets its own row.
     if (
       separateSuffixLabels[suffix] ||
       modules
@@ -305,8 +299,7 @@ export function permissionMatrixModules(
     const index = resourceOrder.indexOf(id.split(".")[0] ?? id);
     return index < 0 ? resourceOrder.length : index;
   };
-  /* Izin dalam satu modul mengikuti urutan tindakan yang sama dengan kolom
-     matriks: Lihat lebih dahulu, Kelola paling akhir. */
+  /* Same action order as the matrix columns: View first, Manage last. */
   const actionRank = (action: NexusAccessActionId) =>
     nexusAccessActions.findIndex((candidate) => candidate.id === action);
   return [...modules.values()]
@@ -322,10 +315,10 @@ export function permissionMatrixModules(
     );
 }
 
-/* Peran bawaan tampil menurut jenjangnya, seperti rancangan Administrasi;
-   peran kustom menyusul sesuai waktu dibuat. Server mengurutkan menurut waktu
-   dibuat, padahal seluruh peran bawaan dibuat bersamaan, sehingga urutan dari
-   server berubah-ubah. */
+/*
+ * Default roles appear in level order; custom roles follow in creation order. The server sorts by
+ * creation time, but default roles are created together, so its order is unstable.
+ */
 const systemRoleOrder = [
   "director",
   "admin",
@@ -375,7 +368,7 @@ export function nexusRoleFromServer(
   };
 }
 
-/** Nama peran server dari nama tampilan, unik terhadap peran yang ada. */
+/** Server role name from the display name, unique among existing roles. */
 function roleNameFromLabel(label: string, taken: ReadonlySet<string>) {
   const base =
     label
@@ -392,7 +385,6 @@ function roleNameFromLabel(label: string, taken: ReadonlySet<string>) {
   return name;
 }
 
-/** Nama izin yang sedang diberikan kepada satu peran. */
 export async function nexusServerRoleGrants(rolePublicId: string) {
   const grants = await listRolePermissionGrants(rolePublicId, { limit: 100 });
   return grants.data
@@ -412,7 +404,7 @@ const ROLE_DESCRIPTION_MAX_LENGTH = 200;
 const ROLE_IN_USE_MESSAGE =
   "Peran masih dipakai akun atau masih memiliki hak akses. Pindahkan akunnya ke peran lain dan cabut hak aksesnya terlebih dahulu.";
 
-/** Aturan nama dan deskripsi peran; pesan dikembalikan bila isian belum dapat dipakai. */
+/** Rules for the role name and description; returns a message when the input cannot be used. */
 function roleDetailsError(
   label: string,
   description: string,
@@ -440,11 +432,9 @@ function roleDetailsError(
 }
 
 type RoleDirectoryOptions = {
-  /** Direktori Anggota boleh dibaca akun ini, sehingga nama anggota dapat ditampilkan. */
   canReadMembers: boolean;
 };
 
-/** Peran, katalog izin, hak akses bawaan, dan akun pemakainya dari server. */
 export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
   const [roles, setRoles] = useState<NexusServerRoleRecord[]>([]);
   const [catalogue, setCatalogue] = useState<PermissionRecord[]>([]);
@@ -502,9 +492,8 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
   }, []);
 
   /**
-   * Menyimpan nama, deskripsi, dan hak akses. Setiap izin diberikan atau
-   * dicabut satu per satu; bila server menolak di tengah jalan, peran dibaca
-   * ulang supaya tampilan mengikuti keadaan yang benar-benar tersimpan.
+   * Saves name, description and rights. Permissions are granted or revoked one by one; if the
+   * server rejects one midway, the role is read again so the display matches what was stored.
    */
   const saveRole = useCallback(
     async (
@@ -534,8 +523,10 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       const after = new Set(input.permissions);
       try {
         if (labelChanged || descriptionChanged) {
-          /* Hanya bidang yang diubah yang dikirim, supaya nama dan deskripsi
-             bawaan yang belum tersimpan tidak ikut tertulis ke server. */
+          /*
+           * Only changed fields are sent, so a default name and description that were never stored
+           * are not written.
+           */
           const updated = await updateRole(role.id, {
             ...(descriptionChanged ? { description: { id: description } } : {}),
             ...(labelChanged ? { displayName: { id: label } } : {}),
@@ -618,10 +609,9 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
   );
 
   /**
-   * Menonaktifkan peran kustom. Server hanya melepas peran yang tidak dipakai
-   * akun dan tidak lagi memegang izin, sehingga hak aksesnya dicabut lebih
-   * dahulu, tetapi hanya setelah daftar akun terbaru memastikan tidak ada
-   * akun yang memakainya.
+   * Deactivates a custom role. The server only releases a role that no account uses and that holds
+   * no permission, so rights are revoked first, after the latest account list confirms nobody uses
+   * it.
    */
   const deactivateRole = useCallback(
     async (role: NexusServerRoleRecord): Promise<string | undefined> => {
@@ -669,10 +659,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
     [accountDirectory.accounts, catalogue, refreshRole],
   );
 
-  /**
-   * Mengembalikan hak akses peran bawaan ke bawaan BHT Nexus. Hasilnya dibaca
-   * ulang dari server, sehingga tampilan mengikuti yang benar-benar berlaku.
-   */
+  /** Restores a default role to the BHT Nexus defaults, then reads it again from the server. */
   const restoreRole = useCallback(
     async (
       role: NexusServerRoleRecord,

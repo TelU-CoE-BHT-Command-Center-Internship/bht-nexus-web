@@ -42,13 +42,13 @@ import { NexusWorkspaceButton } from "@/components/nexus-workspace-ui/nexus-work
 import { displayRecordId } from "@/components/nexus-workspace-ui/nexus-workspace-format";
 
 type NexusPublicationDetailProps = {
-  /** Keadaan pemuatan daftar penulis dari rincian rekam. */
+  /** Loading state of the author list from the record detail. */
   authorsState?: "error" | "loading" | "ready";
-  /** Antrean Tinjauan dapat dibuka oleh akun ini. */
+  /** The Review queue can be opened by this account. */
   canOpenReviews?: boolean;
   onClose: () => void;
   onRetryAuthors?: () => void;
-  /** Pengajuan pelengkapan metadata; tanpa ini bagian pengajuan tidak tampil. */
+  /** Metadata completion submission; without it the submission section is not shown. */
   onSubmitCompletionProposal?: (
     publicationId: string,
     resolutions: PublicationCompletionResolutions,
@@ -91,8 +91,8 @@ function kmLinkLabel(publication: NexusPublicationView) {
 }
 
 /**
- * Bidang opsional hanya tampil ketika nilainya ada atau ketika bidang tersebut
- * memang ditandai belum selesai, agar rincian tidak dipenuhi baris kosong.
+ * Optional fields appear only when they have a value or are marked as unfinished, so the detail is
+ * not filled with empty rows.
  */
 const optionalFieldOrder: readonly PublicationCompletionFieldKey[] = [
   "doi",

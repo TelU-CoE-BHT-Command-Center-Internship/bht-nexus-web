@@ -4,15 +4,13 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { getAccountPermissions } from "@/lib/api-accounts";
 
 /**
- * Jumlah penyesuaian akses khusus pada satu akun. Selain angka, jumlahnya bisa
- * sedang dibaca atau tidak dapat dibaca oleh akun yang sedang melihat.
+ * Number of special access adjustments of one account, or that it is being read or cannot be read
+ * by the viewer.
  */
 export type NexusAccountSpecialAccess = number | "loading" | "unavailable";
 
-/** Pembaca akses khusus per akun bila jumlahnya dibaca terpisah dari sesi. */
 export type NexusAccountSpecialAccessReader = {
   countFor: (accountId: string) => NexusAccountSpecialAccess;
-  /** Dipanggil ketika jumlah akses khusus satu akun perlu ditampilkan. */
   request: (accountId: string) => void;
 };
 
@@ -25,8 +23,8 @@ export function nexusAccountSpecialAccessLabel(
 }
 
 /**
- * Jumlah akses khusus tiap akun, dibaca hanya ketika perlu ditampilkan supaya
- * daftar akun tidak membaca izin setiap akun satu per satu.
+ * Read only when it needs to be shown, so the account list does not read each account's permissions
+ * one by one.
  */
 export function useNexusAccountSpecialAccess(
   canRead: boolean,
@@ -48,7 +46,7 @@ export function useNexusAccountSpecialAccess(
           setCounts((current) => ({ ...current, [accountId]: adjusted }));
         })
         .catch(() => {
-          // Permintaan berikutnya untuk akun ini mencoba membaca lagi.
+          // The next request for this account reads again.
           requested.current.delete(accountId);
           setCounts((current) => ({ ...current, [accountId]: "unavailable" }));
         });

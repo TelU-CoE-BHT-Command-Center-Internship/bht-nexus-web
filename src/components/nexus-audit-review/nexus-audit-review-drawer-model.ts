@@ -16,7 +16,7 @@ import { displayRecordId } from "@/components/nexus-workspace-ui/nexus-workspace
 
 export type { AuditRuntimeState };
 
-/** Keadaan pencocokan kandidat terhadap Data Resmi yang dibaca dari server. */
+/** Matching state of the candidate against the Official Data, read from the server. */
 export type AuditReviewMatching = {
   errorMessage?: string;
   onRetry?: () => void;
@@ -27,7 +27,7 @@ export type AuditReviewDrawerProps = {
   capabilities: NexusRecordCapabilities;
   matching?: AuditReviewMatching;
   onClose: () => void;
-  /** Menyimpan keputusan; mengembalikan pesan bila server menolaknya. */
+  /** Saves the decision; returns a message when the server rejects it. */
   onDecide: (
     kind: AuditDecisionKind,
     note: string,
@@ -38,7 +38,7 @@ export type AuditReviewDrawerProps = {
     targetPersonId?: string,
     personMappings?: AuditPersonMapping[],
   ) => Promise<string | undefined>;
-  /** Mengirim perbaikan; mengembalikan pesan bila server menolaknya. */
+  /** Sends the correction; returns a message when the server rejects it. */
   onResubmit: (
     values: Record<string, string>,
     evidenceNote: string,
@@ -56,7 +56,7 @@ export type ReviewSectionIndexes = {
   source: string;
 };
 
-/** ID rekam untuk tampilan; UUID dipendekkan menjadi delapan karakter awal. */
+/** Record ID for display; a UUID is shortened to its first eight characters. */
 export const auditRecordLabel = displayRecordId;
 
 export function auditStatusLabel(status: AuditReviewStatus) {

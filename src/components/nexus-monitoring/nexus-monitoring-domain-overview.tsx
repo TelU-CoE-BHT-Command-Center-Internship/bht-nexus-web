@@ -33,7 +33,7 @@ import {
 
 type StatusFilter = "belum" | "semua" | "tercapai" | "tidak-dapat-dihitung";
 
-/** Banyaknya selisih terbesar yang ditampilkan; sisanya tetap ada di tabel. */
+/** Number of largest gaps shown; the rest stay in the table. */
 
 const statusFilters: readonly { id: StatusFilter; label: string }[] = [
   { id: "semua", label: "Semua" },
@@ -67,9 +67,8 @@ function matchesFilter(
 }
 
 /**
- * Capaian satu indikator sebagai titik grafik. Indikator yang capaiannya belum
- * dapat dihitung tetap mendapat baris sendiri supaya ketiadaan angka terbaca
- * sebagai belum dihitung, bukan sebagai capaian nol.
+ * Achievement of one indicator as a chart point. An indicator whose achievement cannot be computed
+ * still gets its own row, so a missing number reads as not computed, not as zero achievement.
  */
 function progressPoint(
   indicator: MonitoringIndicatorSummary,
@@ -94,9 +93,8 @@ function percentLabel(share: number) {
 }
 
 /**
- * Target apa adanya. Workbook memakai satu angka untuk hampir semua indikator,
- * tetapi ada target gabungan seperti `9/1M` yang ditampilkan utuh dan tidak
- * dipecah menjadi angka pembanding.
+ * Target as it is. The workbook uses one number for almost all indicators, but combined targets
+ * like `9/1M` are shown whole and not split into comparison numbers.
  */
 function targetLabel(indicator: MonitoringIndicatorSummary) {
   if (indicator.target !== null) return String(indicator.target);
@@ -104,10 +102,8 @@ function targetLabel(indicator: MonitoringIndicatorSummary) {
 }
 
 /**
- * Ikhtisar satu domain KM di dalam kerangka Monitoring. Komponen ini adalah
- * satu-satunya susunan ikhtisar domain: halaman Ringkasan dan alamat
- * `/nexus/monitoring/<domain>` memakai komponen yang sama, sehingga tidak ada
- * dua kebenaran untuk satu domain.
+ * Overview of one KM domain inside the Monitoring frame. The Summary page and
+ * `/nexus/monitoring/<domain>` use this same component, so a domain has one truth.
  */
 export function NexusMonitoringDomainOverview({
   periodLabel,
@@ -138,7 +134,7 @@ export function NexusMonitoringDomainOverview({
   );
   const visibleGaps = view.gaps.slice(0, MONITORING_GAP_LIMIT);
   const hiddenGaps = view.gaps.length - visibleGaps.length;
-  /* Rumah data yang benar-benar menyumbang rekam, bukan sekadar yang dirujuk. */
+  /* Data homes that really contributed records, not only those referenced. */
   const contributingHouses = view.sources.filter(
     (source) => source.records > 0,
   ).length;

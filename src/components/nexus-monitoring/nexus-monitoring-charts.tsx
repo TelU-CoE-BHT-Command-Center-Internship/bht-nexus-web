@@ -7,8 +7,8 @@ import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 import "apexcharts/dist/apexcharts.css";
 
 /**
- * Grafik dimuat di sisi peramban saja: pustaka grafik membutuhkan DOM, dan
- * memuatnya terpisah menjaga halaman lain tidak ikut membawa berkasnya.
+ * Charts load in the browser only: the chart library needs the DOM, and loading it separately keeps
+ * other pages from carrying its file.
  */
 const ApexChart = dynamic(() => import("react-apexcharts"), {
   loading: () => <div aria-hidden="true" className={styles.chartPlaceholder} />,
@@ -22,9 +22,8 @@ const MONITORING_UNAVAILABLE_COLOR = "#cfd4dc";
 const TRACK_COLOR = "#e4e7ec";
 
 /**
- * Warna irisan komposisi. Urutannya sengaja berselang rona supaya dua irisan
- * yang bersebelahan tidak pernah berdekatan warnanya; jumlah rumah data yang
- * mungkin muncul pada satu domain tidak melebihi panjang daftar ini.
+ * Colours of composition slices, ordered with alternating hues so two adjacent slices never look
+ * alike; the number of data homes in one domain does not exceed this list.
  */
 export const MONITORING_COMPOSITION_COLORS = [
   "#5c4fd0",
@@ -50,7 +49,7 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** Sumbu jumlah rekam selalu bilangan bulat; pecahan tidak punya arti di sini. */
+/** The record count axis is always whole numbers; fractions mean nothing here. */
 function wholeNumberLabel(value: number | string) {
   const numeric = typeof value === "number" ? value : Number(value);
   return Number.isFinite(numeric) ? String(Math.round(numeric)) : String(value);
@@ -95,9 +94,8 @@ export type MonitoringDomainTargetPoint = {
 };
 
 /**
- * Satu batang bertumpuk per domain. Segmen abu-abu menyatakan indikator yang
- * belum dapat dihitung—bukan capaian nol—agar seluruh domain tetap mempunyai
- * slot yang siap menerima kalkulasi ketika evaluatornya tersedia.
+ * One stacked bar per domain. The grey segment is indicators that cannot be computed yet, not zero
+ * achievement, so every domain keeps a slot ready for the calculation once its evaluator exists.
  */
 export function MonitoringDomainTargetChart({
   height = 260,
@@ -240,13 +238,13 @@ type RadialChartProps = {
   centerLabel?: string;
   height?: number;
   nameOffsetY?: number;
-  /** 0–1. Nilai di atas 1 tetap digambar penuh; teks capaian menyebut angka sebenarnya. */
+  /** 0-1. Values above 1 are still drawn full; the achievement text states the real number. */
   share: number;
   valueLabel?: string;
   valueOffsetY?: number;
 };
 
-/** Busur setengah lingkaran untuk proporsi indikator yang mencapai target. */
+/** Half-circle arc for the share of indicators that reach the target. */
 export function MonitoringRadialChart({
   centerLabel,
   height = 330,
@@ -317,10 +315,9 @@ export type MonitoringCompositionSlice = {
 };
 
 /**
- * Cincin komposisi untuk nilai yang benar-benar bagian dari satu keseluruhan.
- * Angka persisnya tetap dibaca dari legenda di sebelahnya, jadi cincin ini
- * hanya menyatakan proporsi dan tidak pernah menjadi satu-satunya tempat
- * sebuah angka muncul.
+ * Composition ring for values that are really parts of one whole. The exact numbers are read from
+ * the legend beside it, so the ring only shows proportion and is never the only place a number
+ * appears.
  */
 export function MonitoringCompositionChart({
   centerLabel,
@@ -331,7 +328,7 @@ export function MonitoringCompositionChart({
 }: {
   centerLabel: string;
   height?: number;
-  /** Dipanggil saat sebuah irisan ditekan; tanpa ini cincin tidak dapat ditekan. */
+  /** Called when a slice is pressed; without it the ring cannot be pressed. */
   onSelect?: (id: string) => void;
   slices: readonly MonitoringCompositionSlice[];
   unitLabel: string;
@@ -339,10 +336,9 @@ export function MonitoringCompositionChart({
   const reducedMotion = useReducedMotion();
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   /*
-   * Penangan peristiwa hanya disertakan ketika irisannya memang dapat ditekan.
-   * Menyetel kunci `events` menjadi `undefined` membuat pustaka grafik menimpa
-   * penangan bawaannya dengan nilai kosong, sehingga cincin gagal digambar pada
-   * kartu yang irisannya tidak bertautan.
+   * The event handler is only included when the slice can be pressed. Setting the `events` key to
+   * `undefined` makes the chart library overwrite its default handler with an empty value, so the
+   * ring fails to draw on cards whose slices have no link.
    */
   const selectionEvents: NonNullable<ApexOptions["chart"]>["events"] = onSelect
     ? {
@@ -434,10 +430,9 @@ export type MonitoringQuarterColumn = {
 };
 
 /**
- * Sebaran rekam resmi pada keempat triwulan evaluasi. Triwulan tanpa rekam
- * digambar sebagai batang nol karena nolnya memang diketahui: rekamnya ada,
- * tanggalnya terbaca, dan tidak satu pun jatuh pada triwulan itu. Triwulan yang
- * tidak dapat dibentuk sama sekali tidak pernah sampai ke grafik ini.
+ * Spread of official records over the four evaluation quarters. A quarter without records is drawn
+ * as a zero bar because the zero is known: records exist, their dates are read, and none falls in
+ * that quarter. A quarter that cannot be formed never reaches this chart.
  */
 export function MonitoringQuarterChart({
   height = 240,
@@ -451,9 +446,8 @@ export function MonitoringQuarterChart({
   const reducedMotion = useReducedMotion();
   const base = baseOptions(reducedMotion);
   /*
-   * Sumbu jumlah rekam hanya boleh berhenti di bilangan bulat. Banyaknya tanda
-   * dibatasi oleh nilai tertinggi supaya sumbu untuk satu rekam tidak
-   * menampilkan pecahan yang dibulatkan menjadi label kembar.
+   * The record count axis may only stop at whole numbers. The number of ticks is limited by the
+   * highest value so the axis for one record does not show fractions rounded into duplicate labels.
    */
   const highest = Math.max(1, ...columns.map((column) => column.value));
   const step = Math.max(1, Math.ceil(highest / 4));

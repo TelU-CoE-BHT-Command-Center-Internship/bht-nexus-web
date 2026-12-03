@@ -11,7 +11,7 @@ type NexusManualSubmissionSuccessProps = {
   officialLabel: string;
   onReset: () => void;
   record: AuditReviewRecord;
-  /** Kasus Tinjauan yang dibentuk pengajuan ini; bawaan mencari kodenya. */
+  /** Review case created by this submission; by default it looks up its code. */
   reviewHref?: string;
   subtypeLabel: string;
   titleLabel: string;

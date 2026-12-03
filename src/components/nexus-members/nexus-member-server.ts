@@ -21,8 +21,8 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 
 /**
- * Satu-satunya penerjemah data anggota server ke bentuk yang dipakai halaman
- * Anggota. ID anggota selalu `public_id` server.
+ * Translates server member data to the shape the Members page uses. The member ID is always the
+ * server `public_id`.
  */
 
 function optional(value: string | null | undefined): string | undefined {
@@ -93,7 +93,7 @@ function scholarIdFromUrl(value: string | undefined): string | null {
   return match ? decodeURIComponent(match[1]) : trimmed;
 }
 
-/** Isian server dari rekam anggota yang disusun formulir profil. */
+/** Server input from the member record that the profile form composes. */
 export function memberWriteBodyFromRecord(
   record: NexusMemberRecord,
 ): MemberWriteBody {
@@ -209,7 +209,7 @@ export function nexusMemberFromDetail(
 
 export type NexusLoadState = "error" | "loading" | "ready";
 
-/** Direktori anggota dari server, dimuat sekali per kunjungan halaman. */
+/** Member directory from the server, loaded once per page visit. */
 export function useNexusMemberDirectory() {
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<NexusMemberViewRecord[]>([]);
@@ -253,7 +253,7 @@ type DetailState = {
   state: NexusLoadState | "idle";
 };
 
-/** Rincian satu anggota; hasil disimpan selama halaman terbuka. */
+/** Detail of one member; the result is kept while the page is open. */
 export function useNexusMemberDetail(publicId: string | undefined) {
   const cache = useRef(new Map<string, NexusMemberViewRecord>());
   const latestRequest = useRef(0);
@@ -299,7 +299,7 @@ export function useNexusMemberDetail(publicId: string | undefined) {
   }, [load, publicId]);
 
   const retry = useCallback(() => load(publicId), [load, publicId]);
-  /** Membaca ulang satu anggota setelah perubahan, melewati hasil tersimpan. */
+  /** Reads one member again after a change, bypassing the stored result. */
   const reload = useCallback(
     (memberId: string) => {
       cache.current.delete(memberId);

@@ -41,8 +41,8 @@ const copy = {
 } satisfies Record<Locale, Record<string, string>>;
 
 /**
- * Keadaan ketika server tidak menjawab (atau membatasi permintaan) saat sesi
- * diperiksa. Pengguna tidak dianggap keluar dan tidak dialihkan ke halaman masuk.
+ * State when the server does not answer (or limits requests) while the session is checked. The user
+ * is not treated as signed out and is not redirected to sign-in.
  */
 export function NexusWorkspaceUnavailable({
   locale,
