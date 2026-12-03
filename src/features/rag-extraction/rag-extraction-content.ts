@@ -1,3 +1,4 @@
+import extractionTexts from "@data/content/rag-extraction.json";
 import type { AuditReviewCategory } from "@/features/audit-review/audit-review-content";
 import type { Locale } from "@/i18n/locales";
 
@@ -57,18 +58,9 @@ export type NexusRagExtractionContent = {
   title: string;
 };
 
-const pageCopy = {
-  id: {
-    description:
-      "Periksa setiap kandidat isian beserta potongan sumber sebelum mengirimkannya ke antrean Tinjauan.",
-    title: "Ekstraksi Dokumen",
-  },
-  en: {
-    description:
-      "Check every candidate field and its source passage before it goes to the Review queue.",
-    title: "Document Extraction",
-  },
-} satisfies Record<Locale, { description: string; title: string }>;
+// The words are in data/content/rag-extraction.json, one set per language with the same keys.
+const pageCopy: Record<Locale, { description: string; title: string }> =
+  extractionTexts;
 
 export function getExtractionPageCopy(locale: Locale) {
   return pageCopy[locale];

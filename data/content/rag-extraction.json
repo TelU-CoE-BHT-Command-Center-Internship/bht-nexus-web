@@ -1,0 +1,10 @@
+{
+  "id": {
+    "description": "Periksa setiap kandidat isian beserta potongan sumber sebelum mengirimkannya ke antrean Tinjauan.",
+    "title": "Ekstraksi Dokumen"
+  },
+  "en": {
+    "description": "Check every candidate field and its source passage before it goes to the Review queue.",
+    "title": "Document Extraction"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": {
+    "failed": "Gagal",
+    "failed_permanently": "Gagal permanen",
+    "queued": "Antre",
+    "retrying": "Dicoba ulang",
+    "running": "Berjalan",
+    "succeeded": "Berhasil"
+  },
+  "en": {
+    "failed": "Failed",
+    "failed_permanently": "Failed permanently",
+    "queued": "Queued",
+    "retrying": "Retrying",
+    "running": "Running",
+    "succeeded": "Succeeded"
+  }
+}
