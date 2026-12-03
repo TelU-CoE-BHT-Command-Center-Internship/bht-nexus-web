@@ -1,3 +1,4 @@
+import { LANDING_URL } from "@configs/site";
 import styles from "@/components/nexus-dashboard-shell/nexus-workspace-unavailable.module.css";
 import { NexusWorkspaceLinkButton } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
 import type { Locale } from "@/i18n/locales";
@@ -72,7 +73,7 @@ export function NexusWorkspaceUnavailable({
           <NexusWorkspaceLinkButton href={retryHref} tone="primary">
             {text.retry}
           </NexusWorkspaceLinkButton>
-          <NexusWorkspaceLinkButton href={locale === "id" ? "/" : "/en"}>
+          <NexusWorkspaceLinkButton href={LANDING_URL}>
             {text.home}
           </NexusWorkspaceLinkButton>
         </div>

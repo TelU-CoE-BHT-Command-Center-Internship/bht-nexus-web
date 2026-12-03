@@ -34,6 +34,7 @@ Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and 
 | `NEXT_PUBLIC_API_BASE_URL` | API address called by the browser |
 | `API_INTERNAL_BASE_URL` | Optional, API address called by the Next.js server |
 | `API_PROXY_TARGET` | Optional, forwards `/api/*` to that server so the session cookie stays on the web address |
+| `NEXT_PUBLIC_LANDING_URL` | Optional, address of the public landing page (default `https://coe-bht.vercel.app`) |
 
 ## Folders
 
@@ -44,16 +45,13 @@ Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and 
 | `src/content/` | Institution data shared across components |
 | `src/lib/` | Server API client, session reading, shared helpers |
 | `configs/` | Settings: limits and server addresses |
-| `docs/` | Product scope, design guide, data boundary (Indonesian) |
-| `scripts/` | Map worker copy and the quality checks |
+| `scripts/` | Quality checks |
 
-Server data enters through small adapters per feature (for example `nexus-member-server.ts`), which translate API answers into the shape the components already use. The map worker is copied to `public/maplibre/` by `npm run dev` and `npm run build`; do not edit it by hand.
+Server data enters through small adapters per feature (for example `nexus-member-server.ts`), which translate API answers into the shape the components already use.
 
 ## Docs
 
-- `docs/current-scope.md`: what each page does, routes, limits, next priorities
-- `docs/design-guide.md`: navigation, page structure, tables, colour, accessibility
-- `docs/preview-data.md`: data adapters and which server endpoints are used
+Product scope, design guide and the data boundary are in the `bht_nexus-docs` repository, under `docs/web/`. The public landing page is a separate site (`bht_landing_page`); routes that used to serve it here redirect there.
 
 ## Deploy
 

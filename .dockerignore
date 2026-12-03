@@ -13,6 +13,5 @@ node_modules
 logs/
 *.tsbuildinfo
 
-docs
 *.md
 !README.md

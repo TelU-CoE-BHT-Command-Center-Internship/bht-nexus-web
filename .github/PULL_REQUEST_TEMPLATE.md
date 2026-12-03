@@ -1,29 +1,24 @@
-## Ringkasan
+## Summary
 
-Jelaskan perubahan yang dibuat dan tujuan utamanya.
+What changed and why.
 
-## Alasan
+## Changes
 
-Jelaskan masalah atau kebutuhan yang menjadi dasar perubahan.
+-
 
-## Perubahan
+## How to check
 
-- Jelaskan perubahan utama di sini.
+Steps a reviewer can follow.
 
-## Cara memeriksa
+## Screenshots
 
-Tuliskan langkah yang dapat diikuti reviewer untuk memastikan perubahan bekerja dengan benar.
-
-## Tampilan
-
-Tambahkan tangkapan layar untuk perubahan antarmuka. Hapus bagian ini jika perubahan tidak memengaruhi tampilan.
+For interface changes. Remove if not needed.
 
 ## Checklist
 
-- [ ] Perubahan hanya mencakup satu tujuan utama.
-- [ ] Saya sudah membaca seluruh diff.
-- [ ] `npm run check` berhasil.
-- [ ] `npm run audit:deps` tidak menemukan kerentanan tingkat tinggi.
-- [ ] Dokumentasi diperbarui jika cara penggunaan atau perilaku berubah.
-- [ ] Tidak ada kata sandi, token, data pribadi, atau berkas lokal yang ikut masuk.
-- [ ] Issue terkait sudah dicantumkan.
+- [ ] The change has one main purpose.
+- [ ] I read the whole diff.
+- [ ] `npm run check` passes.
+- [ ] `npm run audit:deps` finds no high-level vulnerability.
+- [ ] No passwords, tokens, personal data or local files are included.
+- [ ] The related issue is linked.

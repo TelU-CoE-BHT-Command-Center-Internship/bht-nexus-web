@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Laporan keamanan
+  - name: Security report
     url: https://github.com/TelU-CoE-BHT-Command-Center-Internship/bht-nexus-web/security/advisories/new
-    about: Laporkan dugaan kerentanan secara privat, bukan melalui issue biasa.
+    about: Report a suspected vulnerability privately, not as a public issue.

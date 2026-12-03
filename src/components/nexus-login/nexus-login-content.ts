@@ -1,3 +1,4 @@
+import { LANDING_URL } from "@configs/site";
 import { COE_BHT_LINKS } from "@/content/coe-bht";
 import type { Locale } from "@/i18n/locales";
 
@@ -65,7 +66,7 @@ const createWhatsAppHref = (message: string) =>
 
 const nexusLoginContent = {
   id: {
-    backHref: "/",
+    backHref: LANDING_URL,
     backLabel: "Kembali ke situs CoE BHT",
     backShortLabel: "Situs CoE BHT",
     emailLabel: "Email",
@@ -135,7 +136,7 @@ const nexusLoginContent = {
     unexpectedError: "Proses masuk gagal. Coba lagi.",
   },
   en: {
-    backHref: "/en",
+    backHref: LANDING_URL,
     backLabel: "Back to the CoE BHT website",
     backShortLabel: "CoE BHT website",
     emailLabel: "Email",
