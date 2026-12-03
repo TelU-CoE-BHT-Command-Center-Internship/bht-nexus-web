@@ -20,6 +20,9 @@ import type {
   NexusProfileRequiredField,
   NexusProfileView,
 } from "@/features/profile/profile-model";
+import { type ProfileText, profileText } from "@/features/profile/profile-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import { listAllMembers } from "@/lib/api-members";
 import {
@@ -192,16 +195,19 @@ export type NexusProfileSaveResult<Errors> =
   | undefined;
 
 /** Length limits the server accepts for an account's personal information. */
-function accountProfileLimitErrors(draft: NexusProfileDraft) {
+function accountProfileLimitErrors(
+  text: ProfileText,
+  draft: NexusProfileDraft,
+) {
   const errors: NexusProfileErrors = {};
   if (draft.fullName.trim().length > 255) {
-    errors.fullName = "Nama lengkap maksimal 255 karakter.";
+    errors.fullName = text.namaLengkapMaksimal255Karakter;
   }
   if (draft.phone.trim().length > 50) {
     errors.phone = "Nomor HP maksimal 50 karakter.";
   }
   if (draft.biography.trim().length > 1000) {
-    errors.biography = "Ringkasan profil maksimal 1.000 karakter.";
+    errors.biography = text.ringkasanProfilMaksimal1000;
   }
   return errors;
 }
@@ -228,6 +234,7 @@ export const nexusSelfAcademicFields = [
 
 /** Profile of the signed-in account, read from the server each time the page opens. */
 export function useNexusSessionProfile() {
+  const text = profileText(useLocale());
   const [profile, setProfile] = useState<NexusProfileView>();
   const [state, setState] = useState<NexusProfileLoadState>("loading");
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -251,11 +258,11 @@ export function useNexusSessionProfile() {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, "Profil Anda belum dapat dimuat."),
+          apiErrorMessage(error, text.profilAndaBelumDapatDimuat),
         );
         setState("error");
       });
-  }, []);
+  }, [text]);
 
   useLoadEffect(load);
 
@@ -267,11 +274,10 @@ export function useNexusSessionProfile() {
       const current = latestProfile.current;
       if (!current) {
         return {
-          message:
-            "Profil Anda belum dapat disimpan. Muat ulang halaman lalu coba lagi.",
+          message: text.profilAndaBelumDapatDisimpan,
         };
       }
-      const fieldErrors = accountProfileLimitErrors(draft);
+      const fieldErrors = accountProfileLimitErrors(text, draft);
       if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
       try {
         latestProfile.current = await updateMyProfile({
@@ -290,7 +296,7 @@ export function useNexusSessionProfile() {
         return {
           message: apiErrorMessage(
             error,
-            "Informasi pribadi belum dapat disimpan.",
+            text.informasiPribadiBelumDapatDisimpan,
           ),
         };
       }
@@ -310,14 +316,16 @@ export function useNexusSessionProfile() {
         } catch (error) {
           load();
           return {
-            message: `Informasi pribadi tersimpan. ${apiErrorMessage(error, "Foto belum dapat disimpan. Coba lagi.")}`,
+            message: fill(text.informasiPribadiTersimpanValue, {
+              value: apiErrorMessage(error, text.fotoBelumDapatDisimpanCoba),
+            }),
           };
         }
       }
       load();
       return undefined;
     },
-    [load],
+    [load, text],
   );
 
   /**
@@ -354,17 +362,21 @@ export function useNexusSessionProfile() {
         return {
           message:
             apiErrorKind(error) === "conflict"
-              ? "Salah satu identitas akademik ini sudah dipakai anggota lain."
+              ? text.salahSatuIdentitasAkademikIni
               : apiErrorMessage(
                   error,
-                  "Identitas akademik belum dapat disimpan.",
+                  text.identitasAkademikBelumDapatDisimpan,
                 ),
         };
       }
       load();
       return undefined;
     },
-    [load],
+    [
+      load,
+      text.identitasAkademikBelumDapatDisimpan,
+      text.salahSatuIdentitasAkademikIni,
+    ],
   );
 
   const saveMemberProfile = useCallback(
@@ -393,16 +405,13 @@ export function useNexusSessionProfile() {
         );
       } catch (error) {
         return {
-          message: apiErrorMessage(
-            error,
-            "Profil anggota belum dapat disimpan.",
-          ),
+          message: apiErrorMessage(error, text.profilAnggotaBelumDapatDisimpan),
         };
       }
       load();
       return undefined;
     },
-    [load],
+    [load, text.profilAnggotaBelumDapatDisimpan],
   );
 
   return {

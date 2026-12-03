@@ -25,10 +25,8 @@ import {
 import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
 import type { NexusResolvedAdministrationRelationship } from "@/features/administration/administration-relationship";
 import { relatedDataHref } from "@/features/members/member-identity";
-import {
-  type NexusProfileView,
-  nexusProfileRequiredFieldLabels,
-} from "@/features/profile/profile-model";
+import type { NexusProfileView } from "@/features/profile/profile-model";
+import { profileText } from "@/features/profile/profile-text";
 
 type NexusAdministrationDetailProps = {
   /** Module catalogue for the role coverage summary; empty when unreadable. */
@@ -70,7 +68,7 @@ function statusTone(status: NexusAdministrationAccount["status"]) {
  */
 function AccountProfileSummary({ profile }: { profile: NexusProfileView }) {
   const missingLabels = profile.missingRequiredFields.map(
-    (field) => nexusProfileRequiredFieldLabels[field],
+    (field) => profileText("id").requiredFieldLabels[field],
   );
 
   /*

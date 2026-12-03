@@ -24,6 +24,7 @@ import {
   nexusValidEmail,
   normalizedMemberDraft,
 } from "@/features/members/members-model";
+import { type ProfileText, profileText } from "@/features/profile/profile-text";
 
 /**
  * One profile projection for all BHT Nexus surfaces. Account and member stay separate entities.
@@ -68,21 +69,6 @@ export type NexusProfileView = {
   role: NexusRoleResolution;
   source: NexusProfileSource;
 };
-
-export const nexusProfileRequiredFieldLabels: Record<
-  NexusProfileRequiredField,
-  string
-> = {
-  fullName: "Nama lengkap",
-  phone: "Nomor HP",
-};
-
-export const nexusProfileRelationshipLabels = {
-  CONFLICT: "Hubungan keanggotaan perlu diperiksa",
-  LINKED: "Anggota CoE BHT",
-  NON_MEMBER: "Akun non-anggota",
-  UNLINKED: "Hubungan keanggotaan belum ditentukan",
-} as const;
 
 function resolveProfileRelationship(
   account: NexusAccountDirectoryRecord,
@@ -271,21 +257,22 @@ export function nexusProfileDraftIsDirty(
 }
 
 export function validateNexusProfileDraft(
+  text: ProfileText,
   draft: NexusProfileDraft,
   { includeInstitutionalEmail }: { includeInstitutionalEmail: boolean },
 ) {
   const errors: NexusProfileErrors = {};
 
-  if (!draft.fullName.trim()) errors.fullName = "Nama lengkap wajib diisi.";
+  if (!draft.fullName.trim()) errors.fullName = text.namaLengkapWajibDiisi;
   if (draft.alternateEmail.trim() && !nexusValidEmail(draft.alternateEmail)) {
-    errors.alternateEmail = "Gunakan alamat email yang valid.";
+    errors.alternateEmail = text.gunakanAlamatEmailYangValid;
   }
   if (
     includeInstitutionalEmail &&
     draft.institutionalEmail.trim() &&
     !nexusValidEmail(draft.institutionalEmail)
   ) {
-    errors.institutionalEmail = "Gunakan alamat email yang valid.";
+    errors.institutionalEmail = text.gunakanAlamatEmailYangValid;
   }
 
   return errors;

@@ -19,6 +19,8 @@ import type {
   NexusProfileDraft,
   NexusProfileErrors,
 } from "@/features/profile/profile-model";
+import { type ProfileText, profileText } from "@/features/profile/profile-text";
+import { useLocale } from "@/i18n/use-locale";
 
 type FormChangeHandler = (
   event: ChangeEvent<
@@ -46,6 +48,7 @@ function ModalActions({
   onClose,
   saveError,
 }: SaveState & { onClose: () => void }) {
+  const text = profileText(useLocale());
   return (
     <>
       {saveError ? (
@@ -55,10 +58,10 @@ function ModalActions({
       ) : null}
       <footer className={styles.actions}>
         <NexusWorkspaceButton onClick={onClose} type="button">
-          Batal
+          {text.batal}
         </NexusWorkspaceButton>
         <NexusWorkspaceButton disabled={isSaving} tone="primary" type="submit">
-          {isSaving ? "Menyimpan…" : "Simpan perubahan"}
+          {isSaving ? "Menyimpan…" : text.simpanPerubahan}
         </NexusWorkspaceButton>
       </footer>
     </>
@@ -87,10 +90,11 @@ export function NexusProfilePersonalEditor({
   onPhotoChange: (value: NexusProfilePhotoChange) => void;
   onSubmit: SubmitHandler;
 }) {
+  const text = profileText(useLocale());
   return (
     <NexusProfileModal
-      closeLabel="Tutup formulir informasi pribadi"
-      description="Perbarui informasi pribadi yang dipakai pada profil BHT Nexus Anda."
+      closeLabel={text.tutupFormulirInformasiPribadi}
+      description={text.perbaruiInformasiPribadiYangDipakai}
       onClose={onClose}
       title="Edit informasi pribadi"
     >
@@ -115,7 +119,7 @@ export function NexusProfilePersonalEditor({
                 locale="id"
                 error={errors.fullName}
                 id="profile-full-name"
-                label="Nama lengkap"
+                label={text.namaLengkap}
                 name="fullName"
                 onChange={onChange}
                 required
@@ -125,9 +129,9 @@ export function NexusProfilePersonalEditor({
               {includeMemberFields ? (
                 <NexusWorkspaceFormField
                   locale="id"
-                  hint="Jika kosong, nama lengkap akan digunakan."
+                  hint={text.jikaKosongNamaLengkapAkan}
                   id="profile-preferred-name"
-                  label="Nama panggilan"
+                  label={text.namaPanggilan}
                   name="preferredName"
                   onChange={onChange}
                   type="text"
@@ -149,7 +153,7 @@ export function NexusProfilePersonalEditor({
                 <NexusWorkspaceFormField
                   locale="id"
                   error={errors.alternateEmail}
-                  hint="Kanal cadangan untuk dihubungi, bukan email masuk."
+                  hint={text.kanalCadanganUntukDihubungiBukan}
                   id="profile-alternate-email"
                   label="Email alternatif"
                   name="alternateEmail"
@@ -175,7 +179,7 @@ export function NexusProfilePersonalEditor({
                 locale="id"
                 error={errors.biography}
                 id="profile-biography"
-                label="Ringkasan profil"
+                label={text.ringkasanProfil}
                 name="biography"
                 onChange={onChange}
                 type="textarea"
@@ -210,12 +214,13 @@ export function NexusProfileMemberEditor({
   onPublicProfileChange: (publicProfile: boolean) => void;
   onSubmit: SubmitHandler;
 }) {
+  const text = profileText(useLocale());
   return (
     <NexusProfileModal
-      closeLabel="Tutup formulir profil anggota"
-      description="Atur lokasi kerja dan tampilan profil Anda pada halaman publik CoE BHT."
+      closeLabel={text.tutupFormulirProfilAnggota}
+      description={text.aturLokasiKerjaDanTampilan}
       onClose={onClose}
-      title="Edit profil anggota"
+      title={text.editProfilAnggota}
     >
       <form className={styles.form} noValidate onSubmit={onSubmit}>
         <div className={styles.body}>
@@ -239,11 +244,8 @@ export function NexusProfileMemberEditor({
                 type="checkbox"
               />
               <span>
-                <strong>Izinkan profil tampil pada halaman publik</strong>
-                <small>
-                  Informasi publik tetap mengikuti proses penyimpanan dan
-                  persetujuan data anggota.
-                </small>
+                <strong>{text.izinkanProfilTampilPadaHalaman}</strong>
+                <small>{text.informasiPublikTetapMengikutiProses}</small>
               </span>
             </label>
           </div>
@@ -271,10 +273,11 @@ export function NexusProfileExpertiseEditor({
   onClose: () => void;
   onSubmit: SubmitHandler;
 }) {
+  const text = profileText(useLocale());
   return (
     <NexusProfileModal
-      closeLabel="Tutup formulir bidang keahlian"
-      description="Bidang keahlian dipakai untuk pencarian anggota dan pemetaan kompetensi CoE."
+      closeLabel={text.tutupFormulirBidangKeahlian}
+      description={text.bidangKeahlianDipakaiUntukPencarian}
       onClose={onClose}
       title="Edit bidang keahlian"
     >
@@ -292,7 +295,7 @@ export function NexusProfileExpertiseEditor({
             />
             <NexusWorkspaceFormField
               locale="id"
-              hint="Pisahkan beberapa bidang dengan koma."
+              hint={text.pisahkanBeberapaBidangDenganKoma}
               id="profile-secondary-expertise"
               label="Bidang lain"
               name="secondaryExpertise"
@@ -327,12 +330,13 @@ export function NexusProfileAcademicEditor({
   onClose: () => void;
   onSubmit: SubmitHandler;
 }) {
+  const text = profileText(useLocale());
   return (
     <NexusProfileModal
-      closeLabel="Tutup formulir identitas akademik"
-      description="Pengenal eksternal membantu membedakan karya Anda dari peneliti bernama mirip."
+      closeLabel={text.tutupFormulirIdentitasAkademik}
+      description={text.pengenalEksternalMembantuMembedakanKarya}
       onClose={onClose}
-      title="Edit identitas akademik"
+      title={text.editIdentitasAkademik}
     >
       <form className={styles.form} noValidate onSubmit={onSubmit}>
         <div className={styles.body}>
@@ -425,12 +429,13 @@ export function NexusProfilePasswordEditor({
   onClose: () => void;
   onSubmit: SubmitHandler;
 }) {
+  const text = profileText(useLocale());
   return (
     <NexusProfileModal
-      closeLabel="Tutup formulir ganti kata sandi"
-      description="Setelah kata sandi diganti, sesi di perangkat lain diakhiri dan Anda tetap masuk di perangkat ini."
+      closeLabel={text.tutupFormulirGantiKataSandi}
+      description={text.setelahKataSandiDigantiSesi}
       onClose={onClose}
-      title="Ganti kata sandi"
+      title={text.gantiKataSandi}
     >
       <form className={styles.form} noValidate onSubmit={onSubmit}>
         <div className={styles.body}>
@@ -448,7 +453,7 @@ export function NexusProfilePasswordEditor({
               autoComplete="current-password"
               error={errors.currentPassword}
               id="profile-current-password"
-              label="Kata sandi saat ini"
+              label={text.kataSandiSaatIni}
               name="currentPassword"
               onChange={onChange}
               required
@@ -462,7 +467,7 @@ export function NexusProfilePasswordEditor({
               error={errors.newPassword}
               hint="Minimal 8 karakter."
               id="profile-new-password"
-              label="Kata sandi baru"
+              label={text.kataSandiBaru}
               name="newPassword"
               onChange={onChange}
               required
@@ -474,7 +479,7 @@ export function NexusProfilePasswordEditor({
               autoComplete="new-password"
               error={errors.confirmPassword}
               id="profile-confirm-password"
-              label="Ulangi kata sandi baru"
+              label={text.ulangiKataSandiBaru}
               name="confirmPassword"
               onChange={onChange}
               required

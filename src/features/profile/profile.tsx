@@ -43,14 +43,15 @@ import {
   type NexusProfileField,
   type NexusProfileView,
   nexusProfileDraftIsDirty,
-  nexusProfileRelationshipLabels,
-  nexusProfileRequiredFieldLabels,
   validateNexusProfileDraft,
 } from "@/features/profile/profile-model";
 import {
   nexusSelfAcademicFields,
   useNexusSessionProfile,
 } from "@/features/profile/profile-server";
+import { type ProfileText, profileText } from "@/features/profile/profile-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import { changePassword } from "@/lib/api-auth";
 import { ApiRequestError, apiErrorKind } from "@/lib/api-client";
 import { getMyOriginalPhoto } from "@/lib/api-profile";
@@ -123,50 +124,51 @@ const emptyPasswordDraft: NexusPasswordDraft = {
 };
 
 /** Change-password error message from the sign-in service's response code. */
-function passwordChangeError(error: unknown): {
+function passwordChangeError(
+  text: ProfileText,
+  error: unknown,
+): {
   field?: keyof NexusPasswordDraft;
   message: string;
 } {
   const code = error instanceof ApiRequestError ? error.code : "";
   if (code === "INVALID_PASSWORD") {
-    return { field: "currentPassword", message: "Kata sandi saat ini salah." };
+    return { field: "currentPassword", message: text.kataSandiSaatIniSalah };
   }
   if (code === "PASSWORD_TOO_SHORT") {
     return {
       field: "newPassword",
-      message: "Kata sandi baru minimal 8 karakter.",
+      message: text.kataSandiBaruMinimal8,
     };
   }
   if (code === "CREDENTIAL_ACCOUNT_NOT_FOUND") {
     return {
-      message:
-        "Akun ini belum memiliki kata sandi. Keluar, lalu pilih Lupa kata sandi di halaman masuk untuk membuatnya.",
+      message: text.akunIniBelumMemilikiKata,
     };
   }
   const kind = apiErrorKind(error);
   if (kind === "rate-limited") {
     return {
-      message: "Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.",
+      message: text.terlaluBanyakPercobaanTungguBeberapa,
     };
   }
   if (kind === "unauthenticated") {
-    return { message: "Sesi Anda berakhir. Masuk kembali lalu coba lagi." };
+    return { message: text.sesiAndaBerakhirMasukKembali };
   }
   if (kind === "unavailable") {
     return {
-      message:
-        "Layanan BHT Nexus belum dapat dihubungi. Coba lagi beberapa saat lagi.",
+      message: text.layananBhtNexusBelumDapat,
     };
   }
-  return { message: "Kata sandi belum dapat diganti. Coba lagi." };
+  return { message: text.kataSandiBelumDapatDiganti };
 }
 
-function displayValue(value: string) {
-  return value.trim() || "Belum tercatat";
+function displayValue(text: ProfileText, value: string) {
+  return value.trim() || text.belumTercatat;
 }
 
-function displayDate(value?: string) {
-  if (!value) return "Belum tercatat";
+function displayDate(text: ProfileText, value?: string) {
+  if (!value) return text.belumTercatat;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
@@ -215,20 +217,22 @@ function EditAction({
   onClick: () => void;
   section: string;
 }) {
+  const text = profileText(useLocale());
   return (
     <NexusWorkspaceButton
-      aria-label={`Ubah ${section}`}
+      aria-label={fill(text.ubahSection, { section })}
       className={styles.editAction}
       onClick={onClick}
       type="button"
     >
       <NexusProfileIcon name="pencil" />
-      <span className={styles.editActionLabel}>Ubah</span>
+      <span className={styles.editActionLabel}>{text.ubah}</span>
     </NexusWorkspaceButton>
   );
 }
 
 export function NexusProfile({ content }: NexusProfileProps) {
+  const text = profileText(useLocale());
   const router = useRouter();
   const session = useNexusSessionProfile();
   const profile = session.profile;
@@ -264,8 +268,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
 
   useNexusWorkspaceUnsavedChanges({
     confirmLabel: "Buang perubahan",
-    description:
-      "Perubahan pada profil belum disimpan dan akan hilang jika Anda berpindah halaman.",
+    description: text.perubahanPadaProfilBelumDisimpan,
     isDirty: isPersonalDirty || isMemberDirty || isPasswordDirty,
     title: "Buang perubahan profil?",
   });
@@ -289,7 +292,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
             <h3 className={styles.shellTitle}>Profil BHT Nexus</h3>
             <div className={styles.cards}>
               <section className={styles.card}>
-                <p className={styles.loadingCopy}>Memuat profil Anda…</p>
+                <p className={styles.loadingCopy}>{text.memuatProfilAnda}</p>
               </section>
             </div>
           </div>
@@ -309,14 +312,12 @@ export function NexusProfile({ content }: NexusProfileProps) {
         <NexusWorkspaceState
           actions={
             <NexusWorkspaceButton onClick={session.retry} type="button">
-              Coba lagi
+              {text.cobaLagi}
             </NexusWorkspaceButton>
           }
-          description={
-            session.errorMessage ?? "Profil Anda belum dapat dimuat."
-          }
-          eyebrow="Gagal memuat"
-          title="Profil belum dapat ditampilkan"
+          description={session.errorMessage ?? text.profilAndaBelumDapatDimuat}
+          eyebrow={text.gagalMemuat}
+          title={text.profilBelumDapatDitampilkan}
           tone="danger"
         />
       </NexusWorkspacePage>
@@ -399,16 +400,15 @@ export function NexusProfile({ content }: NexusProfileProps) {
     if (!passwordDraft || isSaving) return;
     const errors: NexusPasswordErrors = {};
     if (!passwordDraft.currentPassword) {
-      errors.currentPassword = "Isi kata sandi saat ini.";
+      errors.currentPassword = text.isiKataSandiSaatIni;
     }
     if (passwordDraft.newPassword.length < 8) {
-      errors.newPassword = "Kata sandi baru minimal 8 karakter.";
+      errors.newPassword = text.kataSandiBaruMinimal8;
     } else if (passwordDraft.newPassword === passwordDraft.currentPassword) {
-      errors.newPassword =
-        "Kata sandi baru harus berbeda dari kata sandi saat ini.";
+      errors.newPassword = text.kataSandiBaruHarusBerbeda;
     }
     if (passwordDraft.confirmPassword !== passwordDraft.newPassword) {
-      errors.confirmPassword = "Kedua kata sandi baru belum sama.";
+      errors.confirmPassword = text.keduaKataSandiBaruBelum;
     }
     const firstInvalid = (
       Object.keys(errors) as (keyof NexusPasswordDraft)[]
@@ -428,12 +428,10 @@ export function NexusProfile({ content }: NexusProfileProps) {
       setIsSaving(false);
       setPasswordDraft(null);
       setPasswordErrors({});
-      setAnnouncement(
-        "Kata sandi berhasil diganti. Sesi di perangkat lain sudah diakhiri.",
-      );
+      setAnnouncement(text.kataSandiBerhasilDigantiSesi);
     } catch (error) {
       setIsSaving(false);
-      const failure = passwordChangeError(error);
+      const failure = passwordChangeError(text, error);
       if (failure.field) {
         setPasswordErrors({ [failure.field]: failure.message });
       } else {
@@ -482,7 +480,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
     if (!personalEditor || isSaving) return;
     const errors: NexusProfileErrors = {};
     for (const [field, message] of Object.entries(
-      validateNexusProfileDraft(personalEditor.value, {
+      validateNexusProfileDraft(text, personalEditor.value, {
         includeInstitutionalEmail: Boolean(linkedMember),
       }),
     ) as [NexusProfileField, string | undefined][]) {
@@ -511,7 +509,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
     }
     setPersonalEditor(null);
     setPersonalErrors({});
-    setAnnouncement("Informasi pribadi berhasil diperbarui.");
+    setAnnouncement(text.informasiPribadiBerhasilDiperbarui);
     /* Name in the header identity is re-read from the server. */
     router.refresh();
   }
@@ -583,12 +581,12 @@ export function NexusProfile({ content }: NexusProfileProps) {
     }
     setMemberEditor(null);
     setMemberErrors({});
-    setAnnouncement("Profil berhasil diperbarui.");
+    setAnnouncement(text.profilBerhasilDiperbarui);
     router.refresh();
   }
 
   const missingLabels = profile.missingRequiredFields.map(
-    (field) => nexusProfileRequiredFieldLabels[field],
+    (field) => text.requiredFieldLabels[field],
   );
 
   return (
@@ -605,12 +603,14 @@ export function NexusProfile({ content }: NexusProfileProps) {
               <NexusProfileIcon name="alert" />
             </span>
             <div className={styles.noticeCopy}>
-              <strong>Profil belum lengkap</strong>
+              <strong>{text.profilBelumLengkap}</strong>
               <p>
                 {missingLabels.length === 1
-                  ? `${missingLabels[0]} belum diisi.`
-                  : `${missingLabels.join(" dan ")} belum diisi.`}{" "}
-                Lengkapi agar rekan CoE dapat menghubungi Anda.
+                  ? fill(text.valueBelumDiisi, { value: missingLabels[0] })
+                  : fill(text.valueBelumDiisi, {
+                      value: missingLabels.join(text.dan),
+                    })}{" "}
+                {text.lengkapiAgarRekanCoeDapat}
               </p>
             </div>
             <NexusWorkspaceButton
@@ -647,13 +647,11 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     )}
                   </span>
                   <div className={styles.heroCopy}>
-                    <h4>{displayValue(profile.fullName)}</h4>
+                    <h4>{displayValue(text, profile.fullName)}</h4>
                     <p className={styles.heroMeta}>
                       <span>{roleHealth.label}</span>
                       <span aria-hidden="true" className={styles.heroDivider} />
-                      <span>
-                        {nexusProfileRelationshipLabels[relationship.kind]}
-                      </span>
+                      <span>{text.relationshipLabels[relationship.kind]}</span>
                     </p>
                   </div>
                 </div>
@@ -664,29 +662,29 @@ export function NexusProfile({ content }: NexusProfileProps) {
               </div>
 
               <dl className={styles.infoGrid}>
-                <InfoItem label="Nama lengkap">
-                  {displayValue(profile.fullName)}
+                <InfoItem label={text.namaLengkap}>
+                  {displayValue(text, profile.fullName)}
                 </InfoItem>
                 {linkedMember ? (
-                  <InfoItem label="Nama panggilan">
-                    {displayValue(profile.preferredName)}
+                  <InfoItem label={text.namaPanggilan}>
+                    {displayValue(text, profile.preferredName)}
                   </InfoItem>
                 ) : null}
                 <InfoItem label="Nomor HP">
-                  {displayValue(profile.phone)}
+                  {displayValue(text, profile.phone)}
                 </InfoItem>
                 {linkedMember ? (
                   <>
                     <InfoItem label="Email alternatif">
-                      {displayValue(profile.alternateEmail)}
+                      {displayValue(text, profile.alternateEmail)}
                     </InfoItem>
                     <InfoItem label="Email institusi personal">
-                      {displayValue(profile.institutionalEmail)}
+                      {displayValue(text, profile.institutionalEmail)}
                     </InfoItem>
                   </>
                 ) : null}
-                <InfoItem label="Ringkasan profil" wide>
-                  {displayValue(profile.biography)}
+                <InfoItem label={text.ringkasanProfil} wide>
+                  {displayValue(text, profile.biography)}
                 </InfoItem>
               </dl>
             </section>
@@ -694,16 +692,13 @@ export function NexusProfile({ content }: NexusProfileProps) {
             <section className={styles.card}>
               <div className={styles.cardHead}>
                 <div>
-                  <h4>Akun BHT Nexus</h4>
-                  <p>
-                    Email masuk, peran, dan status akun dikelola melalui
-                    Administrasi.
-                  </p>
+                  <h4>{text.akunBhtNexus}</h4>
+                  <p>{text.emailMasukPeranDanStatus}</p>
                 </div>
               </div>
               <dl className={styles.infoGrid} data-columns="2">
-                <InfoItem label="Email masuk">{account.email}</InfoItem>
-                <InfoItem label="Peran">
+                <InfoItem label={text.emailMasuk}>{account.email}</InfoItem>
+                <InfoItem label={text.peran}>
                   {roleHealth.label}
                   {roleHealth.note ? (
                     <span className={styles.badge} data-tone="danger">
@@ -711,7 +706,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     </span>
                   ) : null}
                 </InfoItem>
-                <InfoItem label="Status akun">
+                <InfoItem label={text.statusAkun}>
                   <span
                     className={styles.badge}
                     data-tone={accountStatusTone(account.status)}
@@ -719,30 +714,22 @@ export function NexusProfile({ content }: NexusProfileProps) {
                     {nexusAccountStatusLabels[account.status]}
                   </span>
                 </InfoItem>
-                <InfoItem label="Hubungan anggota">
-                  {nexusProfileRelationshipLabels[relationship.kind]}
+                <InfoItem label={text.hubunganAnggota}>
+                  {text.relationshipLabels[relationship.kind]}
                 </InfoItem>
               </dl>
 
               {relationship.kind === "UNLINKED" ? (
                 <div className={styles.relationNote}>
-                  <strong>Hubungan keanggotaan belum ditentukan</strong>
-                  <p>
-                    Akun ini belum ditandai sebagai anggota CoE BHT maupun akun
-                    non-anggota. Hubungi pengelola Administrasi bila Anda
-                    seharusnya terdaftar sebagai anggota.
-                  </p>
+                  <strong>{text.hubunganKeanggotaanBelumDitentukan}</strong>
+                  <p>{text.akunIniBelumDitandaiSebagai}</p>
                 </div>
               ) : null}
 
               {relationship.kind === "CONFLICT" ? (
                 <div className={styles.relationNote} data-tone="warning">
                   <strong>Hubungan keanggotaan perlu diperiksa</strong>
-                  <p>
-                    Catatan hubungan anggota pada akun ini belum konsisten,
-                    sehingga informasi keanggotaan belum dapat ditampilkan.
-                    Hubungi pengelola Administrasi untuk memeriksanya.
-                  </p>
+                  <p>{text.catatanHubunganAnggotaPadaAkun}</p>
                 </div>
               ) : null}
             </section>
@@ -753,13 +740,11 @@ export function NexusProfile({ content }: NexusProfileProps) {
                   <div className={styles.cardHead}>
                     <div>
                       <h4>Keanggotaan &amp; Organisasi</h4>
-                      <p>
-                        Informasi organisasi dikelola melalui direktori Anggota.
-                      </p>
+                      <p>{text.informasiOrganisasiDikelolaMelaluiDirektori}</p>
                     </div>
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
-                    <InfoItem label="ID anggota">
+                    <InfoItem label={text.idAnggota}>
                       <span title={linkedMember.id}>
                         {displayRecordId(linkedMember.id)}
                       </span>
@@ -768,16 +753,16 @@ export function NexusProfile({ content }: NexusProfileProps) {
                       {membershipStatusLabel(linkedMember.membership.status)}
                     </InfoItem>
                     <InfoItem label="Bergabung sejak">
-                      {displayDate(linkedMember.membership.joinedAt)}
+                      {displayDate(text, linkedMember.membership.joinedAt)}
                     </InfoItem>
                     <InfoItem label="Penugasan CoE">
-                      {displayValue(linkedMember.coeAssignment)}
+                      {displayValue(text, linkedMember.coeAssignment)}
                     </InfoItem>
                     <InfoItem label="Institusi">
-                      {displayValue(linkedMember.affiliation.institution)}
+                      {displayValue(text, linkedMember.affiliation.institution)}
                     </InfoItem>
                     <InfoItem label="Unit utama">
-                      {displayValue(linkedMember.affiliation.primaryUnit)}
+                      {displayValue(text, linkedMember.affiliation.primaryUnit)}
                     </InfoItem>
                   </dl>
                 </section>
@@ -785,20 +770,20 @@ export function NexusProfile({ content }: NexusProfileProps) {
                 <section className={styles.card}>
                   <div className={styles.cardHead}>
                     <div>
-                      <h4>Profil Anggota</h4>
-                      <p>
-                        Lokasi kerja dan tampilan profil Anda pada halaman
-                        publik CoE BHT.
-                      </p>
+                      <h4>{text.profilAnggota}</h4>
+                      <p>{text.lokasiKerjaDanTampilanProfil}</p>
                     </div>
                     <EditAction
                       onClick={() => openMemberEditor("member")}
-                      section="profil anggota"
+                      section={text.profilAnggota2}
                     />
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
                     <InfoItem label="Lokasi kerja">
-                      {displayValue(linkedMember.affiliation.office ?? "")}
+                      {displayValue(
+                        text,
+                        linkedMember.affiliation.office ?? "",
+                      )}
                     </InfoItem>
                     <InfoItem label="Profil publik">
                       <span
@@ -811,7 +796,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                       >
                         {linkedMember.membership.publicProfile
                           ? "Ditampilkan"
-                          : "Tidak ditampilkan"}
+                          : text.tidakDitampilkan}
                       </span>
                     </InfoItem>
                   </dl>
@@ -821,10 +806,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                   <div className={styles.cardHead}>
                     <div>
                       <h4>Bidang Keahlian</h4>
-                      <p>
-                        Dipakai untuk pencarian anggota dan pemetaan kompetensi
-                        CoE.
-                      </p>
+                      <p>{text.dipakaiUntukPencarianAnggotaDan}</p>
                     </div>
                     <EditAction
                       onClick={() => openMemberEditor("expertise")}
@@ -833,7 +815,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
                     <InfoItem label="Bidang utama">
-                      {displayValue(linkedMember.expertise.primary ?? "")}
+                      {displayValue(text, linkedMember.expertise.primary ?? "")}
                     </InfoItem>
                     <InfoItem label="Bidang lain">
                       {linkedMember.expertise.secondary.length > 0 ? (
@@ -845,7 +827,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                           ))}
                         </span>
                       ) : (
-                        "Belum tercatat"
+                        text.belumTercatat
                       )}
                     </InfoItem>
                   </dl>
@@ -854,15 +836,12 @@ export function NexusProfile({ content }: NexusProfileProps) {
                 <section className={styles.card}>
                   <div className={styles.cardHead}>
                     <div>
-                      <h4>Identitas Akademik</h4>
-                      <p>
-                        Pengenal eksternal membantu membedakan karya Anda dari
-                        peneliti bernama mirip.
-                      </p>
+                      <h4>{text.identitasAkademik}</h4>
+                      <p>{text.pengenalEksternalMembantuMembedakanKarya}</p>
                     </div>
                     <EditAction
                       onClick={() => openMemberEditor("academic")}
-                      section="identitas akademik"
+                      section={text.identitasAkademik2}
                     />
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
@@ -905,24 +884,21 @@ export function NexusProfile({ content }: NexusProfileProps) {
               <div className={styles.cardHead}>
                 <div>
                   <h4>Keamanan</h4>
-                  <p>Pengaturan yang menjaga akses masuk ke BHT Nexus.</p>
+                  <p>{text.pengaturanYangMenjagaAksesMasuk}</p>
                 </div>
               </div>
               <div className={styles.securityRows}>
                 <div className={styles.securityRow}>
                   <div className={styles.securityCopy}>
-                    <strong>Kata sandi</strong>
-                    <p>
-                      Ganti kata sandi akun ini. Sesi di perangkat lain akan
-                      diakhiri setelah kata sandi berubah.
-                    </p>
+                    <strong>{text.kataSandi}</strong>
+                    <p>{text.gantiKataSandiAkunIni}</p>
                   </div>
                   <NexusWorkspaceButton
                     className={styles.cardAction}
                     onClick={openPasswordEditor}
                     type="button"
                   >
-                    Ganti kata sandi
+                    {text.gantiKataSandi}
                   </NexusWorkspaceButton>
                 </div>
               </div>
@@ -1009,7 +985,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
         <NexusWorkspaceConfirmDialog
           cancelLabel="Lanjutkan mengisi"
           confirmLabel="Buang perubahan"
-          description="Perubahan pada profil belum disimpan dan akan hilang jika formulir ditutup."
+          description={text.perubahanPadaProfilBelumDisimpan2}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={() => {
             if (personalEditor) closePersonalEditor();
