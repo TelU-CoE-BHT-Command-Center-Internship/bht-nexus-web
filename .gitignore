@@ -47,3 +47,16 @@ next-env.d.ts
 
 # konfigurasi alat bantu lokal yang tidak dipakai bersama
 /.claude/launch.json
+
+# secrets and assistant files are never committed
+.env
+.env.*
+!.env.example
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.codex/
+.cursor/
+.opencode/
+skills-lock.json
