@@ -16,6 +16,8 @@ npm run dev -- --port 3001
 
 Port 3001 because the local server usually holds 3000. `npm run backend` starts the server from `../nexus-server-run` (or the folder in `NEXUS_SERVER_PATH`).
 
+To keep the packages out of this folder, run in Podman instead: `podman compose -f compose.dev.yaml up` starts the web on port 3001, and the checks command is in `compose.dev.yaml`. `node_modules` and `.next` then live in Podman volumes.
+
 Before a change is proposed:
 
 ```bash
