@@ -1,5 +1,6 @@
 "use client";
 
+import { TYPEAHEAD_RESET_MS } from "@configs/limits";
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -41,8 +42,6 @@ type TypeaheadState = {
   query: string;
   timestamp: number;
 };
-
-const TYPEAHEAD_RESET_MS = 600;
 
 function ChevronIcon() {
   return (

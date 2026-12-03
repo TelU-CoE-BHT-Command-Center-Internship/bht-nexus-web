@@ -1,5 +1,6 @@
 "use client";
 
+import { WORKER_NOTICE_VISIBLE_MS } from "@configs/limits";
 import { useEffect, useState } from "react";
 import styles from "@/components/nexus-workspace-ui/nexus-worker-notice.module.css";
 import {
@@ -7,8 +8,6 @@ import {
   WORKER_UNAVAILABLE_EVENT,
   workerUnavailableMessage,
 } from "@/lib/worker-unavailable";
-
-const VISIBLE_MS = 6000;
 
 /** Pemberitahuan singkat di kanan atas ketika RAG atau Scraper dipanggil saat worker nonaktif. */
 export function NexusWorkerNotice() {
@@ -33,7 +32,10 @@ export function NexusWorkerNotice() {
 
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), VISIBLE_MS);
+    const timer = window.setTimeout(
+      () => setNotice(null),
+      WORKER_NOTICE_VISIBLE_MS,
+    );
     return () => window.clearTimeout(timer);
   }, [notice]);
 

@@ -1,3 +1,4 @@
+import { MAX_PAGE_SIZE } from "@configs/limits";
 import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
 
 export type MembershipStatus = "active" | "inactive" | "on_leave";
@@ -90,8 +91,6 @@ export type ListMembersParams = {
   sortOrder?: "asc" | "desc";
   status?: MembershipStatus;
 };
-
-const MAX_PAGE_SIZE = 100;
 
 function buildQuery(params: Record<string, unknown>): string {
   const search = new URLSearchParams();

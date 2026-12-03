@@ -1,3 +1,4 @@
+import { BROADCAST_IMAGE_MAX_BYTES } from "@configs/limits";
 import type { JSONContent } from "@tiptap/react";
 import {
   type BroadcastDocument,
@@ -19,7 +20,6 @@ export const BROADCAST_IMAGE_ALT_MAX_LENGTH = 250;
  * (`FILE_TYPE_LIMITS_MB`: png, jpg, dan jpeg maksimal 1 MB). Keduanya juga
  * dapat ditampilkan oleh aplikasi email pada umumnya.
  */
-export const BROADCAST_IMAGE_MAX_BYTES = 1024 * 1024;
 
 export const BROADCAST_IMAGE_TYPES = [
   { extensions: ["jpg", "jpeg"], label: "JPG", mimeType: "image/jpeg" },

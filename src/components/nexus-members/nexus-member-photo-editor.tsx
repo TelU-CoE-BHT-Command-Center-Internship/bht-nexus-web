@@ -2,13 +2,14 @@
 
 import Cropper, { type Area, type Point } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
+import { AVATAR_MAX_ZOOM } from "@configs/limits";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cropMemberAvatar } from "@/components/nexus-members/nexus-member-photo-crop";
 import styles from "@/components/nexus-members/nexus-member-profile-photo.module.css";
 import { NexusWorkspaceButton } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
 
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 4;
+
 const ZOOM_STEP = 0.1;
 
 type NexusMemberPhotoEditorProps = {
@@ -61,7 +62,7 @@ function ResetIcon() {
 }
 
 function boundedZoom(value: number) {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
+  return Math.min(AVATAR_MAX_ZOOM, Math.max(MIN_ZOOM, value));
 }
 
 export function NexusMemberPhotoEditor({
@@ -175,7 +176,7 @@ export function NexusMemberPhotoEditor({
             disableAutomaticStylesInjection
             image={imageSrc}
             keyboardStep={3}
-            maxZoom={MAX_ZOOM}
+            maxZoom={AVATAR_MAX_ZOOM}
             mediaProps={{ alt: "" }}
             minZoom={MIN_ZOOM}
             objectFit="contain"
@@ -209,7 +210,7 @@ export function NexusMemberPhotoEditor({
               <input
                 aria-label="Tingkat pembesaran foto"
                 disabled={isApplying}
-                max={MAX_ZOOM}
+                max={AVATAR_MAX_ZOOM}
                 min={MIN_ZOOM}
                 onChange={(event) => setZoom(Number(event.currentTarget.value))}
                 step="0.05"
@@ -218,7 +219,7 @@ export function NexusMemberPhotoEditor({
               />
               <button
                 aria-label="Perbesar foto"
-                disabled={isApplying || zoom >= MAX_ZOOM}
+                disabled={isApplying || zoom >= AVATAR_MAX_ZOOM}
                 onClick={() =>
                   setZoom((current) => boundedZoom(current + ZOOM_STEP))
                 }

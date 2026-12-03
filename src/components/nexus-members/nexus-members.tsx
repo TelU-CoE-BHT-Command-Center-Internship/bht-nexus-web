@@ -1,5 +1,6 @@
 "use client";
 
+import { MEMBERS_PAGE_SIZE } from "@configs/limits";
 import { useRouter } from "next/navigation";
 import {
   type ChangeEvent,
@@ -47,8 +48,6 @@ import {
   updateMember,
   updateMemberAvatar,
 } from "@/lib/api-members";
-
-const PAGE_SIZE = 6;
 
 type StatusFilter = (typeof statusDefinitions)[number]["id"];
 
@@ -155,11 +154,14 @@ export function NexusMembers({
     [activeStatus, fieldFilter, query, records],
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredMembers.length / PAGE_SIZE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredMembers.length / MEMBERS_PAGE_SIZE),
+  );
   const safePage = Math.min(currentPage, totalPages);
   const visibleMembers = filteredMembers.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
+    (safePage - 1) * MEMBERS_PAGE_SIZE,
+    safePage * MEMBERS_PAGE_SIZE,
   );
   const showsInvalidContext =
     Boolean(initialMemberId) &&
@@ -475,7 +477,7 @@ export function NexusMembers({
           setActiveStatus(status);
           selectFirstResult();
         }}
-        pageSize={PAGE_SIZE}
+        pageSize={MEMBERS_PAGE_SIZE}
         query={query}
         records={records}
         selectedMemberId={selectedMember?.id}

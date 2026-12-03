@@ -1,16 +1,11 @@
+import { API_SERVER_BASE_URL as API_BASE_URL } from "@configs/api";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
-import { DEFAULT_API_BASE_URL } from "@/lib/api-client";
 import type { NexusDataScope } from "@/lib/api-divisions";
 import {
   NEXUS_REQUEST_PATH_HEADER,
   safeWorkspaceReturnPath,
 } from "@/lib/nexus-request-path";
-
-const API_BASE_URL =
-  process.env.API_INTERNAL_BASE_URL ??
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
-  DEFAULT_API_BASE_URL;
 
 /** Identitas akun yang sedang masuk, sebagaimana dijawab server. */
 export type NexusSessionUser = {

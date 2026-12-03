@@ -1,5 +1,6 @@
 "use client";
 
+import { OFFICIAL_RECORDS_CACHE_TTL_MS } from "@configs/limits";
 import { useCallback, useRef, useState } from "react";
 import { nexusAcademicFromServer } from "@/components/nexus-academic/nexus-academic-server";
 import { nexusActivityFromServer } from "@/components/nexus-activities/nexus-activity-server";
@@ -16,8 +17,6 @@ import { listAllHouseRecords } from "@/lib/api-house-records";
 import { listAllPublications } from "@/lib/api-publications";
 import { useLoadEffect } from "@/lib/use-load-effect";
 
-const CACHE_TTL_MS = 60_000;
-
 let cached:
   | { at: number; key: string; records: NexusOfficialRecordSet }
   | undefined;
@@ -27,7 +26,11 @@ async function loadOfficialRecords(
   divisionPublicId?: string,
   fresh = false,
 ): Promise<NexusOfficialRecordSet> {
-  if (!fresh && cached?.key === key && Date.now() - cached.at < CACHE_TTL_MS)
+  if (
+    !fresh &&
+    cached?.key === key &&
+    Date.now() - cached.at < OFFICIAL_RECORDS_CACHE_TTL_MS
+  )
     return cached.records;
   const [publications, activities, properties, contracts, academics] =
     await Promise.all([

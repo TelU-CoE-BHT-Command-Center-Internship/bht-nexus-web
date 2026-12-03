@@ -1,3 +1,4 @@
+import { MAX_PAGE_SIZE } from "@configs/limits";
 import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
 import type { CompletionProposalItem } from "@/lib/api-publications";
 
@@ -102,8 +103,6 @@ type HouseRecords = {
 };
 
 export type OfficialHouse = keyof HouseRecords;
-
-const MAX_PAGE_SIZE = 100;
 
 const sortByHouse: { [House in OfficialHouse]: HouseRecords[House]["sortBy"] } =
   {

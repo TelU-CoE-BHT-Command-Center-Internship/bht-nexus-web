@@ -1,7 +1,5 @@
+import { AVATAR_OUTPUT_SIZE, MAX_WORKING_CANVAS_EDGE } from "@configs/limits";
 import type { Area } from "react-easy-crop";
-
-const AVATAR_OUTPUT_SIZE = 768;
-const MAX_WORKING_CANVAS_EDGE = 4096;
 
 type CropMemberAvatarOptions = {
   crop: Area;

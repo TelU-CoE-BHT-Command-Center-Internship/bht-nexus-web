@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMINISTRATION_PAGE_SIZE } from "@configs/limits";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -137,8 +138,6 @@ type PendingAccountAction = {
   accountId: string;
   kind: "cancel-invitation" | "suspend";
 };
-
-const PAGE_SIZE = 6;
 
 const columns: readonly NexusWorkspaceRecordColumn[] = [
   { id: "primary", label: "Pengguna", primary: true },
@@ -446,12 +445,12 @@ export function NexusAdministration({
 
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredAccounts.length / PAGE_SIZE),
+    Math.ceil(filteredAccounts.length / ADMINISTRATION_PAGE_SIZE),
   );
   const safePage = Math.min(currentPage, totalPages);
   const visibleAccounts = filteredAccounts.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
+    (safePage - 1) * ADMINISTRATION_PAGE_SIZE,
+    safePage * ADMINISTRATION_PAGE_SIZE,
   );
   const selectedAccount = accounts.find(
     (account) => account.id === selectedAccountId,
@@ -881,7 +880,7 @@ export function NexusAdministration({
                 nextPageLabel="Halaman akun berikutnya"
                 onPageChange={setCurrentPage}
                 pageLabel="Halaman"
-                pageSizeValue={String(PAGE_SIZE)}
+                pageSizeValue={String(ADMINISTRATION_PAGE_SIZE)}
                 previousPageLabel="Halaman akun sebelumnya"
                 rangePrefix="Menampilkan"
                 totalUnit="akun"

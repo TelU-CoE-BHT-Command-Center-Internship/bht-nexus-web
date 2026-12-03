@@ -1,11 +1,5 @@
-import {
-  ApiRequestError,
-  apiErrorMessage,
-  DEFAULT_API_BASE_URL,
-} from "@/lib/api-client";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? DEFAULT_API_BASE_URL;
+import { API_BASE_URL } from "@configs/api";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api-client";
 
 export type DashboardExportFormat = "xlsx" | "csv";
 

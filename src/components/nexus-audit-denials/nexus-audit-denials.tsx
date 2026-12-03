@@ -1,5 +1,6 @@
 "use client";
 
+import { AUDIT_DEFAULT_WINDOW } from "@configs/limits";
 import {
   useCallback,
   useDeferredValue,
@@ -55,8 +56,6 @@ import {
 } from "@/lib/api-audit";
 import { apiErrorMessage } from "@/lib/api-client";
 
-const DEFAULT_WINDOW = "60";
-
 const columns: readonly NexusWorkspaceRecordColumn[] = [
   { id: "primary", label: "Modul", primary: true },
   { id: "kind", label: "Tindakan" },
@@ -64,7 +63,7 @@ const columns: readonly NexusWorkspaceRecordColumn[] = [
 ];
 
 const windowConfig: NexusSelectConfig = {
-  defaultValue: DEFAULT_WINDOW,
+  defaultValue: AUDIT_DEFAULT_WINDOW,
   id: "audit-window",
   label: content.windowLabel,
   options: windowOptions,
@@ -105,7 +104,7 @@ type NexusAuditDenialsProps = {
 export function NexusAuditDenials({
   administrationHref,
 }: NexusAuditDenialsProps) {
-  const [minutes, setMinutes] = useState(DEFAULT_WINDOW);
+  const [minutes, setMinutes] = useState(AUDIT_DEFAULT_WINDOW);
   const [isWindowOpen, setIsWindowOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [entries, setEntries] = useState<PermissionDenialEntry[]>([]);
@@ -170,10 +169,11 @@ export function NexusAuditDenials({
   const windowLabel =
     windowOptions.find((option) => option.value === minutes)?.label ??
     windowOptions[1].label;
-  const hasActiveFilters = searchQuery !== "" || minutes !== DEFAULT_WINDOW;
+  const hasActiveFilters =
+    searchQuery !== "" || minutes !== AUDIT_DEFAULT_WINDOW;
   const resetFilters = () => {
     setSearchQuery("");
-    setMinutes(DEFAULT_WINDOW);
+    setMinutes(AUDIT_DEFAULT_WINDOW);
   };
 
   const rows = filtered.map((denial) => ({

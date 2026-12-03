@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_PROFILE_PHOTO_BYTES } from "@configs/limits";
 import dynamic from "next/dynamic";
 import Image, { type ImageProps } from "next/image";
 import { type ChangeEvent, type DragEvent, useId, useState } from "react";
@@ -24,7 +25,6 @@ const ACCEPTED_PROFILE_PHOTO_TYPES = [
   "image/png",
   "image/webp",
 ] as const;
-const MAX_PROFILE_PHOTO_BYTES = 2 * 1024 * 1024;
 
 /**
  * Satu kendali foto profil untuk seluruh formulir orang di ruang kerja.

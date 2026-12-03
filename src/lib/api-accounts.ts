@@ -1,3 +1,4 @@
+import { MAX_PAGE_SIZE } from "@configs/limits";
 import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
 import type { ProfileAccountStatus } from "@/lib/api-profile";
 
@@ -13,8 +14,6 @@ export type AccountSummary = {
   roles: { name: string; publicId: string }[];
   status: ProfileAccountStatus;
 };
-
-const MAX_PAGE_SIZE = 100;
 
 export function listAccounts(
   params: { limit?: number; page?: number } = {},

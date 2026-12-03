@@ -1,13 +1,9 @@
+import { API_BASE_URL } from "@configs/api";
 import {
   announceWorkerUnavailable,
   WORKER_UNAVAILABLE_CODE,
   workerUnavailableMessage,
 } from "@/lib/worker-unavailable";
-
-export const DEFAULT_API_BASE_URL = "http://localhost:3000/api";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? DEFAULT_API_BASE_URL;
 
 const CSRF_COOKIE_NAME = "csrf_token";
 const CSRF_HEADER_NAME = "x-csrf-token";

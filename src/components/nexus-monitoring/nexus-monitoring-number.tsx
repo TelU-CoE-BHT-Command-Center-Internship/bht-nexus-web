@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNT_UP_DURATION_MS } from "@configs/limits";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
 
@@ -11,8 +12,6 @@ type MonitoringNumberProps = {
   suffix?: string;
   value: number | null;
 };
-
-const DURATION_MS = 900;
 
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -99,7 +98,7 @@ export function MonitoringNumber({
     setRunning(start);
 
     const step = (now: number) => {
-      const progress = Math.min((now - startedAt) / DURATION_MS, 1);
+      const progress = Math.min((now - startedAt) / COUNT_UP_DURATION_MS, 1);
       const eased = 1 - (1 - progress) ** 3;
       if (progress < 1) {
         shown.current = start + (value - start) * eased;
@@ -119,7 +118,7 @@ export function MonitoringNumber({
       if (frame.current !== null) cancelAnimationFrame(frame.current);
       shown.current = value;
       setRunning(null);
-    }, DURATION_MS + 200);
+    }, COUNT_UP_DURATION_MS + 200);
 
     return () => {
       window.clearTimeout(settle);

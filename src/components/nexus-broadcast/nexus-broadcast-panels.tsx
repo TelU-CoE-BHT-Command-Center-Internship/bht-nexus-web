@@ -1,5 +1,6 @@
 "use client";
 
+import { BROADCAST_MEMBER_LIST_LIMIT } from "@configs/limits";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "@/components/nexus-broadcast/nexus-broadcast.module.css";
@@ -12,8 +13,6 @@ import type {
   BroadcastRecipientSummary,
 } from "@/components/nexus-broadcast/nexus-broadcast-model";
 import { useNexusWorkspaceNavigation } from "@/components/nexus-workspace-ui/nexus-workspace-unsaved-changes";
-
-const MEMBER_LIST_LIMIT = 6;
 
 type BroadcastPanelProps = {
   action?: ReactNode;
@@ -61,7 +60,7 @@ function MemberLinks({
   members: readonly BroadcastRecipientMember[];
 }) {
   const navigate = useNexusWorkspaceNavigation();
-  const shown = members.slice(0, MEMBER_LIST_LIMIT);
+  const shown = members.slice(0, BROADCAST_MEMBER_LIST_LIMIT);
   const remaining = members.length - shown.length;
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { DOCUMENT_UPLOAD_LIMIT_BYTES } from "@configs/limits";
 import { type ChangeEvent, useDeferredValue, useMemo, useState } from "react";
 import { getAutomationStatusLabel } from "@/components/nexus-automation-status/nexus-automation-status-content";
 import { latestDocumentProcessingAttempt } from "@/components/nexus-document-workspace/nexus-document-content";
@@ -41,11 +42,7 @@ import {
 } from "@/components/nexus-workspace-ui/nexus-workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/nexus-workspace-ui/nexus-workspace-table";
 import { apiErrorMessage } from "@/lib/api-client";
-import {
-  DOCUMENT_UPLOAD_LIMIT_BYTES,
-  reindexDocument,
-  uploadDocument,
-} from "@/lib/api-documents";
+import { reindexDocument, uploadDocument } from "@/lib/api-documents";
 
 const columns: readonly NexusWorkspaceRecordColumn[] = [
   { id: "primary", label: "Dokumen", primary: true },

@@ -1,5 +1,6 @@
 "use client";
 
+import { RAG_EXTRACTION_POLL_MS } from "@configs/limits";
 import { useEffect, useMemo, useState } from "react";
 import { getAutomationStatusLabel } from "@/components/nexus-automation-status/nexus-automation-status-content";
 import { NexusDocumentNav } from "@/components/nexus-document-workspace/nexus-document-nav";
@@ -27,7 +28,6 @@ import {
   startExtraction,
 } from "@/lib/api-rag";
 
-const POLL_MS = 5000;
 const TERMINAL: readonly JobStatus[] = [
   "succeeded",
   "failed",
@@ -98,7 +98,7 @@ export function NexusRagExtractionPicker({
           ),
         )
         .catch(() => undefined);
-    }, POLL_MS);
+    }, RAG_EXTRACTION_POLL_MS);
     return () => window.clearInterval(timer);
   }, [job]);
 

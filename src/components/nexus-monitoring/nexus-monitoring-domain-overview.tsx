@@ -1,5 +1,6 @@
 "use client";
 
+import { MONITORING_GAP_LIMIT } from "@configs/limits";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import styles from "@/components/nexus-monitoring/nexus-monitoring.module.css";
@@ -33,7 +34,6 @@ import {
 type StatusFilter = "belum" | "semua" | "tercapai" | "tidak-dapat-dihitung";
 
 /** Banyaknya selisih terbesar yang ditampilkan; sisanya tetap ada di tabel. */
-const GAP_LIMIT = 5;
 
 const statusFilters: readonly { id: StatusFilter; label: string }[] = [
   { id: "semua", label: "Semua" },
@@ -136,7 +136,7 @@ export function NexusMonitoringDomainOverview({
   const allLinkedCounted = view.counting.items.every(
     (item) => item.id === "counted" || item.value === 0,
   );
-  const visibleGaps = view.gaps.slice(0, GAP_LIMIT);
+  const visibleGaps = view.gaps.slice(0, MONITORING_GAP_LIMIT);
   const hiddenGaps = view.gaps.length - visibleGaps.length;
   /* Rumah data yang benar-benar menyumbang rekam, bukan sekadar yang dirujuk. */
   const contributingHouses = view.sources.filter(
