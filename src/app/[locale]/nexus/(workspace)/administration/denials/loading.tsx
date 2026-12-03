@@ -1,5 +1,5 @@
-import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
+import { NexusRouteLoading } from "@/components/workspace/route-states";
 
 export default function NexusAuditDenialsLoading() {
-  return <NexusWorkspaceLoading label="Memuat penolakan akses…" />;
+  return <NexusRouteLoading section="denials" />;
 }

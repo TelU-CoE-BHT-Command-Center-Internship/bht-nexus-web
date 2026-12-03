@@ -1,5 +1,5 @@
-import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
+import { NexusRouteLoading } from "@/components/workspace/route-states";
 
 export default function NexusUserAccessLoading() {
-  return <NexusWorkspaceLoading label="Memuat akses khusus pengguna…" />;
+  return <NexusRouteLoading section="access" />;
 }

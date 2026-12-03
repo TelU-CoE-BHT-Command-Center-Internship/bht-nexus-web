@@ -15,6 +15,9 @@ import type {
   NexusAdministrationMemberOption,
 } from "@/features/administration/administration-content";
 import type { NexusResolvedAdministrationRelationship } from "@/features/administration/administration-relationship";
+import { administrationText } from "@/features/administration/administration-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 type RelationshipChoice = "" | "linked" | "non-member";
 
@@ -38,6 +41,8 @@ export function NexusAdministrationRelationshipDrawer({
   personName,
   relationship,
 }: NexusAdministrationRelationshipDrawerProps) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   const initialDraft = useMemo(
     () => ({
       choice:
@@ -64,11 +69,10 @@ export function NexusAdministrationRelationshipDrawer({
   );
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang dan keluar",
-    description:
-      "Pilihan hubungan akun yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.",
+    confirmLabel: text.buangDanKeluar,
+    description: text.pilihanHubunganAkunYangBelum,
     isDirty: draftIsDirty,
-    title: "Buang perubahan hubungan?",
+    title: text.buangPerubahanHubungan,
   });
 
   function requestClose() {
@@ -82,11 +86,11 @@ export function NexusAdministrationRelationshipDrawer({
   function submitRelationship(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!choice) {
-      setError("Pilih hubungan akun yang benar.");
+      setError(text.pilihHubunganAkunYangBenar);
       return;
     }
     if (choice === "linked" && !selectedMember) {
-      setError("Pilih anggota yang ingin ditautkan.");
+      setError(text.pilihAnggotaYangInginDitautkan);
       return;
     }
     setError("");
@@ -100,9 +104,9 @@ export function NexusAdministrationRelationshipDrawer({
   return (
     <>
       <NexusWorkspaceDrawer
-        closeLabel="Tutup perubahan hubungan anggota"
-        description="Tentukan apakah akun ditautkan ke satu profil anggota atau memang digunakan sebagai akun non-anggota."
-        eyebrow="Hubungan Anggota"
+        closeLabel={text.tutupPerubahanHubunganAnggota}
+        description={text.tentukanApakahAkunDitautkanKe}
+        eyebrow={text.hubunganAnggota}
         onClose={requestClose}
         title={`Kelola hubungan · ${personName}`}
       >
@@ -114,25 +118,24 @@ export function NexusAdministrationRelationshipDrawer({
           {relationship.kind === "CONFLICT" ? (
             <NexusWorkspaceNotice tone="danger">
               {relationship.conflictingAccountId
-                ? `Hubungan bertentangan dengan akun ${relationship.conflictingAccountId}. Pilih hubungan yang benar untuk menyelesaikannya.`
-                : "Catatan hubungan akun belum konsisten. Pilih hubungan yang benar untuk menyelesaikannya."}
+                ? fill(
+                    text.hubunganBertentanganDenganAkunConflictingaccountid,
+                    { conflictingAccountId: relationship.conflictingAccountId },
+                  )
+                : text.catatanHubunganAkunBelumKonsisten}
             </NexusWorkspaceNotice>
           ) : (
             <NexusWorkspaceNotice>
-              Perubahan ini tidak mengubah identitas akun, email untuk masuk,
-              atau profil anggota.
+              {text.perubahanIniTidakMengubahIdentitas}
             </NexusWorkspaceNotice>
           )}
 
           <NexusWorkspaceNotice>
-            Informasi pribadi milik akun tetap tersimpan tanpa disalin atau
-            dihapus. Saat akun terhubung, bidang yang beririsan mengikuti profil
-            anggota; data akun dipakai kembali bila hubungan non-anggota
-            ditetapkan.
+            {text.informasiPribadiMilikAkunTetap}
           </NexusWorkspaceNotice>
 
           <fieldset className={styles.relationshipChoices}>
-            <legend>Hubungan akun</legend>
+            <legend>{text.hubunganAkun}</legend>
             <label
               data-disabled={!membersReadable || undefined}
               data-selected={choice === "linked" || undefined}
@@ -149,10 +152,8 @@ export function NexusAdministrationRelationshipDrawer({
                 value="linked"
               />
               <span>
-                <strong>Hubungkan ke anggota</strong>
-                <small>
-                  Pilih satu profil anggota yang belum memiliki akun.
-                </small>
+                <strong>{text.hubungkanKeAnggota}</strong>
+                <small>{text.pilihSatuProfilAnggotaYang}</small>
               </span>
             </label>
             <label data-selected={choice === "non-member" || undefined}>
@@ -168,29 +169,25 @@ export function NexusAdministrationRelationshipDrawer({
                 value="non-member"
               />
               <span>
-                <strong>Tetapkan sebagai akun non-anggota</strong>
-                <small>
-                  Gunakan hanya ketika pemilik akun memang bukan anggota CoE
-                  BHT.
-                </small>
+                <strong>{text.tetapkanSebagaiAkunNonAnggota}</strong>
+                <small>{text.gunakanHanyaKetikaPemilikAkun}</small>
               </span>
             </label>
           </fieldset>
 
           {membersReadable ? null : (
             <NexusWorkspaceNotice>
-              Akun Anda belum berwenang membaca direktori Anggota, sehingga akun
-              ini belum dapat ditautkan ke anggota dari sini.
+              {text.akunAndaBelumBerwenangMembaca}
             </NexusWorkspaceNotice>
           )}
 
           {choice === "linked" && membersReadable ? (
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={error}
-              hint="Satu profil anggota hanya dapat mempunyai satu hubungan akun."
+              hint={text.satuProfilAnggotaHanyaDapat}
               id="administration-relationship-member"
-              label="Anggota"
+              label={text.anggota}
               name="memberId"
               onChange={(event) => {
                 setMemberId(event.currentTarget.value);
@@ -215,7 +212,7 @@ export function NexusAdministrationRelationshipDrawer({
               onClick={requestClose}
               type="button"
             >
-              Batal
+              {text.batal}
             </NexusWorkspaceButton>
             <NexusWorkspaceButton
               disabled={isSaving}
@@ -230,12 +227,15 @@ export function NexusAdministrationRelationshipDrawer({
 
       {pendingRelationship ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Kembali"
-          confirmLabel="Simpan hubungan"
+          cancelLabel={text.kembali}
+          confirmLabel={text.simpanHubungan}
           description={
             pendingRelationship.kind === "LINKED" && selectedMember
-              ? `${personName} akan ditautkan ke ${selectedMember.name}.`
-              : `${personName} akan ditetapkan sebagai akun non-anggota.`
+              ? fill(text.personnameAkanDitautkanKeName, {
+                  personName,
+                  name: selectedMember.name,
+                })
+              : fill(text.personnameAkanDitetapkanSebagaiAkun, { personName })
           }
           onCancel={() => setPendingRelationship(null)}
           onConfirm={() => {
@@ -248,12 +248,12 @@ export function NexusAdministrationRelationshipDrawer({
                 setError(
                   caughtError instanceof Error
                     ? caughtError.message
-                    : "Hubungan akun tidak dapat disimpan.",
+                    : text.hubunganAkunTidakDapatDisimpan,
                 );
                 setIsSaving(false);
               });
           }}
-          title="Simpan perubahan hubungan?"
+          title={text.simpanPerubahanHubungan}
           tone="warning"
         />
       ) : null}
@@ -262,10 +262,10 @@ export function NexusAdministrationRelationshipDrawer({
         <NexusWorkspaceConfirmDialog
           cancelLabel="Lanjutkan mengisi"
           confirmLabel="Buang perubahan"
-          description="Pilihan hubungan akun yang belum disimpan akan hilang."
+          description={text.pilihanHubunganAkunYangBelum2}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={onClose}
-          title="Buang perubahan hubungan?"
+          title={text.buangPerubahanHubungan}
         />
       ) : null}
     </>

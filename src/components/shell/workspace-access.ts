@@ -1,4 +1,6 @@
 import type { NexusReviewCapabilities } from "@/features/review-session/review-session";
+import type { Locale } from "@/i18n/locales";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 export type NexusWorkspaceNavigationId =
   | "academic"
@@ -418,11 +420,16 @@ export function nexusCanOpenRoleManagement(
  */
 export function nexusAdministrationHomeHref(
   capabilities: NexusAdministrationCapabilities,
+  locale: Locale,
 ): string | undefined {
-  if (capabilities.canReadAccounts) return "/nexus/administrasi";
-  if (nexusCanOpenRoleManagement(capabilities)) {
-    return "/nexus/administrasi/peran";
+  if (capabilities.canReadAccounts) {
+    return workspaceHref(locale, "administration");
   }
-  if (capabilities.canReadAudit) return "/nexus/administrasi/audit";
+  if (nexusCanOpenRoleManagement(capabilities)) {
+    return workspaceHref(locale, "administration/roles");
+  }
+  if (capabilities.canReadAudit) {
+    return workspaceHref(locale, "administration/denials");
+  }
   return undefined;
 }

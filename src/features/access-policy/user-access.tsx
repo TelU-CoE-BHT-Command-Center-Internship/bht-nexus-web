@@ -48,6 +48,7 @@ import {
   administrationRelationshipLabel,
   resolveAdministrationRelationship,
 } from "@/features/administration/administration-relationship";
+import { administrationText } from "@/features/administration/administration-text";
 import { useNexusMemberSession } from "@/features/member-session/member-session";
 import { useNexusProfileDirectory } from "@/features/profile/current-profile";
 import { fill } from "@/i18n/fill";
@@ -408,7 +409,10 @@ export function NexusUserAccess({
                 <strong>
                   {relationship.kind === "LINKED"
                     ? relationship.member.name
-                    : administrationRelationshipLabel(relationship)}
+                    : administrationRelationshipLabel(
+                        administrationText(locale),
+                        relationship,
+                      )}
                 </strong>
                 {relationship.kind === "LINKED" ? (
                   <small>{relationship.member.assignment}</small>

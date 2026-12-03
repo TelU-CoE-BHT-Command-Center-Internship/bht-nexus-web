@@ -1,6 +1,6 @@
 "use client";
 
-import { NexusWorkspaceError } from "@/components/workspace/workspace-error";
+import { NexusRouteError } from "@/components/workspace/route-states";
 
 export default function NexusAuditDenialsErrorBoundary({
   error,
@@ -9,14 +9,5 @@ export default function NexusAuditDenialsErrorBoundary({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  return (
-    <NexusWorkspaceError
-      description="Data penolakan akses tidak dapat dimuat saat ini. Coba muat kembali halaman ini."
-      errorReference={error.digest}
-      referenceLabel="Referensi kendala"
-      retry={retry}
-      retryLabel="Coba lagi"
-      title="Penolakan Akses tidak dapat dimuat"
-    />
-  );
+  return <NexusRouteError error={error} retry={retry} section="denials" />;
 }

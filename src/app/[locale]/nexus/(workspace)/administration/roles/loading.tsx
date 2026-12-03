@@ -1,5 +1,5 @@
-import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
+import { NexusRouteLoading } from "@/components/workspace/route-states";
 
-export default function NexusRoleLoading() {
-  return <NexusWorkspaceLoading label="Memuat peran dan hak akses…" />;
+export default function NexusRolesLoading() {
+  return <NexusRouteLoading section="roles" />;
 }

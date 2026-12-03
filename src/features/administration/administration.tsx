@@ -73,9 +73,15 @@ import {
   type NexusResolvedAdministrationRelationship,
   resolveAdministrationRelationship,
 } from "@/features/administration/administration-relationship";
+import {
+  type AdministrationText,
+  administrationText,
+} from "@/features/administration/administration-text";
 import { useNexusMemberSession } from "@/features/member-session/member-session";
 import { useNexusProfileDirectory } from "@/features/profile/current-profile";
 import type { NexusProfileView } from "@/features/profile/profile-model";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 const NexusAdministrationAccessDrawer = dynamic(() =>
   import("@/features/administration/administration-access-drawer").then(
@@ -135,38 +141,40 @@ type PendingAccountAction = {
   kind: "cancel-invitation" | "suspend";
 };
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Pengguna", primary: true },
-  { id: "member", label: "Hubungan Anggota" },
-  { id: "role", label: "Peran" },
-  { id: "status", label: "Status" },
-  { id: "action", label: "Aksi" },
+const columns = (
+  text: AdministrationText,
+): readonly NexusWorkspaceRecordColumn[] => [
+  { id: "primary", label: text.pengguna, primary: true },
+  { id: "member", label: text.hubunganAnggota },
+  { id: "role", label: text.peran },
+  { id: "status", label: text.status },
+  { id: "action", label: text.aksi },
 ];
 
-const statusConfig: NexusSelectConfig = {
+const statusConfig = (text: AdministrationText): NexusSelectConfig => ({
   defaultValue: "all",
   id: "status",
-  label: "Filter status akun",
+  label: text.filterStatusAkun,
   options: [
-    { label: "Semua status", value: "all" },
-    { label: "Aktif", tone: "completed", value: "ACTIVE" },
-    { label: "Menunggu aktivasi", tone: "waiting", value: "INVITED" },
-    { label: "Ditangguhkan", tone: "needs-fix", value: "SUSPENDED" },
+    { label: text.semuaStatus, value: "all" },
+    { label: text.aktif, tone: "completed", value: "ACTIVE" },
+    { label: text.menungguAktivasi, tone: "waiting", value: "INVITED" },
+    { label: text.ditangguhkan, tone: "needs-fix", value: "SUSPENDED" },
   ],
-};
+});
 
-const memberConfig: NexusSelectConfig = {
+const memberConfig = (text: AdministrationText): NexusSelectConfig => ({
   defaultValue: "all",
   id: "member",
-  label: "Filter hubungan anggota",
+  label: text.filterHubunganAnggota,
   options: [
-    { label: "Semua hubungan", value: "all" },
-    { label: "Terhubung ke anggota", tone: "completed", value: "LINKED" },
-    { label: "Akun non-anggota", tone: "neutral", value: "NON_MEMBER" },
-    { label: "Belum dihubungkan", tone: "waiting", value: "UNLINKED" },
-    { label: "Perlu diperiksa", tone: "needs-fix", value: "CONFLICT" },
+    { label: text.semuaHubungan, value: "all" },
+    { label: text.terhubungKeAnggota, tone: "completed", value: "LINKED" },
+    { label: text.akunNonAnggota, tone: "neutral", value: "NON_MEMBER" },
+    { label: text.belumDihubungkan, tone: "waiting", value: "UNLINKED" },
+    { label: text.perluDiperiksa, tone: "needs-fix", value: "CONFLICT" },
   ],
-};
+});
 
 function accountStatusTone(status: NexusAdministrationAccount["status"]) {
   if (status === "ACTIVE") return "success";
@@ -175,6 +183,7 @@ function accountStatusTone(status: NexusAdministrationAccount["status"]) {
 }
 
 function accountMatchesQuery(
+  text: AdministrationText,
   account: NexusAdministrationAccount,
   relationship: NexusResolvedAdministrationRelationship,
   profile: NexusProfileView | undefined,
@@ -192,7 +201,7 @@ function accountMatchesQuery(
       profile?.preferredName,
       account.email,
       account.id,
-      administrationRelationshipLabel(relationship),
+      administrationRelationshipLabel(text, relationship),
       member?.id,
       member?.name,
       member?.assignment,
@@ -207,6 +216,8 @@ function AccountRelationshipCell({
 }: {
   relationship: NexusResolvedAdministrationRelationship;
 }) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   if (relationship.kind === "LINKED") {
     return (
       <span className={styles.memberCell} data-relationship="LINKED">
@@ -224,9 +235,9 @@ function AccountRelationshipCell({
   }
 
   const copy = {
-    CONFLICT: ["Perlu diperiksa", "Hubungan akun tidak konsisten"],
-    NON_MEMBER: ["Akun non-anggota", "Tidak memerlukan profil anggota"],
-    UNLINKED: ["Belum dihubungkan", "Hubungan belum ditentukan"],
+    CONFLICT: ["Perlu diperiksa", text.hubunganAkunTidakKonsisten],
+    NON_MEMBER: [text.akunNonAnggota, text.tidakMemerlukanProfilAnggota],
+    UNLINKED: [text.belumDihubungkan, text.hubunganBelumDitentukan],
   }[relationship.kind];
 
   return (
@@ -238,7 +249,7 @@ function AccountRelationshipCell({
 }
 
 export function NexusAdministration({
-  accessModules = nexusAccessModules("id"),
+  accessModules,
   canOpenAudit = false,
   canOpenMembers = true,
   capabilities,
@@ -250,6 +261,9 @@ export function NexusAdministration({
   membersReadable = true,
   specialAccess,
 }: NexusAdministrationProps) {
+  const locale = useLocale();
+  const text = administrationText(locale);
+  const accessModuleList = accessModules ?? nexusAccessModules(locale);
   const router = useRouter();
   const {
     accounts,
@@ -358,14 +372,14 @@ export function NexusAdministration({
 
   const roleConfig = useMemo<NexusSelectConfig>(() => {
     const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-      { label: "Semua peran", value: "all" },
+      { label: text.semuaPeran, value: "all" },
       ...roles.map((role) => ({
         label: role.label,
         value: role.id,
       })),
-      { label: "Belum ditetapkan", tone: "neutral", value: "unassigned" },
+      { label: text.belumDitetapkan, tone: "neutral", value: "unassigned" },
       {
-        label: "Peran perlu ditinjau",
+        label: text.peranPerluDitinjau,
         tone: "needs-fix",
         value: "unknown",
       },
@@ -373,10 +387,16 @@ export function NexusAdministration({
     return {
       defaultValue: "all",
       id: "role",
-      label: "Filter peran",
+      label: text.filterPeran,
       options,
     };
-  }, [roles]);
+  }, [
+    roles,
+    text.belumDitetapkan,
+    text.filterPeran,
+    text.peranPerluDitinjau,
+    text.semuaPeran,
+  ]);
 
   const rolesByAccountId = useMemo(
     () =>
@@ -422,6 +442,7 @@ export function NexusAdministration({
           matchesRole &&
           matchesMember &&
           accountMatchesQuery(
+            text,
             account,
             relationship,
             profilesByAccountId.get(account.id),
@@ -436,6 +457,7 @@ export function NexusAdministration({
       profilesByAccountId,
       relationshipsByAccountId,
       rolesByAccountId,
+      text,
     ],
   );
 
@@ -516,19 +538,19 @@ export function NexusAdministration({
               }}
               type="button"
             >
-              Kembali ke daftar akun
+              {text.kembaliKeDaftarAkun}
             </NexusWorkspaceButton>
           }
           description={
             accountWasRequested
-              ? "Akun pada tautan ini sudah tidak tersedia atau ID-nya tidak dikenali."
-              : "Profil anggota pada tautan ini sudah tidak tersedia atau ID-nya tidak dikenali."
+              ? text.akunPadaTautanIniSudah
+              : text.profilAnggotaPadaTautanIni
           }
-          eyebrow="Konteks tautan tidak tersedia"
+          eyebrow={text.konteksTautanTidakTersedia}
           title={
             accountWasRequested
-              ? "Akun tidak ditemukan"
-              : "Anggota untuk undangan tidak ditemukan"
+              ? text.akunTidakDitemukan
+              : text.anggotaUntukUndanganTidakDitemukan
           }
           tone="danger"
         />
@@ -545,7 +567,9 @@ export function NexusAdministration({
 
   async function createInvitation(input: NexusAccountInvitationInput) {
     const account = await createAccountInvitation(input);
-    setAnnouncement(`Undangan akun untuk ${input.email} berhasil dibuat.`);
+    setAnnouncement(
+      fill(text.undanganAkunUntukEmailBerhasil, { email: input.email }),
+    );
     resetFilters();
     return account.id;
   }
@@ -577,8 +601,12 @@ export function NexusAdministration({
     void changeAccountStatus(
       account,
       suspendSessionAccount,
-      `Akses ${profilesByAccountId.get(account.id)?.displayName ?? account.displayName} ditangguhkan.`,
-      "Akses akun belum dapat ditangguhkan.",
+      fill(text.aksesValueDitangguhkan, {
+        value:
+          profilesByAccountId.get(account.id)?.displayName ??
+          account.displayName,
+      }),
+      text.aksesAkunBelumDapatDitangguhkan,
     );
   }
 
@@ -586,14 +614,20 @@ export function NexusAdministration({
     void changeAccountStatus(
       account,
       restoreSessionAccount,
-      `Akses ${profilesByAccountId.get(account.id)?.displayName ?? account.displayName} dipulihkan.`,
-      "Akses akun belum dapat dipulihkan.",
+      fill(text.aksesValueDipulihkan, {
+        value:
+          profilesByAccountId.get(account.id)?.displayName ??
+          account.displayName,
+      }),
+      text.aksesAkunBelumDapatDipulihkan,
     );
   }
 
   function refreshInvitation(account: NexusAdministrationAccount) {
     refreshAccountInvitation(account.id);
-    setAnnouncement(`Undangan untuk ${account.email} diperbarui.`);
+    setAnnouncement(
+      fill(text.undanganUntukEmailDiperbarui, { email: account.email }),
+    );
   }
 
   function cancelInvitation(account: NexusAdministrationAccount) {
@@ -606,7 +640,7 @@ export function NexusAdministration({
       router.replace("/nexus/administrasi", { scroll: false });
     }
     setAnnouncement(
-      `Undangan untuk ${account.email} dibatalkan. Tidak ada akun aktif yang dihapus.`,
+      fill(text.undanganUntukEmailDibatalkanTidak, { email: account.email }),
     );
   }
 
@@ -619,16 +653,16 @@ export function NexusAdministration({
     const relationship = relationshipsByAccountId.get(account.id) ?? {
       kind: "CONFLICT" as const,
     };
-    const roleHealth = nexusRoleHealth("id", role);
+    const roleHealth = nexusRoleHealth(locale, role);
     const openDetail = () => setSelectedAccountId(account.id);
     return {
       cells: {
         action: (
           <NexusWorkspaceTableAction
-            label={`Buka detail akun ${personName}`}
+            label={fill(text.bukaDetailAkunPersonname, { personName })}
             onClick={openDetail}
           >
-            Detail
+            {text.detail}
           </NexusWorkspaceTableAction>
         ),
         member: <AccountRelationshipCell relationship={relationship} />,
@@ -657,7 +691,7 @@ export function NexusAdministration({
         ),
         status: (
           <NexusWorkspaceTableBadge tone={accountStatusTone(account.status)}>
-            {accountsText("id").statusLabels[account.status]}
+            {accountsText(locale).statusLabels[account.status]}
           </NexusWorkspaceTableBadge>
         ),
       },
@@ -666,10 +700,10 @@ export function NexusAdministration({
         <NexusWorkspaceMobileCard
           action={
             <NexusWorkspaceMobileAction
-              label={`Buka detail akun ${personName}`}
+              label={fill(text.bukaDetailAkunPersonname, { personName })}
               onClick={openDetail}
             >
-              Lihat detail
+              {text.lihatDetail}
             </NexusWorkspaceMobileAction>
           }
           eyebrow={
@@ -680,26 +714,26 @@ export function NexusAdministration({
               <NexusWorkspaceTableBadge
                 tone={accountStatusTone(account.status)}
               >
-                {accountsText("id").statusLabels[account.status]}
+                {accountsText(locale).statusLabels[account.status]}
               </NexusWorkspaceTableBadge>
             </>
           }
           meta={
             <dl>
               <div>
-                <dt>Email</dt>
+                <dt>{text.email}</dt>
                 <dd>{account.email}</dd>
               </div>
               <div>
-                <dt>Anggota</dt>
+                <dt>{text.anggota}</dt>
                 <dd>
                   {relationship.kind === "LINKED"
                     ? relationship.member.name
-                    : administrationRelationshipLabel(relationship)}
+                    : administrationRelationshipLabel(text, relationship)}
                 </dd>
               </div>
               <div>
-                <dt>Peran</dt>
+                <dt>{text.peran}</dt>
                 <dd>
                   {roleHealth.note
                     ? `${roleHealth.label} · ${roleHealth.note}`
@@ -723,12 +757,12 @@ export function NexusAdministration({
           <div className={styles.headerActions}>
             {canOpenAudit ? (
               <NexusWorkspaceLinkButton href="/nexus/administrasi/audit">
-                Penolakan Akses
+                {text.penolakanAkses}
               </NexusWorkspaceLinkButton>
             ) : null}
             {canOpenRoleManagement ? (
               <NexusWorkspaceLinkButton href="/nexus/administrasi/peran">
-                Peran &amp; Hak Akses
+                {text.peranAmpHakAkses}
               </NexusWorkspaceLinkButton>
             ) : null}
             {capabilities.canInviteAccount ? (
@@ -742,7 +776,7 @@ export function NexusAdministration({
                 type="button"
               >
                 <NexusAdministrationIcon name="plus" />
-                Undang akun
+                {text.undangAkun}
               </NexusWorkspaceButton>
             ) : null}
           </div>
@@ -754,31 +788,31 @@ export function NexusAdministration({
       titleId="administration-title"
     >
       <NexusWorkspaceMetrics
-        locale="id"
+        locale={locale}
         metrics={[
           {
             icon: <NexusAdministrationIcon name="account" />,
             id: "total-accounts",
-            label: "Total akun",
+            label: text.totalAkun,
             tone: "completed",
-            unit: "akun terdaftar",
+            unit: text.akunTerdaftar,
             value: accounts.length,
           },
           {
             icon: <NexusAdministrationIcon name="active" />,
             id: "active-accounts",
-            label: "Aktif",
+            label: text.aktif,
             tone: "completed",
-            unit: "akun berstatus aktif",
+            unit: text.akunBerstatusAktif,
             value: accounts.filter((account) => account.status === "ACTIVE")
               .length,
           },
           {
             icon: <NexusAdministrationIcon name="clock" />,
             id: "invited-accounts",
-            label: "Menunggu aktivasi",
+            label: text.menungguAktivasi,
             tone: "waiting",
-            unit: "akun belum diaktifkan",
+            unit: text.akunBelumDiaktifkan,
             value: accounts.filter((account) => account.status === "INVITED")
               .length,
           },
@@ -788,65 +822,70 @@ export function NexusAdministration({
       <NexusWorkspaceCatalog className={styles.catalog}>
         <NexusWorkspaceToolbar>
           <NexusWorkspaceSearch
-            label="Cari akun berdasarkan nama atau email"
+            label={text.cariAkunBerdasarkanNamaAtau}
             name="administration-search"
             onValueChange={(value) => {
               setQuery(value);
               setCurrentPage(1);
             }}
-            placeholder="Cari nama atau email"
+            placeholder={text.cariNamaAtauEmail}
             value={query}
           />
-          {[statusConfig, roleConfig, memberConfig].map((config) => (
-            <NexusWorkspaceSelect
-              config={config}
-              isOpen={openFilterId === config.id}
-              key={config.id}
-              name={`administration-${config.id}`}
-              onOpenChange={(isOpen) =>
-                setOpenFilterId(isOpen ? (config.id as FilterId) : null)
-              }
-              onValueChange={(value) => {
-                setFilters((current) => ({
-                  ...current,
-                  [config.id as FilterId]: value,
-                }));
-                setCurrentPage(1);
-              }}
-              placement="top-on-narrow"
-              value={filters[config.id as FilterId]}
-            />
-          ))}
+          {[statusConfig(text), roleConfig, memberConfig(text)].map(
+            (config) => (
+              <NexusWorkspaceSelect
+                config={config}
+                isOpen={openFilterId === config.id}
+                key={config.id}
+                name={`administration-${config.id}`}
+                onOpenChange={(isOpen) =>
+                  setOpenFilterId(isOpen ? (config.id as FilterId) : null)
+                }
+                onValueChange={(value) => {
+                  setFilters((current) => ({
+                    ...current,
+                    [config.id as FilterId]: value,
+                  }));
+                  setCurrentPage(1);
+                }}
+                placement="top-on-narrow"
+                value={filters[config.id as FilterId]}
+              />
+            ),
+          )}
         </NexusWorkspaceToolbar>
 
         <NexusWorkspaceResultMeta
-          locale="id"
+          locale={locale}
           isUpdating={deferredQuery !== query}
           onResetFilters={hasActiveFilters ? resetFilters : undefined}
-          resultLabel={`${filteredAccounts.length} akun ditemukan`}
-          updatingLabel="Memperbarui hasil pencarian"
+          resultLabel={fill(text.lengthAkunDitemukan, {
+            length: filteredAccounts.length,
+          })}
+          updatingLabel={text.memperbaruiHasilPencarian}
         />
 
         <NexusWorkspaceTableSection
-          guidance="Pilih Detail untuk meninjau hubungan anggota, peran, dan tindakan sesuai status akun."
-          summary={`${filteredAccounts.length} dari ${accounts.length} akun sesuai pencarian dan filter.`}
-          title="Akun & akses"
+          guidance={text.pilihDetailUntukMeninjauHubungan}
+          summary={fill(text.lengthDariLength2AkunSesuai, {
+            length: filteredAccounts.length,
+            length2: accounts.length,
+          })}
+          title={text.akunAkses2}
           titleId="administration-account-list-title"
         >
           <NexusWorkspaceRecordTable
-            locale="id"
-            caption="Daftar akun BHT Nexus beserta hubungan anggota, peran, status, dan tindakan yang tersedia"
-            columns={columns}
+            locale={locale}
+            caption={text.daftarAkunBhtNexusBeserta}
+            columns={columns(text)}
             empty={
               accounts.length === 0 ? (
                 <div className={styles.emptyAccounts}>
                   <span aria-hidden="true">
                     <NexusAdministrationIcon name="account" />
                   </span>
-                  <strong>Belum ada akun</strong>
-                  <p>
-                    Undang akun pertama untuk mulai memberikan akses BHT Nexus.
-                  </p>
+                  <strong>{text.belumAdaAkun}</strong>
+                  <p>{text.undangAkunPertamaUntukMulai}</p>
                   {capabilities.canInviteAccount ? (
                     <NexusWorkspaceButton
                       onClick={() => {
@@ -856,16 +895,16 @@ export function NexusAdministration({
                       tone="primary"
                       type="button"
                     >
-                      Undang akun pertama
+                      {text.undangAkunPertama}
                     </NexusWorkspaceButton>
                   ) : null}
                 </div>
               ) : (
                 <NexusWorkspaceEmptyState
-                  locale="id"
-                  description="Ubah kata kunci atau filter untuk melihat akun lainnya."
+                  locale={locale}
+                  description={text.ubahKataKunciAtauFilter}
                   onResetFilters={resetFilters}
-                  title="Tidak ada akun yang cocok"
+                  title={text.tidakAdaAkunYangCocok}
                 />
               )
             }
@@ -874,14 +913,14 @@ export function NexusAdministration({
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filteredAccounts.length}
-                navigationLabel="Navigasi halaman akun"
-                nextPageLabel="Halaman akun berikutnya"
+                navigationLabel={text.navigasiHalamanAkun}
+                nextPageLabel={text.halamanAkunBerikutnya}
                 onPageChange={setCurrentPage}
-                pageLabel="Halaman"
+                pageLabel={text.halaman}
                 pageSizeValue={String(ADMINISTRATION_PAGE_SIZE)}
-                previousPageLabel="Halaman akun sebelumnya"
+                previousPageLabel={text.halamanAkunSebelumnya}
                 rangePrefix="Menampilkan"
-                totalUnit="akun"
+                totalUnit={text.akun}
               />
             }
             rows={rows}
@@ -891,7 +930,7 @@ export function NexusAdministration({
 
       {selectedAccount && selectedProfile ? (
         <NexusAdministrationDetail
-          accessModules={accessModules}
+          accessModules={accessModuleList}
           account={selectedAccount}
           actionError={
             accountActionError?.accountId === selectedAccount.id
@@ -952,7 +991,7 @@ export function NexusAdministration({
 
       {inviteOpen ? (
         <NexusAdministrationInviteDrawer
-          accessModules={accessModules}
+          accessModules={accessModuleList}
           accountEmails={accounts.map((account) => account.email)}
           availableMembers={availableMembers}
           initialMemberId={inviteMemberId}
@@ -969,7 +1008,7 @@ export function NexusAdministration({
 
       {accessEditorAccount ? (
         <NexusAdministrationAccessDrawer
-          accessModules={accessModules}
+          accessModules={accessModuleList}
           account={accessEditorAccount}
           allRoles={roles}
           personName={
@@ -982,7 +1021,11 @@ export function NexusAdministration({
             setAccessEditorAccountId(null);
             setSelectedAccountId(accessEditorAccount.id);
             setAnnouncement(
-              `Peran ${profilesByAccountId.get(accessEditorAccount.id)?.displayName ?? accessEditorAccount.displayName} diperbarui.`,
+              fill(text.peranValueDiperbarui, {
+                value:
+                  profilesByAccountId.get(accessEditorAccount.id)
+                    ?.displayName ?? accessEditorAccount.displayName,
+              }),
             );
           }}
           roles={assignableRoles}
@@ -1013,7 +1056,11 @@ export function NexusAdministration({
             setRelationshipEditorAccountId(null);
             setSelectedAccountId(relationshipEditorAccount.id);
             setAnnouncement(
-              `Hubungan anggota ${profilesByAccountId.get(relationshipEditorAccount.id)?.displayName ?? relationshipEditorAccount.displayName} diperbarui.`,
+              fill(text.hubunganAnggotaValueDiperbarui, {
+                value:
+                  profilesByAccountId.get(relationshipEditorAccount.id)
+                    ?.displayName ?? relationshipEditorAccount.displayName,
+              }),
             );
           }}
           relationship={relationshipEditorResolved}
@@ -1022,16 +1069,22 @@ export function NexusAdministration({
 
       {pendingAccountAction && pendingActionAccount ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Kembali"
+          cancelLabel={text.kembali}
           confirmLabel={
             pendingAccountAction.kind === "suspend"
-              ? "Tangguhkan akses"
+              ? text.tangguhkanAkses
               : "Batalkan undangan"
           }
           description={
             pendingAccountAction.kind === "suspend"
-              ? `${profilesByAccountId.get(pendingActionAccount.id)?.displayName ?? pendingActionAccount.displayName} tidak dapat masuk sampai akses dipulihkan.`
-              : `Undangan untuk ${pendingActionAccount.email} akan dibatalkan dan akun yang belum aktif dihapus dari daftar.`
+              ? fill(text.valueTidakDapatMasukSampai, {
+                  value:
+                    profilesByAccountId.get(pendingActionAccount.id)
+                      ?.displayName ?? pendingActionAccount.displayName,
+                })
+              : fill(text.undanganUntukEmailAkanDibatalkan, {
+                  email: pendingActionAccount.email,
+                })
           }
           onCancel={() => setPendingAccountAction(null)}
           onConfirm={() => {
@@ -1044,8 +1097,8 @@ export function NexusAdministration({
           }}
           title={
             pendingAccountAction.kind === "suspend"
-              ? "Tangguhkan akses akun?"
-              : "Batalkan undangan akun?"
+              ? text.tangguhkanAksesAkun
+              : text.batalkanUndanganAkun
           }
           tone="danger"
         />

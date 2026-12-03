@@ -10,36 +10,35 @@ import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
 import { getNexusAdministrationContent } from "@/features/administration/administration-content";
 import { NexusAdministrationLive } from "@/features/administration/administration-server";
+import { administrationText } from "@/features/administration/administration-text";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageText } from "@/i18n/page-text";
 
-export const metadata: Metadata = {
-  title: "Administrasi",
-  description: "Kelola akun dan akses pengguna BHT Nexus.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
-
-type NexusAdministrationPageProps = {
-  searchParams: Promise<{
-    account?: string | string[];
-    inviteMember?: string | string[];
-  }>;
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/administration">): Promise<Metadata> {
+  const { title, description } = pageText(
+    await pageLocale(params),
+  ).administration;
+  return { title, description, robots: { follow: false, index: false } };
+}
 
 function firstSearchParam(value?: string | string[]) {
   return Array.isArray(value) ? value[0] : value;
 }
 
 export default async function NexusAdministrationPage({
+  params,
   searchParams,
-}: NexusAdministrationPageProps) {
-  const content = getNexusAdministrationContent();
+}: PageProps<"/[locale]/nexus/administration">) {
+  const locale = await pageLocale(params);
+  const words = pageText(locale);
+  const content = getNexusAdministrationContent(administrationText(locale));
   const access = await getNexusWorkspaceAccess();
-  const params = await searchParams;
+  const query = await searchParams;
 
   const capabilities = access.administrationCapabilities;
-  const administrationHome = nexusAdministrationHomeHref(capabilities);
+  const administrationHome = nexusAdministrationHomeHref(capabilities, locale);
 
   /*
    * An account that may only open Roles or the access denial log is sent to the Administration page
@@ -65,11 +64,11 @@ export default async function NexusAdministrationPage({
         titleId="administration-no-access-title"
       >
         <NexusWorkspaceNoAccess
-          locale="id"
-          description="Akun Anda belum memiliki kewenangan untuk meninjau atau mengelola akun pengguna."
-          returnHref={nexusFirstAccessibleHref(access)}
-          returnLabel="Kembali ke ruang kerja"
-          title="Administrasi tidak tersedia untuk akun Anda"
+          description={words.administration.noAccessDescription}
+          locale={locale}
+          returnHref={nexusFirstAccessibleHref(access, locale)}
+          returnLabel={words.common.returnToWorkspace}
+          title={words.administration.noAccessTitle}
         />
       </NexusWorkspacePage>
     );
@@ -82,10 +81,10 @@ export default async function NexusAdministrationPage({
       canReadMembers={nexusWorkspaceCanOpen(access, "members")}
       capabilities={capabilities}
       content={content}
-      hasInitialAccountContext={Object.hasOwn(params, "account")}
-      hasInitialInviteMemberContext={Object.hasOwn(params, "inviteMember")}
-      initialAccountId={firstSearchParam(params.account)}
-      initialInviteMemberId={firstSearchParam(params.inviteMember)}
+      hasInitialAccountContext={Object.hasOwn(query, "account")}
+      hasInitialInviteMemberContext={Object.hasOwn(query, "inviteMember")}
+      initialAccountId={firstSearchParam(query.account)}
+      initialInviteMemberId={firstSearchParam(query.inviteMember)}
     />
   );
 }

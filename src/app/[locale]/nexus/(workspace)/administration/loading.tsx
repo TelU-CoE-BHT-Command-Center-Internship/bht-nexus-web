@@ -1,5 +1,5 @@
-import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
+import { NexusRouteLoading } from "@/components/workspace/route-states";
 
 export default function NexusAdministrationLoading() {
-  return <NexusWorkspaceLoading label="Memuat administrasi akun…" />;
+  return <NexusRouteLoading section="administration" />;
 }

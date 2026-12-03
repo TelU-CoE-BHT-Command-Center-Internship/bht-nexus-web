@@ -24,9 +24,11 @@ import type {
 } from "@/features/administration/administration-content";
 import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
 import type { NexusResolvedAdministrationRelationship } from "@/features/administration/administration-relationship";
+import { administrationText } from "@/features/administration/administration-text";
 import { relatedDataHref } from "@/features/members/member-identity";
 import type { NexusProfileView } from "@/features/profile/profile-model";
 import { profileText } from "@/features/profile/profile-text";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusAdministrationDetailProps = {
   /** Module catalogue for the role coverage summary; empty when unreadable. */
@@ -67,8 +69,10 @@ function statusTone(status: NexusAdministrationAccount["status"]) {
  * never shows another version of the same personal information.
  */
 function AccountProfileSummary({ profile }: { profile: NexusProfileView }) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   const missingLabels = profile.missingRequiredFields.map(
-    (field) => profileText("id").requiredFieldLabels[field],
+    (field) => profileText(locale).requiredFieldLabels[field],
   );
 
   /*
@@ -83,7 +87,7 @@ function AccountProfileSummary({ profile }: { profile: NexusProfileView }) {
         </span>
         <div>
           <strong>{profile.fullName.trim() || profile.displayName}</strong>
-          <small>Rincian profil dikelola pemilik akun di Profil Saya</small>
+          <small>{text.rincianProfilDikelolaPemilikAkun}</small>
         </div>
       </div>
     );
@@ -93,12 +97,9 @@ function AccountProfileSummary({ profile }: { profile: NexusProfileView }) {
     return (
       <div className={styles.relationCard} data-relationship="UNLINKED">
         <div className={styles.relationCardContent}>
-          <span>Profil pengguna</span>
-          <strong>Profil pengguna belum dilengkapi</strong>
-          <small>
-            Pemilik akun belum mengisi informasi pribadinya. Administrator tidak
-            mengisi bagian ini dari halaman Administrasi.
-          </small>
+          <span>{text.profilPengguna}</span>
+          <strong>{text.profilPenggunaBelumDilengkapi}</strong>
+          <small>{text.pemilikAkunBelumMengisiInformasi}</small>
         </div>
       </div>
     );
@@ -109,11 +110,10 @@ function AccountProfileSummary({ profile }: { profile: NexusProfileView }) {
       {!profile.isComplete ? (
         <div className={styles.relationCard} data-relationship="UNLINKED">
           <div className={styles.relationCardContent}>
-            <span>Profil pengguna</span>
-            <strong>Profil pengguna terisi sebagian</strong>
+            <span>{text.profilPengguna}</span>
+            <strong>{text.profilPenggunaTerisiSebagian}</strong>
             <small>
-              {missingLabels.join(" dan ")} belum diisi. Pemilik akun dapat
-              melengkapinya dari halaman Profil Saya.
+              {missingLabels.join(text.dan)} {text.belumDiisiPemilikAkunDapat}
             </small>
           </div>
         </div>
@@ -139,26 +139,26 @@ function AccountProfileSummary({ profile }: { profile: NexusProfileView }) {
           )}
         </span>
         <div>
-          <strong>{profile.fullName.trim() || "Belum tercatat"}</strong>
+          <strong>{profile.fullName.trim() || text.belumTercatat}</strong>
           <small>
             {profile.source === "MEMBER"
-              ? "Mengikuti profil anggota CoE BHT"
-              : "Informasi pribadi milik akun ini"}
+              ? text.mengikutiProfilAnggotaCoeBht
+              : text.informasiPribadiMilikAkunIni}
           </small>
         </div>
       </div>
       <dl className={styles.definitionGrid}>
         <div>
-          <dt>Nama panggilan</dt>
-          <dd>{profile.preferredName.trim() || "Belum tercatat"}</dd>
+          <dt>{text.namaPanggilan}</dt>
+          <dd>{profile.preferredName.trim() || text.belumTercatat}</dd>
         </div>
         <div>
-          <dt>Nomor HP</dt>
-          <dd>{profile.phone.trim() || "Belum tercatat"}</dd>
+          <dt>{text.nomorHp}</dt>
+          <dd>{profile.phone.trim() || text.belumTercatat}</dd>
         </div>
         <div>
-          <dt>Email alternatif</dt>
-          <dd>{profile.alternateEmail.trim() || "Belum tercatat"}</dd>
+          <dt>{text.emailAlternatif}</dt>
+          <dd>{profile.alternateEmail.trim() || text.belumTercatat}</dd>
         </div>
       </dl>
     </>
@@ -176,6 +176,8 @@ function AccountRelationshipSummary({
   onEditRelationship: () => void;
   relationship: NexusResolvedAdministrationRelationship;
 }) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   const manageRelationshipAction = canManageRelationship ? (
     <NexusWorkspaceButton
       className={styles.relationManageButton}
@@ -183,7 +185,7 @@ function AccountRelationshipSummary({
       type="button"
     >
       <NexusAdministrationIcon name="link" />
-      Ubah hubungan
+      {text.ubahHubungan}
     </NexusWorkspaceButton>
   ) : null;
 
@@ -205,7 +207,7 @@ function AccountRelationshipSummary({
               <NexusWorkspaceLinkButton
                 href={relatedDataHref("/nexus/anggota", relationship.member.id)}
               >
-                Buka Anggota
+                {text.bukaAnggota}
               </NexusWorkspaceLinkButton>
             ) : null}
             {manageRelationshipAction}
@@ -219,9 +221,9 @@ function AccountRelationshipSummary({
     return (
       <div className={styles.relationCard} data-relationship="NON_MEMBER">
         <div className={styles.relationCardContent}>
-          <span>Akun non-anggota</span>
-          <strong>Tidak memerlukan profil anggota</strong>
-          <small>Akun ini tidak ditautkan ke profil anggota CoE BHT.</small>
+          <span>{text.akunNonAnggota}</span>
+          <strong>{text.tidakMemerlukanProfilAnggota}</strong>
+          <small>{text.akunIniTidakDitautkanKe}</small>
         </div>
         {manageRelationshipAction ? (
           <div className={styles.relationCardActions}>
@@ -236,18 +238,15 @@ function AccountRelationshipSummary({
     return (
       <div className={styles.relationCard} data-relationship="UNLINKED">
         <div className={styles.relationCardContent}>
-          <span>Belum dihubungkan</span>
-          <strong>Hubungan anggota belum ditentukan</strong>
-          <small>
-            Periksa apakah akun ini perlu ditautkan ke profil anggota atau
-            ditetapkan sebagai akun non-anggota.
-          </small>
+          <span>{text.belumDihubungkan}</span>
+          <strong>{text.hubunganAnggotaBelumDitentukan}</strong>
+          <small>{text.periksaApakahAkunIniPerlu}</small>
         </div>
         {canOpenMembers || manageRelationshipAction ? (
           <div className={styles.relationCardActions}>
             {canOpenMembers ? (
               <NexusWorkspaceLinkButton href="/nexus/anggota">
-                Buka direktori Anggota
+                {text.bukaDirektoriAnggota}
               </NexusWorkspaceLinkButton>
             ) : null}
             {manageRelationshipAction}
@@ -260,15 +259,13 @@ function AccountRelationshipSummary({
   return (
     <div className={styles.relationCard} data-relationship="CONFLICT">
       <div className={styles.relationCardContent}>
-        <span>Perlu diperiksa</span>
-        <strong>Hubungan akun tidak konsisten</strong>
-        <small>
-          Catatan hubungan akun tidak lengkap atau saling bertentangan. Tinjau
-          sebelum mengubah akses.
-        </small>
+        <span>{text.perluDiperiksa}</span>
+        <strong>{text.hubunganAkunTidakKonsisten}</strong>
+        <small>{text.catatanHubunganAkunTidakLengkap}</small>
         {relationship.conflictingAccountId ? (
           <small>
-            Hubungan juga dicatat pada akun {relationship.conflictingAccountId}.
+            {text.hubunganJugaDicatatPadaAkun}{" "}
+            {relationship.conflictingAccountId}.
           </small>
         ) : null}
       </div>
@@ -278,7 +275,7 @@ function AccountRelationshipSummary({
             <NexusWorkspaceLinkButton
               href={relatedDataHref("/nexus/anggota", relationship.member.id)}
             >
-              Buka Anggota
+              {text.bukaAnggota}
             </NexusWorkspaceLinkButton>
           ) : null}
           {manageRelationshipAction}
@@ -336,23 +333,25 @@ export function NexusAdministrationDetail({
   role,
   specialAccessCount,
 }: NexusAdministrationDetailProps) {
-  const roleHealth = nexusRoleHealth("id", role);
+  const locale = useLocale();
+  const text = administrationText(locale);
+  const roleHealth = nexusRoleHealth(locale, role);
   const roleDescription =
     role.kind === "KNOWN"
       ? roleHealth.isUsable
         ? role.role.description
-        : "Peran ini sudah dinonaktifkan sehingga belum dapat menjadi dasar hak akses akun. Pilih peran aktif supaya hak akses akun dapat dihitung kembali."
+        : text.peranIniSudahDinonaktifkanSehingga
       : role.kind === "UNKNOWN"
-        ? "Peran yang tersimpan tidak lagi dikenali. Pilih peran yang berlaku sebelum menyimpan perubahan akses."
-        : "Peran perlu ditetapkan sebelum akun dapat memakai ruang kerja.";
+        ? text.peranYangTersimpanTidakLagi2
+        : text.peranPerluDitetapkanSebelumAkun;
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup detail akun"
-      description="Tinjau identitas akun, hubungan anggota, peran, akses khusus, dan tindakan yang tersedia."
-      eyebrow="Akun & Akses"
+      closeLabel={text.tutupDetailAkun}
+      description={text.tinjauIdentitasAkunHubunganAnggota}
+      eyebrow={text.akunAkses}
       onClose={onClose}
-      title="Detail akun"
+      title={text.detailAkun}
     >
       <div className={styles.detailStack}>
         <header className={styles.detailHero}>
@@ -380,7 +379,7 @@ export function NexusAdministrationDetail({
               className={styles.statusBadge}
               data-tone={statusTone(account.status)}
             >
-              {accountsText("id").statusLabels[account.status]}
+              {accountsText(locale).statusLabels[account.status]}
             </span>
             <h3>{profile.displayName}</h3>
             <p>{account.email}</p>
@@ -394,36 +393,34 @@ export function NexusAdministrationDetail({
               <NexusAdministrationIcon name="account" />
             </span>
             <div>
-              <h3>Informasi Akun</h3>
-              <p>
-                Email menjadi identitas masuk dan tidak dapat diubah di sini.
-              </p>
+              <h3>{text.informasiAkun}</h3>
+              <p>{text.emailMenjadiIdentitasMasukDan}</p>
             </div>
           </header>
           <dl className={styles.definitionGrid}>
             <div>
-              <dt>Email</dt>
+              <dt>{text.email}</dt>
               <dd>{account.email}</dd>
             </div>
             <div>
-              <dt>Dibuat pada</dt>
+              <dt>{text.dibuatPada}</dt>
               <dd>{account.createdAt}</dd>
             </div>
             <div>
-              <dt>Dibuat oleh</dt>
+              <dt>{text.dibuatOleh}</dt>
               <dd>{account.createdBy}</dd>
             </div>
             <div>
-              <dt>Aktivitas terakhir</dt>
+              <dt>{text.aktivitasTerakhir}</dt>
               <dd>
                 {account.lastActiveAt ??
                   (account.status === "INVITED"
-                    ? "Belum pernah masuk"
-                    : "Belum tersedia")}
+                    ? text.belumPernahMasuk
+                    : text.belumTersedia)}
               </dd>
             </div>
             <div>
-              <dt>Terakhir diperbarui</dt>
+              <dt>{text.terakhirDiperbarui}</dt>
               <dd>{account.updatedAt}</dd>
             </div>
           </dl>
@@ -435,11 +432,8 @@ export function NexusAdministrationDetail({
               <NexusAdministrationIcon name="account" />
             </span>
             <div>
-              <h3>Profil Pengguna</h3>
-              <p>
-                Informasi pribadi diisi oleh pemilik akun dari halaman Profil
-                Saya.
-              </p>
+              <h3>{text.profilPengguna2}</h3>
+              <p>{text.informasiPribadiDiisiOlehPemilik}</p>
             </div>
           </header>
           <AccountProfileSummary profile={profile} />
@@ -451,10 +445,8 @@ export function NexusAdministrationDetail({
               <NexusAdministrationIcon name="link" />
             </span>
             <div>
-              <h3>Hubungan Anggota</h3>
-              <p>
-                Akun dan profil anggota tetap merupakan dua entitas terpisah.
-              </p>
+              <h3>{text.hubunganAnggota}</h3>
+              <p>{text.akunDanProfilAnggotaTetap}</p>
             </div>
           </header>
           <AccountRelationshipSummary
@@ -471,13 +463,13 @@ export function NexusAdministrationDetail({
               <NexusAdministrationIcon name="shield" />
             </span>
             <div>
-              <h3>Peran &amp; Hak Akses</h3>
-              <p>Peran menetapkan hak akses bawaan untuk akun ini.</p>
+              <h3>{text.peranAmpHakAkses}</h3>
+              <p>{text.peranMenetapkanHakAksesBawaan}</p>
             </div>
           </header>
           <div className={styles.roleSummary}>
             <div>
-              <span>Peran saat ini</span>
+              <span>{text.peranSaatIni}</span>
               <strong>{roleHealth.label}</strong>
               {roleHealth.note ? (
                 <span className={styles.roleStateFlag}>{roleHealth.note}</span>
@@ -487,8 +479,8 @@ export function NexusAdministrationDetail({
             {roleHealth.isUsable &&
             role.kind === "KNOWN" &&
             accessModules.length > 0 ? (
-              <ul aria-label="Cakupan hak akses bawaan peran">
-                {nexusRoleAccessSummary("id", role.role, accessModules).map(
+              <ul aria-label={text.cakupanHakAksesBawaanPeran}>
+                {nexusRoleAccessSummary(locale, role.role, accessModules).map(
                   (item) => (
                     <li key={item}>{item}</li>
                   ),
@@ -498,17 +490,17 @@ export function NexusAdministrationDetail({
           </div>
           <div className={styles.specialAccessCard}>
             <div>
-              <span>Akses khusus</span>
+              <span>{text.aksesKhusus}</span>
               <strong>
                 {nexusAccountSpecialAccessLabel(
-                  accountsText("id"),
+                  accountsText(locale),
                   specialAccessCount,
                 )}
               </strong>
               <small>
                 {roleHealth.isUsable
-                  ? "Penyesuaian berlaku hanya untuk akun ini dan tidak mengubah peran bagi akun lain."
-                  : "Tetapkan peran aktif lebih dahulu supaya hasil akses khusus dapat dibaca dengan pasti."}
+                  ? text.penyesuaianBerlakuHanyaUntukAkun
+                  : text.tetapkanPeranAktifLebihDahulu}
               </small>
             </div>
             {capabilities.canManageUserOverrides ? (
@@ -516,7 +508,7 @@ export function NexusAdministrationDetail({
                 onClick={onManageSpecialAccess}
                 type="button"
               >
-                Kelola akses khusus
+                {text.kelolaAksesKhusus}
               </NexusWorkspaceButton>
             ) : null}
           </div>
@@ -528,8 +520,8 @@ export function NexusAdministrationDetail({
               <NexusAdministrationIcon name="key" />
             </span>
             <div>
-              <h3>Tindakan</h3>
-              <p>Hanya tindakan yang sesuai dengan status akun yang tampil.</p>
+              <h3>{text.tindakan}</h3>
+              <p>{text.hanyaTindakanYangSesuaiDengan}</p>
             </div>
           </header>
           {isOwnAccount &&
@@ -537,8 +529,7 @@ export function NexusAdministrationDetail({
             capabilities.canManageAccountStatus) ? (
             <div className={styles.detailActionNotice}>
               <NexusWorkspaceNotice>
-                Ini akun Anda sendiri. Peran dan status akun sendiri hanya dapat
-                diubah oleh pengelola akses lain.
+                {text.iniAkunAndaSendiriPeran}
               </NexusWorkspaceNotice>
             </div>
           ) : null}
@@ -558,7 +549,7 @@ export function NexusAdministrationDetail({
                 onClick={onEditAccess}
                 type="button"
               >
-                {roleHealth.isUsable ? "Ubah akses" : "Tetapkan peran"}
+                {roleHealth.isUsable ? text.ubahAkses : text.tetapkanPeran}
               </NexusWorkspaceButton>
             ) : null}
 
@@ -571,7 +562,7 @@ export function NexusAdministrationDetail({
                 tone="danger"
                 type="button"
               >
-                {isActionPending ? "Menyimpan…" : "Tangguhkan akses"}
+                {isActionPending ? "Menyimpan…" : text.tangguhkanAkses}
               </NexusWorkspaceButton>
             ) : null}
 
@@ -583,7 +574,7 @@ export function NexusAdministrationDetail({
                     disabled={isActionPending}
                     onClick={onRefreshInvitation}
                   >
-                    Perbarui undangan
+                    {text.perbaruiUndangan}
                   </AccountAction>
                 ) : null}
                 {capabilities.canManageAccountStatus ? (
@@ -593,7 +584,7 @@ export function NexusAdministrationDetail({
                     onClick={onCancelInvitation}
                     tone="danger"
                   >
-                    Batalkan undangan
+                    {text.batalkanUndangan}
                   </AccountAction>
                 ) : null}
               </>
@@ -607,13 +598,12 @@ export function NexusAdministrationDetail({
                 tone="primary"
                 type="button"
               >
-                {isActionPending ? "Menyimpan…" : "Pulihkan akses"}
+                {isActionPending ? "Menyimpan…" : text.pulihkanAkses}
               </NexusWorkspaceButton>
             ) : null}
           </div>
           <p className={styles.auditBoundary}>
-            Pastikan peran dan status akun sesuai kebutuhan pengguna sebelum
-            menyimpan perubahan.
+            {text.pastikanPeranDanStatusAkun}
           </p>
         </section>
       </div>

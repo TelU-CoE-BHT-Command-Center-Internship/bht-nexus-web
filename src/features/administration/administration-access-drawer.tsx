@@ -20,6 +20,9 @@ import type {
   NexusAdministrationAccount,
   NexusAdministrationRole,
 } from "@/features/administration/administration-content";
+import { administrationText } from "@/features/administration/administration-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusAdministrationAccessDrawerProps = {
   /** Module catalogue for the role coverage summary; empty when unreadable. */
@@ -43,6 +46,8 @@ export function NexusAdministrationAccessDrawer({
   roles,
   specialAccessCount,
 }: NexusAdministrationAccessDrawerProps) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   const initialRole = resolveNexusRole(account.roleId, allRoles);
   const roleIsAssignable =
     initialRole.kind === "KNOWN" &&
@@ -64,11 +69,10 @@ export function NexusAdministrationAccessDrawer({
   const isDirty = roleId !== initialRoleId;
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang dan keluar",
-    description:
-      "Peran yang baru dipilih belum disimpan dan akan hilang jika Anda meninggalkan halaman ini.",
+    confirmLabel: text.buangDanKeluar,
+    description: text.peranYangBaruDipilihBelum,
     isDirty,
-    title: "Buang perubahan peran akun?",
+    title: text.buangPerubahanPeranAkun,
   });
 
   function requestClose() {
@@ -83,7 +87,7 @@ export function NexusAdministrationAccessDrawer({
     event.preventDefault();
     if (isSaving) return;
     if (!selectedRole) {
-      setError("Pilih peran yang masih berlaku untuk akun ini.");
+      setError(text.pilihPeranYangMasihBerlaku);
       return;
     }
     setIsSaving(true);
@@ -93,7 +97,7 @@ export function NexusAdministrationAccessDrawer({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : "Peran akun tidak dapat disimpan.",
+          : text.peranAkunTidakDapatDisimpan,
       );
       setIsSaving(false);
     }
@@ -102,40 +106,37 @@ export function NexusAdministrationAccessDrawer({
   return (
     <>
       <NexusWorkspaceDrawer
-        closeLabel="Tutup perubahan akses"
-        description="Tetapkan satu peran utama sesuai kebutuhan kerja pengguna."
-        eyebrow="Peran & Hak Akses"
+        closeLabel={text.tutupPerubahanAkses}
+        description={text.tetapkanSatuPeranUtamaSesuai}
+        eyebrow={text.peranHakAkses}
         onClose={requestClose}
-        title={`Ubah akses · ${personName}`}
+        title={fill(text.ubahAksesPersonname, { personName })}
       >
         <form className={styles.accessForm} noValidate onSubmit={submitAccess}>
           {initialRole.kind === "UNASSIGNED" ? (
             <NexusWorkspaceNotice tone="danger">
-              Akun ini belum memiliki peran. Pilih peran aktif sebelum menyimpan
-              perubahan akses.
+              {text.akunIniBelumMemilikiPeran}
             </NexusWorkspaceNotice>
           ) : initialRole.kind === "UNKNOWN" ? (
             <NexusWorkspaceNotice tone="danger">
-              Peran yang tersimpan tidak lagi dikenali. Pilih peran yang masih
-              berlaku sebelum menyimpan perubahan.
+              {text.peranYangTersimpanTidakLagi}
             </NexusWorkspaceNotice>
           ) : initialRole.kind === "KNOWN" && !roleIsAssignable ? (
             <NexusWorkspaceNotice tone="danger">
-              Peran {initialRole.role.label} sudah dinonaktifkan dan tidak dapat
-              dipakai lagi. Pilih peran aktif untuk akun ini.
+              {text.peran} {initialRole.role.label}{" "}
+              {text.sudahDinonaktifkanDanTidakDapat}
             </NexusWorkspaceNotice>
           ) : (
             <NexusWorkspaceNotice>
-              Mengubah peran tidak mengubah identitas anggota dan tidak dapat
-              mengubah email akun.
+              {text.mengubahPeranTidakMengubahIdentitas}
             </NexusWorkspaceNotice>
           )}
 
           <NexusWorkspaceFormField
-            locale="id"
+            locale={locale}
             error={error}
             id="administration-edit-role"
-            label="Peran"
+            label={text.peran}
             name="roleId"
             onChange={(event) => {
               setRoleId(event.currentTarget.value);
@@ -153,13 +154,13 @@ export function NexusAdministrationAccessDrawer({
 
           {selectedRole ? (
             <section className={styles.rolePreview}>
-              <span>Cakupan peran</span>
+              <span>{text.cakupanPeran}</span>
               <h3>{selectedRole.label}</h3>
               <p>{selectedRole.description}</p>
               {accessModules.length > 0 ? (
                 <ul>
                   {nexusRoleAccessSummary(
-                    "id",
+                    locale,
                     selectedRole,
                     accessModules,
                   ).map((item) => (
@@ -172,13 +173,13 @@ export function NexusAdministrationAccessDrawer({
 
           {specialAccessCount > 0 ? (
             <NexusWorkspaceNotice tone={roleWillChange ? "danger" : "info"}>
-              Akun ini memiliki {specialAccessCount} penyesuaian akses khusus.
-              Penyesuaian tetap tersimpan
+              {text.akunIniMemiliki} {specialAccessCount}{" "}
+              {text.penyesuaianAksesKhususPenyesuaianTetap}
               {roleWillChange
-                ? " dan dihitung ulang terhadap peran yang baru."
+                ? text.danDihitungUlangTerhadapPeran
                 : nexusRoleHasUsableBaseline(initialRole)
-                  ? " dan tetap dihitung terhadap peran ini."
-                  : " dan akan dihitung kembali setelah peran aktif dipilih."}
+                  ? text.danTetapDihitungTerhadapPeran
+                  : text.danAkanDihitungKembaliSetelah}
             </NexusWorkspaceNotice>
           ) : null}
 
@@ -188,14 +189,14 @@ export function NexusAdministrationAccessDrawer({
               onClick={requestClose}
               type="button"
             >
-              Batal
+              {text.batal}
             </NexusWorkspaceButton>
             <NexusWorkspaceButton
               disabled={isSaving}
               tone="primary"
               type="submit"
             >
-              {isSaving ? "Menyimpan…" : "Simpan perubahan"}
+              {isSaving ? "Menyimpan…" : text.simpanPerubahan}
             </NexusWorkspaceButton>
           </footer>
         </form>
@@ -205,13 +206,13 @@ export function NexusAdministrationAccessDrawer({
         <NexusWorkspaceConfirmDialog
           cancelLabel="Lanjutkan menyunting"
           confirmLabel="Buang perubahan"
-          description="Peran yang baru dipilih belum disimpan dan akan dikembalikan ke pilihan semula."
+          description={text.peranYangBaruDipilihBelum2}
           onCancel={() => setIsDiscardConfirmationOpen(false)}
           onConfirm={() => {
             setIsDiscardConfirmationOpen(false);
             onClose();
           }}
-          title="Buang perubahan peran akun?"
+          title={text.buangPerubahanPeranAkun}
           tone="warning"
         />
       ) : null}

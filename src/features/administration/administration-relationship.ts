@@ -3,6 +3,7 @@ import type {
   NexusAdministrationAccount,
   NexusAdministrationMemberOption,
 } from "@/features/administration/administration-content";
+import type { AdministrationText } from "@/features/administration/administration-text";
 
 export type NexusResolvedAdministrationRelationship =
   | { kind: "LINKED"; member: NexusAdministrationMemberOption }
@@ -42,10 +43,11 @@ export function resolveAdministrationRelationship(
 }
 
 export function administrationRelationshipLabel(
+  text: AdministrationText,
   relationship: NexusResolvedAdministrationRelationship,
 ) {
-  if (relationship.kind === "LINKED") return "Terhubung ke anggota";
-  if (relationship.kind === "NON_MEMBER") return "Akun non-anggota";
-  if (relationship.kind === "UNLINKED") return "Belum dihubungkan";
+  if (relationship.kind === "LINKED") return text.terhubungKeAnggota;
+  if (relationship.kind === "NON_MEMBER") return text.akunNonAnggota;
+  if (relationship.kind === "UNLINKED") return text.belumDihubungkan;
   return "Perlu diperiksa";
 }

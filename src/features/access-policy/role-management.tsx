@@ -58,6 +58,7 @@ import {
   administrationRelationshipLabel,
   resolveAdministrationRelationship,
 } from "@/features/administration/administration-relationship";
+import { administrationText } from "@/features/administration/administration-text";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import { workspaceHref } from "@/lib/nexus-routes";
@@ -593,7 +594,10 @@ export function NexusRoleManagement({
       memberDirectory,
       accounts ?? [],
     );
-    const relationshipLabel = administrationRelationshipLabel(relationship);
+    const relationshipLabel = administrationRelationshipLabel(
+      administrationText(locale),
+      relationship,
+    );
     const specialAccessCount = specialAccess.countFor(account.id);
     const specialAccessLabel = nexusAccountSpecialAccessLabel(
       accountsText(locale),

@@ -8,6 +8,58 @@
     "members": {
       "title": "Anggota",
       "description": "Direktori dan profil anggota CoE BHT di BHT Nexus."
+    },
+    "common": {
+      "returnToWorkspace": "Kembali ke ruang kerja",
+      "referenceLabel": "Referensi kendala",
+      "retry": "Coba lagi",
+      "returnToAdministration": "Kembali ke Administrasi"
+    },
+    "administration": {
+      "title": "Administrasi",
+      "description": "Kelola akun dan akses pengguna BHT Nexus.",
+      "noAccessDescription": "Akun Anda belum memiliki kewenangan untuk meninjau atau mengelola akun pengguna.",
+      "noAccessTitle": "Administrasi tidak tersedia untuk akun Anda"
+    },
+    "roles": {
+      "title": "Peran & Hak Akses",
+      "description": "Atur hak akses bawaan untuk setiap peran pengguna BHT Nexus.",
+      "noAccessDescription": "Akun Anda belum memiliki kewenangan untuk meninjau atau menyetel peran dan hak akses.",
+      "noAccessTitle": "Peran & Hak Akses tidak tersedia untuk akun Anda"
+    },
+    "access": {
+      "title": "Akses Khusus Pengguna",
+      "description": "Sesuaikan hak akses satu akun terhadap hak akses bawaan perannya.",
+      "noAccessDescription": "Akun Anda belum memiliki kewenangan untuk meninjau atau menyetel akses khusus pengguna.",
+      "noAccessTitle": "Akses Khusus Pengguna tidak tersedia untuk akun Anda"
+    },
+    "denials": {
+      "title": "Penolakan Akses",
+      "description": "Statistik penolakan akses BHT Nexus.",
+      "noAccessDescription": "Akun Anda belum memiliki kewenangan untuk meninjau catatan penolakan akses.",
+      "noAccessTitle": "Penolakan Akses tidak tersedia untuk akun Anda"
+    },
+    "states": {
+      "administration": {
+        "loading": "Memuat administrasi akun…",
+        "errorTitle": "Administrasi tidak dapat dimuat",
+        "errorDescription": "Daftar akun dan akses tidak dapat dimuat saat ini. Coba muat kembali halaman ini."
+      },
+      "access": {
+        "loading": "Memuat akses khusus pengguna…",
+        "errorTitle": "Akses Khusus Pengguna tidak dapat dimuat",
+        "errorDescription": "Akses khusus pengguna tidak dapat dimuat saat ini. Coba muat kembali halaman ini."
+      },
+      "denials": {
+        "loading": "Memuat penolakan akses…",
+        "errorTitle": "Penolakan Akses tidak dapat dimuat",
+        "errorDescription": "Data penolakan akses tidak dapat dimuat saat ini. Coba muat kembali halaman ini."
+      },
+      "roles": {
+        "loading": "Memuat peran dan hak akses…",
+        "errorTitle": "Peran & Hak Akses tidak dapat dimuat",
+        "errorDescription": "Daftar peran dan hak akses tidak dapat dimuat saat ini. Coba muat kembali halaman ini."
+      }
     }
   },
   "en": {
@@ -19,6 +71,58 @@
     "members": {
       "title": "Members",
       "description": "Directory and profiles of CoE BHT members in BHT Nexus."
+    },
+    "common": {
+      "returnToWorkspace": "Back to the workspace",
+      "referenceLabel": "Error reference",
+      "retry": "Try again",
+      "returnToAdministration": "Back to Administration"
+    },
+    "administration": {
+      "title": "Administration",
+      "description": "Manage BHT Nexus user accounts and access.",
+      "noAccessDescription": "Your account does not have the authority to review or manage user accounts.",
+      "noAccessTitle": "Administration is not available for your account"
+    },
+    "roles": {
+      "title": "Roles & Access",
+      "description": "Set the default permissions of every BHT Nexus user role.",
+      "noAccessDescription": "Your account does not have the authority to review or set roles and permissions.",
+      "noAccessTitle": "Roles & Access is not available for your account"
+    },
+    "access": {
+      "title": "User Special Access",
+      "description": "Adjust one account's permissions against the default permissions of its role.",
+      "noAccessDescription": "Your account does not have the authority to review or set user special access.",
+      "noAccessTitle": "User Special Access is not available for your account"
+    },
+    "denials": {
+      "title": "Access Denials",
+      "description": "Access denial statistics of BHT Nexus.",
+      "noAccessDescription": "Your account does not have the authority to review the access denial records.",
+      "noAccessTitle": "Access Denials is not available for your account"
+    },
+    "states": {
+      "administration": {
+        "loading": "Loading account administration…",
+        "errorTitle": "Administration could not be loaded",
+        "errorDescription": "The account and access list cannot be loaded right now. Try loading this page again."
+      },
+      "access": {
+        "loading": "Loading user special access…",
+        "errorTitle": "User Special Access could not be loaded",
+        "errorDescription": "User special access cannot be loaded right now. Try loading this page again."
+      },
+      "denials": {
+        "loading": "Loading access denials…",
+        "errorTitle": "Access Denials could not be loaded",
+        "errorDescription": "The access denial data cannot be loaded right now. Try loading this page again."
+      },
+      "roles": {
+        "loading": "Loading roles and permissions…",
+        "errorTitle": "Roles & Access could not be loaded",
+        "errorDescription": "The role and permission list cannot be loaded right now. Try loading this page again."
+      }
     }
   }
 }

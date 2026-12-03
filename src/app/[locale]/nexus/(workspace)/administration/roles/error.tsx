@@ -1,22 +1,13 @@
 "use client";
 
-import { NexusWorkspaceError } from "@/components/workspace/workspace-error";
+import { NexusRouteError } from "@/components/workspace/route-states";
 
-export default function NexusRoleErrorBoundary({
+export default function NexusRolesErrorBoundary({
   error,
   retry,
 }: {
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  return (
-    <NexusWorkspaceError
-      description="Daftar peran dan hak akses tidak dapat dimuat saat ini. Coba muat kembali halaman ini."
-      errorReference={error.digest}
-      referenceLabel="Referensi kendala"
-      retry={retry}
-      retryLabel="Coba lagi"
-      title="Peran & Hak Akses tidak dapat dimuat"
-    />
-  );
+  return <NexusRouteError error={error} retry={retry} section="roles" />;
 }

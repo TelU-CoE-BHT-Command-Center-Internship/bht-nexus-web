@@ -21,6 +21,11 @@ import type {
   NexusAdministrationRole,
 } from "@/features/administration/administration-content";
 import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
+import {
+  type AdministrationText,
+  administrationText,
+} from "@/features/administration/administration-text";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusAdministrationInviteDrawerProps = {
   /** Module catalogue for the role coverage summary; empty when unreadable. */
@@ -59,7 +64,12 @@ const initialDraft: InviteDraft = {
   roleId: "",
 };
 
-const workflowLabels = ["Identitas", "Hubungan Anggota", "Peran", "Tinjau"];
+const workflowLabels = (text: AdministrationText) => [
+  text.stepIdentity,
+  text.hubunganAnggota,
+  text.peran,
+  text.stepReview,
+];
 
 function normalizedEmail(value: string) {
   return value.trim().toLocaleLowerCase("id-ID");
@@ -76,6 +86,8 @@ export function NexusAdministrationInviteDrawer({
   onViewAccount,
   roles,
 }: NexusAdministrationInviteDrawerProps) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   const initialMember = availableMembers.find(
     (member) => member.id === initialMemberId,
   );
@@ -107,7 +119,7 @@ export function NexusAdministrationInviteDrawer({
     () => accountEmails.map(normalizedEmail),
     [accountEmails],
   );
-  const workflow = workflowLabels.map((label, index) => ({
+  const workflow = workflowLabels(text).map((label, index) => ({
     active: !createdAccountId && step === index + 1,
     complete: Boolean(createdAccountId) || step > index + 1,
     label,
@@ -119,11 +131,10 @@ export function NexusAdministrationInviteDrawer({
   );
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang dan keluar",
-    description:
-      "Identitas, hubungan anggota, dan peran yang sudah diisi akan hilang jika Anda meninggalkan halaman ini.",
+    confirmLabel: text.buangDanKeluar,
+    description: text.identitasHubunganAnggotaDanPeran,
     isDirty: draftIsDirty && !createdAccountId,
-    title: "Buang draft undangan?",
+    title: text.buangDraftUndangan,
   });
 
   function requestClose() {
@@ -152,25 +163,24 @@ export function NexusAdministrationInviteDrawer({
     if (currentStep === 1) {
       const email = normalizedEmail(draft.email);
       if (!email) {
-        nextErrors.email = "Email untuk masuk wajib diisi.";
+        nextErrors.email = text.emailUntukMasukWajibDiisi;
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        nextErrors.email = "Gunakan alamat email yang valid.";
+        nextErrors.email = text.gunakanAlamatEmailYangValid;
       } else if (normalizedAccountEmails.includes(email)) {
-        nextErrors.email = "Email ini sudah digunakan oleh akun lain.";
+        nextErrors.email = text.emailIniSudahDigunakanOleh;
       }
     }
 
     if (currentStep === 2) {
       if (!draft.memberChoice) {
-        nextErrors.memberChoice =
-          "Pilih apakah akun ini perlu dihubungkan ke anggota.";
+        nextErrors.memberChoice = text.pilihApakahAkunIniPerlu;
       } else if (draft.memberChoice === "yes" && !draft.memberId) {
-        nextErrors.memberId = "Pilih anggota yang ingin ditautkan.";
+        nextErrors.memberId = text.pilihAnggotaYangInginDitautkan;
       }
     }
 
     if (currentStep === 3 && !draft.roleId) {
-      nextErrors.roleId = "Pilih peran untuk akun ini.";
+      nextErrors.roleId = text.pilihPeranUntukAkunIni;
     }
 
     setErrors(nextErrors);
@@ -197,7 +207,7 @@ export function NexusAdministrationInviteDrawer({
     }
 
     if (!selectedRole) {
-      setErrors({ submit: "Peran tidak lagi tersedia. Pilih peran kembali." });
+      setErrors({ submit: text.peranTidakLagiTersediaPilih });
       setStep(3);
       return;
     }
@@ -219,7 +229,7 @@ export function NexusAdministrationInviteDrawer({
         submit:
           caughtError instanceof Error
             ? caughtError.message
-            : "Undangan tidak dapat dibuat.",
+            : text.undanganTidakDapatDibuat,
       });
       return;
     } finally {
@@ -235,55 +245,56 @@ export function NexusAdministrationInviteDrawer({
   return (
     <>
       <NexusWorkspaceDrawer
-        closeLabel="Tutup pembuatan undangan akun"
+        closeLabel={text.tutupPembuatanUndanganAkun}
         description={
           createdAccountId
-            ? "Akun menunggu aktivasi dan rinciannya siap ditinjau."
-            : "Isi identitas akun, tentukan hubungan anggota, lalu pilih peran."
+            ? text.akunMenungguAktivasiDanRinciannya
+            : text.isiIdentitasAkunTentukanHubungan
         }
-        eyebrow="Akun & Akses"
+        eyebrow={text.akunAkses}
         onClose={requestClose}
         steps={workflow}
-        title={createdAccountId ? "Undangan dibuat" : "Buat undangan akun"}
+        title={createdAccountId ? "Undangan dibuat" : text.buatUndanganAkun}
       >
         {createdAccountId ? (
           <section aria-live="polite" className={styles.inviteSuccess}>
             <span aria-hidden="true">
               <NexusAdministrationIcon name="email" />
             </span>
-            <h3>Akun menunggu aktivasi</h3>
+            <h3>{text.akunMenungguAktivasi}</h3>
             <p>
-              Undangan untuk <strong>{normalizedEmail(draft.email)}</strong>{" "}
-              telah dibuat. Status akun sekarang{" "}
-              <strong>Menunggu aktivasi</strong>.
+              {text.undanganUntuk}{" "}
+              <strong>{normalizedEmail(draft.email)}</strong>{" "}
+              {text.telahDibuatStatusAkunSekarang}{" "}
+              <strong>{text.menungguAktivasi}</strong>.
             </p>
             <div className={styles.successSummary}>
               <span>
-                <small>Hubungan anggota</small>
+                <small>{text.hubunganAnggota2}</small>
                 <strong>
                   {createdSummary?.member
                     ? `${createdSummary.member.name} · ${displayRecordId(createdSummary.member.id)}`
-                    : "Tidak dihubungkan ke anggota"}
+                    : text.tidakDihubungkanKeAnggota}
                 </strong>
               </span>
               <span>
-                <small>Peran</small>
+                <small>{text.peran}</small>
                 <strong>{createdSummary?.role.label}</strong>
               </span>
             </div>
             <NexusWorkspaceNotice tone="success">
-              Akun menunggu proses aktivasi sebelum dapat digunakan.
+              {text.akunMenungguProsesAktivasiSebelum}
             </NexusWorkspaceNotice>
             <footer className={styles.drawerFooter}>
               <NexusWorkspaceButton onClick={requestClose} type="button">
-                Tutup
+                {text.tutup}
               </NexusWorkspaceButton>
               <NexusWorkspaceButton
                 onClick={() => onViewAccount(createdAccountId)}
                 tone="primary"
                 type="button"
               >
-                Lihat akun
+                {text.lihatAkun}
               </NexusWorkspaceButton>
             </footer>
           </section>
@@ -298,40 +309,37 @@ export function NexusAdministrationInviteDrawer({
                 <header>
                   <span>01</span>
                   <div>
-                    <h3>Identitas akun</h3>
-                    <p>
-                      Email wajib dan menjadi identitas masuk. Admin tidak perlu
-                      membuat kata sandi untuk pengguna.
-                    </p>
+                    <h3>{text.identitasAkun}</h3>
+                    <p>{text.emailWajibDanMenjadiIdentitas}</p>
                   </div>
                 </header>
                 <div className={styles.formGrid}>
                   <NexusWorkspaceFormField
-                    locale="id"
+                    locale={locale}
                     error={errors.email}
-                    hint="Alamat ini digunakan sebagai identitas masuk akun."
+                    hint={text.alamatIniDigunakanSebagaiIdentitas}
                     id="administration-invite-email"
-                    label="Email"
+                    label={text.email}
                     name="email"
                     onChange={(event) =>
                       updateDraft("email", event.currentTarget.value)
                     }
-                    placeholder="nama@example.org"
+                    placeholder={text.namaExampleOrg}
                     required
                     type="email"
                     value={draft.email}
                     wide
                   />
                   <NexusWorkspaceFormField
-                    locale="id"
-                    hint="Opsional; dapat diperbarui saat identitas akun sudah lengkap."
+                    locale={locale}
+                    hint={text.opsionalDapatDiperbaruiSaatIdentitas}
                     id="administration-invite-display-name"
-                    label="Nama tampilan"
+                    label={text.namaTampilan}
                     name="displayName"
                     onChange={(event) =>
                       updateDraft("displayName", event.currentTarget.value)
                     }
-                    placeholder="Nama pengguna"
+                    placeholder={text.namaPengguna}
                     type="text"
                     value={draft.displayName}
                     wide
@@ -345,15 +353,12 @@ export function NexusAdministrationInviteDrawer({
                 <header>
                   <span>02</span>
                   <div>
-                    <h3>Hubungan Anggota</h3>
-                    <p>
-                      Pilihan ini harus eksplisit. Sistem tidak menyimpulkan
-                      hubungan dari kesamaan nama atau email.
-                    </p>
+                    <h3>{text.hubunganAnggota}</h3>
+                    <p>{text.pilihanIniHarusEksplisitSistem}</p>
                   </div>
                 </header>
                 <fieldset className={styles.relationshipChoices}>
-                  <legend>Apakah akun ini milik anggota CoE BHT?</legend>
+                  <legend>{text.apakahAkunIniMilikAnggota}</legend>
                   <label
                     data-disabled={!membersReadable || undefined}
                     data-selected={draft.memberChoice === "yes" || undefined}
@@ -367,10 +372,8 @@ export function NexusAdministrationInviteDrawer({
                       value="yes"
                     />
                     <span>
-                      <strong>Ya, hubungkan ke anggota</strong>
-                      <small>
-                        Pilih satu profil anggota yang belum memiliki akun.
-                      </small>
+                      <strong>{text.yaHubungkanKeAnggota}</strong>
+                      <small>{text.pilihSatuProfilAnggotaYang}</small>
                     </span>
                   </label>
                   <label
@@ -387,10 +390,8 @@ export function NexusAdministrationInviteDrawer({
                       value="no"
                     />
                     <span>
-                      <strong>Tidak, ini akun non-anggota</strong>
-                      <small>
-                        Valid untuk operator, reviewer, admin, atau intern.
-                      </small>
+                      <strong>{text.tidakIniAkunNonAnggota}</strong>
+                      <small>{text.validUntukOperatorReviewerAdmin}</small>
                     </span>
                   </label>
                   {errors.memberChoice ? (
@@ -401,19 +402,17 @@ export function NexusAdministrationInviteDrawer({
                 </fieldset>
                 {membersReadable ? null : (
                   <NexusWorkspaceNotice>
-                    Akun Anda belum berwenang membaca direktori Anggota,
-                    sehingga akun ini belum dapat ditautkan ke anggota dari
-                    sini.
+                    {text.akunAndaBelumBerwenangMembaca}
                   </NexusWorkspaceNotice>
                 )}
 
                 {draft.memberChoice === "yes" ? (
                   <NexusWorkspaceFormField
-                    locale="id"
+                    locale={locale}
                     error={errors.memberId}
-                    hint="Hanya profil tanpa akun yang tersedia pada pilihan ini."
+                    hint={text.hanyaProfilTanpaAkunYang}
                     id="administration-invite-member"
-                    label="Anggota"
+                    label={text.anggota}
                     name="memberId"
                     onChange={(event) =>
                       updateDraft("memberId", event.currentTarget.value)
@@ -436,17 +435,15 @@ export function NexusAdministrationInviteDrawer({
                 <header>
                   <span>03</span>
                   <div>
-                    <h3>Peran</h3>
-                    <p>
-                      Pilih satu peran utama sesuai kebutuhan kerja pengguna.
-                    </p>
+                    <h3>{text.peran}</h3>
+                    <p>{text.pilihSatuPeranUtamaSesuai}</p>
                   </div>
                 </header>
                 <NexusWorkspaceFormField
-                  locale="id"
+                  locale={locale}
                   error={errors.roleId}
                   id="administration-invite-role"
-                  label="Peran"
+                  label={text.peran}
                   name="roleId"
                   onChange={(event) =>
                     updateDraft("roleId", event.currentTarget.value)
@@ -462,13 +459,13 @@ export function NexusAdministrationInviteDrawer({
                 />
                 {selectedRole ? (
                   <section className={styles.rolePreview}>
-                    <span>Cakupan peran</span>
+                    <span>{text.cakupanPeran}</span>
                     <h3>{selectedRole.label}</h3>
                     <p>{selectedRole.description}</p>
                     {accessModules.length > 0 ? (
                       <ul>
                         {nexusRoleAccessSummary(
-                          "id",
+                          locale,
                           selectedRole,
                           accessModules,
                         ).map((item) => (
@@ -486,39 +483,34 @@ export function NexusAdministrationInviteDrawer({
                 <header>
                   <span>04</span>
                   <div>
-                    <h3>Tinjau undangan</h3>
-                    <p>
-                      Pastikan identitas, hubungan anggota, dan peran sudah
-                      tepat sebelum undangan dibuat.
-                    </p>
+                    <h3>{text.tinjauUndangan}</h3>
+                    <p>{text.pastikanIdentitasHubunganAnggotaDan}</p>
                   </div>
                 </header>
                 <dl className={styles.reviewList}>
                   <div>
-                    <dt>Email</dt>
+                    <dt>{text.email}</dt>
                     <dd>{normalizedEmail(draft.email)}</dd>
                   </div>
                   <div>
-                    <dt>Nama tampilan</dt>
-                    <dd>{draft.displayName.trim() || "Belum diisi"}</dd>
+                    <dt>{text.namaTampilan}</dt>
+                    <dd>{draft.displayName.trim() || text.belumDiisi}</dd>
                   </div>
                   <div>
-                    <dt>Hubungan anggota</dt>
+                    <dt>{text.hubunganAnggota2}</dt>
                     <dd>
                       {selectedMember
                         ? `${selectedMember.name} · ${displayRecordId(selectedMember.id)}`
-                        : "Tidak dihubungkan ke anggota"}
+                        : text.tidakDihubungkanKeAnggota}
                     </dd>
                   </div>
                   <div>
-                    <dt>Peran</dt>
-                    <dd>{selectedRole?.label ?? "Belum dipilih"}</dd>
+                    <dt>{text.peran}</dt>
+                    <dd>{selectedRole?.label ?? text.belumDipilih}</dd>
                   </div>
                 </dl>
                 <NexusWorkspaceNotice>
-                  Admin tidak menetapkan kata sandi. Penerima membuat kata
-                  sandinya sendiri saat pertama masuk dengan kode verifikasi
-                  dari email; email undangan menjelaskan caranya.
+                  {text.adminTidakMenetapkanKataSandi}
                 </NexusWorkspaceNotice>
                 {errors.submit ? (
                   <NexusWorkspaceNotice tone="danger">
@@ -536,7 +528,7 @@ export function NexusAdministrationInviteDrawer({
                 }
                 type="button"
               >
-                {step === 1 ? "Batal" : "Kembali"}
+                {step === 1 ? text.batal : text.kembali}
               </NexusWorkspaceButton>
               <NexusWorkspaceButton
                 disabled={isSubmitting}
@@ -558,13 +550,13 @@ export function NexusAdministrationInviteDrawer({
         <NexusWorkspaceConfirmDialog
           cancelLabel="Lanjutkan mengisi"
           confirmLabel="Buang draft"
-          description="Identitas, hubungan anggota, dan peran yang sudah diisi akan hilang."
+          description={text.identitasHubunganAnggotaDanPeran2}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={() => {
             setDiscardConfirmationOpen(false);
             onClose();
           }}
-          title="Buang draft undangan?"
+          title={text.buangDraftUndangan}
         />
       ) : null}
     </>

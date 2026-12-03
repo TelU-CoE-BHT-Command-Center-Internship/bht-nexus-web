@@ -47,27 +47,40 @@ import { nexusServerPermissionLabel } from "@/features/access-policy/role-server
 import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
 import styles from "@/features/audit-denials/audit-denials.module.css";
 import {
-  nexusAuditDenialsContent as content,
   windowOptions,
+  type windowValues,
 } from "@/features/audit-denials/audit-denials-content";
+import {
+  type AuditDenialsText,
+  auditDenialsText,
+} from "@/features/audit-denials/audit-denials-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
   listPermissionDenials,
   type PermissionDenialEntry,
 } from "@/lib/api-audit";
 import { apiErrorMessage } from "@/lib/api-client";
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Modul", primary: true },
-  { id: "kind", label: "Tindakan" },
-  { id: "signal", label: "Jumlah penolakan" },
-];
+function auditColumns(
+  text: AuditDenialsText,
+): readonly NexusWorkspaceRecordColumn[] {
+  return [
+    { id: "primary", label: text.columnModule, primary: true },
+    { id: "kind", label: text.columnAction },
+    { id: "signal", label: text.columnCount },
+  ];
+}
 
-const windowConfig: NexusSelectConfig = {
-  defaultValue: AUDIT_DEFAULT_WINDOW,
-  id: "audit-window",
-  label: content.windowLabel,
-  options: windowOptions,
-};
+function auditWindowConfig(text: AuditDenialsText): NexusSelectConfig {
+  return {
+    defaultValue: AUDIT_DEFAULT_WINDOW,
+    id: "audit-window",
+    label: text.windowLabel,
+    options: windowOptions(text),
+  };
+}
 
 type DenialRow = {
   action: string;
@@ -77,18 +90,23 @@ type DenialRow = {
   module: string;
 };
 
-function denialRow(entry: PermissionDenialEntry, index: number): DenialRow {
+function denialRow(
+  locale: Locale,
+  text: AuditDenialsText,
+  entry: PermissionDenialEntry,
+  index: number,
+): DenialRow {
   if (!entry.permission) {
     return {
-      action: "Belum tercatat",
+      action: text.notRecorded,
       count: entry.count,
       id: `unknown-${index}`,
-      module: content.unknownPermissionLabel,
+      module: text.unknownPermissionLabel,
     };
   }
-  const label = nexusServerPermissionLabel("id", entry.permission);
+  const label = nexusServerPermissionLabel(locale, entry.permission);
   return {
-    action: label.action ?? "Kelola",
+    action: label.action ?? text.defaultAction,
     count: entry.count,
     description: label.description,
     id: entry.permission,
@@ -103,6 +121,10 @@ type NexusAuditDenialsProps = {
 export function NexusAuditDenials({
   administrationHref,
 }: NexusAuditDenialsProps) {
+  const locale = useLocale();
+  const text = auditDenialsText(locale);
+  const columns = auditColumns(text);
+  const windowConfig = auditWindowConfig(text);
   const [minutes, setMinutes] = useState(AUDIT_DEFAULT_WINDOW);
   const [isWindowOpen, setIsWindowOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -114,22 +136,25 @@ export function NexusAuditDenials({
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const isSearchUpdating = searchQuery !== deferredSearchQuery;
 
-  const load = useCallback((windowMinutes: string) => {
-    const request = ++latestRequest.current;
-    setState("loading");
-    listPermissionDenials(Number(windowMinutes))
-      .then((result) => {
-        if (request !== latestRequest.current) return;
-        setEntries(result.data);
-        setLoadedAt(new Date());
-        setState("ready");
-      })
-      .catch((error: unknown) => {
-        if (request !== latestRequest.current) return;
-        setErrorMessage(apiErrorMessage(error, content.errorLabel));
-        setState("error");
-      });
-  }, []);
+  const load = useCallback(
+    (windowMinutes: string) => {
+      const request = ++latestRequest.current;
+      setState("loading");
+      listPermissionDenials(Number(windowMinutes))
+        .then((result) => {
+          if (request !== latestRequest.current) return;
+          setEntries(result.data);
+          setLoadedAt(new Date());
+          setState("ready");
+        })
+        .catch((error: unknown) => {
+          if (request !== latestRequest.current) return;
+          setErrorMessage(apiErrorMessage(error, text.errorLabel));
+          setState("error");
+        });
+    },
+    [text.errorLabel],
+  );
 
   useEffect(() => {
     load(minutes);
@@ -141,13 +166,13 @@ export function NexusAuditDenials({
   const denials = useMemo(
     () =>
       entries
-        .map(denialRow)
+        .map((entry, index) => denialRow(locale, text, entry, index))
         .toSorted(
           (first, second) =>
             second.count - first.count ||
-            first.module.localeCompare(second.module, "id-ID"),
+            first.module.localeCompare(second.module, locale),
         ),
-    [entries],
+    [entries, locale, text],
   );
   const filtered = useMemo(() => {
     const query = normalizeWorkspaceSearch(deferredSearchQuery);
@@ -168,8 +193,8 @@ export function NexusAuditDenials({
   const totalDenials = denials.reduce((sum, denial) => sum + denial.count, 0);
   const highestCount = denials[0]?.count ?? 0;
   const windowLabel =
-    windowOptions.find((option) => option.value === minutes)?.label ??
-    windowOptions[1].label;
+    text.windowOptions[minutes as (typeof windowValues)[number]] ??
+    text.windowOptions["60"];
   const hasActiveFilters =
     searchQuery !== "" || minutes !== AUDIT_DEFAULT_WINDOW;
   const resetFilters = () => {
@@ -189,7 +214,7 @@ export function NexusAuditDenials({
       signal: (
         <NexusWorkspaceTableSignal
           primary={denial.count}
-          secondary="kali ditolak"
+          secondary={text.timesDenied}
           tone="danger"
         />
       ),
@@ -200,13 +225,13 @@ export function NexusAuditDenials({
         action={null}
         eyebrow={
           <NexusWorkspaceTableBadge tone="danger">
-            {denial.count} kali ditolak
+            {denial.count} {text.timesDenied}
           </NexusWorkspaceTableBadge>
         }
         meta={
           <dl>
             <div>
-              <dt>Tindakan</dt>
+              <dt>{text.columnAction}</dt>
               <dd>{denial.action}</dd>
             </div>
           </dl>
@@ -224,45 +249,45 @@ export function NexusAuditDenials({
 
   return (
     <NexusWorkspacePage
-      description={content.description}
+      description={text.description}
       descriptionId="audit-denials-description"
       meta={loadedAt ? formatPageUpdatedLabel(loadedAt) : undefined}
-      title={content.title}
+      title={text.title}
       titleId="audit-denials-title"
     >
       {administrationHref ? (
         <NexusWorkspaceBreadcrumb
-          locale="id"
-          current={content.title}
-          trail={[{ href: administrationHref, label: "Administrasi" }]}
+          locale={locale}
+          current={text.title}
+          trail={[{ href: administrationHref, label: text.administration }]}
         />
       ) : null}
 
       <NexusWorkspaceMetrics
-        locale="id"
+        locale={locale}
         metrics={[
           {
             icon: <NexusAdministrationIcon name="shield" />,
             id: "total-denials",
-            label: "Total Penolakan",
+            label: text.totalDenials,
             tone: "needs-fix",
-            unit: "kali",
+            unit: text.totalDenialsUnit,
             value: isReady ? totalDenials : null,
           },
           {
             icon: <NexusAdministrationIcon name="key" />,
             id: "denied-permissions",
-            label: "Hak Akses Terdampak",
+            label: text.affectedPermissions,
             tone: "waiting",
-            unit: "hak akses",
+            unit: text.affectedPermissionsUnit,
             value: isReady ? denials.length : null,
           },
           {
             icon: <NexusAdministrationIcon name="clock" />,
             id: "highest-denial",
-            label: "Penolakan Tertinggi",
+            label: text.highestDenial,
             tone: "completed",
-            unit: "kali pada satu hak akses",
+            unit: text.highestDenialUnit,
             value: isReady ? highestCount : null,
           },
         ]}
@@ -275,10 +300,10 @@ export function NexusAuditDenials({
       >
         <NexusWorkspaceToolbar>
           <NexusWorkspaceSearch
-            label={content.searchLabel}
+            label={text.searchLabel}
             name="audit-denials-search"
             onValueChange={setSearchQuery}
-            placeholder={content.searchPlaceholder}
+            placeholder={text.searchPlaceholder}
             value={searchQuery}
           />
           <NexusWorkspaceSelect
@@ -294,49 +319,55 @@ export function NexusAuditDenials({
 
         {state === "error" ? null : (
           <NexusWorkspaceResultMeta
-            locale="id"
+            locale={locale}
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
-            resultLabel={`${filtered.length} hak akses ditemukan`}
-            updatingLabel="Memperbarui hasil pencarian"
+            resultLabel={fill(text.resultLabel, {
+              count: filtered.length,
+            })}
+            updatingLabel={text.updatingLabel}
           />
         )}
 
         <NexusWorkspaceTableSection
-          guidance={content.guidance}
+          guidance={text.guidance}
           summary={
             state === "error"
               ? windowLabel
-              : `${windowLabel} · ${filtered.length} dari ${denials.length} hak akses sesuai filter`
+              : fill(text.summary, {
+                  shown: filtered.length,
+                  total: denials.length,
+                  window: windowLabel,
+                })
           }
-          title={content.tableTitle}
+          title={text.tableTitle}
           titleId="audit-denials-table-title"
         >
           {state === "error" ? (
             <NexusWorkspaceLoadError
-              locale="id"
-              description={errorMessage ?? content.errorLabel}
+              locale={locale}
+              description={errorMessage ?? text.errorLabel}
               onRetry={() => load(minutes)}
-              title="Catatan penolakan akses belum dapat dimuat"
+              title={text.loadErrorTitle}
             />
           ) : (
             <NexusWorkspaceRecordTable
-              locale="id"
-              caption={content.tableCaption}
+              locale={locale}
+              caption={text.tableCaption}
               columns={columns}
               empty={
                 <NexusWorkspaceEmptyState
-                  locale="id"
+                  locale={locale}
                   description={
                     denials.length === 0
-                      ? "Tidak ada tindakan yang ditolak pada rentang waktu ini."
-                      : "Ubah kata kunci atau rentang waktu untuk melihat penolakan lain."
+                      ? text.emptyNoneDescription
+                      : text.emptyFilteredDescription
                   }
                   onResetFilters={hasActiveFilters ? resetFilters : undefined}
                   title={
                     denials.length === 0
-                      ? "Tidak ada penolakan akses"
-                      : "Tidak ada hak akses yang cocok"
+                      ? text.emptyNoneTitle
+                      : text.emptyFilteredTitle
                   }
                 />
               }

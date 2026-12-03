@@ -4,32 +4,28 @@ import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
 import { NexusUserAccessLive } from "@/features/access-policy/user-access-server";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageText } from "@/i18n/page-text";
+import { workspaceHref } from "@/lib/nexus-routes";
 
-export const metadata: Metadata = {
-  title: "Akses Khusus Pengguna",
-  description:
-    "Sesuaikan hak akses satu akun terhadap hak akses bawaan perannya.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
-
-type NexusUserAccessPageProps = {
-  searchParams: Promise<{ account?: string | string[] }>;
-};
-
-const PAGE_DESCRIPTION =
-  "Sesuaikan hak akses satu akun terhadap hak akses bawaan perannya.";
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/administration/access">): Promise<Metadata> {
+  const { title, description } = pageText(await pageLocale(params)).access;
+  return { title, description, robots: { follow: false, index: false } };
+}
 
 export default async function NexusUserAccessPage({
+  params,
   searchParams,
-}: NexusUserAccessPageProps) {
+}: PageProps<"/[locale]/nexus/administration/access">) {
+  const locale = await pageLocale(params);
+  const words = pageText(locale);
   const access = await getNexusWorkspaceAccess();
-  const params = await searchParams;
-  const account = Array.isArray(params.account)
-    ? params.account[0]
-    : params.account;
+  const query = await searchParams;
+  const account = Array.isArray(query.account)
+    ? query.account[0]
+    : query.account;
 
   if (
     !nexusWorkspaceCanOpen(access, "administration") ||
@@ -37,17 +33,17 @@ export default async function NexusUserAccessPage({
   ) {
     return (
       <NexusWorkspacePage
-        description={PAGE_DESCRIPTION}
+        description={words.access.description}
         descriptionId="user-access-no-access-description"
-        title="Akses Khusus Pengguna"
+        title={words.access.title}
         titleId="user-access-no-access-title"
       >
         <NexusWorkspaceNoAccess
-          locale="id"
-          description="Akun Anda belum memiliki kewenangan untuk meninjau atau menyetel akses khusus pengguna."
-          returnHref="/nexus/administrasi"
-          returnLabel="Kembali ke Administrasi"
-          title="Akses Khusus Pengguna tidak tersedia untuk akun Anda"
+          description={words.access.noAccessDescription}
+          locale={locale}
+          returnHref={workspaceHref(locale, "administration")}
+          returnLabel={words.common.returnToAdministration}
+          title={words.access.noAccessTitle}
         />
       </NexusWorkspacePage>
     );

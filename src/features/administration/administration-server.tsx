@@ -27,10 +27,12 @@ import {
   NexusAdministration,
   type NexusAdministrationProps,
 } from "@/features/administration/administration";
+import { administrationText } from "@/features/administration/administration-text";
 import { NexusMemberSessionProvider } from "@/features/member-session/member-session";
 import { nexusMemberFromSummary } from "@/features/members/member-server";
 import type { NexusMemberRecord } from "@/features/members/members-content";
 import { useNexusReviewSession } from "@/features/review-session/review-session";
+import { useLocale } from "@/i18n/use-locale";
 import { listAllAccounts } from "@/lib/api-accounts";
 import { apiErrorMessage, whenForbidden } from "@/lib/api-client";
 import { listAllMembers } from "@/lib/api-members";
@@ -52,6 +54,8 @@ type AccountDirectory = {
 };
 
 function useNexusAccountDirectory(canReadMembers: boolean) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   const [directory, setDirectory] = useState<AccountDirectory>();
   const [state, setState] = useState<"error" | "loading" | "ready">("loading");
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -74,7 +78,7 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
           ? await Promise.all(
               nexusSortServerRoles(roleResult.data).map(async (role) =>
                 nexusRoleFromServer(
-                  "id",
+                  locale,
                   role,
                   await nexusServerRoleGrants(role.publicId).catch(
                     whenForbidden([]),
@@ -87,16 +91,16 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
         setDirectory({
           accessModules:
             roleResult && permissionResult
-              ? permissionMatrixModules("id", permissionResult.data)
+              ? permissionMatrixModules(locale, permissionResult.data)
               : undefined,
           accounts: accounts.map((account) =>
-            nexusAccountFromServer("id", account, members !== undefined),
+            nexusAccountFromServer(locale, account, members !== undefined),
           ),
           members: members
             ? members.map(nexusMemberFromSummary)
             : accounts.flatMap(nexusLinkedMemberFromAccount),
           membersKnown: members !== undefined,
-          roles: nexusAccountRoles(accountsText("id"), accounts, catalogue),
+          roles: nexusAccountRoles(accountsText(locale), accounts, catalogue),
         });
         setVersion((current) => current + 1);
         setState("ready");
@@ -104,11 +108,11 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, "Daftar akun belum dapat dimuat."),
+          apiErrorMessage(error, text.daftarAkunBelumDapatDimuat),
         );
         setState("error");
       });
-  }, [canReadMembers]);
+  }, [canReadMembers, locale, text.daftarAkunBelumDapatDimuat]);
 
   useLoadEffect(load);
 
@@ -126,6 +130,8 @@ export function NexusAdministrationLive({
   canReadMembers,
   ...props
 }: NexusAdministrationLiveProps) {
+  const locale = useLocale();
+  const text = administrationText(locale);
   const { directory, errorMessage, retry, state, version } =
     useNexusAccountDirectory(canReadMembers);
   const specialAccess = useNexusAccountSpecialAccess(
@@ -134,8 +140,8 @@ export function NexusAdministrationLive({
   const { actor } = useNexusReviewSession();
   const membersKnown = directory?.membersKnown ?? false;
   const remote = useMemo(
-    () => nexusAccountRemote("id", membersKnown),
-    [membersKnown],
+    () => nexusAccountRemote(locale, membersKnown),
+    [membersKnown, locale],
   );
 
   if (!directory) {
@@ -150,19 +156,19 @@ export function NexusAdministrationLive({
           <NexusWorkspaceState
             actions={
               <NexusWorkspaceButton onClick={retry} type="button">
-                Coba lagi
+                {text.cobaLagi}
               </NexusWorkspaceButton>
             }
-            description={errorMessage ?? "Daftar akun belum dapat dimuat."}
-            eyebrow="Gagal memuat"
-            title="Daftar akun belum dapat dimuat"
+            description={errorMessage ?? text.daftarAkunBelumDapatDimuat}
+            eyebrow={text.gagalMemuat}
+            title={text.daftarAkunBelumDapatDimuat2}
             tone="danger"
           />
         ) : (
           <NexusWorkspaceState
-            description="Akun, peran, dan hubungan anggota sedang dibaca."
-            eyebrow="Memuat"
-            title="Memuat daftar akun…"
+            description={text.akunPeranDanHubunganAnggota}
+            eyebrow={text.memuat}
+            title={text.memuatDaftarAkun}
           />
         )}
       </NexusWorkspacePage>

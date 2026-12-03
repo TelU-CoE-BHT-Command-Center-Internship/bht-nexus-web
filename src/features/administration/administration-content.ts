@@ -4,6 +4,7 @@ import type {
   NexusAccountMemberRelationship,
   NexusAccountStatus,
 } from "@/features/accounts/account-directory";
+import type { AdministrationText } from "@/features/administration/administration-text";
 
 export type NexusAdministrationRole = NexusRoleRecord;
 
@@ -27,9 +28,11 @@ export type {
 
 export type { NexusAccountMemberRelationship, NexusAccountStatus };
 
-export function getNexusAdministrationContent(): NexusAdministrationContent {
+export function getNexusAdministrationContent(
+  text: AdministrationText,
+): NexusAdministrationContent {
   return {
-    description: "Kelola akun, hubungan anggota, peran, dan status akses.",
-    title: "Administrasi",
+    description: text.kelolaAkunHubunganAnggotaPeran,
+    title: text.administrasi,
   };
 }
