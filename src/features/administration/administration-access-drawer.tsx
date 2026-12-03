@@ -158,11 +158,13 @@ export function NexusAdministrationAccessDrawer({
               <p>{selectedRole.description}</p>
               {accessModules.length > 0 ? (
                 <ul>
-                  {nexusRoleAccessSummary(selectedRole, accessModules).map(
-                    (item) => (
-                      <li key={item}>{item}</li>
-                    ),
-                  )}
+                  {nexusRoleAccessSummary(
+                    "id",
+                    selectedRole,
+                    accessModules,
+                  ).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               ) : null}
             </section>

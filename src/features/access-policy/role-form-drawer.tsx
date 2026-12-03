@@ -11,7 +11,10 @@ import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-f
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import type { NexusRoleRecord } from "@/features/access-policy/access-policy";
 import type { NexusRoleDraftInput } from "@/features/access-policy/access-policy-session";
+import { accessPolicyText } from "@/features/access-policy/access-policy-text";
 import styles from "@/features/access-policy/role-management.module.css";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusRoleFormDrawerProps = {
   duplicateSource?: NexusRoleRecord;
@@ -35,6 +38,7 @@ export function NexusRoleFormDrawer({
   onSubmit,
   roles,
 }: NexusRoleFormDrawerProps) {
+  const text = accessPolicyText(useLocale());
   const startingDraft: RoleDraft = duplicateSource
     ? {
         copyFromRoleId: duplicateSource.id,
@@ -52,14 +56,14 @@ export function NexusRoleFormDrawer({
   const sourceRole = roles.find((role) => role.id === draft.copyFromRoleId);
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang dan keluar",
+    confirmLabel: text.buangDanKeluar,
     description: duplicateSource
-      ? "Isian duplikasi peran belum disimpan dan akan hilang jika Anda meninggalkan halaman ini."
-      : "Isian peran baru belum disimpan dan akan hilang jika Anda meninggalkan halaman ini.",
+      ? text.isianDuplikasiPeranBelumDisimpan
+      : text.isianPeranBaruBelumDisimpan,
     isDirty: draftIsDirty,
     title: duplicateSource
-      ? "Buang isian duplikasi peran?"
-      : "Buang isian peran baru?",
+      ? text.buangIsianDuplikasiPeran
+      : text.buangIsianPeranBaru,
   });
 
   function requestClose() {
@@ -74,7 +78,7 @@ export function NexusRoleFormDrawer({
     event.preventDefault();
     if (isSubmitting) return;
     if (!draft.label.trim()) {
-      setError("Nama peran wajib diisi.");
+      setError(text.namaPeranWajibDiisi);
       return;
     }
     setIsSubmitting(true);
@@ -91,38 +95,38 @@ export function NexusRoleFormDrawer({
     <>
       <NexusWorkspaceDrawer
         closeLabel={
-          duplicateSource ? "Tutup duplikasi peran" : "Tutup tambah peran"
+          duplicateSource ? text.tutupDuplikasiPeran : text.tutupTambahPeran
         }
         description={
           duplicateSource
-            ? "Salinan memakai hak akses bawaan peran sumber. Pengguna, akses khusus, dan riwayat tidak ikut disalin."
-            : "Peran baru menampung hak akses bawaan yang dapat disetel setelah peran dibuat."
+            ? text.salinanMemakaiHakAksesBawaan
+            : text.peranBaruMenampungHakAkses
         }
-        eyebrow="Peran & Hak Akses"
+        eyebrow={text.peranHakAkses}
         onClose={requestClose}
-        title={duplicateSource ? "Duplikasi peran" : "Tambah peran"}
+        title={duplicateSource ? text.duplikasiPeran : text.tambahPeran}
       >
         <form className={styles.roleForm} noValidate onSubmit={submitRole}>
           {duplicateSource ? (
             <NexusWorkspaceNotice>
-              Salinan dari peran {duplicateSource.label}. Beri nama yang berbeda
-              supaya kedua peran mudah dibedakan.
+              {text.salinanDariPeran} {duplicateSource.label}
+              {text.beriNamaYangBerbedaSupaya}
             </NexusWorkspaceNotice>
           ) : null}
 
           <NexusWorkspaceFormField
             locale="id"
             error={error}
-            hint="Nama peran tampil pada daftar akun dan pilihan undangan."
+            hint={text.namaPeranTampilPadaDaftar}
             id="role-form-label"
-            label="Nama peran"
+            label={text.namaPeran}
             name="label"
             onChange={(event) => {
               const label = event.currentTarget.value;
               setDraft((current) => ({ ...current, label }));
               setError("");
             }}
-            placeholder="Contoh: Operator Data"
+            placeholder={text.contohOperatorData}
             required
             type="text"
             value={draft.label}
@@ -131,15 +135,15 @@ export function NexusRoleFormDrawer({
 
           <NexusWorkspaceFormField
             locale="id"
-            hint="Jelaskan tanggung jawab peran ini dalam satu kalimat."
+            hint={text.jelaskanTanggungJawabPeranIni}
             id="role-form-description"
-            label="Deskripsi"
+            label={text.deskripsi}
             name="description"
             onChange={(event) => {
               const description = event.currentTarget.value;
               setDraft((current) => ({ ...current, description }));
             }}
-            placeholder="Contoh: Mengelola kandidat data dan melengkapi metadata."
+            placeholder={text.contohMengelolaKandidatDataDan}
             type="textarea"
             value={draft.description}
             wide
@@ -148,18 +152,20 @@ export function NexusRoleFormDrawer({
           {duplicateSource ? null : (
             <NexusWorkspaceFormField
               locale="id"
-              hint="Hak akses bawaan tetap dapat disetel setelah peran dibuat."
+              hint={text.hakAksesBawaanTetapDapat}
               id="role-form-source"
-              label="Mulai dari"
+              label={text.mulaiDari}
               name="copyFromRoleId"
               onChange={(event) => {
                 const copyFromRoleId = event.currentTarget.value;
                 setDraft((current) => ({ ...current, copyFromRoleId }));
               }}
               options={[
-                { label: "Peran kosong", value: BLANK_SOURCE },
+                { label: text.peranKosong, value: BLANK_SOURCE },
                 ...roles.map((role) => ({
-                  label: `Salin hak akses dari ${role.label}`,
+                  label: fill(text.salinHakAksesDariLabel, {
+                    label: role.label,
+                  }),
                   value: role.id,
                 })),
               ]}
@@ -171,7 +177,7 @@ export function NexusRoleFormDrawer({
 
           <footer className={styles.drawerFooter}>
             <NexusWorkspaceButton onClick={requestClose} type="button">
-              Batal
+              {text.batal}
             </NexusWorkspaceButton>
             <NexusWorkspaceButton
               disabled={isSubmitting}
@@ -181,8 +187,8 @@ export function NexusRoleFormDrawer({
               {isSubmitting
                 ? "Menyimpan…"
                 : duplicateSource
-                  ? "Duplikasi peran"
-                  : "Tambah peran"}
+                  ? text.duplikasiPeran
+                  : text.tambahPeran}
             </NexusWorkspaceButton>
           </footer>
         </form>
@@ -192,13 +198,13 @@ export function NexusRoleFormDrawer({
         <NexusWorkspaceConfirmDialog
           cancelLabel="Lanjutkan mengisi"
           confirmLabel="Buang isian"
-          description="Isian peran yang belum disimpan akan dihapus."
+          description={text.isianPeranYangBelumDisimpan}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={() => {
             setDiscardConfirmationOpen(false);
             onClose();
           }}
-          title="Buang isian peran?"
+          title={text.buangIsianPeran}
           tone="warning"
         />
       ) : null}

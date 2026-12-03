@@ -1,0 +1,754 @@
+{
+  "id": {
+    "namaPeranWajibDiisi": "Nama peran wajib diisi.",
+    "namaPeranMaksimalRoleLabel": "Nama peran maksimal {ROLE_LABEL_MAX_LENGTH} karakter.",
+    "namaPeranIniSudahDigunakan": "Nama peran ini sudah digunakan.",
+    "peranSumberTidakLagiTersedia": "Peran sumber tidak lagi tersedia.",
+    "peranIniTidakMemilikiHak": "Peran ini tidak memiliki hak akses bawaan.",
+    "belumDapatDihitung": "Belum dapat dihitung",
+    "izinkanPeranRolelabelActionphraseModulelabel": "Izinkan peran {roleLabel} {actionPhrase} {moduleLabel}",
+    "hakAksesBawaanPeranRolelabel": "Hak akses bawaan peran {roleLabel} untuk setiap modul dan tindakan",
+    "modulFungsi": "Modul / Fungsi",
+    "labelTidakBerlakuUntukLabel2": "{label} tidak berlaku untuk {label2}",
+    "buangDanKeluar": "Buang dan keluar",
+    "isianDuplikasiPeranBelumDisimpan": "Isian duplikasi peran belum disimpan dan akan hilang jika Anda meninggalkan halaman ini.",
+    "isianPeranBaruBelumDisimpan": "Isian peran baru belum disimpan dan akan hilang jika Anda meninggalkan halaman ini.",
+    "buangIsianDuplikasiPeran": "Buang isian duplikasi peran?",
+    "buangIsianPeranBaru": "Buang isian peran baru?",
+    "tutupDuplikasiPeran": "Tutup duplikasi peran",
+    "tutupTambahPeran": "Tutup tambah peran",
+    "salinanMemakaiHakAksesBawaan": "Salinan memakai hak akses bawaan peran sumber. Pengguna, akses khusus, dan riwayat tidak ikut disalin.",
+    "peranBaruMenampungHakAkses": "Peran baru menampung hak akses bawaan yang dapat disetel setelah peran dibuat.",
+    "peranHakAkses": "Peran & Hak Akses",
+    "duplikasiPeran": "Duplikasi peran",
+    "tambahPeran": "Tambah peran",
+    "salinanDariPeran": "Salinan dari peran",
+    "beriNamaYangBerbedaSupaya": ". Beri nama yang berbeda supaya kedua peran mudah dibedakan.",
+    "namaPeranTampilPadaDaftar": "Nama peran tampil pada daftar akun dan pilihan undangan.",
+    "namaPeran": "Nama peran",
+    "contohOperatorData": "Contoh: Operator Data",
+    "jelaskanTanggungJawabPeranIni": "Jelaskan tanggung jawab peran ini dalam satu kalimat.",
+    "deskripsi": "Deskripsi",
+    "contohMengelolaKandidatDataDan": "Contoh: Mengelola kandidat data dan melengkapi metadata.",
+    "hakAksesBawaanTetapDapat": "Hak akses bawaan tetap dapat disetel setelah peran dibuat.",
+    "mulaiDari": "Mulai dari",
+    "peranKosong": "Peran kosong",
+    "salinHakAksesDariLabel": "Salin hak akses dari {label}",
+    "batal": "Batal",
+    "isianPeranYangBelumDisimpan": "Isian peran yang belum disimpan akan dihapus.",
+    "buangIsianPeran": "Buang isian peran?",
+    "aturHakAksesBawaanUntuk": "Atur hak akses bawaan untuk setiap peran pengguna BHT Nexus.",
+    "pengguna": "Pengguna",
+    "hubunganAnggota": "Hubungan Anggota",
+    "statusAkun": "Status Akun",
+    "aksesKhusus": "Akses Khusus",
+    "aksi": "Aksi",
+    "perubahanPeranYangBelumDisimpan": "Perubahan peran yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.",
+    "buangPerubahanPeran": "Buang perubahan peran?",
+    "administrasi": "Administrasi",
+    "cobaLagi": "Coba lagi",
+    "peranDanHakAksesBelum": "Peran dan hak akses belum dapat dimuat.",
+    "gagalMemuat": "Gagal memuat",
+    "peranHakAksesBelumDapat": "Peran & Hak Akses belum dapat dimuat",
+    "peranKatalogIzinDanHak": "Peran, katalog izin, dan hak akses bawaan sedang dibaca dari layanan.",
+    "memuat": "Memuat",
+    "memuatPeranDanHakAkses": "Memuat peran dan hak akses",
+    "kembaliKeDaftarPeran": "Kembali ke daftar peran",
+    "peranPadaTautanIniSudah": "Peran pada tautan ini sudah tidak tersedia atau pengenalnya tidak dikenali.",
+    "konteksTautanTidakTersedia": "Konteks tautan tidak tersedia",
+    "peranTidakDitemukan": "Peran tidak ditemukan",
+    "perubahanPeranLabelDisimpan": "Perubahan peran {label} disimpan.",
+    "peranTidakDapatDibuat": "Peran tidak dapat dibuat.",
+    "peranLabelDibuatAturHak": "Peran {label} dibuat. Atur hak akses bawaannya lalu simpan perubahan.",
+    "peranLabelDinonaktifkan": "Peran {label} dinonaktifkan.",
+    "hakAksesPeranTidakDapat": "Hak akses peran tidak dapat dipulihkan.",
+    "hakAksesLabelDipulihkanKe": "Hak akses {label} dipulihkan ke bawaan. Perubahan nama atau deskripsi masih perlu disimpan.",
+    "hakAksesLabelDipulihkanKe2": "Hak akses {label} dipulihkan ke bawaan.",
+    "matriksHakAkses": "Matriks Hak Akses",
+    "informasi": "Informasi",
+    "duplikasiMemakaiVersiValueYang": "Duplikasi memakai versi {value} yang terakhir disimpan. Perubahan yang belum disimpan tidak akan ikut dan akan dibuang.",
+    "peran": "peran",
+    "perubahanPeranYangBelumDisimpan2": "Perubahan peran yang belum disimpan akan dibuang sebelum Anda membuat peran baru.",
+    "perubahanPeranYangBelumDisimpan22": "Perubahan peran yang belum disimpan akan dibuang sebelum Anda membuka peran lain.",
+    "hakAksesPeranValueKembali": "Hak akses peran {value} kembali ke bawaan BHT Nexus.",
+    "ini": "ini",
+    "lengthAkunMemakaiPeranIni": "{length} akun memakai peran ini dan langsung mengikuti hak akses bawaannya.",
+    "aksesKhususPadaMasingMasing": "Akses khusus pada masing-masing akun tidak ikut berubah.",
+    "perubahanHakAksesYangBelum": "Perubahan hak akses yang belum disimpan akan diganti dengan bawaan.",
+    "perubahanNamaAtauDeskripsiTetap": "Perubahan nama atau deskripsi tetap dipertahankan sampai Anda menyimpannya.",
+    "bukaAkunPersonname": "Buka akun {personName}",
+    "bukaAkun": "Buka akun",
+    "tidakMemerlukanProfilAnggota": "Tidak memerlukan profil anggota",
+    "hubunganBelumDitentukan": "Hubungan belum ditentukan",
+    "email": "Email",
+    "anggota": "Anggota",
+    "aksesKhusus2": "Akses khusus",
+    "daftarPeran": "Daftar Peran",
+    "tambahPeranBaru": "Tambah peran baru",
+    "cariPeranBerdasarkanNamaAtau": "Cari peran berdasarkan nama atau deskripsi",
+    "cariPeran": "Cari peran",
+    "tidakAdaPeranYangCocok": "Tidak ada peran yang cocok",
+    "ubahKataKunciUntukMelihat": "Ubah kata kunci untuk melihat peran lainnya.",
+    "hapusPencarian": "Hapus pencarian",
+    "akunMemakaiPeranLabel": " akun memakai peran {label}",
+    "tentangHakAksesBawaan": "Tentang hak akses bawaan",
+    "hakAksesBawaanBerlakuUntuk": "Hak akses bawaan berlaku untuk seluruh akun yang memakai peran tersebut. Kebutuhan satu akun yang berbeda diatur melalui akses khusus pada akun itu sendiri.",
+    "peranTerpilih": "Peran terpilih",
+    "aktif": "Aktif",
+    "peranBawaan": "Peran bawaan",
+    "peranKustom": "Peran kustom",
+    "bagianRincianPeran": "Bagian rincian peran",
+    "nyalakanIzinYangDibutuhkanPeran": "Nyalakan izin yang dibutuhkan peran ini. Tanda — menandakan tindakan tersebut tidak berlaku untuk modul terkait.",
+    "akunYangMemakaiPeranLabel": "Akun yang memakai peran {label}",
+    "bukaDaftarAkun": "Buka daftar akun",
+    "peranIniDapatDipilihKetika": "Peran ini dapat dipilih ketika mengundang akun baru atau ketika mengubah akses akun yang sudah ada.",
+    "belumAdaAkunPadaPeran": "Belum ada akun pada peran ini",
+    "akunAndaBelumBerwenangMembaca": "Akun Anda belum berwenang membaca daftar akun, sehingga akun yang memakai peran {label} tidak ditampilkan.",
+    "daftarAkunTidakDapatDibaca": "Daftar akun tidak dapat dibaca",
+    "jenisPeran": "Jenis peran",
+    "status": "Status",
+    "aktifDanDapatDipilih": "Aktif dan dapat dipilih",
+    "akunPadaPeranIni": "Akun pada peran ini",
+    "lengthAkun": "{length} akun",
+    "tidakDapatDibacaAkunAnda": "Tidak dapat dibaca akun Anda",
+    "hakAksesAktif": "Hak akses aktif",
+    "lengthIzinPadaLength2Modul": "{length} izin pada {length2} modul",
+    "belumAdaDeskripsi": "Belum ada deskripsi",
+    "mengubahNamaPeranTidakMemutus": "Mengubah nama peran tidak memutus akun yang sudah memakainya.",
+    "simpanPerubahan": "Simpan perubahan",
+    "adaPerubahanYangBelumDisimpan": "Ada perubahan yang belum disimpan.",
+    "pulihkanKeDefault": "Pulihkan ke default",
+    "nonaktifkanPeran": "Nonaktifkan peran",
+    "pilihSalahSatuPeranPada": "Pilih salah satu peran pada daftar untuk meninjau dan menyetel hak aksesnya.",
+    "belumAdaPeranTerpilih": "Belum ada peran terpilih",
+    "pilihPeranLebihDahulu": "Pilih peran lebih dahulu",
+    "periksaLagi": "Periksa lagi",
+    "simpanHakAkses": "Simpan hak akses",
+    "perubahanHakAksesBerlakuUntuk": "Perubahan hak akses berlaku untuk seluruh akun yang memakai peran {label}, kecuali izin yang sudah diatur sebagai akses khusus pada akun tertentu.",
+    "accountcountAkunMemakaiPeranLabel": "{accountCount} akun memakai peran {label}. Perubahan hak akses berlaku untuk seluruh akun tersebut, kecuali izin yang sudah diatur sebagai akses khusus pada akun tertentu.",
+    "simpanPerubahanHakAksesPeran": "Simpan perubahan hak akses peran?",
+    "pulihkanHakAkses": "Pulihkan hak akses",
+    "pulihkanHakAksesKeBawaan": "Pulihkan hak akses ke bawaan?",
+    "peranLabelDikeluarkanDariDaftar": "Peran {label} dikeluarkan dari daftar peran beserta hak aksesnya dan tidak dapat dipilih lagi. Mengaktifkan kembali belum tersedia.{value}",
+    "perubahanPeranYangBelumDisimpan222": " Perubahan peran yang belum disimpan akan dibuang.",
+    "nonaktifkanPeranIni": "Nonaktifkan peran ini?",
+    "kembali": "Kembali",
+    "lihatPengguna": "Lihat pengguna",
+    "countAkunMasihMemakaiPeran": "{count} akun masih memakai peran {label}. Pindahkan akun tersebut ke peran lain sebelum menonaktifkannya.",
+    "peranMasihDigunakan": "Peran masih digunakan",
+    "peranMasihDipakaiAkunAtau": "Peran masih dipakai akun atau masih memiliki hak akses. Pindahkan akunnya ke peran lain dan cabut hak aksesnya terlebih dahulu.",
+    "deskripsiYangSudahTersimpanBelum": "Deskripsi yang sudah tersimpan belum dapat dikosongkan. Tulis deskripsi penggantinya.",
+    "perubahanPeranTidakDapatDisimpan": "Perubahan peran tidak dapat disimpan.",
+    "peranTidakDapatDinonaktifkan": "Peran tidak dapat dinonaktifkan.",
+    "aksesKhususPengguna": "Akses Khusus Pengguna",
+    "sesuaikanHakAksesSatuAkun": "Sesuaikan hak akses satu akun terhadap hak akses bawaan perannya.",
+    "aksesKhususAkunBelumDapat": "Akses khusus akun belum dapat dimuat.",
+    "aksesKhususBelumDapatDisimpan": "Akses khusus belum dapat disimpan.",
+    "aksesKhususBelumDapatDimuat": "Akses khusus belum dapat dimuat",
+    "akunPeranDanIzinAkun": "Akun, peran, dan izin akun sedang dibaca.",
+    "memuatAksesKhusus": "Memuat akses khusus…",
+    "mengikutiPeran": "mengikuti peran",
+    "ikutiPeran": "Ikuti peran",
+    "tambahanKhususAkunIni": "tambahan khusus akun ini",
+    "tambahkan": "Tambahkan",
+    "dibatasiKhususAkunIni": "dibatasi khusus akun ini",
+    "batasi": "Batasi",
+    "perubahanHakAksesYangBelum2": "Perubahan hak akses yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.",
+    "buangPerubahanHakAkses": "Buang perubahan hak akses?",
+    "kembaliKeDaftarAkun": "Kembali ke daftar akun",
+    "akunPadaTautanIniSudah": "Akun pada tautan ini sudah tidak tersedia atau ID-nya tidak dikenali.",
+    "akunTidakDitemukan": "Akun tidak ditemukan",
+    "peranPerluDitinjau": "Peran perlu ditinjau",
+    "belumDitetapkan": "Belum ditetapkan",
+    "aksesPersonnameKembaliMengikutiPeran": "Akses {personName} kembali mengikuti peran.",
+    "peran2": "Peran",
+    "lihatHakAksesPeran": "Lihat hak akses peran",
+    "hubunganAnggota2": "Hubungan anggota",
+    "akunDiperbarui": "Akun diperbarui",
+    "ringkasanAkses": "Ringkasan akses",
+    "aksesDasarMengikutiPeranRolelabel": "Akses dasar mengikuti peran {roleLabel}, lalu disesuaikan khusus untuk akun ini.",
+    "hasilAksesBelumDapatDihitung": "Hasil akses belum dapat dihitung sampai akun memiliki peran aktif yang berlaku.",
+    "hasilAkses": "Hasil akses",
+    "dariLength": "dari {length}",
+    "penyesuaian": "Penyesuaian",
+    "tambahan": "Tambahan",
+    "dibatasi": "Dibatasi",
+    "peranYangTersimpanPadaAkun": "Peran yang tersimpan pada akun ini tidak lagi dikenali, sehingga tidak ada hak akses bawaan yang dapat dibaca.",
+    "peranLabelSudahNonaktifDan": "Peran {label} sudah nonaktif dan belum dapat menjadi dasar akses akun ini.",
+    "akunIniBelumMempunyaiPeran": "Akun ini belum mempunyai peran, sehingga tidak ada hak akses bawaan yang dapat dibaca.",
+    "penyesuaianYangSudahTersimpanTetap": "Penyesuaian yang sudah tersimpan tetap ada dan akan dihitung kembali setelah peran aktif ditetapkan.",
+    "peranAktifPerluDitetapkanOleh": " Peran aktif perlu ditetapkan oleh pengelola akun, karena akun Anda belum memiliki kewenangan untuk mengubah peran akun ini.",
+    "tetapkanPeranAkun": "Tetapkan peran akun",
+    "saringDaftarIzin": "Saring daftar izin",
+    "semuaIzin": "Semua izin",
+    "nonaktif": "Nonaktif",
+    "tutupSemuaModul": "Tutup semua modul",
+    "bukaSemuaModul": "Buka semua modul",
+    "tidakAdaIzinPadaSaringan": "Tidak ada izin pada saringan ini",
+    "pilihSaringanLainUntukMelihat": "Pilih saringan lain untuk melihat izin yang tersedia.",
+    "tampilkanSemuaIzin": "Tampilkan semua izin",
+    "izin": "Izin",
+    "dariPeran": "Dari peran",
+    "penyesuaianAkun": "Penyesuaian akun",
+    "hasilAkhir": "Hasil akhir",
+    "penyesuaianIniHanyaBerlakuUntuk": "Penyesuaian ini hanya berlaku untuk akun",
+    "danTidakMengubahHakAkses": "dan tidak mengubah hak akses akun lain pada peran yang sama.",
+    "semuaPerubahanTersimpan": "Semua perubahan tersimpan.",
+    "resetKePeran": "Reset ke peran",
+    "aksesKhususPenggunaAkanDihapus": "Akses khusus pengguna akan dihapus dan kembali mengikuti peran. Peran, hubungan anggota, dan status akun tidak berubah.",
+    "hapusSeluruhAksesKhususAkun": "Hapus seluruh akses khusus akun ini?",
+    "modules": {
+      "dashboard": {
+        "label": "Dashboard",
+        "description": "Ringkasan capaian, notifikasi, dan pengumuman ruang kerja."
+      },
+      "monitoring": {
+        "label": "Monitoring KM",
+        "description": "Capaian indikator KM, koreksi rekam pembentuk, serta periode dan target evaluasi."
+      },
+      "broadcast": {
+        "label": "Broadcast / Newsletter",
+        "description": "Penyusunan broadcast email untuk anggota CoE beserta riwayat pengirimannya."
+      },
+      "collection": {
+        "label": "Pengumpulan",
+        "description": "Pencarian sumber publik dan pekerjaan pengumpulan kandidat."
+      },
+      "documents": {
+        "label": "Dokumen",
+        "description": "Pustaka dokumen, tanya jawab bersitasi, dan ekstraksi."
+      },
+      "reviews": {
+        "label": "Tinjauan",
+        "description": "Antrean kandidat, perbaikan, dan keputusan data resmi."
+      },
+      "publications": {
+        "label": "Publikasi",
+        "description": "Artikel jurnal, konferensi, dan buku yang sudah resmi."
+      },
+      "intellectual-property": {
+        "label": "Kekayaan Intelektual",
+        "description": "Hak cipta, paten, dan pencatatan kekayaan intelektual."
+      },
+      "contracts": {
+        "label": "Kontrak & Proposal",
+        "description": "Kontrak riset, kontrak non-riset, dan proposal."
+      },
+      "academic": {
+        "label": "Akademik",
+        "description": "Bimbingan, kapasitas magang, dan luaran akademik."
+      },
+      "activities": {
+        "label": "Kegiatan & Pengabdian",
+        "description": "Kegiatan riset, pengabdian masyarakat, dan bukti kegiatan."
+      },
+      "members": {
+        "label": "Anggota",
+        "description": "Profil anggota, keanggotaan CoE, dan identitas akademik."
+      },
+      "administration": {
+        "label": "Administrasi",
+        "description": "Akun pengguna, hubungan anggota, peran, dan hak akses."
+      }
+    },
+    "actions": {
+      "view": {
+        "label": "Lihat",
+        "controlPhrase": "melihat"
+      },
+      "create": {
+        "label": "Tambah",
+        "controlPhrase": "menambah data pada"
+      },
+      "update": {
+        "label": "Ubah",
+        "controlPhrase": "mengubah data pada"
+      },
+      "review": {
+        "label": "Tinjau",
+        "controlPhrase": "meninjau"
+      },
+      "approve": {
+        "label": "Setujui",
+        "controlPhrase": "menyetujui"
+      },
+      "manage": {
+        "label": "Kelola",
+        "controlPhrase": "mengelola"
+      }
+    },
+    "resources": {
+      "academic": {
+        "label": "Akademik",
+        "description": "Bimbingan, kapasitas magang, dan luaran akademik."
+      },
+      "activity": {
+        "label": "Kegiatan & Pengabdian",
+        "description": "Kegiatan riset, pengabdian masyarakat, dan bukti kegiatan."
+      },
+      "audit": {
+        "label": "Log audit",
+        "description": "Jejak aktivitas dan statistik penolakan akses."
+      },
+      "contract": {
+        "label": "Kontrak & Proposal",
+        "description": "Kontrak riset, kontrak non-riset, dan proposal."
+      },
+      "dashboard": {
+        "label": "Dashboard",
+        "description": "Ringkasan capaian dan pengumuman ruang kerja."
+      },
+      "iam": {
+        "label": "Identitas & akses",
+        "description": "Mengundang akun, mengubah status, menautkan anggota, dan menyetel akses khusus."
+      },
+      "intellectual_property": {
+        "label": "Kekayaan Intelektual",
+        "description": "Hak cipta, paten, dan pencatatan kekayaan intelektual."
+      },
+      "job": {
+        "label": "Pengumpulan",
+        "description": "Pekerjaan pengumpulan profil publik dan riwayatnya."
+      },
+      "kpi": {
+        "label": "Monitoring KM",
+        "description": "Capaian indikator KM dan rekam pembentuknya."
+      },
+      "member": {
+        "label": "Anggota",
+        "description": "Profil anggota, keanggotaan CoE, dan identitas akademik."
+      },
+      "permission": {
+        "label": "Katalog izin",
+        "description": "Katalog izin yang dapat diberikan kepada peran."
+      },
+      "publication": {
+        "label": "Publikasi",
+        "description": "Artikel jurnal, konferensi, dan buku yang sudah resmi."
+      },
+      "review": {
+        "label": "Tinjauan",
+        "description": "Antrean kandidat, perbaikan, dan keputusan data resmi."
+      },
+      "role": {
+        "label": "Peran",
+        "description": "Daftar peran beserta nama dan deskripsinya."
+      },
+      "role_permission": {
+        "label": "Hak akses peran",
+        "description": "Hak akses bawaan setiap peran."
+      },
+      "user": {
+        "label": "Akun pengguna",
+        "description": "Daftar akun pengguna BHT Nexus."
+      },
+      "user_role": {
+        "label": "Peran akun",
+        "description": "Peran yang melekat pada setiap akun."
+      }
+    },
+    "separateSuffixes": {
+      "export": "ekspor"
+    },
+    "categories": {
+      "coe_admin": "Pengelola CoE",
+      "coe_eksternal": "Pihak eksternal",
+      "coe_internal": "Internal CoE",
+      "coe_member": "Anggota CoE"
+    },
+    "systemRole": "Peran bawaan BHT Nexus",
+    "customRole": "Peran kustom",
+    "roleUnassigned": "Belum ditetapkan",
+    "roleNeedsReview": "Peran perlu ditinjau",
+    "roleInactive": "Peran nonaktif",
+    "summaryNone": "Belum ada hak akses yang aktif",
+    "summaryViewable": "Dapat membuka {viewable} dari {total} modul",
+    "summaryEditable": "Dapat mengisi atau memperbarui data pada {editable} modul",
+    "summaryReadOnly": "Tidak dapat mengubah data",
+    "summaryDecisions": "Memegang {decisions} kewenangan tinjauan, persetujuan, atau pengelolaan",
+    "summaryNoDecisions": "Tidak memegang kewenangan tinjauan atau pengelolaan",
+    "permissionFallback": "Izin {name}.",
+    "belumAdaHakAksesYang": "Belum ada hak akses yang aktif",
+    "dapatMembukaViewableDariLength": "Dapat membuka {viewable} dari {length} modul",
+    "dapatMengisiAtauMemperbaruiData": "Dapat mengisi atau memperbarui data pada {editable} modul",
+    "tidakDapatMengubahData": "Tidak dapat mengubah data",
+    "memegangKewenanganTinjauanPersetujuanAtau": "Memegang kewenangan tinjauan, persetujuan, atau pengelolaan pada {decisions} modul",
+    "tidakMemegangKewenanganTinjauanAtau": "Tidak memegang kewenangan tinjauan atau pengelolaan"
+  },
+  "en": {
+    "namaPeranWajibDiisi": "The role name is required.",
+    "namaPeranMaksimalRoleLabel": "The role name can have at most {ROLE_LABEL_MAX_LENGTH} characters.",
+    "namaPeranIniSudahDigunakan": "This role name is already used.",
+    "peranSumberTidakLagiTersedia": "The source role is no longer available.",
+    "peranIniTidakMemilikiHak": "This role has no default permissions.",
+    "belumDapatDihitung": "Cannot be computed yet",
+    "izinkanPeranRolelabelActionphraseModulelabel": "Allow the {roleLabel} role {actionPhrase} {moduleLabel}",
+    "hakAksesBawaanPeranRolelabel": "Default permissions of the {roleLabel} role for every module and action",
+    "modulFungsi": "Module / Function",
+    "labelTidakBerlakuUntukLabel2": "{label} does not apply to {label2}",
+    "buangDanKeluar": "Discard and leave",
+    "isianDuplikasiPeranBelumDisimpan": "The role duplication form is not saved and will be lost if you leave this page.",
+    "isianPeranBaruBelumDisimpan": "The new role form is not saved and will be lost if you leave this page.",
+    "buangIsianDuplikasiPeran": "Discard the role duplication form?",
+    "buangIsianPeranBaru": "Discard the new role form?",
+    "tutupDuplikasiPeran": "Close role duplication",
+    "tutupTambahPeran": "Close add role",
+    "salinanMemakaiHakAksesBawaan": "The copy uses the default permissions of the source role. Users, special access and history are not copied.",
+    "peranBaruMenampungHakAkses": "The new role holds default permissions that can be set after the role is created.",
+    "peranHakAkses": "Roles & Access",
+    "duplikasiPeran": "Duplicate role",
+    "tambahPeran": "Add role",
+    "salinanDariPeran": "Copy of the role",
+    "beriNamaYangBerbedaSupaya": ". Give it a different name so the two roles are easy to tell apart.",
+    "namaPeranTampilPadaDaftar": "The role name appears in the account list and invitation choices.",
+    "namaPeran": "Role name",
+    "contohOperatorData": "Example: Data Operator",
+    "jelaskanTanggungJawabPeranIni": "Describe this role's responsibility in one sentence.",
+    "deskripsi": "Description",
+    "contohMengelolaKandidatDataDan": "Example: Manage data candidates and complete metadata.",
+    "hakAksesBawaanTetapDapat": "Default permissions can still be set after the role is created.",
+    "mulaiDari": "Start from",
+    "peranKosong": "Empty role",
+    "salinHakAksesDariLabel": "Copy permissions from {label}",
+    "batal": "Cancel",
+    "isianPeranYangBelumDisimpan": "The role form that is not saved will be discarded.",
+    "buangIsianPeran": "Discard the role form?",
+    "aturHakAksesBawaanUntuk": "Set the default permissions for every BHT Nexus user role.",
+    "pengguna": "Users",
+    "hubunganAnggota": "Member Link",
+    "statusAkun": "Account Status",
+    "aksesKhusus": "Special Access",
+    "aksi": "Action",
+    "perubahanPeranYangBelumDisimpan": "Role changes that are not saved will be lost if you leave this page.",
+    "buangPerubahanPeran": "Discard the role changes?",
+    "administrasi": "Administration",
+    "cobaLagi": "Try again",
+    "peranDanHakAksesBelum": "Roles and permissions could not be loaded.",
+    "gagalMemuat": "Failed to load",
+    "peranHakAksesBelumDapat": "Roles & Access could not be loaded",
+    "peranKatalogIzinDanHak": "Roles, the permission catalogue and default permissions are being read from the service.",
+    "memuat": "Loading",
+    "memuatPeranDanHakAkses": "Loading roles and permissions",
+    "kembaliKeDaftarPeran": "Back to the role list",
+    "peranPadaTautanIniSudah": "The role in this link is no longer available or its identifier is not recognised.",
+    "konteksTautanTidakTersedia": "The link context is not available",
+    "peranTidakDitemukan": "Role not found",
+    "perubahanPeranLabelDisimpan": "Changes to the {label} role were saved.",
+    "peranTidakDapatDibuat": "The role could not be created.",
+    "peranLabelDibuatAturHak": "The {label} role was created. Set its default permissions, then save the changes.",
+    "peranLabelDinonaktifkan": "The {label} role was deactivated.",
+    "hakAksesPeranTidakDapat": "The role permissions could not be restored.",
+    "hakAksesLabelDipulihkanKe": "The {label} permissions were restored to default. Changes to the name or description still need to be saved.",
+    "hakAksesLabelDipulihkanKe2": "The {label} permissions were restored to default.",
+    "matriksHakAkses": "Permission Matrix",
+    "informasi": "Information",
+    "duplikasiMemakaiVersiValueYang": "Duplication uses the last saved version of {value}. Changes that are not saved are not included and will be discarded.",
+    "peran": "role",
+    "perubahanPeranYangBelumDisimpan2": "Role changes that are not saved will be discarded before you create a new role.",
+    "perubahanPeranYangBelumDisimpan22": "Role changes that are not saved will be discarded before you open another role.",
+    "hakAksesPeranValueKembali": "The permissions of the {value} role are back to the BHT Nexus defaults.",
+    "ini": "this",
+    "lengthAkunMemakaiPeranIni": "{length} accounts use this role and follow its default permissions directly.",
+    "aksesKhususPadaMasingMasing": "Special access on each account does not change.",
+    "perubahanHakAksesYangBelum": "Permission changes that are not saved will be replaced by the defaults.",
+    "perubahanNamaAtauDeskripsiTetap": "Name or description changes are kept until you save them.",
+    "bukaAkunPersonname": "Open the account of {personName}",
+    "bukaAkun": "Open account",
+    "tidakMemerlukanProfilAnggota": "Does not need a member profile",
+    "hubunganBelumDitentukan": "Link not set",
+    "email": "Email",
+    "anggota": "Member",
+    "aksesKhusus2": "Special access",
+    "daftarPeran": "Role List",
+    "tambahPeranBaru": "Add a new role",
+    "cariPeranBerdasarkanNamaAtau": "Search roles by name or description",
+    "cariPeran": "Search roles",
+    "tidakAdaPeranYangCocok": "No matching roles",
+    "ubahKataKunciUntukMelihat": "Change the keyword to see other roles.",
+    "hapusPencarian": "Clear search",
+    "akunMemakaiPeranLabel": " accounts use the {label} role",
+    "tentangHakAksesBawaan": "About default permissions",
+    "hakAksesBawaanBerlakuUntuk": "Default permissions apply to every account that uses the role. A different need for one account is set through special access on that account.",
+    "peranTerpilih": "Selected role",
+    "aktif": "Active",
+    "peranBawaan": "Default role",
+    "peranKustom": "Custom role",
+    "bagianRincianPeran": "Role detail sections",
+    "nyalakanIzinYangDibutuhkanPeran": "Switch on the permissions this role needs. The — mark means the action does not apply to that module.",
+    "akunYangMemakaiPeranLabel": "Accounts that use the {label} role",
+    "bukaDaftarAkun": "Open the account list",
+    "peranIniDapatDipilihKetika": "This role can be chosen when inviting a new account or changing the access of an existing account.",
+    "belumAdaAkunPadaPeran": "No accounts on this role yet",
+    "akunAndaBelumBerwenangMembaca": "Your account may not read the account list yet, so accounts that use the {label} role are not shown.",
+    "daftarAkunTidakDapatDibaca": "The account list cannot be read",
+    "jenisPeran": "Role type",
+    "status": "Status",
+    "aktifDanDapatDipilih": "Active and selectable",
+    "akunPadaPeranIni": "Accounts on this role",
+    "lengthAkun": "{length} accounts",
+    "tidakDapatDibacaAkunAnda": "Cannot be read by your account",
+    "hakAksesAktif": "Active permissions",
+    "lengthIzinPadaLength2Modul": "{length} permissions in {length2} modules",
+    "belumAdaDeskripsi": "No description yet",
+    "mengubahNamaPeranTidakMemutus": "Renaming the role does not disconnect accounts that already use it.",
+    "simpanPerubahan": "Save changes",
+    "adaPerubahanYangBelumDisimpan": "There are changes that are not saved.",
+    "pulihkanKeDefault": "Restore to default",
+    "nonaktifkanPeran": "Deactivate role",
+    "pilihSalahSatuPeranPada": "Choose one of the roles in the list to review and set its permissions.",
+    "belumAdaPeranTerpilih": "No role selected yet",
+    "pilihPeranLebihDahulu": "Choose a role first",
+    "periksaLagi": "Check again",
+    "simpanHakAkses": "Save permissions",
+    "perubahanHakAksesBerlakuUntuk": "Permission changes apply to every account that uses the {label} role, except permissions already set as special access on specific accounts.",
+    "accountcountAkunMemakaiPeranLabel": "{accountCount} accounts use the {label} role. Permission changes apply to all of them, except permissions already set as special access on specific accounts.",
+    "simpanPerubahanHakAksesPeran": "Save the role permission changes?",
+    "pulihkanHakAkses": "Restore permissions",
+    "pulihkanHakAksesKeBawaan": "Restore the permissions to default?",
+    "peranLabelDikeluarkanDariDaftar": "The {label} role is removed from the role list with its permissions and can no longer be chosen. Reactivating is not available yet.{value}",
+    "perubahanPeranYangBelumDisimpan222": " Role changes that are not saved will be discarded.",
+    "nonaktifkanPeranIni": "Deactivate this role?",
+    "kembali": "Back",
+    "lihatPengguna": "View users",
+    "countAkunMasihMemakaiPeran": "{count} accounts still use the {label} role. Move them to another role before deactivating it.",
+    "peranMasihDigunakan": "The role is still in use",
+    "peranMasihDipakaiAkunAtau": "The role is still used by accounts or still has permissions. Move its accounts to another role and revoke its permissions first.",
+    "deskripsiYangSudahTersimpanBelum": "A stored description cannot be emptied yet. Write a replacement description.",
+    "perubahanPeranTidakDapatDisimpan": "The role changes could not be saved.",
+    "peranTidakDapatDinonaktifkan": "The role could not be deactivated.",
+    "aksesKhususPengguna": "User Special Access",
+    "sesuaikanHakAksesSatuAkun": "Adjust one account's permissions against the default permissions of its role.",
+    "aksesKhususAkunBelumDapat": "The account's special access could not be loaded.",
+    "aksesKhususBelumDapatDisimpan": "Special access could not be saved.",
+    "aksesKhususBelumDapatDimuat": "Special access could not be loaded",
+    "akunPeranDanIzinAkun": "The account, role and account permissions are being read.",
+    "memuatAksesKhusus": "Loading special access…",
+    "mengikutiPeran": "follows the role",
+    "ikutiPeran": "Follow role",
+    "tambahanKhususAkunIni": "added for this account only",
+    "tambahkan": "Add",
+    "dibatasiKhususAkunIni": "restricted for this account only",
+    "batasi": "Restrict",
+    "perubahanHakAksesYangBelum2": "Permission changes that are not saved will be lost if you leave this page.",
+    "buangPerubahanHakAkses": "Discard the permission changes?",
+    "kembaliKeDaftarAkun": "Back to the account list",
+    "akunPadaTautanIniSudah": "The account in this link is no longer available or its ID is not recognised.",
+    "akunTidakDitemukan": "Account not found",
+    "peranPerluDitinjau": "Role needs review",
+    "belumDitetapkan": "Not set",
+    "aksesPersonnameKembaliMengikutiPeran": "Access of {personName} follows the role again.",
+    "peran2": "Role",
+    "lihatHakAksesPeran": "View role permissions",
+    "hubunganAnggota2": "Member link",
+    "akunDiperbarui": "Account updated",
+    "ringkasanAkses": "Access summary",
+    "aksesDasarMengikutiPeranRolelabel": "Base access follows the {roleLabel} role, then is adjusted for this account.",
+    "hasilAksesBelumDapatDihitung": "The access result cannot be computed until the account has an active role.",
+    "hasilAkses": "Access result",
+    "dariLength": "of {length}",
+    "penyesuaian": "Adjustments",
+    "tambahan": "Added",
+    "dibatasi": "Restricted",
+    "peranYangTersimpanPadaAkun": "The role stored on this account is no longer recognised, so no default permissions can be read.",
+    "peranLabelSudahNonaktifDan": "The {label} role is inactive and cannot be the access basis of this account yet.",
+    "akunIniBelumMempunyaiPeran": "This account has no role yet, so no default permissions can be read.",
+    "penyesuaianYangSudahTersimpanTetap": "Adjustments that are already saved remain and will be recomputed once an active role is set.",
+    "peranAktifPerluDitetapkanOleh": " An active role must be set by the account manager, because your account may not change this account's role.",
+    "tetapkanPeranAkun": "Set the account role",
+    "saringDaftarIzin": "Filter the permission list",
+    "semuaIzin": "All permissions",
+    "nonaktif": "Inactive",
+    "tutupSemuaModul": "Close all modules",
+    "bukaSemuaModul": "Open all modules",
+    "tidakAdaIzinPadaSaringan": "No permissions in this filter",
+    "pilihSaringanLainUntukMelihat": "Choose another filter to see the available permissions.",
+    "tampilkanSemuaIzin": "Show all permissions",
+    "izin": "Permission",
+    "dariPeran": "From role",
+    "penyesuaianAkun": "Account adjustment",
+    "hasilAkhir": "Final result",
+    "penyesuaianIniHanyaBerlakuUntuk": "This adjustment only applies to the account",
+    "danTidakMengubahHakAkses": "and does not change the permissions of other accounts on the same role.",
+    "semuaPerubahanTersimpan": "All changes saved.",
+    "resetKePeran": "Reset to role",
+    "aksesKhususPenggunaAkanDihapus": "The user's special access will be removed and follow the role again. The role, member link and account status do not change.",
+    "hapusSeluruhAksesKhususAkun": "Remove all special access of this account?",
+    "modules": {
+      "dashboard": {
+        "label": "Dashboard",
+        "description": "Summary of achievements, notifications and workspace announcements."
+      },
+      "monitoring": {
+        "label": "Monitoring KM",
+        "description": "KM indicator achievement, corrections of forming records, and evaluation periods and targets."
+      },
+      "broadcast": {
+        "label": "Broadcast / Newsletter",
+        "description": "Writing broadcast emails for CoE members and their sending history."
+      },
+      "collection": {
+        "label": "Collection",
+        "description": "Search of public sources and candidate collection jobs."
+      },
+      "documents": {
+        "label": "Documents",
+        "description": "Document library, cited Q&A and extraction."
+      },
+      "reviews": {
+        "label": "Review",
+        "description": "Candidate queue, corrections and decisions on official data."
+      },
+      "publications": {
+        "label": "Publications",
+        "description": "Official journal articles, conference papers and books."
+      },
+      "intellectual-property": {
+        "label": "Intellectual Property",
+        "description": "Copyrights, patents and intellectual property registrations."
+      },
+      "contracts": {
+        "label": "Contracts & Proposals",
+        "description": "Research contracts, non-research contracts and proposals."
+      },
+      "academic": {
+        "label": "Academic",
+        "description": "Supervision, internship capacity and academic outputs."
+      },
+      "activities": {
+        "label": "Activities & Community Service",
+        "description": "Research activities, community service and evidence of activities."
+      },
+      "members": {
+        "label": "Members",
+        "description": "Member profiles, CoE membership and academic identity."
+      },
+      "administration": {
+        "label": "Administration",
+        "description": "User accounts, member links, roles and permissions."
+      }
+    },
+    "actions": {
+      "view": {
+        "label": "View",
+        "controlPhrase": "to view"
+      },
+      "create": {
+        "label": "Add",
+        "controlPhrase": "to add data to"
+      },
+      "update": {
+        "label": "Edit",
+        "controlPhrase": "to edit data in"
+      },
+      "review": {
+        "label": "Review",
+        "controlPhrase": "to review"
+      },
+      "approve": {
+        "label": "Approve",
+        "controlPhrase": "to approve"
+      },
+      "manage": {
+        "label": "Manage",
+        "controlPhrase": "to manage"
+      }
+    },
+    "resources": {
+      "academic": {
+        "label": "Academic",
+        "description": "Supervision, internship capacity and academic outputs."
+      },
+      "activity": {
+        "label": "Activities & Community Service",
+        "description": "Research activities, community service and evidence of activities."
+      },
+      "audit": {
+        "label": "Audit log",
+        "description": "Activity trail and access denial statistics."
+      },
+      "contract": {
+        "label": "Contracts & Proposals",
+        "description": "Research contracts, non-research contracts and proposals."
+      },
+      "dashboard": {
+        "label": "Dashboard",
+        "description": "Summary of achievements and workspace announcements."
+      },
+      "iam": {
+        "label": "Identity & access",
+        "description": "Inviting accounts, changing status, linking members and setting special access."
+      },
+      "intellectual_property": {
+        "label": "Intellectual Property",
+        "description": "Copyrights, patents and intellectual property registrations."
+      },
+      "job": {
+        "label": "Collection",
+        "description": "Public profile collection jobs and their history."
+      },
+      "kpi": {
+        "label": "Monitoring KM",
+        "description": "KM indicator achievement and its forming records."
+      },
+      "member": {
+        "label": "Members",
+        "description": "Member profiles, CoE membership and academic identity."
+      },
+      "permission": {
+        "label": "Permission catalogue",
+        "description": "The catalogue of permissions that can be given to roles."
+      },
+      "publication": {
+        "label": "Publications",
+        "description": "Official journal articles, conference papers and books."
+      },
+      "review": {
+        "label": "Review",
+        "description": "Candidate queue, corrections and decisions on official data."
+      },
+      "role": {
+        "label": "Roles",
+        "description": "The list of roles with their names and descriptions."
+      },
+      "role_permission": {
+        "label": "Role permissions",
+        "description": "The default permissions of each role."
+      },
+      "user": {
+        "label": "User accounts",
+        "description": "The list of BHT Nexus user accounts."
+      },
+      "user_role": {
+        "label": "Account roles",
+        "description": "The roles attached to each account."
+      }
+    },
+    "separateSuffixes": {
+      "export": "export"
+    },
+    "categories": {
+      "coe_admin": "CoE managers",
+      "coe_eksternal": "External parties",
+      "coe_internal": "CoE internal",
+      "coe_member": "CoE members"
+    },
+    "systemRole": "BHT Nexus default role",
+    "customRole": "Custom role",
+    "roleUnassigned": "Not set",
+    "roleNeedsReview": "Role needs review",
+    "roleInactive": "Inactive role",
+    "summaryNone": "No active permissions yet",
+    "summaryViewable": "Can open {viewable} of {total} modules",
+    "summaryEditable": "Can fill in or update data in {editable} modules",
+    "summaryReadOnly": "Cannot change data",
+    "summaryDecisions": "Holds {decisions} review, approval or management authorities",
+    "summaryNoDecisions": "Holds no review or management authority",
+    "permissionFallback": "Permission {name}.",
+    "belumAdaHakAksesYang": "No active permissions yet",
+    "dapatMembukaViewableDariLength": "Can open {viewable} of {length} modules",
+    "dapatMengisiAtauMemperbaruiData": "Can fill in or update data in {editable} modules",
+    "tidakDapatMengubahData": "Cannot change data",
+    "memegangKewenanganTinjauanPersetujuanAtau": "Holds review, approval or management authority in {decisions} modules",
+    "tidakMemegangKewenanganTinjauanAtau": "Holds no review or management authority"
+  }
+}

@@ -6,8 +6,14 @@ import {
   nexusAccessActions,
   nexusAccessModules,
 } from "@/features/access-policy/access-policy";
+import {
+  type AccessPolicyText,
+  accessPolicyText,
+} from "@/features/access-policy/access-policy-text";
 import styles from "@/features/access-policy/permission-matrix.module.css";
 import type { NexusPermissionMatrixModule } from "@/features/access-policy/role-server";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusPermissionMatrixProps = {
   granted: ReadonlySet<NexusPermissionId>;
@@ -35,11 +41,16 @@ function DashIcon() {
 }
 
 function accessSwitchLabel(
+  text: AccessPolicyText,
   actionPhrase: string,
   moduleLabel: string,
   roleLabel: string,
 ) {
-  return `Izinkan peran ${roleLabel} ${actionPhrase} ${moduleLabel}`;
+  return fill(text.izinkanPeranRolelabelActionphraseModulelabel, {
+    roleLabel,
+    actionPhrase,
+    moduleLabel,
+  });
 }
 
 /**
@@ -94,29 +105,32 @@ function AccessSwitch({
 export function NexusPermissionMatrix({
   granted,
   isReadOnly,
-  modules = nexusAccessModules,
+  modules,
   onToggle,
   roleLabel,
 }: NexusPermissionMatrixProps) {
+  const locale = useLocale();
+  const text = accessPolicyText(locale);
+  const moduleList = modules ?? nexusAccessModules(locale);
   return (
     <>
       <div className={styles.desktopMatrix}>
         <table>
           <caption className={styles.visuallyHidden}>
-            {`Hak akses bawaan peran ${roleLabel} untuk setiap modul dan tindakan`}
+            {fill(text.hakAksesBawaanPeranRolelabel, { roleLabel })}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Modul / Fungsi</th>
+              <th scope="col">{text.modulFungsi}</th>
               {nexusAccessActions.map((action) => (
                 <th data-action={action.id} key={action.id} scope="col">
-                  {action.label}
+                  {text.actions[action.id].label}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {modules.map((module) => (
+            {moduleList.map((module) => (
               <tr key={module.id}>
                 <th scope="row">
                   <span className={styles.moduleHead}>
@@ -140,7 +154,8 @@ export function NexusPermissionMatrix({
                           isGranted={granted.has(permission.id)}
                           isReadOnly={isReadOnly}
                           label={accessSwitchLabel(
-                            action.controlPhrase,
+                            text,
+                            text.actions[action.id].controlPhrase,
                             module.label,
                             roleLabel,
                           )}
@@ -152,7 +167,10 @@ export function NexusPermissionMatrix({
                         <span className={styles.notApplicable}>
                           <span aria-hidden="true">—</span>
                           <span className={styles.visuallyHidden}>
-                            {`${action.label} tidak berlaku untuk ${module.label}`}
+                            {fill(text.labelTidakBerlakuUntukLabel2, {
+                              label: text.actions[action.id].label,
+                              label2: module.label,
+                            })}
                           </span>
                         </span>
                       )}
@@ -166,7 +184,7 @@ export function NexusPermissionMatrix({
       </div>
 
       <div className={styles.mobileMatrix}>
-        {modules.map((module) => (
+        {moduleList.map((module) => (
           <article className={styles.moduleCard} key={module.id}>
             <header>
               <span aria-hidden="true" className={styles.moduleIcon}>
@@ -189,14 +207,15 @@ export function NexusPermissionMatrix({
                       isGranted={granted.has(permission.id)}
                       isReadOnly={isReadOnly}
                       label={accessSwitchLabel(
-                        action.controlPhrase,
+                        text,
+                        text.actions[action.id].controlPhrase,
                         module.label,
                         roleLabel,
                       )}
                       onToggle={(isGranted) =>
                         onToggle(permission.id, isGranted)
                       }
-                      title={action.label}
+                      title={text.actions[action.id].label}
                     />
                   </li>
                 );

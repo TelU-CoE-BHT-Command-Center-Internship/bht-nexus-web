@@ -177,7 +177,7 @@ export function NexusMemberDetail({
             accountManagementAvailable ? (
               <NexusWorkspaceLinkButton
                 className={styles.detailActionButton}
-                href={`/nexus/administrasi?inviteMember=${encodeURIComponent(member.id)}`}
+                href={`${workspaceHref(locale, "administration")}?inviteMember=${encodeURIComponent(member.id)}`}
                 tone="primary"
               >
                 <MemberIcon name="lock" />
@@ -443,7 +443,7 @@ export function NexusMemberDetail({
               action={
                 hasAcademicSource && canStartCollection ? (
                   <NexusWorkspaceLinkButton
-                    href={`/nexus/pengumpulan?${collectionParams.toString()}`}
+                    href={`${workspaceHref(locale, "collection")}?${collectionParams.toString()}`}
                     tone="primary"
                   >
                     {text.mulaiPengumpulan}
@@ -539,7 +539,7 @@ export function NexusMemberDetail({
                     showsAccountManagement ? (
                       accountManagementAvailable ? (
                         <NexusWorkspaceLinkButton
-                          href={`/nexus/administrasi?account=${encodeURIComponent(linkedAccount.id)}`}
+                          href={`${workspaceHref(locale, "administration")}?account=${encodeURIComponent(linkedAccount.id)}`}
                           tone="primary"
                         >
                           {text.kelolaAkun}
@@ -572,8 +572,8 @@ export function NexusMemberDetail({
                     <NexusWorkspaceLinkButton
                       href={
                         member.accountAccess.accountIds[0]
-                          ? `/nexus/administrasi?account=${encodeURIComponent(member.accountAccess.accountIds[0])}`
-                          : "/nexus/administrasi"
+                          ? `${workspaceHref(locale, "administration")}?account=${encodeURIComponent(member.accountAccess.accountIds[0])}`
+                          : workspaceHref(locale, "administration")
                       }
                       tone="primary"
                     >
@@ -598,7 +598,7 @@ export function NexusMemberDetail({
                   accountManagementAvailable ? (
                     <>
                       <NexusWorkspaceLinkButton
-                        href={`/nexus/administrasi?inviteMember=${encodeURIComponent(member.id)}`}
+                        href={`${workspaceHref(locale, "administration")}?inviteMember=${encodeURIComponent(member.id)}`}
                         tone="primary"
                       >
                         {text.beriAksesBhtNexus}

@@ -86,7 +86,7 @@ function denialRow(entry: PermissionDenialEntry, index: number): DenialRow {
       module: content.unknownPermissionLabel,
     };
   }
-  const label = nexusServerPermissionLabel(entry.permission);
+  const label = nexusServerPermissionLabel("id", entry.permission);
   return {
     action: label.action ?? "Kelola",
     count: entry.count,

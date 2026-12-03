@@ -50,6 +50,7 @@ import {
   updateMember,
   updateMemberAvatar,
 } from "@/lib/api-members";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type StatusFilter = (typeof statusDefinitions)[number]["id"];
 
@@ -418,7 +419,7 @@ export function NexusMembers({
               onClick={() => {
                 setInvalidMemberContextDismissed(true);
                 setSelectedMemberId(records[0]?.id ?? "");
-                router.replace("/nexus/anggota");
+                router.replace(workspaceHref(locale, "members"));
               }}
               type="button"
             >

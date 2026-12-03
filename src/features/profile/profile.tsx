@@ -331,7 +331,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
   const { account, relationship } = currentProfile;
   const linkedMember =
     relationship.kind === "LINKED" ? relationship.member : undefined;
-  const roleHealth = nexusRoleHealth(currentProfile.role);
+  const roleHealth = nexusRoleHealth(locale, currentProfile.role);
 
   function openPersonalEditor() {
     const value = createNexusProfileDraft(currentProfile);

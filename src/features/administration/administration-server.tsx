@@ -73,6 +73,7 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
           ? await Promise.all(
               nexusSortServerRoles(roleResult.data).map(async (role) =>
                 nexusRoleFromServer(
+                  "id",
                   role,
                   await nexusServerRoleGrants(role.publicId).catch(
                     whenForbidden([]),
@@ -85,7 +86,7 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
         setDirectory({
           accessModules:
             roleResult && permissionResult
-              ? permissionMatrixModules(permissionResult.data)
+              ? permissionMatrixModules("id", permissionResult.data)
               : undefined,
           accounts: accounts.map((account) =>
             nexusAccountFromServer(account, members !== undefined),

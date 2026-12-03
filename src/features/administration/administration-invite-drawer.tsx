@@ -468,6 +468,7 @@ export function NexusAdministrationInviteDrawer({
                     {accessModules.length > 0 ? (
                       <ul>
                         {nexusRoleAccessSummary(
+                          "id",
                           selectedRole,
                           accessModules,
                         ).map((item) => (

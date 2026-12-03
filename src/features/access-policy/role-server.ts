@@ -8,10 +8,13 @@ import {
   type NexusAccessActionId,
   type NexusPermissionId,
   type NexusRoleRecord,
-  nexusAccessActionLabels,
   nexusAccessActions,
 } from "@/features/access-policy/access-policy";
 import type { NexusRoleDraftInput } from "@/features/access-policy/access-policy-session";
+import {
+  type AccessPolicyText,
+  accessPolicyText,
+} from "@/features/access-policy/access-policy-text";
 import type { NexusAccountDirectoryRecord } from "@/features/accounts/account-directory";
 import {
   nexusAccountFromServer,
@@ -19,6 +22,9 @@ import {
 } from "@/features/accounts/account-server";
 import { nexusMemberFromSummary } from "@/features/members/member-server";
 import type { NexusMemberRecord } from "@/features/members/members-content";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import { type AccountSummary, listAllAccounts } from "@/lib/api-accounts";
 import {
   ApiRequestError,
@@ -94,9 +100,7 @@ function roleAccountDirectory(
 type LoadState = "error" | "loading" | "ready";
 
 /** Actions that have no column of their own in the matrix. */
-const separateSuffixLabels: Record<string, string> = {
-  export: "ekspor",
-};
+const separateSuffixIds: readonly string[] = ["export"];
 
 const actionBySuffix: Record<string, NexusAccessActionId> = {
   approve: "approve",
@@ -110,96 +114,24 @@ const actionBySuffix: Record<string, NexusAccessActionId> = {
   view: "view",
 };
 
-const resourceCopy: Record<
-  string,
-  { description: string; icon: DashboardShellIconName; label: string }
-> = {
-  academic: {
-    description: "Bimbingan, kapasitas magang, dan luaran akademik.",
-    icon: "academic",
-    label: "Akademik",
-  },
-  activity: {
-    description: "Kegiatan riset, pengabdian masyarakat, dan bukti kegiatan.",
-    icon: "activities",
-    label: "Kegiatan & Pengabdian",
-  },
-  audit: {
-    description: "Jejak aktivitas dan statistik penolakan akses.",
-    icon: "administration",
-    label: "Log audit",
-  },
-  contract: {
-    description: "Kontrak riset, kontrak non-riset, dan proposal.",
-    icon: "contracts",
-    label: "Kontrak & Proposal",
-  },
-  dashboard: {
-    description: "Ringkasan capaian dan pengumuman ruang kerja.",
-    icon: "dashboard",
-    label: "Dashboard",
-  },
-  iam: {
-    description:
-      "Mengundang akun, mengubah status, menautkan anggota, dan menyetel akses khusus.",
-    icon: "administration",
-    label: "Identitas & akses",
-  },
-  intellectual_property: {
-    description: "Hak cipta, paten, dan pencatatan kekayaan intelektual.",
-    icon: "intellectualProperty",
-    label: "Kekayaan Intelektual",
-  },
-  job: {
-    description: "Pekerjaan pengumpulan profil publik dan riwayatnya.",
-    icon: "search",
-    label: "Pengumpulan",
-  },
-  kpi: {
-    description: "Capaian indikator KM dan rekam pembentuknya.",
-    icon: "monitoring",
-    label: "Monitoring KM",
-  },
-  member: {
-    description: "Profil anggota, keanggotaan CoE, dan identitas akademik.",
-    icon: "members",
-    label: "Anggota",
-  },
-  permission: {
-    description: "Katalog izin yang dapat diberikan kepada peran.",
-    icon: "administration",
-    label: "Katalog izin",
-  },
-  publication: {
-    description: "Artikel jurnal, konferensi, dan buku yang sudah resmi.",
-    icon: "publications",
-    label: "Publikasi",
-  },
-  review: {
-    description: "Antrean kandidat, perbaikan, dan keputusan data resmi.",
-    icon: "reviews",
-    label: "Tinjauan",
-  },
-  role: {
-    description: "Daftar peran beserta nama dan deskripsinya.",
-    icon: "administration",
-    label: "Peran",
-  },
-  role_permission: {
-    description: "Hak akses bawaan setiap peran.",
-    icon: "administration",
-    label: "Hak akses peran",
-  },
-  user: {
-    description: "Daftar akun pengguna BHT Nexus.",
-    icon: "members",
-    label: "Akun pengguna",
-  },
-  user_role: {
-    description: "Peran yang melekat pada setiap akun.",
-    icon: "members",
-    label: "Peran akun",
-  },
+const resourceIcons: Record<string, DashboardShellIconName> = {
+  academic: "academic",
+  activity: "activities",
+  audit: "administration",
+  contract: "contracts",
+  dashboard: "dashboard",
+  iam: "administration",
+  intellectual_property: "intellectualProperty",
+  job: "search",
+  kpi: "monitoring",
+  member: "members",
+  permission: "administration",
+  publication: "publications",
+  review: "reviews",
+  role: "administration",
+  role_permission: "administration",
+  user: "members",
+  user_role: "members",
 };
 
 const resourceOrder = [
@@ -222,15 +154,11 @@ const resourceOrder = [
   "audit",
 ];
 
-const categoryLabels: Record<RoleCategory, string> = {
-  coe_admin: "Pengelola CoE",
-  coe_eksternal: "Pihak eksternal",
-  coe_internal: "Internal CoE",
-  coe_member: "Anggota CoE",
-};
-
 /** Name of the server permission in product language: module and action, as in the matrix. */
-export function nexusServerPermissionLabel(name: string): {
+export function nexusServerPermissionLabel(
+  locale: Locale,
+  name: string,
+): {
   action?: string;
   description?: string;
   module: string;
@@ -239,10 +167,13 @@ export function nexusServerPermissionLabel(name: string): {
   const resource = separator > 0 ? name.slice(0, separator) : name;
   const suffix = separator > 0 ? name.slice(separator + 1) : "";
   const action = actionBySuffix[suffix];
-  const copy = resourceCopy[resource];
-  const separateLabel = separateSuffixLabels[suffix];
+  const text = accessPolicyText(locale);
+  const copy = text.resources[resource as keyof typeof text.resources];
+  const separateLabel = separateSuffixIds.includes(suffix)
+    ? text.separateSuffixes[suffix as keyof typeof text.separateSuffixes]
+    : undefined;
   return {
-    action: action ? nexusAccessActionLabels[action] : undefined,
+    action: action ? text.actions[action].label : undefined,
     description: copy?.description,
     module:
       copy && separateLabel
@@ -253,8 +184,10 @@ export function nexusServerPermissionLabel(name: string): {
 
 /** Matrix rows from the server catalogue, grouped by resource. */
 export function permissionMatrixModules(
+  locale: Locale,
   permissions: readonly Pick<PermissionRecord, "name">[],
 ): NexusPermissionMatrixModule[] {
+  const text = accessPolicyText(locale);
   const modules = new Map<
     string,
     {
@@ -271,11 +204,14 @@ export function permissionMatrixModules(
       separator > 0 ? permission.name.slice(0, separator) : permission.name;
     const suffix = separator > 0 ? permission.name.slice(separator + 1) : "";
     const action = actionBySuffix[suffix] ?? "manage";
-    const copy = resourceCopy[resource];
+    const copy = text.resources[resource as keyof typeof text.resources];
+    const separateLabel = separateSuffixIds.includes(suffix)
+      ? text.separateSuffixes[suffix as keyof typeof text.separateSuffixes]
+      : undefined;
     let moduleId = resource;
     // A permission that matches no available cell gets its own row.
     if (
-      separateSuffixLabels[suffix] ||
+      separateLabel ||
       modules
         .get(moduleId)
         ?.permissions.some((candidate) => candidate.action === action)
@@ -283,13 +219,15 @@ export function permissionMatrixModules(
       moduleId = permission.name;
     }
     const module = modules.get(moduleId) ?? {
-      description: copy?.description ?? `Izin ${permission.name}.`,
-      icon: copy?.icon ?? "administration",
+      description:
+        copy?.description ??
+        fill(text.permissionFallback, { name: permission.name }),
+      icon: resourceIcons[resource] ?? "administration",
       id: moduleId,
       label:
         moduleId === resource
           ? (copy?.label ?? resource)
-          : `${copy?.label ?? resource} (${separateSuffixLabels[suffix] ?? suffix})`,
+          : `${copy?.label ?? resource} (${separateLabel ?? suffix})`,
       permissions: [],
     };
     module.permissions.push({ action, id: permission.name });
@@ -348,28 +286,38 @@ export function nexusSortServerRoles(
 }
 
 export function nexusRoleFromServer(
+  locale: Locale,
   role: RoleRecord,
   permissions: readonly string[],
 ): NexusServerRoleRecord {
+  const text = accessPolicyText(locale);
   return {
     category: role.category,
     description:
+      role.description?.[locale] ??
       role.description?.id ??
       (role.type === "system"
-        ? `${role.category ? `${categoryLabels[role.category]} · ` : ""}Peran bawaan BHT Nexus`
-        : "Peran kustom"),
+        ? `${role.category ? `${text.categories[role.category]} · ` : ""}${text.systemRole}`
+        : text.customRole),
     id: role.publicId,
     kind: role.type === "system" ? "SYSTEM" : "CUSTOM",
-    label: role.displayName?.id ?? nexusServerRoleLabel(role.name),
+    label:
+      role.displayName?.[locale] ??
+      role.displayName?.id ??
+      nexusServerRoleLabel(role.name),
     name: role.name,
     permissions,
     status: "ACTIVE",
-    storedDescription: role.description?.id ?? "",
+    storedDescription: role.description?.[locale] ?? role.description?.id ?? "",
   };
 }
 
 /** Server role name from the display name, unique among existing roles. */
-function roleNameFromLabel(label: string, taken: ReadonlySet<string>) {
+function roleNameFromLabel(
+  text: AccessPolicyText,
+  label: string,
+  taken: ReadonlySet<string>,
+) {
   const base =
     label
       .normalize("NFKD")
@@ -377,7 +325,7 @@ function roleNameFromLabel(label: string, taken: ReadonlySet<string>) {
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^[^a-z]+/, "")
       .replace(/_+$/, "")
-      .slice(0, 60) || "peran";
+      .slice(0, 60) || text.peran;
   let name = base;
   for (let suffix = 2; taken.has(name); suffix += 1) {
     name = `${base}_${suffix}`;
@@ -401,19 +349,17 @@ export type RoleSaveInput = {
 const ROLE_LABEL_MAX_LENGTH = 60;
 const ROLE_DESCRIPTION_MAX_LENGTH = 200;
 
-const ROLE_IN_USE_MESSAGE =
-  "Peran masih dipakai akun atau masih memiliki hak akses. Pindahkan akunnya ke peran lain dan cabut hak aksesnya terlebih dahulu.";
-
 /** Rules for the role name and description; returns a message when the input cannot be used. */
 function roleDetailsError(
+  text: AccessPolicyText,
   label: string,
   description: string,
   roles: readonly NexusServerRoleRecord[],
   currentRoleId?: string,
 ) {
-  if (!label) return "Nama peran wajib diisi.";
+  if (!label) return text.namaPeranWajibDiisi;
   if (label.length > ROLE_LABEL_MAX_LENGTH) {
-    return `Nama peran maksimal ${ROLE_LABEL_MAX_LENGTH} karakter.`;
+    return fill(text.namaPeranMaksimalRoleLabel, { ROLE_LABEL_MAX_LENGTH });
   }
   const normalized = normalizeWorkspaceSearch(label);
   if (
@@ -423,7 +369,7 @@ function roleDetailsError(
         normalizeWorkspaceSearch(role.label) === normalized,
     )
   ) {
-    return "Nama peran ini sudah digunakan.";
+    return text.namaPeranIniSudahDigunakan;
   }
   if (description.length > ROLE_DESCRIPTION_MAX_LENGTH) {
     return `Deskripsi maksimal ${ROLE_DESCRIPTION_MAX_LENGTH} karakter.`;
@@ -436,6 +382,8 @@ type RoleDirectoryOptions = {
 };
 
 export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
+  const locale = useLocale();
+  const text = accessPolicyText(locale);
   const [roles, setRoles] = useState<NexusServerRoleRecord[]>([]);
   const [catalogue, setCatalogue] = useState<PermissionRecord[]>([]);
   const [accountDirectory, setAccountDirectory] =
@@ -459,6 +407,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         const withGrants = await Promise.all(
           nexusSortServerRoles(roleResult.data).map(async (role) =>
             nexusRoleFromServer(
+              locale,
               role,
               await nexusServerRoleGrants(role.publicId),
             ),
@@ -472,12 +421,10 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(
-          apiErrorMessage(error, "Peran dan hak akses belum dapat dimuat."),
-        );
+        setErrorMessage(apiErrorMessage(error, text.peranDanHakAksesBelum));
         setState("error");
       });
-  }, [canReadMembers]);
+  }, [canReadMembers, text.peranDanHakAksesBelum, locale]);
 
   useLoadEffect(load);
 
@@ -506,6 +453,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       const descriptionChanged = description !== role.storedDescription;
       if (labelChanged || descriptionChanged) {
         const detailsError = roleDetailsError(
+          text,
           label,
           description,
           roles,
@@ -513,7 +461,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         );
         if (detailsError) return detailsError;
         if (descriptionChanged && !description) {
-          return "Deskripsi yang sudah tersimpan belum dapat dikosongkan. Tulis deskripsi penggantinya.";
+          return text.deskripsiYangSudahTersimpanBelum;
         }
       }
       const permissionIds = new Map(
@@ -534,7 +482,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
           setRoles((current) =>
             current.map((candidate) =>
               candidate.id === role.id
-                ? nexusRoleFromServer(updated, candidate.permissions)
+                ? nexusRoleFromServer(locale, updated, candidate.permissions)
                 : candidate,
             ),
           );
@@ -555,10 +503,10 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         return undefined;
       } catch (error) {
         await refreshRole(role.id).catch(() => undefined);
-        return apiErrorMessage(error, "Perubahan peran tidak dapat disimpan.");
+        return apiErrorMessage(error, text.perubahanPeranTidakDapatDisimpan);
       }
     },
-    [catalogue, refreshRole, roles],
+    [catalogue, refreshRole, roles, text, locale],
   );
 
   const createRole = useCallback(
@@ -567,7 +515,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
     ): Promise<{ error?: string; role?: NexusServerRoleRecord }> => {
       const label = input.label.trim();
       const description = input.description.trim();
-      const detailsError = roleDetailsError(label, description, roles);
+      const detailsError = roleDetailsError(text, label, description, roles);
       if (detailsError) return { error: detailsError };
       const source = roles.find((role) => role.id === input.copyFromRoleId);
       try {
@@ -576,6 +524,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
           description: description ? { id: description } : undefined,
           displayName: { id: label },
           name: roleNameFromLabel(
+            text,
             label,
             new Set(roles.map((role) => role.name)),
           ),
@@ -590,6 +539,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
           }
         }
         const role = nexusRoleFromServer(
+          locale,
           created,
           await nexusServerRoleGrants(created.publicId),
         );
@@ -600,12 +550,12 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         return {
           error:
             error instanceof ApiRequestError && error.status === 409
-              ? "Nama peran ini sudah digunakan."
-              : apiErrorMessage(error, "Peran tidak dapat dibuat."),
+              ? text.namaPeranIniSudahDigunakan
+              : apiErrorMessage(error, text.peranTidakDapatDibuat),
         };
       }
     },
-    [catalogue, load, roles],
+    [catalogue, load, roles, text, locale],
   );
 
   /**
@@ -635,7 +585,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
               account.roles.some((held) => held.publicId === role.id),
             )
           ) {
-            return ROLE_IN_USE_MESSAGE;
+            return text.peranMasihDipakaiAkunAtau;
           }
           for (const name of role.permissions) {
             const permissionId = permissionIds.get(name);
@@ -652,11 +602,17 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       } catch (error) {
         await refreshRole(role.id).catch(() => undefined);
         return error instanceof ApiRequestError && error.status === 409
-          ? ROLE_IN_USE_MESSAGE
-          : apiErrorMessage(error, "Peran tidak dapat dinonaktifkan.");
+          ? text.peranMasihDipakaiAkunAtau
+          : apiErrorMessage(error, text.peranTidakDapatDinonaktifkan);
       }
     },
-    [accountDirectory.accounts, catalogue, refreshRole],
+    [
+      accountDirectory.accounts,
+      catalogue,
+      refreshRole,
+      text.peranTidakDapatDinonaktifkan,
+      text.peranMasihDipakaiAkunAtau,
+    ],
   );
 
   /** Restores a default role to the BHT Nexus defaults, then reads it again from the server. */
@@ -673,19 +629,16 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       } catch (error) {
         await refreshRole(role.id).catch(() => undefined);
         return {
-          error: apiErrorMessage(
-            error,
-            "Hak akses peran tidak dapat dipulihkan.",
-          ),
+          error: apiErrorMessage(error, text.hakAksesPeranTidakDapat),
         };
       }
     },
-    [refreshRole],
+    [refreshRole, text.hakAksesPeranTidakDapat],
   );
 
   const modules = useMemo(
-    () => permissionMatrixModules(catalogue),
-    [catalogue],
+    () => permissionMatrixModules(locale, catalogue),
+    [catalogue, locale],
   );
 
   return {

@@ -238,7 +238,7 @@ function AccountRelationshipCell({
 }
 
 export function NexusAdministration({
-  accessModules = nexusAccessModules,
+  accessModules = nexusAccessModules("id"),
   canOpenAudit = false,
   canOpenMembers = true,
   capabilities,
@@ -619,7 +619,7 @@ export function NexusAdministration({
     const relationship = relationshipsByAccountId.get(account.id) ?? {
       kind: "CONFLICT" as const,
     };
-    const roleHealth = nexusRoleHealth(role);
+    const roleHealth = nexusRoleHealth("id", role);
     const openDetail = () => setSelectedAccountId(account.id);
     return {
       cells: {

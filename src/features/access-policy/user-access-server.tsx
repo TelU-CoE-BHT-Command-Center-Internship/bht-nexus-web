@@ -13,6 +13,7 @@ import {
   NexusAccessPolicySessionProvider,
   type NexusAccountOverrideDraft,
 } from "@/features/access-policy/access-policy-session";
+import { accessPolicyText } from "@/features/access-policy/access-policy-text";
 import {
   type NexusPermissionMatrixModule,
   permissionMatrixModules,
@@ -30,6 +31,7 @@ import { NexusMemberSessionProvider } from "@/features/member-session/member-ses
 import { nexusMemberFromSummary } from "@/features/members/member-server";
 import type { NexusMemberRecord } from "@/features/members/members-content";
 import { useNexusReviewSession } from "@/features/review-session/review-session";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type AccountPermissionEntry,
   getAccountPermissions,
@@ -44,10 +46,6 @@ import { useLoadEffect } from "@/lib/use-load-effect";
  * User Special Access page on top of the server's account permissions. Each row is one server
  * permission: where it comes from (role, account adjustment) and the final result.
  */
-
-const PAGE_TITLE = "Akses Khusus Pengguna";
-const PAGE_DESCRIPTION =
-  "Sesuaikan hak akses satu akun terhadap hak akses bawaan perannya.";
 
 const overrideModes = {
   granted_override: "GRANT",
@@ -92,6 +90,7 @@ function useNexusUserAccessDirectory(
   accountId: string | undefined,
   canReadMembers: boolean,
 ) {
+  const text = accessPolicyText(useLocale());
   const [directory, setDirectory] = useState<UserAccessDirectory>();
   const [state, setState] = useState<"error" | "loading" | "ready">("loading");
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -132,7 +131,7 @@ function useNexusUserAccessDirectory(
           members: members
             ? members.map(nexusMemberFromSummary)
             : accounts.flatMap(nexusLinkedMemberFromAccount),
-          modules: permissionMatrixModules(permissions),
+          modules: permissionMatrixModules("id", permissions),
           overrides: account
             ? overridesFromServer(account.publicId, permissions)
             : [],
@@ -151,12 +150,10 @@ function useNexusUserAccessDirectory(
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(
-          apiErrorMessage(error, "Akses khusus akun belum dapat dimuat."),
-        );
+        setErrorMessage(apiErrorMessage(error, text.aksesKhususAkunBelumDapat));
         setState("error");
       });
-  }, [accountId, canReadMembers]);
+  }, [accountId, canReadMembers, text.aksesKhususAkunBelumDapat]);
 
   useLoadEffect(load);
 
@@ -184,11 +181,11 @@ function useNexusUserAccessDirectory(
         storedPermissions.current = stored.permissions;
       } catch (error) {
         throw new Error(
-          apiErrorMessage(error, "Akses khusus belum dapat disimpan."),
+          apiErrorMessage(error, text.aksesKhususBelumDapatDisimpan),
         );
       }
     },
-    [],
+    [text.aksesKhususBelumDapatDisimpan],
   );
 
   return {
@@ -212,6 +209,7 @@ export function NexusUserAccessLive({
   capabilities,
   initialAccountId,
 }: NexusUserAccessLiveProps) {
+  const text = accessPolicyText(useLocale());
   const { directory, errorMessage, retry, saveOverrides, state, version } =
     useNexusUserAccessDirectory(initialAccountId, canReadMembers);
   const { actor } = useNexusReviewSession();
@@ -219,30 +217,28 @@ export function NexusUserAccessLive({
   if (!directory) {
     return (
       <NexusWorkspacePage
-        description={PAGE_DESCRIPTION}
+        description={text.sesuaikanHakAksesSatuAkun}
         descriptionId="user-access-loading-description"
-        title={PAGE_TITLE}
+        title={text.aksesKhususPengguna}
         titleId="user-access-loading-title"
       >
         {state === "error" ? (
           <NexusWorkspaceState
             actions={
               <NexusWorkspaceButton onClick={retry} type="button">
-                Coba lagi
+                {text.cobaLagi}
               </NexusWorkspaceButton>
             }
-            description={
-              errorMessage ?? "Akses khusus akun belum dapat dimuat."
-            }
-            eyebrow="Gagal memuat"
-            title="Akses khusus belum dapat dimuat"
+            description={errorMessage ?? text.aksesKhususAkunBelumDapat}
+            eyebrow={text.gagalMemuat}
+            title={text.aksesKhususBelumDapatDimuat}
             tone="danger"
           />
         ) : (
           <NexusWorkspaceState
-            description="Akun, peran, dan izin akun sedang dibaca."
-            eyebrow="Memuat"
-            title="Memuat akses khusus…"
+            description={text.akunPeranDanIzinAkun}
+            eyebrow={text.memuat}
+            title={text.memuatAksesKhusus}
           />
         )}
       </NexusWorkspacePage>

@@ -1,5 +1,8 @@
 import type { DashboardShellIconName } from "@/components/shell/dashboard-shell-content";
 import type { NexusWorkspaceNavigationId } from "@/components/shell/workspace-access";
+import { accessPolicyText } from "@/features/access-policy/access-policy-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 /**
  * The one canonical access policy of the BHT Nexus workspace. Actions follow the permission
@@ -21,9 +24,7 @@ export type NexusAccessModuleId = NexusWorkspaceNavigationId;
 export type NexusPermissionId = string;
 
 export type NexusAccessActionDefinition = {
-  controlPhrase: string;
   id: NexusAccessActionId;
-  label: string;
 };
 
 export type NexusPermissionDefinition = {
@@ -79,24 +80,18 @@ export type NexusUserPermissionOverride = {
 };
 
 export const nexusAccessActions: readonly NexusAccessActionDefinition[] = [
-  { controlPhrase: "melihat", id: "view", label: "Lihat" },
-  { controlPhrase: "menambah data pada", id: "create", label: "Tambah" },
-  { controlPhrase: "mengubah data pada", id: "update", label: "Ubah" },
-  { controlPhrase: "meninjau", id: "review", label: "Tinjau" },
-  { controlPhrase: "menyetujui", id: "approve", label: "Setujui" },
-  { controlPhrase: "mengelola", id: "manage", label: "Kelola" },
+  { id: "view" },
+  { id: "create" },
+  { id: "update" },
+  { id: "review" },
+  { id: "approve" },
+  { id: "manage" },
 ];
-
-export const nexusAccessActionLabels = Object.fromEntries(
-  nexusAccessActions.map((action) => [action.id, action.label]),
-) as Record<NexusAccessActionId, string>;
 
 type ModuleBlueprint = {
   actions: readonly NexusAccessActionId[];
-  description: string;
   icon: DashboardShellIconName;
   id: NexusAccessModuleId;
-  label: string;
   /** Resource name in the permission key, pattern `resource.action`. */
   resource: string;
 };
@@ -108,129 +103,110 @@ type ModuleBlueprint = {
 const moduleBlueprints: readonly ModuleBlueprint[] = [
   {
     actions: ["view"],
-    description: "Ringkasan capaian, notifikasi, dan pengumuman ruang kerja.",
     icon: "dashboard",
     id: "dashboard",
-    label: "Dashboard",
     resource: "dashboard",
   },
   {
     actions: ["view", "update", "manage"],
-    description:
-      "Capaian indikator KM, koreksi rekam pembentuk, serta periode dan target evaluasi.",
     icon: "monitoring",
     id: "monitoring",
-    label: "Monitoring KM",
     resource: "monitoring",
   },
   {
     actions: ["view", "manage"],
-    description:
-      "Penyusunan broadcast email untuk anggota CoE beserta riwayat pengirimannya.",
     icon: "broadcast",
     id: "broadcast",
-    label: "Broadcast / Newsletter",
     resource: "broadcast",
   },
   {
     actions: ["view", "create"],
-    description: "Pencarian sumber publik dan pekerjaan pengumpulan kandidat.",
     icon: "search",
     id: "collection",
-    label: "Pengumpulan",
     resource: "collection",
   },
   {
     actions: ["view", "create"],
-    description: "Pustaka dokumen, tanya jawab bersitasi, dan ekstraksi.",
     icon: "documents",
     id: "documents",
-    label: "Dokumen",
     resource: "documents",
   },
   {
     actions: ["view", "update", "review", "approve"],
-    description: "Antrean kandidat, perbaikan, dan keputusan data resmi.",
     icon: "reviews",
     id: "reviews",
-    label: "Tinjauan",
     resource: "reviews",
   },
   {
     actions: ["view", "create", "update"],
-    description: "Artikel jurnal, konferensi, dan buku yang sudah resmi.",
     icon: "publications",
     id: "publications",
-    label: "Publikasi",
     resource: "publications",
   },
   {
     actions: ["view", "create", "update"],
-    description: "Hak cipta, paten, dan pencatatan kekayaan intelektual.",
     icon: "intellectualProperty",
     id: "intellectual-property",
-    label: "Kekayaan Intelektual",
     resource: "intellectual_property",
   },
   {
     actions: ["view", "create", "update"],
-    description: "Kontrak riset, kontrak non-riset, dan proposal.",
     icon: "contracts",
     id: "contracts",
-    label: "Kontrak & Proposal",
     resource: "contracts",
   },
   {
     actions: ["view", "create", "update"],
-    description: "Bimbingan, kapasitas magang, dan luaran akademik.",
     icon: "academic",
     id: "academic",
-    label: "Akademik",
     resource: "academic",
   },
   {
     actions: ["view", "create", "update"],
-    description: "Kegiatan riset, pengabdian masyarakat, dan bukti kegiatan.",
     icon: "activities",
     id: "activities",
-    label: "Kegiatan & Pengabdian",
     resource: "activities",
   },
   {
     actions: ["view", "create", "update", "manage"],
-    description: "Profil anggota, keanggotaan CoE, dan identitas akademik.",
     icon: "members",
     id: "members",
-    label: "Anggota",
     resource: "members",
   },
   {
     actions: ["view", "create", "update", "manage"],
-    description: "Akun pengguna, hubungan anggota, peran, dan hak akses.",
     icon: "administration",
     id: "administration",
-    label: "Administrasi",
     resource: "administration",
   },
 ];
 
-export const nexusAccessModules: readonly NexusAccessModuleDefinition[] =
-  moduleBlueprints.map((blueprint) => ({
-    description: blueprint.description,
-    icon: blueprint.icon,
-    id: blueprint.id,
-    label: blueprint.label,
-    permissions: nexusAccessActions
-      .filter((action) => blueprint.actions.includes(action.id))
-      .map((action) => ({
-        action: action.id,
-        id: `${blueprint.resource}.${action.id}`,
-        moduleId: blueprint.id,
-      })),
+const moduleStructure = moduleBlueprints.map((blueprint) => ({
+  icon: blueprint.icon,
+  id: blueprint.id,
+  permissions: nexusAccessActions
+    .filter((action) => blueprint.actions.includes(action.id))
+    .map((action) => ({
+      action: action.id,
+      id: `${blueprint.resource}.${action.id}`,
+      moduleId: blueprint.id,
+    })),
+}));
+
+/** The workspace modules with their words in one language. */
+export function nexusAccessModules(
+  locale: Locale,
+): readonly NexusAccessModuleDefinition[] {
+  const text = accessPolicyText(locale);
+  return moduleStructure.map((module) => ({
+    ...module,
+    description: text.modules[module.id].description,
+    label: text.modules[module.id].label,
   }));
+}
 
 export const nexusPermissionCatalogue: readonly NexusPermissionDefinition[] =
-  nexusAccessModules.flatMap((module) => module.permissions);
+  moduleStructure.flatMap((module) => module.permissions);
 
 const permissionById = new Map(
   nexusPermissionCatalogue.map((permission) => [permission.id, permission]),
@@ -303,9 +279,7 @@ const externalBaseline = permissionIdsFor({
 });
 
 type SystemRoleBlueprint = {
-  description: string;
   id: string;
-  label: string;
   permissions: readonly NexusPermissionId[];
 };
 
@@ -315,38 +289,23 @@ type SystemRoleBlueprint = {
  */
 const systemRoleBlueprints: readonly SystemRoleBlueprint[] = [
   {
-    description:
-      "Memantau capaian CoE dan mengambil keputusan strategis atas data resmi.",
     id: "pimpinan",
-    label: "Pimpinan",
     permissions: operationalBaseline,
   },
   {
-    description:
-      "Mengelola akun, hubungan anggota, peran, dan hak akses ruang kerja.",
     id: "admin",
-    label: "Admin",
     permissions: administratorBaseline,
   },
   {
-    description:
-      "Menjalankan audit KM: memeriksa, melengkapi, dan memutuskan kandidat data.",
     id: "auditor",
-    label: "Auditor",
     permissions: operationalBaseline,
   },
   {
-    description:
-      "Anggota CoE yang mengajukan capaian riset, akademik, dan pengabdian.",
     id: "anggota",
-    label: "Anggota",
     permissions: memberBaseline,
   },
   {
-    description:
-      "Mitra di luar CoE dengan akses terbatas pada informasi yang dibagikan.",
     id: "partner_eksternal",
-    label: "Mitra Eksternal",
     permissions: externalBaseline,
   },
 ];
@@ -394,21 +353,23 @@ export type NexusRoleHealth = {
  * its name but is marked as an unusable access basis.
  */
 export function nexusRoleHealth(
+  locale: Locale,
   resolution: NexusRoleResolution,
 ): NexusRoleHealth {
+  const text = accessPolicyText(locale);
   const isUsable = nexusRoleHasUsableBaseline(resolution);
   if (resolution.kind === "UNASSIGNED") {
-    return { isUsable, label: "Belum ditetapkan", tone: "neutral" };
+    return { isUsable, label: text.roleUnassigned, tone: "neutral" };
   }
   if (resolution.kind === "UNKNOWN") {
-    return { isUsable, label: "Peran perlu ditinjau", tone: "danger" };
+    return { isUsable, label: text.roleNeedsReview, tone: "danger" };
   }
   return isUsable
     ? { isUsable, label: resolution.role.label, tone: "info" }
     : {
         isUsable,
         label: resolution.role.label,
-        note: "Peran nonaktif",
+        note: text.roleInactive,
         tone: "danger",
       };
 }
@@ -459,9 +420,11 @@ export type NexusAccessSummaryModule = {
 
 /** Computed from the rights in force, not from a separate text that could fall behind. */
 export function nexusRoleAccessSummary(
+  locale: Locale,
   role: NexusRoleRecord,
-  modules: readonly NexusAccessSummaryModule[] = nexusAccessModules,
+  modules: readonly NexusAccessSummaryModule[] = moduleStructure,
 ) {
+  const text = accessPolicyText(locale);
   const granted = new Set(role.permissions);
   const countModules = (action: NexusAccessActionId) =>
     modules.filter((module) =>
@@ -488,17 +451,17 @@ export function nexusRoleAccessSummary(
     countModules("review") + countModules("approve") + countModules("manage");
 
   if (granted.size === 0) {
-    return ["Belum ada hak akses yang aktif"];
+    return [text.summaryNone];
   }
 
   return [
-    `Dapat membuka ${viewable} dari ${modules.length} modul`,
+    fill(text.summaryViewable, { viewable, total: modules.length }),
     editable > 0
-      ? `Dapat mengisi atau memperbarui data pada ${editable} modul`
-      : "Tidak dapat mengubah data",
+      ? fill(text.summaryEditable, { editable })
+      : text.summaryReadOnly,
     decisions > 0
-      ? `Memegang ${decisions} kewenangan tinjauan, persetujuan, atau pengelolaan`
-      : "Tidak memegang kewenangan tinjauan atau pengelolaan",
+      ? fill(text.summaryDecisions, { decisions })
+      : text.summaryNoDecisions,
   ];
 }
 

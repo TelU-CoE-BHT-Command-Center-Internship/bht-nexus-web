@@ -36,6 +36,10 @@ import {
 } from "@/components/workspace/workspace-unsaved-changes";
 import type { NexusPermissionId } from "@/features/access-policy/access-policy";
 import type { NexusRoleDraftInput } from "@/features/access-policy/access-policy-session";
+import {
+  type AccessPolicyText,
+  accessPolicyText,
+} from "@/features/access-policy/access-policy-text";
 import { NexusPermissionMatrix } from "@/features/access-policy/permission-matrix";
 import styles from "@/features/access-policy/role-management.module.css";
 import {
@@ -56,6 +60,9 @@ import {
   administrationRelationshipLabel,
   resolveAdministrationRelationship,
 } from "@/features/administration/administration-relationship";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 const NexusRoleFormDrawer = dynamic(() =>
   import("@/features/access-policy/role-form-drawer").then(
@@ -93,16 +100,14 @@ type PendingDialog =
   /* No count when this account may not read the account list. */
   | { accountCount?: number; kind: "save" };
 
-const ADMINISTRATION_HREF = "/nexus/administrasi";
-const PAGE_DESCRIPTION =
-  "Atur hak akses bawaan untuk setiap peran pengguna BHT Nexus.";
-
-const userColumns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Pengguna", primary: true },
-  { id: "member", label: "Hubungan Anggota" },
-  { id: "status", label: "Status Akun" },
-  { id: "special", label: "Akses Khusus" },
-  { id: "action", label: "Aksi" },
+const userColumns = (
+  text: AccessPolicyText,
+): readonly NexusWorkspaceRecordColumn[] => [
+  { id: "primary", label: text.pengguna, primary: true },
+  { id: "member", label: text.hubunganAnggota },
+  { id: "status", label: text.statusAkun },
+  { id: "special", label: text.aksesKhusus },
+  { id: "action", label: text.aksi },
 ];
 
 function accountStatusTone(status: NexusAccountStatus) {
@@ -138,11 +143,12 @@ function permissionChangeSummary(
 }
 
 function roleAccessSummary(
+  text: AccessPolicyText,
   permissions: readonly NexusPermissionId[],
   modules: readonly NexusPermissionMatrixModule[],
 ) {
   const granted = new Set(permissions);
-  if (granted.size === 0) return ["Belum ada hak akses yang aktif"];
+  if (granted.size === 0) return [text.belumAdaHakAksesYang];
   const modulesWith = (actions: readonly string[]) =>
     modules.filter((module) =>
       module.permissions.some(
@@ -154,13 +160,16 @@ function roleAccessSummary(
   const editable = modulesWith(["create", "update"]);
   const decisions = modulesWith(["review", "approve", "manage"]);
   return [
-    `Dapat membuka ${viewable} dari ${modules.length} modul`,
+    fill(text.dapatMembukaViewableDariLength, {
+      viewable,
+      length: modules.length,
+    }),
     editable > 0
-      ? `Dapat mengisi atau memperbarui data pada ${editable} modul`
-      : "Tidak dapat mengubah data",
+      ? fill(text.dapatMengisiAtauMemperbaruiData, { editable })
+      : text.tidakDapatMengubahData,
     decisions > 0
-      ? `Memegang kewenangan tinjauan, persetujuan, atau pengelolaan pada ${decisions} modul`
-      : "Tidak memegang kewenangan tinjauan atau pengelolaan",
+      ? fill(text.memegangKewenanganTinjauanPersetujuanAtau, { decisions })
+      : text.tidakMemegangKewenanganTinjauanAtau,
   ];
 }
 
@@ -170,6 +179,8 @@ export function NexusRoleManagement({
   hasInitialRoleContext,
   initialRoleId,
 }: NexusRoleManagementProps) {
+  const locale = useLocale();
+  const text = accessPolicyText(locale);
   const router = useRouter();
   const navigate = useNexusWorkspaceNavigation();
   const directory = useNexusServerRoles({ canReadMembers });
@@ -224,11 +235,10 @@ export function NexusRoleManagement({
   const isDirty = hasUnsavedDetails || hasUnsavedPermissions;
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang dan keluar",
-    description:
-      "Perubahan peran yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.",
+    confirmLabel: text.buangDanKeluar,
+    description: text.perubahanPeranYangBelumDisimpan,
     isDirty,
-    title: "Buang perubahan peran?",
+    title: text.buangPerubahanPeran,
   });
 
   /*
@@ -281,37 +291,39 @@ export function NexusRoleManagement({
   if (directory.state !== "ready") {
     return (
       <NexusWorkspacePage
-        description={PAGE_DESCRIPTION}
+        description={text.aturHakAksesBawaanUntuk}
         descriptionId="role-management-description"
-        title="Peran & Hak Akses"
+        title={text.peranHakAkses}
         titleId="role-management-title"
       >
         <NexusWorkspaceBreadcrumb
           locale="id"
-          current="Peran & Hak Akses"
+          current={text.peranHakAkses}
           onNavigate={navigate}
-          trail={[{ href: ADMINISTRATION_HREF, label: "Administrasi" }]}
+          trail={[
+            {
+              href: workspaceHref(locale, "administration"),
+              label: text.administrasi,
+            },
+          ]}
         />
         {directory.state === "error" ? (
           <NexusWorkspaceState
             actions={
               <NexusWorkspaceButton onClick={directory.retry} type="button">
-                Coba lagi
+                {text.cobaLagi}
               </NexusWorkspaceButton>
             }
-            description={
-              directory.errorMessage ??
-              "Peran dan hak akses belum dapat dimuat."
-            }
-            eyebrow="Gagal memuat"
-            title="Peran & Hak Akses belum dapat dimuat"
+            description={directory.errorMessage ?? text.peranDanHakAksesBelum}
+            eyebrow={text.gagalMemuat}
+            title={text.peranHakAksesBelumDapat}
             tone="danger"
           />
         ) : (
           <NexusWorkspaceState
-            description="Peran, katalog izin, dan hak akses bawaan sedang dibaca dari layanan."
-            eyebrow="Memuat"
-            title="Memuat peran dan hak akses"
+            description={text.peranKatalogIzinDanHak}
+            eyebrow={text.memuat}
+            title={text.memuatPeranDanHakAkses}
           />
         )}
       </NexusWorkspacePage>
@@ -326,9 +338,9 @@ export function NexusRoleManagement({
   if (invalidRoleContext) {
     return (
       <NexusWorkspacePage
-        description={PAGE_DESCRIPTION}
+        description={text.aturHakAksesBawaanUntuk}
         descriptionId="role-management-invalid-description"
-        title="Peran & Hak Akses"
+        title={text.peranHakAkses}
         titleId="role-management-invalid-title"
       >
         <NexusWorkspaceState
@@ -336,16 +348,18 @@ export function NexusRoleManagement({
             <NexusWorkspaceButton
               onClick={() => {
                 setDismissedInvalidRoleId(initialRoleId ?? "");
-                router.replace("/nexus/administrasi/peran", { scroll: false });
+                router.replace(workspaceHref(locale, "administration/roles"), {
+                  scroll: false,
+                });
               }}
               type="button"
             >
-              Kembali ke daftar peran
+              {text.kembaliKeDaftarPeran}
             </NexusWorkspaceButton>
           }
-          description="Peran pada tautan ini sudah tidak tersedia atau pengenalnya tidak dikenali."
-          eyebrow="Konteks tautan tidak tersedia"
-          title="Peran tidak ditemukan"
+          description={text.peranPadaTautanIniSudah}
+          eyebrow={text.konteksTautanTidakTersedia}
+          title={text.peranTidakDitemukan}
           tone="danger"
         />
       </NexusWorkspacePage>
@@ -440,7 +454,7 @@ export function NexusRoleManagement({
     setAnnouncement(
       changes.added || changes.removed
         ? `Hak akses ${activeDraft.label} disimpan: ${changes.added} izin ditambahkan, ${changes.removed} izin dicabut.`
-        : `Perubahan peran ${activeDraft.label} disimpan.`,
+        : fill(text.perubahanPeranLabelDisimpan, { label: activeDraft.label }),
     );
   }
 
@@ -464,7 +478,7 @@ export function NexusRoleManagement({
   async function submitRoleForm(input: NexusRoleDraftInput) {
     const result = await directory.createRole(input);
     if (result.error || !result.role) {
-      return result.error ?? "Peran tidak dapat dibuat.";
+      return result.error ?? text.peranTidakDapatDibuat;
     }
     setFormDrawer(null);
     setChosenRoleId(result.role.id);
@@ -473,7 +487,7 @@ export function NexusRoleManagement({
     setActiveTab("matrix");
     setQuery("");
     setAnnouncement(
-      `Peran ${result.role.label} dibuat. Atur hak akses bawaannya lalu simpan perubahan.`,
+      fill(text.peranLabelDibuatAturHak, { label: result.role.label }),
     );
     return undefined;
   }
@@ -501,7 +515,7 @@ export function NexusRoleManagement({
     }
     setChosenRoleId(undefined);
     setDraft(null);
-    setAnnouncement(`Peran ${role.label} dinonaktifkan.`);
+    setAnnouncement(fill(text.peranLabelDinonaktifkan, { label: role.label }));
   }
 
   async function restoreSelectedRole() {
@@ -513,9 +527,7 @@ export function NexusRoleManagement({
     const result = await directory.restoreRole(role);
     setIsSaving(false);
     if (result.error || !result.permissions) {
-      reportActionError(
-        result.error ?? "Hak akses peran tidak dapat dipulihkan.",
-      );
+      reportActionError(result.error ?? text.hakAksesPeranTidakDapat);
       return;
     }
     setDraft(
@@ -525,19 +537,19 @@ export function NexusRoleManagement({
     );
     setAnnouncement(
       keptDetails
-        ? `Hak akses ${role.label} dipulihkan ke bawaan. Perubahan nama atau deskripsi masih perlu disimpan.`
-        : `Hak akses ${role.label} dipulihkan ke bawaan.`,
+        ? fill(text.hakAksesLabelDipulihkanKe, { label: role.label })
+        : fill(text.hakAksesLabelDipulihkanKe2, { label: role.label }),
     );
   }
 
   const tabs = [
-    { id: "matrix", label: "Matriks Hak Akses" },
+    { id: "matrix", label: text.matriksHakAkses },
     {
       ...(accountsKnown ? { count: accountsByRole.length } : {}),
       id: "users",
-      label: "Pengguna",
+      label: text.pengguna,
     },
-    { id: "info", label: "Informasi" },
+    { id: "info", label: text.informasi },
   ];
 
   const canEditPermissions = capabilities.canManageRolePermissions;
@@ -552,23 +564,23 @@ export function NexusRoleManagement({
   const discardDescription =
     pendingDialog?.kind === "discard"
       ? pendingDialog.nextAction.kind === "duplicate-role"
-        ? `Duplikasi memakai versi ${selectedRole?.label ?? "peran"} yang terakhir disimpan. Perubahan yang belum disimpan tidak akan ikut dan akan dibuang.`
+        ? fill(text.duplikasiMemakaiVersiValueYang, {
+            value: selectedRole?.label ?? "peran",
+          })
         : pendingDialog.nextAction.kind === "add-role"
-          ? "Perubahan peran yang belum disimpan akan dibuang sebelum Anda membuat peran baru."
-          : "Perubahan peran yang belum disimpan akan dibuang sebelum Anda membuka peran lain."
+          ? text.perubahanPeranYangBelumDisimpan2
+          : text.perubahanPeranYangBelumDisimpan22
       : "";
   const restoreDescription = [
-    `Hak akses peran ${selectedRole?.label ?? "ini"} kembali ke bawaan BHT Nexus.`,
+    fill(text.hakAksesPeranValueKembali, {
+      value: selectedRole?.label ?? "ini",
+    }),
     accountsByRole.length > 0
-      ? `${accountsByRole.length} akun memakai peran ini dan langsung mengikuti hak akses bawaannya.`
+      ? fill(text.lengthAkunMemakaiPeranIni, { length: accountsByRole.length })
       : "",
-    "Akses khusus pada masing-masing akun tidak ikut berubah.",
-    hasUnsavedPermissions
-      ? "Perubahan hak akses yang belum disimpan akan diganti dengan bawaan."
-      : "",
-    hasUnsavedDetails
-      ? "Perubahan nama atau deskripsi tetap dipertahankan sampai Anda menyimpannya."
-      : "",
+    text.aksesKhususPadaMasingMasing,
+    hasUnsavedPermissions ? text.perubahanHakAksesYangBelum : "",
+    hasUnsavedDetails ? text.perubahanNamaAtauDeskripsiTetap : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -589,17 +601,17 @@ export function NexusRoleManagement({
       nexusAccountSpecialAccessLabel(specialAccessCount);
     const openAccount = () =>
       navigate(
-        `${ADMINISTRATION_HREF}?account=${encodeURIComponent(account.id)}`,
+        `${workspaceHref(locale, "administration")}?account=${encodeURIComponent(account.id)}`,
       );
 
     return {
       cells: {
         action: (
           <NexusWorkspaceTableAction
-            label={`Buka akun ${personName}`}
+            label={fill(text.bukaAkunPersonname, { personName })}
             onClick={openAccount}
           >
-            Buka akun
+            {text.bukaAkun}
           </NexusWorkspaceTableAction>
         ),
         member: (
@@ -613,8 +625,8 @@ export function NexusRoleManagement({
               {relationship.kind === "LINKED"
                 ? relationship.member.assignment || relationshipLabel
                 : relationship.kind === "NON_MEMBER"
-                  ? "Tidak memerlukan profil anggota"
-                  : "Hubungan belum ditentukan"}
+                  ? text.tidakMemerlukanProfilAnggota
+                  : text.hubunganBelumDitentukan}
             </small>
           </span>
         ),
@@ -646,10 +658,10 @@ export function NexusRoleManagement({
         <NexusWorkspaceMobileCard
           action={
             <NexusWorkspaceMobileAction
-              label={`Buka akun ${personName}`}
+              label={fill(text.bukaAkunPersonname, { personName })}
               onClick={openAccount}
             >
-              Buka akun
+              {text.bukaAkun}
             </NexusWorkspaceMobileAction>
           }
           eyebrow={
@@ -667,11 +679,11 @@ export function NexusRoleManagement({
           meta={
             <dl>
               <div>
-                <dt>Email</dt>
+                <dt>{text.email}</dt>
                 <dd>{account.email}</dd>
               </div>
               <div>
-                <dt>Anggota</dt>
+                <dt>{text.anggota}</dt>
                 <dd>
                   {relationship.kind === "LINKED"
                     ? relationship.member.name
@@ -679,7 +691,7 @@ export function NexusRoleManagement({
                 </dd>
               </div>
               <div>
-                <dt>Akses khusus</dt>
+                <dt>{text.aksesKhusus2}</dt>
                 <dd>{specialAccessLabel}</dd>
               </div>
             </dl>
@@ -692,25 +704,30 @@ export function NexusRoleManagement({
 
   return (
     <NexusWorkspacePage
-      description={PAGE_DESCRIPTION}
+      description={text.aturHakAksesBawaanUntuk}
       descriptionId="role-management-description"
-      title="Peran & Hak Akses"
+      title={text.peranHakAkses}
       titleId="role-management-title"
     >
       <NexusWorkspaceBreadcrumb
         locale="id"
-        current="Peran & Hak Akses"
+        current={text.peranHakAkses}
         onNavigate={navigate}
-        trail={[{ href: ADMINISTRATION_HREF, label: "Administrasi" }]}
+        trail={[
+          {
+            href: workspaceHref(locale, "administration"),
+            label: text.administrasi,
+          },
+        ]}
       />
 
       <div className={styles.workspace}>
         <aside className={styles.rolePanel}>
           <header className={styles.rolePanelHeader}>
-            <h3>Daftar Peran</h3>
+            <h3>{text.daftarPeran}</h3>
             {capabilities.canManageRoles ? (
               <button
-                aria-label="Tambah peran baru"
+                aria-label={text.tambahPeranBaru}
                 className={styles.addRoleButton}
                 onClick={() => requestRoleForm({})}
                 type="button"
@@ -723,19 +740,19 @@ export function NexusRoleManagement({
           </header>
 
           <NexusWorkspaceSearch
-            label="Cari peran berdasarkan nama atau deskripsi"
+            label={text.cariPeranBerdasarkanNamaAtau}
             name="role-search"
             onValueChange={setQuery}
-            placeholder="Cari peran"
+            placeholder={text.cariPeran}
             value={query}
           />
 
           {filteredRoles.length === 0 ? (
             <div className={styles.rolePanelEmpty}>
-              <strong>Tidak ada peran yang cocok</strong>
-              <p>Ubah kata kunci untuk melihat peran lainnya.</p>
+              <strong>{text.tidakAdaPeranYangCocok}</strong>
+              <p>{text.ubahKataKunciUntukMelihat}</p>
               <NexusWorkspaceButton onClick={() => setQuery("")} type="button">
-                Hapus pencarian
+                {text.hapusPencarian}
               </NexusWorkspaceButton>
             </div>
           ) : (
@@ -763,7 +780,9 @@ export function NexusRoleManagement({
                         <span className={styles.roleListCount}>
                           {roleUsage.get(role.id) ?? 0}
                           <span className={styles.visuallyHidden}>
-                            {` akun memakai peran ${role.label}`}
+                            {fill(text.akunMemakaiPeranLabel, {
+                              label: role.label,
+                            })}
                           </span>
                         </span>
                       </span>
@@ -775,12 +794,8 @@ export function NexusRoleManagement({
           )}
 
           <div className={styles.rolePanelNote}>
-            <strong>Tentang hak akses bawaan</strong>
-            <p>
-              Hak akses bawaan berlaku untuk seluruh akun yang memakai peran
-              tersebut. Kebutuhan satu akun yang berbeda diatur melalui akses
-              khusus pada akun itu sendiri.
-            </p>
+            <strong>{text.tentangHakAksesBawaan}</strong>
+            <p>{text.hakAksesBawaanBerlakuUntuk}</p>
           </div>
         </aside>
 
@@ -792,7 +807,7 @@ export function NexusRoleManagement({
                   <DashboardShellIcon name="administration" />
                 </span>
                 <div className={styles.roleDetailCopy}>
-                  <span>Peran terpilih</span>
+                  <span>{text.peranTerpilih}</span>
                   <h3>{selectedRole.label}</h3>
                   <p>{selectedRole.description}</p>
                 </div>
@@ -801,12 +816,12 @@ export function NexusRoleManagement({
                     className={styles.roleStatus}
                     data-status={selectedRole.status}
                   >
-                    Aktif
+                    {text.aktif}
                   </span>
                   <span className={styles.roleKind}>
                     {selectedRole.kind === "SYSTEM"
-                      ? "Peran bawaan"
-                      : "Peran kustom"}
+                      ? text.peranBawaan
+                      : text.customRole}
                   </span>
                 </div>
               </header>
@@ -819,7 +834,7 @@ export function NexusRoleManagement({
 
               <NexusWorkspaceTabs
                 activeId={activeTab}
-                label="Bagian rincian peran"
+                label={text.bagianRincianPeran}
                 onActiveChange={setActiveTab}
                 panelId="role-detail-panel"
                 tabs={tabs}
@@ -829,9 +844,7 @@ export function NexusRoleManagement({
                 {activeTab === "matrix" ? (
                   <>
                     <p className={styles.matrixGuidance}>
-                      Nyalakan izin yang dibutuhkan peran ini. Tanda —
-                      menandakan tindakan tersebut tidak berlaku untuk modul
-                      terkait.
+                      {text.nyalakanIzinYangDibutuhkanPeran}
                     </p>
                     <NexusPermissionMatrix
                       granted={grantedPermissions}
@@ -846,21 +859,25 @@ export function NexusRoleManagement({
                 {activeTab === "users" && accountsKnown ? (
                   <NexusWorkspaceRecordTable
                     locale="id"
-                    caption={`Akun yang memakai peran ${selectedRole.label}`}
-                    columns={userColumns}
+                    caption={fill(text.akunYangMemakaiPeranLabel, {
+                      label: selectedRole.label,
+                    })}
+                    columns={userColumns(text)}
                     empty={
                       <NexusWorkspaceEmptyState
                         locale="id"
                         actions={
                           <NexusWorkspaceButton
-                            onClick={() => navigate(ADMINISTRATION_HREF)}
+                            onClick={() =>
+                              navigate(workspaceHref(locale, "administration"))
+                            }
                             type="button"
                           >
-                            Buka daftar akun
+                            {text.bukaDaftarAkun}
                           </NexusWorkspaceButton>
                         }
-                        description="Peran ini dapat dipilih ketika mengundang akun baru atau ketika mengubah akses akun yang sudah ada."
-                        title="Belum ada akun pada peran ini"
+                        description={text.peranIniDapatDipilihKetika}
+                        title={text.belumAdaAkunPadaPeran}
                       />
                     }
                     pagination={null}
@@ -871,8 +888,10 @@ export function NexusRoleManagement({
                 {activeTab === "users" && !accountsKnown ? (
                   <NexusWorkspaceEmptyState
                     locale="id"
-                    description={`Akun Anda belum berwenang membaca daftar akun, sehingga akun yang memakai peran ${selectedRole.label} tidak ditampilkan.`}
-                    title="Daftar akun tidak dapat dibaca"
+                    description={fill(text.akunAndaBelumBerwenangMembaca, {
+                      label: selectedRole.label,
+                    })}
+                    title={text.daftarAkunTidakDapatDibaca}
                   />
                 ) : null}
 
@@ -880,7 +899,7 @@ export function NexusRoleManagement({
                   <div className={styles.infoPanel}>
                     <dl className={styles.infoGrid}>
                       <div>
-                        <dt>Jenis peran</dt>
+                        <dt>{text.jenisPeran}</dt>
                         <dd>
                           {selectedRole.kind === "SYSTEM"
                             ? "Bawaan BHT Nexus"
@@ -888,29 +907,38 @@ export function NexusRoleManagement({
                         </dd>
                       </div>
                       <div>
-                        <dt>Status</dt>
-                        <dd>Aktif dan dapat dipilih</dd>
+                        <dt>{text.status}</dt>
+                        <dd>{text.aktifDanDapatDipilih}</dd>
                       </div>
                       <div>
-                        <dt>Akun pada peran ini</dt>
+                        <dt>{text.akunPadaPeranIni}</dt>
                         <dd>
                           {accountsKnown
-                            ? `${accountsByRole.length} akun`
-                            : "Tidak dapat dibaca akun Anda"}
+                            ? fill(text.lengthAkun, {
+                                length: accountsByRole.length,
+                              })
+                            : text.tidakDapatDibacaAkunAnda}
                         </dd>
                       </div>
                       <div>
-                        <dt>Hak akses aktif</dt>
-                        <dd>{`${selectedRole.permissions.length} izin pada ${modules.length} modul`}</dd>
+                        <dt>{text.hakAksesAktif}</dt>
+                        <dd>
+                          {fill(text.lengthIzinPadaLength2Modul, {
+                            length: selectedRole.permissions.length,
+                            length2: modules.length,
+                          })}
+                        </dd>
                       </div>
                     </dl>
 
                     <ul className={styles.infoSummary}>
-                      {roleAccessSummary(selectedRole.permissions, modules).map(
-                        (item) => (
-                          <li key={item}>{item}</li>
-                        ),
-                      )}
+                      {roleAccessSummary(
+                        text,
+                        selectedRole.permissions,
+                        modules,
+                      ).map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
                     </ul>
 
                     <div className={styles.infoForm}>
@@ -918,7 +946,7 @@ export function NexusRoleManagement({
                         className={styles.infoField}
                         htmlFor="role-detail-label"
                       >
-                        <span>Nama peran</span>
+                        <span>{text.namaPeran}</span>
                         <input
                           disabled={!canEditDetails || isSaving}
                           id="role-detail-label"
@@ -934,7 +962,7 @@ export function NexusRoleManagement({
                         className={styles.infoField}
                         htmlFor="role-detail-description"
                       >
-                        <span>Deskripsi</span>
+                        <span>{text.deskripsi}</span>
                         <textarea
                           disabled={!canEditDetails || isSaving}
                           id="role-detail-description"
@@ -944,14 +972,13 @@ export function NexusRoleManagement({
                               description: event.currentTarget.value,
                             })
                           }
-                          placeholder="Belum ada deskripsi"
+                          placeholder={text.belumAdaDeskripsi}
                           rows={3}
                           value={activeDraft.description}
                         />
                       </label>
                       <p className={styles.infoHint}>
-                        Mengubah nama peran tidak memutus akun yang sudah
-                        memakainya.
+                        {text.mengubahNamaPeranTidakMemutus}
                       </p>
                     </div>
                   </div>
@@ -970,12 +997,12 @@ export function NexusRoleManagement({
                       tone="primary"
                       type="button"
                     >
-                      {isSaving ? "Menyimpan…" : "Simpan perubahan"}
+                      {isSaving ? "Menyimpan…" : text.simpanPerubahan}
                     </NexusWorkspaceButton>
                   ) : null}
                   {isDirty ? (
                     <span className={styles.dirtyHint}>
-                      Ada perubahan yang belum disimpan.
+                      {text.adaPerubahanYangBelumDisimpan}
                     </span>
                   ) : null}
                 </div>
@@ -989,7 +1016,7 @@ export function NexusRoleManagement({
                         }
                         type="button"
                       >
-                        Duplikasi peran
+                        {text.duplikasiPeran}
                       </NexusWorkspaceButton>
                     ) : null}
                     {canRestoreSelectedRole ? (
@@ -998,7 +1025,7 @@ export function NexusRoleManagement({
                         onClick={() => setPendingDialog({ kind: "restore" })}
                         type="button"
                       >
-                        Pulihkan ke default
+                        {text.pulihkanKeDefault}
                       </NexusWorkspaceButton>
                     ) : null}
                     {canManageSelectedRoleLifecycle ? (
@@ -1008,7 +1035,7 @@ export function NexusRoleManagement({
                         tone="danger"
                         type="button"
                       >
-                        Nonaktifkan peran
+                        {text.nonaktifkanPeran}
                       </NexusWorkspaceButton>
                     ) : null}
                   </div>
@@ -1017,10 +1044,10 @@ export function NexusRoleManagement({
             </>
           ) : (
             <NexusWorkspaceState
-              description="Pilih salah satu peran pada daftar untuk meninjau dan menyetel hak aksesnya."
-              eyebrow="Belum ada peran terpilih"
+              description={text.pilihSalahSatuPeranPada}
+              eyebrow={text.belumAdaPeranTerpilih}
               framed={false}
-              title="Pilih peran lebih dahulu"
+              title={text.pilihPeranLebihDahulu}
             />
           )}
         </section>
@@ -1044,64 +1071,77 @@ export function NexusRoleManagement({
 
       {pendingDialog?.kind === "save" && selectedRole ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Periksa lagi"
-          confirmLabel="Simpan hak akses"
+          cancelLabel={text.periksaLagi}
+          confirmLabel={text.simpanHakAkses}
           description={
             pendingDialog.accountCount === undefined
-              ? `Perubahan hak akses berlaku untuk seluruh akun yang memakai peran ${selectedRole.label}, kecuali izin yang sudah diatur sebagai akses khusus pada akun tertentu.`
-              : `${pendingDialog.accountCount} akun memakai peran ${selectedRole.label}. Perubahan hak akses berlaku untuk seluruh akun tersebut, kecuali izin yang sudah diatur sebagai akses khusus pada akun tertentu.`
+              ? fill(text.perubahanHakAksesBerlakuUntuk, {
+                  label: selectedRole.label,
+                })
+              : fill(text.accountcountAkunMemakaiPeranLabel, {
+                  accountCount: pendingDialog.accountCount,
+                  label: selectedRole.label,
+                })
           }
           onCancel={() => setPendingDialog(null)}
           onConfirm={() => {
             setPendingDialog(null);
             void applyDraft();
           }}
-          title="Simpan perubahan hak akses peran?"
+          title={text.simpanPerubahanHakAksesPeran}
           tone="warning"
         />
       ) : null}
 
       {pendingDialog?.kind === "restore" && selectedRole ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Batal"
-          confirmLabel="Pulihkan hak akses"
+          cancelLabel={text.batal}
+          confirmLabel={text.pulihkanHakAkses}
           description={restoreDescription}
           onCancel={() => setPendingDialog(null)}
           onConfirm={() => {
             setPendingDialog(null);
             void restoreSelectedRole();
           }}
-          title="Pulihkan hak akses ke bawaan?"
+          title={text.pulihkanHakAksesKeBawaan}
           tone="warning"
         />
       ) : null}
 
       {pendingDialog?.kind === "deactivate" && selectedRole ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Batal"
-          confirmLabel="Nonaktifkan peran"
-          description={`Peran ${selectedRole.label} dikeluarkan dari daftar peran beserta hak aksesnya dan tidak dapat dipilih lagi. Mengaktifkan kembali belum tersedia.${isDirty ? " Perubahan peran yang belum disimpan akan dibuang." : ""}`}
+          cancelLabel={text.batal}
+          confirmLabel={text.nonaktifkanPeran}
+          description={fill(text.peranLabelDikeluarkanDariDaftar, {
+            label: selectedRole.label,
+            value: isDirty
+              ? " Perubahan peran yang belum disimpan akan dibuang."
+              : "",
+          })}
           onCancel={() => setPendingDialog(null)}
           onConfirm={() => {
             setPendingDialog(null);
             void deactivateSelectedRole();
           }}
-          title="Nonaktifkan peran ini?"
+          title={text.nonaktifkanPeranIni}
           tone="danger"
         />
       ) : null}
 
       {pendingDialog?.kind === "assigned-role" && selectedRole ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Kembali"
-          confirmLabel="Lihat pengguna"
-          description={`${pendingDialog.count} akun masih memakai peran ${selectedRole.label}. Pindahkan akun tersebut ke peran lain sebelum menonaktifkannya.`}
+          cancelLabel={text.kembali}
+          confirmLabel={text.lihatPengguna}
+          description={fill(text.countAkunMasihMemakaiPeran, {
+            count: pendingDialog.count,
+            label: selectedRole.label,
+          })}
           onCancel={() => setPendingDialog(null)}
           onConfirm={() => {
             setPendingDialog(null);
             setActiveTab("users");
           }}
-          title="Peran masih digunakan"
+          title={text.peranMasihDigunakan}
           tone="warning"
         />
       ) : null}
@@ -1117,7 +1157,7 @@ export function NexusRoleManagement({
             setPendingDialog(null);
             proceedAfterDiscard(target.nextAction);
           }}
-          title="Buang perubahan peran?"
+          title={text.buangPerubahanPeran}
           tone="warning"
         />
       ) : null}

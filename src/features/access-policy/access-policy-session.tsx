@@ -18,6 +18,12 @@ import {
   nexusDefaultRolePermissions,
   nexusPermissionExists,
 } from "@/features/access-policy/access-policy";
+import {
+  type AccessPolicyText,
+  accessPolicyText,
+} from "@/features/access-policy/access-policy-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 export type NexusRoleDraftInput = {
   copyFromRoleId?: string;
@@ -65,16 +71,19 @@ function customRoleSequence(roles: readonly NexusRoleRecord[]) {
 }
 
 function assertUsableLabel(
+  text: AccessPolicyText,
   label: string,
   roles: readonly NexusRoleRecord[],
   currentRoleId?: string,
 ) {
   const trimmed = label.trim();
   if (!trimmed) {
-    throw new Error("Nama peran wajib diisi.");
+    throw new Error(text.namaPeranWajibDiisi);
   }
   if (trimmed.length > ROLE_LABEL_MAX_LENGTH) {
-    throw new Error(`Nama peran maksimal ${ROLE_LABEL_MAX_LENGTH} karakter.`);
+    throw new Error(
+      fill(text.namaPeranMaksimalRoleLabel, { ROLE_LABEL_MAX_LENGTH }),
+    );
   }
   const normalized = normalizeWorkspaceSearch(trimmed);
   if (
@@ -84,7 +93,7 @@ function assertUsableLabel(
         normalizeWorkspaceSearch(role.label) === normalized,
     )
   ) {
-    throw new Error("Nama peran ini sudah digunakan.");
+    throw new Error(text.namaPeranIniSudahDigunakan);
   }
   return trimmed;
 }
@@ -114,19 +123,20 @@ export function NexusAccessPolicySessionProvider({
    */
   isKnownPermission?: (permissionId: NexusPermissionId) => boolean;
 }) {
+  const text = accessPolicyText(useLocale());
   const [roles, setRoles] = useState(initialRoles);
   const [overrides, setOverrides] = useState(initialOverrides);
   const sequence = useRef(customRoleSequence(initialRoles));
 
   const createRole = useCallback(
     (input: NexusRoleDraftInput) => {
-      const label = assertUsableLabel(input.label, roles);
+      const label = assertUsableLabel(text, input.label, roles);
       const description = assertUsableDescription(input.description);
       const source = input.copyFromRoleId
         ? roles.find((role) => role.id === input.copyFromRoleId)
         : undefined;
       if (input.copyFromRoleId && !source) {
-        throw new Error("Peran sumber tidak lagi tersedia.");
+        throw new Error(text.peranSumberTidakLagiTersedia);
       }
 
       sequence.current += 1;
@@ -141,12 +151,12 @@ export function NexusAccessPolicySessionProvider({
       setRoles((current) => [...current, role]);
       return role;
     },
-    [roles],
+    [roles, text],
   );
 
   const updateRoleDetails = useCallback(
     (roleId: string, details: { description: string; label: string }) => {
-      const label = assertUsableLabel(details.label, roles, roleId);
+      const label = assertUsableLabel(text, details.label, roles, roleId);
       const description = assertUsableDescription(details.description);
       setRoles((current) =>
         current.map((role) =>
@@ -154,7 +164,7 @@ export function NexusAccessPolicySessionProvider({
         ),
       );
     },
-    [roles],
+    [roles, text],
   );
 
   const updateRolePermissions = useCallback(
@@ -171,17 +181,20 @@ export function NexusAccessPolicySessionProvider({
     [isKnownPermission],
   );
 
-  const restoreRoleDefaults = useCallback((roleId: string) => {
-    const defaults = nexusDefaultRolePermissions[roleId];
-    if (!defaults) {
-      throw new Error("Peran ini tidak memiliki hak akses bawaan.");
-    }
-    setRoles((current) =>
-      current.map((role) =>
-        role.id === roleId ? { ...role, permissions: [...defaults] } : role,
-      ),
-    );
-  }, []);
+  const restoreRoleDefaults = useCallback(
+    (roleId: string) => {
+      const defaults = nexusDefaultRolePermissions[roleId];
+      if (!defaults) {
+        throw new Error(text.peranIniTidakMemilikiHak);
+      }
+      setRoles((current) =>
+        current.map((role) =>
+          role.id === roleId ? { ...role, permissions: [...defaults] } : role,
+        ),
+      );
+    },
+    [text.peranIniTidakMemilikiHak],
+  );
 
   const deactivateRole = useCallback((roleId: string) => {
     setRoles((current) =>

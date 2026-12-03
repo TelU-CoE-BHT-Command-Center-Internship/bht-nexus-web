@@ -336,7 +336,7 @@ export function NexusAdministrationDetail({
   role,
   specialAccessCount,
 }: NexusAdministrationDetailProps) {
-  const roleHealth = nexusRoleHealth(role);
+  const roleHealth = nexusRoleHealth("id", role);
   const roleDescription =
     role.kind === "KNOWN"
       ? roleHealth.isUsable
@@ -488,7 +488,7 @@ export function NexusAdministrationDetail({
             role.kind === "KNOWN" &&
             accessModules.length > 0 ? (
               <ul aria-label="Cakupan hak akses bawaan peran">
-                {nexusRoleAccessSummary(role.role, accessModules).map(
+                {nexusRoleAccessSummary("id", role.role, accessModules).map(
                   (item) => (
                     <li key={item}>{item}</li>
                   ),
