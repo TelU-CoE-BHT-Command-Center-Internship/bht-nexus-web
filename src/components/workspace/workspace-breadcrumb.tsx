@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import styles from "@/components/workspace/workspace-breadcrumb.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
+import type { Locale } from "@/i18n/locales";
 
 export type NexusWorkspaceBreadcrumbTrail = {
   href: string;
@@ -9,6 +11,7 @@ export type NexusWorkspaceBreadcrumbTrail = {
 
 type NexusWorkspaceBreadcrumbProps = {
   current: string;
+  locale: Locale;
   onNavigate?: (href: string) => void;
   trail: readonly NexusWorkspaceBreadcrumbTrail[];
 };
@@ -27,11 +30,15 @@ function ChevronRightIcon() {
  */
 export function NexusWorkspaceBreadcrumb({
   current,
+  locale,
   onNavigate,
   trail,
 }: NexusWorkspaceBreadcrumbProps) {
   return (
-    <nav aria-label="Jejak halaman" className={styles.breadcrumb}>
+    <nav
+      aria-label={workspaceText(locale).breadcrumbLabel}
+      className={styles.breadcrumb}
+    >
       {trail.map((step) => (
         <Fragment key={step.href}>
           <Link

@@ -90,3 +90,25 @@ export function resolveNexusRoute(pathname: string): NexusRouteDecision {
 /** True when an English workspace page is finished, for links that should not point at a status page. */
 export const isEnglishReady = (slug: string) =>
   NEXUS_ENGLISH_READY.includes(slug);
+
+/**
+ * The same workspace page in the other language, for the language switch. An English page that is not
+ * finished leads to the status page; an unknown address leads to the workspace entry.
+ */
+export function switchLocaleHref(pathname: string, target: Language): string {
+  const segments = split(pathname);
+  const current: Language = segments[0] === "en" ? "en" : "id";
+  if (target === current) return pathname;
+  const prefixed = segments[0] === "en" || segments[0] === "id";
+  const rest = segments.slice(prefixed ? 2 : 1);
+
+  if (target === "en") {
+    if (rest.length === 0) return "/en/nexus";
+    const found = translate("id", "en", rest);
+    return found && isEnglishReady(found.address.split("/")[0] as string)
+      ? join("/en/nexus", found.address)
+      : NEXUS_ENGLISH_STATUS_ROUTE;
+  }
+  const found = translate("en", "id", rest);
+  return found ? join("/nexus", found.address) : "/nexus";
+}

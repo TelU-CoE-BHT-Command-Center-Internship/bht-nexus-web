@@ -346,10 +346,10 @@ export function NexusContractProposalDetail({
           {record.kmLinks.length === 0 ? (
             <li data-empty="true">
               <strong>
-                {officialKpiEmptyCopy(record.kpiResolutionStatus).label}
+                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).label}
               </strong>
               <small>
-                {officialKpiEmptyCopy(record.kpiResolutionStatus).detail}
+                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).detail}
               </small>
             </li>
           ) : (

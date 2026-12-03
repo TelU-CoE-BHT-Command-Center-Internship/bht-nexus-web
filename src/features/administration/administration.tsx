@@ -754,6 +754,7 @@ export function NexusAdministration({
       titleId="administration-title"
     >
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <NexusAdministrationIcon name="account" />,
@@ -819,6 +820,7 @@ export function NexusAdministration({
         </NexusWorkspaceToolbar>
 
         <NexusWorkspaceResultMeta
+          locale="id"
           isUpdating={deferredQuery !== query}
           onResetFilters={hasActiveFilters ? resetFilters : undefined}
           resultLabel={`${filteredAccounts.length} akun ditemukan`}
@@ -832,6 +834,7 @@ export function NexusAdministration({
           titleId="administration-account-list-title"
         >
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Daftar akun BHT Nexus beserta hubungan anggota, peran, status, dan tindakan yang tersedia"
             columns={columns}
             empty={
@@ -859,6 +862,7 @@ export function NexusAdministration({
                 </div>
               ) : (
                 <NexusWorkspaceEmptyState
+                  locale="id"
                   description="Ubah kata kunci atau filter untuk melihat akun lainnya."
                   onResetFilters={resetFilters}
                   title="Tidak ada akun yang cocok"

@@ -17,6 +17,7 @@ import { resetDismissedAnnouncementsForSession } from "@/features/dashboard-anno
 import type { Locale } from "@/i18n/locales";
 import { signOut } from "@/lib/api-auth";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
+import { switchLocaleHref } from "@/lib/nexus-routes";
 
 export type DashboardHeaderPanel = "notifications" | "profile";
 
@@ -40,15 +41,6 @@ const workspaceLanguageOptions: WorkspaceLanguageOption[] = [
   { flag: indonesiaFlag, label: "Bahasa Indonesia", locale: "id" },
   { flag: unitedKingdomFlag, label: "English", locale: "en" },
 ];
-
-function getWorkspaceLanguageHref(
-  currentLocale: Locale,
-  pathname: string,
-  targetLocale: Locale,
-) {
-  if (targetLocale === currentLocale) return pathname;
-  return targetLocale === "en" ? "/en/nexus/coming-soon" : "/nexus";
-}
 
 export function NexusDashboardHeader({
   content,
@@ -238,11 +230,7 @@ export function NexusDashboardHeader({
           {workspaceLanguageOptions.map((option) => {
             const isActive = content.locale === option.locale;
 
-            const href = getWorkspaceLanguageHref(
-              content.locale,
-              pathname,
-              option.locale,
-            );
+            const href = switchLocaleHref(pathname, option.locale);
 
             return (
               <Link

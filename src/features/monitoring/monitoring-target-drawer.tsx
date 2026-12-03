@@ -345,6 +345,7 @@ export function NexusMonitoringTargetDrawer({
               </span>
             </div>
             <NexusWorkspaceFormField
+              locale="id"
               disabled={pending}
               error={submitted ? yearError : undefined}
               hint="Satu periode mewakili satu tahun evaluasi, Januari–Desember."
@@ -359,6 +360,7 @@ export function NexusMonitoringTargetDrawer({
               wide
             />
             <NexusWorkspaceFormField
+              locale="id"
               disabled={pending}
               hint="Target salinan dapat langsung disesuaikan setelah periode dibuat."
               id="monitoring-period-copy"
@@ -379,6 +381,7 @@ export function NexusMonitoringTargetDrawer({
               wide
             />
             <NexusWorkspaceFormField
+              locale="id"
               disabled={pending}
               error={
                 submitted && !periodReason.trim()
@@ -620,6 +623,7 @@ export function NexusMonitoringTargetDrawer({
             ) : null}
 
             <NexusWorkspaceFormField
+              locale="id"
               disabled={pending}
               error={
                 submitted && effectiveChanges.length > 0 && !reason.trim()

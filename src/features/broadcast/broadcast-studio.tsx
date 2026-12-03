@@ -585,6 +585,7 @@ export function NexusBroadcastStudio({
         />
       ) : !hasOpened ? (
         <NexusWorkspaceLoadError
+          locale="id"
           title="Broadcast belum dapat dibuka"
           description={error}
           onRetry={() => {

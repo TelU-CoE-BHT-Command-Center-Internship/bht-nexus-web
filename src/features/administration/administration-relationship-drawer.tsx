@@ -186,6 +186,7 @@ export function NexusAdministrationRelationshipDrawer({
 
           {choice === "linked" && membersReadable ? (
             <NexusWorkspaceFormField
+              locale="id"
               error={error}
               hint="Satu profil anggota hanya dapat mempunyai satu hubungan akun."
               id="administration-relationship-member"

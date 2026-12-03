@@ -112,6 +112,7 @@ export function NexusProfilePersonalEditor({
             <h3>Informasi pribadi</h3>
             <div className={styles.grid}>
               <NexusWorkspaceFormField
+                locale="id"
                 error={errors.fullName}
                 id="profile-full-name"
                 label="Nama lengkap"
@@ -123,6 +124,7 @@ export function NexusProfilePersonalEditor({
               />
               {includeMemberFields ? (
                 <NexusWorkspaceFormField
+                  locale="id"
                   hint="Jika kosong, nama lengkap akan digunakan."
                   id="profile-preferred-name"
                   label="Nama panggilan"
@@ -133,6 +135,7 @@ export function NexusProfilePersonalEditor({
                 />
               ) : null}
               <NexusWorkspaceFormField
+                locale="id"
                 error={errors.phone}
                 id="profile-phone"
                 hint="Boleh dilengkapi nanti."
@@ -144,6 +147,7 @@ export function NexusProfilePersonalEditor({
               />
               {includeMemberFields ? (
                 <NexusWorkspaceFormField
+                  locale="id"
                   error={errors.alternateEmail}
                   hint="Kanal cadangan untuk dihubungi, bukan email masuk."
                   id="profile-alternate-email"
@@ -156,6 +160,7 @@ export function NexusProfilePersonalEditor({
               ) : null}
               {includeMemberFields ? (
                 <NexusWorkspaceFormField
+                  locale="id"
                   error={errors.institutionalEmail}
                   id="profile-institutional-email"
                   label="Email institusi personal"
@@ -167,6 +172,7 @@ export function NexusProfilePersonalEditor({
                 />
               ) : null}
               <NexusWorkspaceFormField
+                locale="id"
                 error={errors.biography}
                 id="profile-biography"
                 label="Ringkasan profil"
@@ -215,6 +221,7 @@ export function NexusProfileMemberEditor({
         <div className={styles.body}>
           <div className={styles.grid}>
             <NexusWorkspaceFormField
+              locale="id"
               id="profile-office"
               label="Lokasi kerja"
               name="office"
@@ -275,6 +282,7 @@ export function NexusProfileExpertiseEditor({
         <div className={styles.body}>
           <div className={styles.grid}>
             <NexusWorkspaceFormField
+              locale="id"
               id="profile-primary-expertise"
               label="Bidang utama"
               name="primaryExpertise"
@@ -283,6 +291,7 @@ export function NexusProfileExpertiseEditor({
               value={draft.primaryExpertise}
             />
             <NexusWorkspaceFormField
+              locale="id"
               hint="Pisahkan beberapa bidang dengan koma."
               id="profile-secondary-expertise"
               label="Bidang lain"
@@ -329,6 +338,7 @@ export function NexusProfileAcademicEditor({
         <div className={styles.body}>
           <div className={styles.grid}>
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.sintaId}
               id="profile-sinta-id"
               label="SINTA ID"
@@ -338,6 +348,7 @@ export function NexusProfileAcademicEditor({
               value={draft.sintaId}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.orcid}
               id="profile-orcid"
               label="ORCID iD"
@@ -347,6 +358,7 @@ export function NexusProfileAcademicEditor({
               value={draft.orcid}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.googleScholar}
               id="profile-google-scholar"
               label="Google Scholar"
@@ -357,6 +369,7 @@ export function NexusProfileAcademicEditor({
               wide
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.scopusAuthorId}
               id="profile-scopus-author-id"
               label="Scopus Author ID"
@@ -366,6 +379,7 @@ export function NexusProfileAcademicEditor({
               value={draft.scopusAuthorId}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.researcherId}
               id="profile-researcher-id"
               label="ResearcherID"
@@ -430,6 +444,7 @@ export function NexusProfilePasswordEditor({
           />
           <div className={styles.grid}>
             <NexusWorkspaceFormField
+              locale="id"
               autoComplete="current-password"
               error={errors.currentPassword}
               id="profile-current-password"
@@ -442,6 +457,7 @@ export function NexusProfilePasswordEditor({
               wide
             />
             <NexusWorkspaceFormField
+              locale="id"
               autoComplete="new-password"
               error={errors.newPassword}
               hint="Minimal 8 karakter."
@@ -454,6 +470,7 @@ export function NexusProfilePasswordEditor({
               value={draft.newPassword}
             />
             <NexusWorkspaceFormField
+              locale="id"
               autoComplete="new-password"
               error={errors.confirmPassword}
               id="profile-confirm-password"

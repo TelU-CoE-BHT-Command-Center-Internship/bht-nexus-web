@@ -31,6 +31,7 @@ export default async function NexusAuditDenialsPage() {
         titleId="audit-denials-no-access-title"
       >
         <NexusWorkspaceNoAccess
+          locale="id"
           description="Akun Anda belum memiliki kewenangan untuk meninjau catatan penolakan akses."
           returnHref={nexusFirstAccessibleHref(access)}
           returnLabel="Kembali ke ruang kerja"

@@ -400,6 +400,7 @@ export function NexusContractProposals({
         signal: (
           <NexusWorkspaceTableSignal
             {...officialKpiTableSignal(
+              "id",
               record.kmLinks,
               record.kpiResolutionStatus,
             )}
@@ -485,6 +486,7 @@ export function NexusContractProposals({
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <NexusContractProposalIcon name="contract" />,
@@ -557,6 +559,7 @@ export function NexusContractProposals({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
+            locale="id"
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
             resultLabel={`${filtered.length} rekam ditemukan`}
@@ -571,10 +574,12 @@ export function NexusContractProposals({
           titleId="official-contract-proposals-title"
         >
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Kontrak dan proposal resmi CoE BHT beserta skema, pihak terkait, bukti, dan indikator KM"
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
+                locale="id"
                 description={
                   records.length > 0
                     ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
@@ -595,6 +600,7 @@ export function NexusContractProposals({
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
+                  locale="id"
                   description={
                     catalog.errorMessage ??
                     "Kontrak dan proposal resmi belum dapat dimuat."

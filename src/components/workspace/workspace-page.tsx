@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import styles from "@/components/workspace/workspace-page.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
 import { NexusClusterFilterBar } from "@/features/cluster-scope/cluster-filter-bar";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 export type NexusWorkspaceMetric = {
   icon: ReactNode;
@@ -24,6 +27,7 @@ type NexusWorkspacePageProps = {
 };
 
 type NexusWorkspaceMetricsProps = {
+  locale: Locale;
   metrics: readonly NexusWorkspaceMetric[];
   /** Source data failed to load: the numbers are shown empty, not zero. */
   unavailable?: boolean;
@@ -60,9 +64,11 @@ export function NexusWorkspacePage({
 }
 
 export function NexusWorkspaceMetrics({
+  locale,
   metrics,
   unavailable = false,
 }: NexusWorkspaceMetricsProps) {
+  const text = workspaceText(locale);
   return (
     <div className={styles.summaryGrid}>
       {metrics.map((metric) => (
@@ -70,9 +76,9 @@ export function NexusWorkspaceMetrics({
           aria-busy={(!unavailable && metric.value === null) || undefined}
           aria-label={
             unavailable
-              ? `${metric.label}: belum tersedia`
+              ? fill(text.metricUnavailable, { label: metric.label })
               : metric.value === null
-                ? `${metric.label}: sedang dimuat`
+                ? fill(text.metricLoading, { label: metric.label })
                 : `${metric.label}: ${metric.value} ${metric.unit}`
           }
           className={styles.summaryCard}

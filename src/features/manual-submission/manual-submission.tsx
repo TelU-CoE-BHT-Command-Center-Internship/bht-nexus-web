@@ -147,6 +147,7 @@ function ManualField({
   const controlId = `manual-${field.key}`;
   return (
     <NexusWorkspaceFormField
+      locale="id"
       error={error}
       hint={field.hint}
       id={controlId}
@@ -580,6 +581,7 @@ export function NexusManualSubmissionPage({
         titleId="manual-submission-no-access-title"
       >
         <NexusWorkspaceNoAccess
+          locale="id"
           description="Akun Anda belum dapat mengirim pengajuan ke Tinjauan. Hubungi pengurus CoE BHT bila capaian Anda perlu dicatat."
           returnHref={route.officialHref}
           returnLabel={`Kembali ke ${route.officialLabel}`}

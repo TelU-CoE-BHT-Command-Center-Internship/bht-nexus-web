@@ -912,6 +912,7 @@ export function NexusScraperSearch({
       titleId="collection-title"
     >
       <NexusWorkspaceMetrics
+        locale={content.locale}
         metrics={metrics}
         unavailable={loadJobsError !== null}
       />
@@ -1068,11 +1069,13 @@ export function NexusScraperSearch({
           titleId="collection-history-title"
         >
           <NexusWorkspaceRecordTable
+            locale={content.locale}
             caption={content.tableCaption}
             columns={columns}
             empty={
               isHistoryFiltered ? (
                 <NexusWorkspaceEmptyState
+                  locale={content.locale}
                   description={
                     content.locale === "id"
                       ? "Ubah kata kunci atau filter untuk melihat pekerjaan lainnya."
@@ -1087,6 +1090,7 @@ export function NexusScraperSearch({
                 />
               ) : (
                 <NexusWorkspaceEmptyState
+                  locale={content.locale}
                   description={
                     content.locale === "id"
                       ? "Isi formulir di atas untuk mulai mengumpulkan data dari profil SINTA dan Google Scholar seorang peneliti."
@@ -1103,6 +1107,7 @@ export function NexusScraperSearch({
             error={
               loadJobsError === null ? undefined : (
                 <NexusWorkspaceLoadError
+                  locale={content.locale}
                   description={loadJobsError}
                   onRetry={retryLoadJobs}
                   retryLabel={

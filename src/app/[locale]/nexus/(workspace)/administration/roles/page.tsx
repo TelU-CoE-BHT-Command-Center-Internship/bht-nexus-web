@@ -43,6 +43,7 @@ export default async function NexusRolePage({
         titleId="role-management-no-access-title"
       >
         <NexusWorkspaceNoAccess
+          locale="id"
           description="Akun Anda belum memiliki kewenangan untuk meninjau atau menyetel peran dan hak akses."
           returnHref="/nexus/administrasi"
           returnLabel="Kembali ke Administrasi"

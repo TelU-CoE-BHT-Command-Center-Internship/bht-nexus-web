@@ -111,6 +111,7 @@ export function NexusRoleFormDrawer({
           ) : null}
 
           <NexusWorkspaceFormField
+            locale="id"
             error={error}
             hint="Nama peran tampil pada daftar akun dan pilihan undangan."
             id="role-form-label"
@@ -129,6 +130,7 @@ export function NexusRoleFormDrawer({
           />
 
           <NexusWorkspaceFormField
+            locale="id"
             hint="Jelaskan tanggung jawab peran ini dalam satu kalimat."
             id="role-form-description"
             label="Deskripsi"
@@ -145,6 +147,7 @@ export function NexusRoleFormDrawer({
 
           {duplicateSource ? null : (
             <NexusWorkspaceFormField
+              locale="id"
               hint="Hak akses bawaan tetap dapat disetel setelah peran dibuat."
               id="role-form-source"
               label="Mulai dari"

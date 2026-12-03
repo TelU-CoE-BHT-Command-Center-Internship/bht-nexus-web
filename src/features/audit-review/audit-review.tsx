@@ -606,6 +606,7 @@ export function NexusAuditReview({
       titleId="audit-review-title"
     >
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <ReviewIcon name="waiting" />,
@@ -758,17 +759,20 @@ export function NexusAuditReview({
           titleId="audit-review-queue-table-title"
         >
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Daftar kandidat lintas-domain untuk ditinjau oleh Audit KM"
             columns={columns}
             empty={
               hasActiveFilters ? (
                 <NexusWorkspaceEmptyState
+                  locale="id"
                   description="Ubah kata kunci atau filter untuk melihat kandidat lainnya."
                   onResetFilters={resetFilters}
                   title="Tidak ada data yang cocok"
                 />
               ) : (
                 <NexusWorkspaceEmptyState
+                  locale="id"
                   description="Kandidat dari pengumpulan, ekstraksi dokumen, atau pengajuan manual akan muncul di sini."
                   title="Belum ada kandidat untuk ditinjau"
                 />
@@ -777,6 +781,7 @@ export function NexusAuditReview({
             error={
               queue.state === "error" ? (
                 <NexusWorkspaceLoadError
+                  locale="id"
                   description={
                     queue.errorMessage ?? "Antrean tinjauan belum dapat dimuat."
                   }

@@ -342,6 +342,7 @@ export function NexusUserAccess({
       titleId="user-access-title"
     >
       <NexusWorkspaceBreadcrumb
+        locale="id"
         current="Akses Khusus Pengguna"
         onNavigate={navigate}
         trail={[{ href: ADMINISTRATION_HREF, label: "Administrasi" }]}

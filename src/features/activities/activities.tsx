@@ -400,6 +400,7 @@ export function NexusActivities({
         signal: (
           <NexusWorkspaceTableSignal
             {...officialKpiTableSignal(
+              "id",
               record.kmLinks,
               record.kpiResolutionStatus,
             )}
@@ -482,6 +483,7 @@ export function NexusActivities({
         unsupportedDescription="Kegiatan belum dapat disaring per anggota, sehingga daftar di bawah memuat seluruh rekam resmi."
       />
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <NexusActivitiesIcon name="activity" />,
@@ -554,6 +556,7 @@ export function NexusActivities({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
+            locale="id"
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
             resultLabel={`${filtered.length} rekam ditemukan`}
@@ -568,10 +571,12 @@ export function NexusActivities({
           titleId="official-activities-title"
         >
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Kegiatan dan pengabdian resmi CoE BHT beserta pihak, konteks, bukti, dan indikator KM"
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
+                locale="id"
                 description={
                   records.length > 0
                     ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
@@ -592,6 +597,7 @@ export function NexusActivities({
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
+                  locale="id"
                   description={
                     catalog.errorMessage ?? "Kegiatan resmi belum dapat dimuat."
                   }

@@ -1,4 +1,10 @@
+import { workspaceText } from "@/components/workspace/workspace-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+
 const WIB_TIME_ZONE = "Asia/Jakarta";
+
+const intlLocale: Record<Locale, string> = { id: "id-ID", en: "en-GB" };
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,15 +53,20 @@ export function formatTimestamp(value: string): string {
  * Formats user actions in the product's Indonesian audit vocabulary. The
  * server can later replace the source timestamp without changing the UI.
  */
-export function formatAuditTimestamp(value: Date | string = new Date()) {
+export function formatAuditTimestamp(
+  value: Date | string = new Date(),
+  locale: Locale = "id",
+) {
   const date =
     typeof value === "string" ? new Date(normalizedTimestamp(value)) : value;
 
   if (Number.isNaN(date.getTime())) {
-    return typeof value === "string" ? value : "Waktu tidak tersedia";
+    return typeof value === "string"
+      ? value
+      : workspaceText(locale).timeUnavailable;
   }
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(intlLocale[locale], {
     day: "numeric",
     hour: "2-digit",
     hourCycle: "h23",
@@ -71,21 +82,21 @@ export function formatAuditTimestamp(value: Date | string = new Date()) {
  * Time note in the list page header, e.g. "Updated 17 August 2026 · 09.30 WIB". For data read from
  * the server, the time is when the list was last loaded.
  */
-export function formatPageUpdatedLabel(value: Date) {
-  const date = new Intl.DateTimeFormat("id-ID", {
+export function formatPageUpdatedLabel(value: Date, locale: Locale = "id") {
+  const date = new Intl.DateTimeFormat(intlLocale[locale], {
     day: "numeric",
     month: "long",
     timeZone: WIB_TIME_ZONE,
     year: "numeric",
   }).format(value);
-  const time = new Intl.DateTimeFormat("id-ID", {
+  const time = new Intl.DateTimeFormat(intlLocale[locale], {
     hour: "2-digit",
     hourCycle: "h23",
     minute: "2-digit",
     timeZone: WIB_TIME_ZONE,
   }).format(value);
 
-  return `Diperbarui ${date} · ${time} WIB`;
+  return fill(workspaceText(locale).updatedOn, { date, time });
 }
 
 /**

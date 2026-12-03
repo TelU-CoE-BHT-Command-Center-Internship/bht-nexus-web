@@ -132,6 +132,7 @@ export function NexusAdministrationAccessDrawer({
           )}
 
           <NexusWorkspaceFormField
+            locale="id"
             error={error}
             id="administration-edit-role"
             label="Peran"

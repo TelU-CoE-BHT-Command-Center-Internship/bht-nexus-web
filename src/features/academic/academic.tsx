@@ -417,6 +417,7 @@ export function NexusAcademic({
         signal: (
           <NexusWorkspaceTableSignal
             {...officialKpiTableSignal(
+              "id",
               record.kmLinks,
               record.kpiResolutionStatus,
             )}
@@ -500,6 +501,7 @@ export function NexusAcademic({
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <NexusAcademicIcon name="mentoring" />,
@@ -573,6 +575,7 @@ export function NexusAcademic({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
+            locale="id"
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
             resultLabel={`${filtered.length} rekam ditemukan`}
@@ -587,10 +590,12 @@ export function NexusAcademic({
           titleId="official-academic-title"
         >
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Kegiatan akademik resmi CoE BHT beserta pembimbing, bukti kegiatan, dan keterkaitan indikator KM"
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
+                locale="id"
                 description={
                   records.length > 0
                     ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
@@ -611,6 +616,7 @@ export function NexusAcademic({
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
+                  locale="id"
                   description={
                     catalog.errorMessage ??
                     "Kegiatan akademik resmi belum dapat dimuat."

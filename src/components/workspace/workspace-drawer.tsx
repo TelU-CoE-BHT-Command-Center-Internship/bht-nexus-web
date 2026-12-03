@@ -2,6 +2,8 @@
 
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import styles from "@/components/workspace/workspace-drawer.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
+import { useLocale } from "@/i18n/use-locale";
 
 export type NexusDrawerStep = {
   active: boolean;
@@ -47,6 +49,7 @@ export function NexusWorkspaceDrawer({
   steps,
   title,
 }: NexusWorkspaceDrawerProps) {
+  const text = workspaceText(useLocale());
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
@@ -141,7 +144,7 @@ export function NexusWorkspaceDrawer({
 
         {steps ? (
           <nav
-            aria-label="Tahapan rincian"
+            aria-label={text.drawerStepsLabel}
             className={styles.workflow}
             data-step-count={steps.length}
           >

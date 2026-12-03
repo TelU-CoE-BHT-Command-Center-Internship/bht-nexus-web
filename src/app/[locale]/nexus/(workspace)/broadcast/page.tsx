@@ -32,6 +32,7 @@ export default async function NexusBroadcastPage({
         titleId="broadcast-no-access-title"
       >
         <NexusWorkspaceNoAccess
+          locale="id"
           description="Akun Anda belum memiliki izin untuk membuka Broadcast / Newsletter. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan."
           returnHref={nexusFirstAccessibleHref(access)}
           returnLabel="Kembali ke ruang kerja"

@@ -1030,6 +1030,7 @@ function BroadcastImageDialog({
         </p>
       ) : null}
       <NexusWorkspaceFormField
+        locale="id"
         error={altError || undefined}
         hint="Jelaskan isi gambar secara singkat. Deskripsi dibaca penerima yang gambarnya tidak termuat atau yang memakai pembaca layar."
         id={`${technicalId}-alt`}
@@ -1109,6 +1110,7 @@ function BroadcastAltDialog({
       title="Deskripsi gambar"
     >
       <NexusWorkspaceFormField
+        locale="id"
         error={error || undefined}
         hint="Jelaskan isi gambar secara singkat."
         id={`${technicalId}-alt`}

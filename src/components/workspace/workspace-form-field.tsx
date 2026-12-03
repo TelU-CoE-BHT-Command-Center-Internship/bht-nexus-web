@@ -4,6 +4,9 @@ import type {
   SelectHTMLAttributes,
 } from "react";
 import styles from "@/components/workspace/workspace-form-field.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 export type NexusWorkspaceFormOption = {
   label: string;
@@ -11,6 +14,7 @@ export type NexusWorkspaceFormOption = {
 };
 
 type NexusWorkspaceFormFieldProps = {
+  locale: Locale;
   /** Browser autofill hint, e.g. `current-password`. */
   autoComplete?: InputHTMLAttributes<HTMLInputElement>["autoComplete"];
   /** The field is shown as information but cannot be changed. */
@@ -55,6 +59,7 @@ export function NexusWorkspaceFormField({
   hint,
   id,
   label,
+  locale,
   min,
   name,
   onChange,
@@ -96,7 +101,10 @@ export function NexusWorkspaceFormField({
           >
             {options?.some((option) => option.value === "") ? null : (
               <option disabled value="">
-                {placeholder ?? `Pilih ${label.toLocaleLowerCase("id-ID")}`}
+                {placeholder ??
+                  fill(workspaceText(locale).selectPlaceholder, {
+                    label: label.toLocaleLowerCase(locale),
+                  })}
               </option>
             )}
             {options?.map((option) => (

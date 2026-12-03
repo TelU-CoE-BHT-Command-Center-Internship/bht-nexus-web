@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "@/components/workspace/workspace-records.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
+import type { Locale } from "@/i18n/locales";
 
 export type NexusWorkspaceRecordColumn = {
   id: string;
@@ -20,6 +22,7 @@ type NexusWorkspaceRecordTableProps = {
   /** If the list fails to load, only this state is shown. */
   error?: ReactNode;
   isLoading?: boolean;
+  locale: Locale;
   pagination: ReactNode;
   rows: readonly NexusWorkspaceRecordRow[];
 };
@@ -232,6 +235,7 @@ export function NexusWorkspaceRecordTable({
   empty,
   error,
   isLoading = false,
+  locale,
   pagination,
   rows,
 }: NexusWorkspaceRecordTableProps) {
@@ -284,7 +288,10 @@ export function NexusWorkspaceRecordTable({
       </div>
 
       {isLoading ? (
-        <output aria-label="Memuat data" className={styles.mobileLoading}>
+        <output
+          aria-label={workspaceText(locale).loadingData}
+          className={styles.mobileLoading}
+        >
           {["mobile-a", "mobile-b", "mobile-c"].map((id) => (
             <span key={id} />
           ))}

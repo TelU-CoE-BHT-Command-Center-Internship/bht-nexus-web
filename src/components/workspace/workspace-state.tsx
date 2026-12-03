@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
 import styles from "@/components/workspace/workspace-state.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
+import type { Locale } from "@/i18n/locales";
 
 type NexusWorkspaceStateProps = {
   actions?: ReactNode;
@@ -59,18 +61,21 @@ export function NexusWorkspaceState({
 }
 
 export function NexusWorkspaceNoAccess({
-  description = "Akun Anda belum memiliki izin untuk membuka data ini. Silakan kembali atau hubungi pengelola jika Anda memerlukan akses.",
-  eyebrow = "Akses dibatasi",
+  description,
+  eyebrow,
+  locale,
   returnHref,
   returnLabel,
-  title = "Anda tidak memiliki akses untuk meninjau data ini",
+  title,
 }: {
   description?: string;
   eyebrow?: string;
+  locale: Locale;
   returnHref: string;
   returnLabel: string;
   title?: string;
 }) {
+  const text = workspaceText(locale);
   return (
     <NexusWorkspaceState
       actions={
@@ -78,9 +83,9 @@ export function NexusWorkspaceNoAccess({
           {returnLabel}
         </NexusWorkspaceLinkButton>
       }
-      description={description}
-      eyebrow={eyebrow}
-      title={title}
+      description={description ?? text.noAccessDescription}
+      eyebrow={eyebrow ?? text.noAccessEyebrow}
+      title={title ?? text.noAccessTitle}
       tone="danger"
     />
   );

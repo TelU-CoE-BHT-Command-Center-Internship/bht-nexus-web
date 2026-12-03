@@ -162,7 +162,7 @@ export function activityEvidenceLabel(record: NexusActivityView) {
 
 export function activityKmLabel(record: NexusActivityView) {
   if (record.kmLinks.length === 0)
-    return officialKpiEmptyCopy(record.kpiResolutionStatus).label;
+    return officialKpiEmptyCopy("id", record.kpiResolutionStatus).label;
   return record.kmLinks.map((link) => link.indicator.id).join(", ");
 }
 

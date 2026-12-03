@@ -105,6 +105,7 @@ export function NexusMonitoringRecentUpdates({
       >
         <div className={styles.summaryUpdatesTable}>
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Pembaruan Data Resmi terbaru yang terkait dengan indikator KM"
             columns={[
               { id: "updated", label: "Waktu" },
@@ -115,6 +116,7 @@ export function NexusMonitoringRecentUpdates({
             ]}
             empty={
               <NexusWorkspaceEmptyState
+                locale="id"
                 description={emptyDescription}
                 title="Belum ada pembaruan terkait indikator"
               />

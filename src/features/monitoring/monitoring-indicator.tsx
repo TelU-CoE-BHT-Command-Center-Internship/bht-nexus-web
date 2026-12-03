@@ -179,6 +179,7 @@ export function NexusMonitoringIndicator({
     <>
       <div className={styles.indicatorTrail}>
         <NexusWorkspaceBreadcrumb
+          locale="id"
           current={view.id}
           trail={[
             {
@@ -438,6 +439,7 @@ export function NexusMonitoringIndicator({
               ) : null}
               <div className={styles.indicatorRecordsTable}>
                 <NexusWorkspaceRecordTable
+                  locale="id"
                   caption={`Rekam resmi pembentuk realisasi ${view.id} pada ${periodLabel}`}
                   columns={[
                     { id: "record", label: "Rekam resmi", primary: true },
@@ -449,6 +451,7 @@ export function NexusMonitoringIndicator({
                   ]}
                   empty={
                     <NexusWorkspaceEmptyState
+                      locale="id"
                       description={`Tidak ada rekam pembentuk ${view.id} pada triwulan tersebut.`}
                       onResetFilters={() => changeQuarterFilter(ALL_QUARTERS)}
                       title="Tidak ada rekam pada triwulan ini"

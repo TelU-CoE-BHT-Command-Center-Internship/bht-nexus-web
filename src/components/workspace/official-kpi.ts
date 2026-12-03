@@ -1,33 +1,19 @@
+import { workspaceText } from "@/components/workspace/workspace-text";
+import type { Locale } from "@/i18n/locales";
+
 export type NexusOfficialKpiResolutionStatus =
   | "not_applicable"
   | "resolved"
   | "undetermined";
 
 export function officialKpiEmptyCopy(
+  locale: Locale,
   status?: NexusOfficialKpiResolutionStatus,
 ) {
-  if (status === "not_applicable") {
-    return {
-      detail:
-        "Reviewer telah menetapkan bahwa rekam resmi ini tidak terkait indikator KM.",
-      label: "Tidak terkait indikator KM",
-      shortLabel: "Tidak terkait KM",
-    };
-  }
-  if (status === "undetermined") {
-    return {
-      detail:
-        "Reviewer belum dapat menentukan keterkaitan indikator dari bukti yang tersedia.",
-      label: "Keterkaitan KM belum dapat ditentukan",
-      shortLabel: "Belum ditentukan",
-    };
-  }
-  return {
-    detail:
-      "Keterkaitan indikator dapat ditetapkan melalui Tinjauan setelah klasifikasinya dipastikan.",
-    label: "Belum dikaitkan dengan indikator KM",
-    shortLabel: "Belum dikaitkan",
-  };
+  const { kpi } = workspaceText(locale);
+  if (status === "not_applicable") return kpi.notApplicable;
+  if (status === "undetermined") return kpi.undetermined;
+  return kpi.unlinked;
 }
 
 /**
@@ -36,11 +22,12 @@ export function officialKpiEmptyCopy(
  * and mobile card.
  */
 export function officialKpiTableSignal(
+  locale: Locale,
   kmLinks: readonly { indicator: { id: string } }[],
   status?: NexusOfficialKpiResolutionStatus,
 ) {
   if (kmLinks.length === 0) {
-    const copy = officialKpiEmptyCopy(status);
+    const copy = officialKpiEmptyCopy(locale, status);
     return {
       primary: copy.shortLabel,
       subdued: true,

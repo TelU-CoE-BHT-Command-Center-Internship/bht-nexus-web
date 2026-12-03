@@ -346,6 +346,7 @@ export function NexusMonitoringDomainOverview({
         >
           <div className={styles.tableSurface}>
             <NexusWorkspaceRecordTable
+              locale="id"
               caption={`Target, realisasi, capaian, dan status indikator ${view.label}`}
               columns={[
                 { id: "indicator", label: "Indikator", primary: true },
@@ -358,6 +359,7 @@ export function NexusMonitoringDomainOverview({
               ]}
               empty={
                 <NexusWorkspaceEmptyState
+                  locale="id"
                   description={`Tidak ada indikator ${view.label} dengan status tersebut pada periode ini.`}
                   onResetFilters={() => setStatusFilter("semua")}
                   title="Tidak ada indikator yang cocok"

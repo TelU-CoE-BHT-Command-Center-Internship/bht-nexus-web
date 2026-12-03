@@ -186,6 +186,7 @@ export function NexusMemberDetail({
               </NexusWorkspaceButton>
             ) : (
               <NexusWorkspacePlannedButton
+                locale="id"
                 className={styles.detailActionButton}
               >
                 <MemberIcon name="edit" />
@@ -205,6 +206,7 @@ export function NexusMemberDetail({
               </NexusWorkspaceLinkButton>
             ) : (
               <NexusWorkspacePlannedButton
+                locale="id"
                 className={styles.detailActionButton}
                 tone="primary"
               >
@@ -466,7 +468,7 @@ export function NexusMemberDetail({
                       Lengkapi identitas akademik
                     </NexusWorkspaceButton>
                   ) : (
-                    <NexusWorkspacePlannedButton>
+                    <NexusWorkspacePlannedButton locale="id">
                       Lengkapi identitas akademik
                     </NexusWorkspacePlannedButton>
                   )
@@ -554,7 +556,7 @@ export function NexusMemberDetail({
                           <MemberIcon name="chevron" />
                         </NexusWorkspaceLinkButton>
                       ) : (
-                        <NexusWorkspacePlannedButton tone="primary">
+                        <NexusWorkspacePlannedButton locale="id" tone="primary">
                           Kelola akun
                         </NexusWorkspacePlannedButton>
                       )
@@ -588,7 +590,7 @@ export function NexusMemberDetail({
                       Tinjau di Administrasi
                     </NexusWorkspaceLinkButton>
                   ) : (
-                    <NexusWorkspacePlannedButton tone="primary">
+                    <NexusWorkspacePlannedButton locale="id" tone="primary">
                       Tinjau di Administrasi
                     </NexusWorkspacePlannedButton>
                   )
@@ -622,7 +624,7 @@ export function NexusMemberDetail({
                       </small>
                     </>
                   ) : (
-                    <NexusWorkspacePlannedButton tone="primary">
+                    <NexusWorkspacePlannedButton locale="id" tone="primary">
                       Beri akses BHT Nexus
                     </NexusWorkspacePlannedButton>
                   )

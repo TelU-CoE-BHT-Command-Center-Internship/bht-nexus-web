@@ -5,6 +5,8 @@ import type {
   ReactNode,
 } from "react";
 import styles from "@/components/workspace/workspace-elements.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
+import type { Locale } from "@/i18n/locales";
 
 type NexusWorkspaceButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
@@ -43,6 +45,7 @@ type NexusWorkspaceNoticeProps = {
 type NexusWorkspaceEmptyStateProps = {
   actions?: ReactNode;
   description: string;
+  locale: Locale;
   onResetFilters?: () => void;
   title: string;
   /** Default: `search` when there is a resettable filter, otherwise `empty`. */
@@ -51,6 +54,7 @@ type NexusWorkspaceEmptyStateProps = {
 
 type NexusWorkspaceLoadErrorProps = {
   description: string;
+  locale: Locale;
   onRetry?: () => void;
   retryLabel?: string;
   title: string;
@@ -58,6 +62,7 @@ type NexusWorkspaceLoadErrorProps = {
 
 type NexusWorkspaceResultMetaProps = {
   isUpdating?: boolean;
+  locale: Locale;
   onResetFilters?: () => void;
   resultLabel: string;
   updatingLabel?: string;
@@ -134,8 +139,9 @@ export function NexusWorkspacePlannedButton({
   badgeClassName,
   children,
   className,
-  description = "Layanan ini akan segera tersedia",
-  plannedLabel = "Segera",
+  description,
+  locale,
+  plannedLabel,
   tone = "secondary",
 }: {
   /** For a button that shrinks to an icon on narrow screens. */
@@ -143,9 +149,12 @@ export function NexusWorkspacePlannedButton({
   children: ReactNode;
   className?: string;
   description?: string;
+  locale: Locale;
   plannedLabel?: string;
   tone?: "danger" | "primary" | "secondary";
 }) {
+  const text = workspaceText(locale);
+  const note = description ?? text.plannedDescription;
   return (
     <button
       aria-disabled="true"
@@ -153,7 +162,7 @@ export function NexusWorkspacePlannedButton({
       data-planned="true"
       data-tone={tone}
       onClick={(event) => event.preventDefault()}
-      title={description}
+      title={note}
       type="button"
     >
       <span className={styles.plannedContent}>{children}</span>
@@ -161,20 +170,11 @@ export function NexusWorkspacePlannedButton({
         aria-hidden="true"
         className={`${styles.plannedBadge} ${badgeClassName ?? ""}`}
       >
-        {plannedLabel}
+        {plannedLabel ?? text.plannedLabel}
       </span>
-      <span className={styles.visuallyHidden}>. {description}.</span>
+      <span className={styles.visuallyHidden}>. {note}.</span>
     </button>
   );
-}
-
-/** Written marker for a designed section that is coming soon. */
-export function NexusWorkspacePlannedBadge({
-  children = "Segera",
-}: {
-  children?: ReactNode;
-}) {
-  return <span className={styles.plannedBadge}>{children}</span>;
 }
 
 export function NexusWorkspaceCard({
@@ -250,15 +250,19 @@ export function NexusWorkspaceNotice({
 export function NexusWorkspaceResultMeta({
   isUpdating = false,
   onResetFilters,
+  locale,
   resultLabel,
-  updatingLabel = "Memperbarui hasil",
+  updatingLabel,
 }: NexusWorkspaceResultMetaProps) {
+  const text = workspaceText(locale);
   return (
     <div aria-live="polite" className={styles.resultMeta}>
-      <p>{isUpdating ? updatingLabel : resultLabel}</p>
+      <p>
+        {isUpdating ? (updatingLabel ?? text.updatingResults) : resultLabel}
+      </p>
       {onResetFilters ? (
         <button onClick={onResetFilters} type="button">
-          Atur ulang filter
+          {text.resetFilters}
         </button>
       ) : null}
     </div>
@@ -272,10 +276,12 @@ export function NexusWorkspaceResultMeta({
 export function NexusWorkspaceEmptyState({
   actions,
   description,
+  locale,
   onResetFilters,
   title,
   tone = onResetFilters ? "search" : "empty",
 }: NexusWorkspaceEmptyStateProps) {
+  const text = workspaceText(locale);
   return (
     <div
       className={styles.emptyState}
@@ -291,7 +297,7 @@ export function NexusWorkspaceEmptyState({
         <div className={styles.emptyStateActions}>
           {onResetFilters ? (
             <NexusWorkspaceButton onClick={onResetFilters} type="button">
-              Atur ulang filter
+              {text.resetFilters}
             </NexusWorkspaceButton>
           ) : null}
           {actions}
@@ -304,8 +310,9 @@ export function NexusWorkspaceEmptyState({
 /** A list that failed to load, with a retry button. */
 export function NexusWorkspaceLoadError({
   description,
+  locale,
   onRetry,
-  retryLabel = "Coba lagi",
+  retryLabel,
   title,
 }: NexusWorkspaceLoadErrorProps) {
   return (
@@ -313,11 +320,12 @@ export function NexusWorkspaceLoadError({
       actions={
         onRetry ? (
           <NexusWorkspaceButton onClick={onRetry} type="button">
-            {retryLabel}
+            {retryLabel ?? workspaceText(locale).retry}
           </NexusWorkspaceButton>
         ) : undefined
       }
       description={description}
+      locale={locale}
       title={title}
       tone="danger"
     />

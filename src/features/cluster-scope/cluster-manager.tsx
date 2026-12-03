@@ -191,6 +191,7 @@ export function NexusClusterManager() {
           <form className={styles.form} onSubmit={save} noValidate>
             <h3>{editing ? "Ubah klaster" : "Klaster baru"}</h3>
             <NexusWorkspaceFormField
+              locale="id"
               id="cluster-name"
               label="Nama klaster"
               name="name"
@@ -203,6 +204,7 @@ export function NexusClusterManager() {
               }
             />
             <NexusWorkspaceFormField
+              locale="id"
               id="cluster-code"
               label="Kode klaster"
               name="code"
@@ -215,6 +217,7 @@ export function NexusClusterManager() {
               }
             />
             <NexusWorkspaceFormField
+              locale="id"
               id="cluster-description"
               label="Keterangan"
               name="description"
@@ -227,6 +230,7 @@ export function NexusClusterManager() {
             />
             {editing ? (
               <NexusWorkspaceFormField
+                locale="id"
                 id="cluster-leader"
                 label="Ketua klaster"
                 name="leaderMemberPublicId"

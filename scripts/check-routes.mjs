@@ -20,9 +20,12 @@ const load = (file, requires = {}) => {
   return module.exports;
 };
 const config = load("configs/routes.ts");
-const { resolveNexusRoute } = load("src/lib/nexus-routes.ts", {
-  "@configs/routes": config,
-});
+const { resolveNexusRoute, switchLocaleHref } = load(
+  "src/lib/nexus-routes.ts",
+  {
+    "@configs/routes": config,
+  },
+);
 
 const problems = [];
 const expect = (what, actual, wanted) => {
@@ -76,6 +79,17 @@ for (const route of config.NEXUS_ROUTES) {
     ready
       ? { kind: "pass" }
       : { kind: "redirect", to: config.NEXUS_ENGLISH_STATUS_ROUTE },
+  );
+  // The language switch keeps the page, or leads to the status page when English is not ready.
+  expect(
+    `switch /nexus/${route.id} to en`,
+    switchLocaleHref(`/nexus/${sample(route.id)}`, "en"),
+    ready ? `/en/nexus/${sample(route.en)}` : config.NEXUS_ENGLISH_STATUS_ROUTE,
+  );
+  expect(
+    `switch /en/nexus/${route.en} to id`,
+    switchLocaleHref(`/en/nexus/${sample(route.en)}`, "id"),
+    `/nexus/${sample(route.id)}`,
   );
 }
 for (const slug of config.NEXUS_ENGLISH_READY)

@@ -24,6 +24,7 @@ export function NexusClusterFilterBar({
   if (cluster.directoryUnavailable) {
     return (
       <NexusWorkspaceLoadError
+        locale="id"
         title="Daftar klaster belum dapat dimuat"
         description="Muat ulang halaman untuk mencoba kembali memilih klaster."
         onRetry={() => proceed(() => window.location.reload())}

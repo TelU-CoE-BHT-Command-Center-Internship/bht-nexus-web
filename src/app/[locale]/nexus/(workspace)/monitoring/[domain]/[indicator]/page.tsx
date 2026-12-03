@@ -92,6 +92,7 @@ export default async function NexusMonitoringIndicatorPage({
         titleId="monitoring-indicator-no-access-title"
       >
         <NexusWorkspaceNoAccess
+          locale="id"
           description="Akun Anda belum memiliki izin untuk membuka pemantauan indikator KM. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan."
           returnHref={nexusFirstAccessibleHref(access)}
           returnLabel="Kembali ke ruang kerja"

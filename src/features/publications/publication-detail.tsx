@@ -86,7 +86,7 @@ function MetaItem({ label, value }: { label: string; value: string }) {
 
 function kmLinkLabel(publication: NexusPublicationView) {
   if (publication.kmLinks.length === 0)
-    return officialKpiEmptyCopy(publication.kpiResolutionStatus).label;
+    return officialKpiEmptyCopy("id", publication.kpiResolutionStatus).label;
   return publication.kmLinks.map((link) => link.indicator.id).join(", ");
 }
 
@@ -405,10 +405,16 @@ export function NexusPublicationDetail({
           {publication.kmLinks.length === 0 ? (
             <li data-empty="true">
               <strong>
-                {officialKpiEmptyCopy(publication.kpiResolutionStatus).label}
+                {
+                  officialKpiEmptyCopy("id", publication.kpiResolutionStatus)
+                    .label
+                }
               </strong>
               <small>
-                {officialKpiEmptyCopy(publication.kpiResolutionStatus).detail}
+                {
+                  officialKpiEmptyCopy("id", publication.kpiResolutionStatus)
+                    .detail
+                }
               </small>
             </li>
           ) : (

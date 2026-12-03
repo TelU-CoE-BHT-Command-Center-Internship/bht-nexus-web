@@ -1,0 +1,74 @@
+{
+  "id": {
+    "breadcrumbLabel": "Jejak halaman",
+    "closeNotice": "Tutup pemberitahuan",
+    "drawerStepsLabel": "Tahapan rincian",
+    "loadingData": "Memuat data",
+    "metricLoading": "{label}: sedang dimuat",
+    "metricUnavailable": "{label}: belum tersedia",
+    "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka data ini. Silakan kembali atau hubungi pengelola jika Anda memerlukan akses.",
+    "noAccessEyebrow": "Akses dibatasi",
+    "noAccessTitle": "Anda tidak memiliki akses untuk meninjau data ini",
+    "plannedDescription": "Layanan ini akan segera tersedia",
+    "plannedLabel": "Segera",
+    "resetFilters": "Atur ulang filter",
+    "retry": "Coba lagi",
+    "selectPlaceholder": "Pilih {label}",
+    "timeUnavailable": "Waktu tidak tersedia",
+    "updatedOn": "Diperbarui {date} · {time} WIB",
+    "updatingResults": "Memperbarui hasil",
+    "kpi": {
+      "notApplicable": {
+        "detail": "Reviewer telah menetapkan bahwa rekam resmi ini tidak terkait indikator KM.",
+        "label": "Tidak terkait indikator KM",
+        "shortLabel": "Tidak terkait KM"
+      },
+      "undetermined": {
+        "detail": "Reviewer belum dapat menentukan keterkaitan indikator dari bukti yang tersedia.",
+        "label": "Keterkaitan KM belum dapat ditentukan",
+        "shortLabel": "Belum ditentukan"
+      },
+      "unlinked": {
+        "detail": "Keterkaitan indikator dapat ditetapkan melalui Tinjauan setelah klasifikasinya dipastikan.",
+        "label": "Belum dikaitkan dengan indikator KM",
+        "shortLabel": "Belum dikaitkan"
+      }
+    }
+  },
+  "en": {
+    "breadcrumbLabel": "Breadcrumb",
+    "closeNotice": "Close notification",
+    "drawerStepsLabel": "Detail steps",
+    "loadingData": "Loading data",
+    "metricLoading": "{label}: loading",
+    "metricUnavailable": "{label}: not available",
+    "noAccessDescription": "Your account does not have permission to open this data. Please go back or contact the administrator if you need access.",
+    "noAccessEyebrow": "Access restricted",
+    "noAccessTitle": "You do not have access to review this data",
+    "plannedDescription": "This service will be available soon",
+    "plannedLabel": "Soon",
+    "resetFilters": "Reset filters",
+    "retry": "Try again",
+    "selectPlaceholder": "Select {label}",
+    "timeUnavailable": "Time not available",
+    "updatedOn": "Updated {date} · {time} WIB",
+    "updatingResults": "Updating results",
+    "kpi": {
+      "notApplicable": {
+        "detail": "A reviewer has determined that this official record is not related to a KM indicator.",
+        "label": "Not related to a KM indicator",
+        "shortLabel": "Not KM-related"
+      },
+      "undetermined": {
+        "detail": "The reviewer could not determine the indicator link from the available evidence.",
+        "label": "KM link cannot be determined yet",
+        "shortLabel": "Undetermined"
+      },
+      "unlinked": {
+        "detail": "The indicator link can be set through Review once its classification is confirmed.",
+        "label": "Not linked to a KM indicator",
+        "shortLabel": "Not linked"
+      }
+    }
+  }
+}

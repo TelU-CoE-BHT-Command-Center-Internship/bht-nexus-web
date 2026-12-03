@@ -138,6 +138,7 @@ export function NexusDashboardShell({
       <main className={styles.main} id="main-content" tabIndex={-1}>
         {accessDenied ? (
           <NexusWorkspaceNoAccess
+            locale="id"
             description={content.accessDeniedDescription}
             eyebrow={content.accessDeniedEyebrow}
             returnHref={content.homeHref}

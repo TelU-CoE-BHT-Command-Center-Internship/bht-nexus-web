@@ -65,6 +65,7 @@ export default async function NexusAdministrationPage({
         titleId="administration-no-access-title"
       >
         <NexusWorkspaceNoAccess
+          locale="id"
           description="Akun Anda belum memiliki kewenangan untuk meninjau atau mengelola akun pengguna."
           returnHref={nexusFirstAccessibleHref(access)}
           returnLabel="Kembali ke ruang kerja"

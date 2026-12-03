@@ -156,7 +156,7 @@ function useNexusWorkspaceUnsavedChangesContext() {
   const context = useContext(NexusWorkspaceUnsavedChangesContext);
   if (!context) {
     throw new Error(
-      "NexusWorkspaceUnsavedChangesProvider belum tersedia pada layout ruang kerja.",
+      "NexusWorkspaceUnsavedChangesProvider is missing from the workspace layout.",
     );
   }
   return context;

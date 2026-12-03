@@ -98,6 +98,7 @@ export function NexusMemberProfileDrawer({
               value={draft.avatarSrc}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.name}
               id="member-name"
               label="Nama lengkap"
@@ -108,6 +109,7 @@ export function NexusMemberProfileDrawer({
               value={draft.name}
             />
             <NexusWorkspaceFormField
+              locale="id"
               hint="Jika kosong, nama lengkap akan digunakan."
               id="member-preferred-name"
               label="Nama panggilan"
@@ -117,6 +119,7 @@ export function NexusMemberProfileDrawer({
               value={draft.preferredName}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.coeAssignment}
               id="member-coe-assignment"
               label="Penugasan CoE"
@@ -127,6 +130,7 @@ export function NexusMemberProfileDrawer({
               value={draft.coeAssignment}
             />
             <NexusWorkspaceFormField
+              locale="id"
               id="member-biography"
               label="Ringkasan profil"
               name="biography"
@@ -147,6 +151,7 @@ export function NexusMemberProfileDrawer({
           <div className={styles.formGrid}>
             {canDeactivateMember ? (
               <NexusWorkspaceFormField
+                locale="id"
                 id="member-status"
                 label="Status keanggotaan"
                 name="membershipStatus"
@@ -167,6 +172,7 @@ export function NexusMemberProfileDrawer({
               />
             ) : null}
             <NexusWorkspaceFormField
+              locale="id"
               id="member-cluster"
               label="Klaster"
               name="divisionPublicId"
@@ -188,6 +194,7 @@ export function NexusMemberProfileDrawer({
               disabled={directoryUnavailable || isSaving}
             />
             <NexusWorkspaceFormField
+              locale="id"
               id="member-joined-at"
               label="Bergabung sejak"
               name="joinedAt"
@@ -228,6 +235,7 @@ export function NexusMemberProfileDrawer({
           </div>
           <div className={styles.formGrid}>
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.primaryUnit}
               id="member-primary-unit"
               label="Unit utama"
@@ -239,6 +247,7 @@ export function NexusMemberProfileDrawer({
               wide
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.institutionalEmail}
               id="member-institutional-email"
               label="Email institusi personal"
@@ -248,6 +257,7 @@ export function NexusMemberProfileDrawer({
               value={draft.institutionalEmail}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.alternateEmail}
               id="member-alternate-email"
               label="Email alternatif"
@@ -257,6 +267,7 @@ export function NexusMemberProfileDrawer({
               value={draft.alternateEmail}
             />
             <NexusWorkspaceFormField
+              locale="id"
               id="member-phone"
               label="Nomor HP"
               name="phone"
@@ -265,6 +276,7 @@ export function NexusMemberProfileDrawer({
               value={draft.phone}
             />
             <NexusWorkspaceFormField
+              locale="id"
               id="member-office"
               label="Lokasi kerja"
               name="office"
@@ -283,6 +295,7 @@ export function NexusMemberProfileDrawer({
           </div>
           <div className={styles.formGrid}>
             <NexusWorkspaceFormField
+              locale="id"
               id="member-primary-expertise"
               label="Bidang utama"
               name="primaryExpertise"
@@ -291,6 +304,7 @@ export function NexusMemberProfileDrawer({
               value={draft.primaryExpertise}
             />
             <NexusWorkspaceFormField
+              locale="id"
               hint="Pisahkan beberapa bidang dengan koma."
               id="member-secondary-expertise"
               label="Bidang lain"
@@ -313,6 +327,7 @@ export function NexusMemberProfileDrawer({
           </div>
           <div className={styles.formGrid}>
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.sintaId}
               id="member-sinta-id"
               label="SINTA ID"
@@ -322,6 +337,7 @@ export function NexusMemberProfileDrawer({
               value={draft.sintaId}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.orcid}
               id="member-orcid"
               label="ORCID iD"
@@ -331,6 +347,7 @@ export function NexusMemberProfileDrawer({
               value={draft.orcid}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.googleScholar}
               id="member-google-scholar"
               label="Google Scholar"
@@ -340,6 +357,7 @@ export function NexusMemberProfileDrawer({
               value={draft.googleScholar}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.scopusAuthorId}
               id="member-scopus-author-id"
               label="Scopus Author ID"
@@ -349,6 +367,7 @@ export function NexusMemberProfileDrawer({
               value={draft.scopusAuthorId}
             />
             <NexusWorkspaceFormField
+              locale="id"
               error={errors.researcherId}
               id="member-researcher-id"
               label="ResearcherID"

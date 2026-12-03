@@ -209,6 +209,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
       titleId="qa-title"
     >
       <NexusWorkspaceMetrics
+        locale={content.locale}
         metrics={[
           {
             icon: <QaIcon name="document" />,

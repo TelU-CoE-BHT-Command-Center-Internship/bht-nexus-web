@@ -112,6 +112,7 @@ export function NexusMemberDirectory({
               </NexusWorkspaceButton>
             ) : (
               <NexusWorkspacePlannedButton
+                locale="id"
                 className={styles.addMemberButton}
                 tone="primary"
               >
@@ -153,6 +154,7 @@ export function NexusMemberDirectory({
       {filterOpen ? (
         <div className={styles.filterPanel}>
           <NexusWorkspaceFormField
+            locale="id"
             id="member-field-filter"
             label="Penugasan CoE"
             name="fieldFilter"
@@ -205,6 +207,7 @@ export function NexusMemberDirectory({
           </div>
         ) : loadError ? (
           <NexusWorkspaceLoadError
+            locale="id"
             description={loadError}
             onRetry={onRetry}
             title="Direktori anggota belum dapat dimuat"

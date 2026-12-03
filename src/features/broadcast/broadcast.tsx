@@ -99,6 +99,7 @@ function BroadcastHistory({ entries }: { entries: BroadcastHistoryEntry[] }) {
       </header>
       {entries.length === 0 ? (
         <NexusWorkspaceEmptyState
+          locale="id"
           title="Belum ada draf atau pengiriman"
           description="Simpan draf pertama untuk melanjutkan penyusunan setelah halaman ditutup."
         />
@@ -199,6 +200,7 @@ export function NexusBroadcast({
       <div className={styles.content}>
         {error && !recipients ? (
           <NexusWorkspaceLoadError
+            locale="id"
             title="Broadcast belum dapat dimuat"
             description={error}
             onRetry={refresh}
@@ -229,6 +231,7 @@ export function NexusBroadcast({
               </NexusWorkspaceButton>
             </div>
             <NexusWorkspaceMetrics
+              locale="id"
               metrics={[
                 {
                   icon: <NexusBroadcastIcon name="people" />,

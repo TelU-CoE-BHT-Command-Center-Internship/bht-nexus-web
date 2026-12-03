@@ -232,12 +232,14 @@ export function NexusAuditDenials({
     >
       {administrationHref ? (
         <NexusWorkspaceBreadcrumb
+          locale="id"
           current={content.title}
           trail={[{ href: administrationHref, label: "Administrasi" }]}
         />
       ) : null}
 
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <NexusAdministrationIcon name="shield" />,
@@ -292,6 +294,7 @@ export function NexusAuditDenials({
 
         {state === "error" ? null : (
           <NexusWorkspaceResultMeta
+            locale="id"
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
             resultLabel={`${filtered.length} hak akses ditemukan`}
@@ -311,16 +314,19 @@ export function NexusAuditDenials({
         >
           {state === "error" ? (
             <NexusWorkspaceLoadError
+              locale="id"
               description={errorMessage ?? content.errorLabel}
               onRetry={() => load(minutes)}
               title="Catatan penolakan akses belum dapat dimuat"
             />
           ) : (
             <NexusWorkspaceRecordTable
+              locale="id"
               caption={content.tableCaption}
               columns={columns}
               empty={
                 <NexusWorkspaceEmptyState
+                  locale="id"
                   description={
                     denials.length === 0
                       ? "Tidak ada tindakan yang ditolak pada rentang waktu ini."

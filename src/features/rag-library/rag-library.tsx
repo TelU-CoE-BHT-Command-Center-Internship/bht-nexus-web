@@ -376,6 +376,7 @@ export function NexusRagLibrary({
       titleId="library-title"
     >
       <NexusWorkspaceMetrics
+        locale={content.locale}
         metrics={[
           {
             icon: <DocumentIcon name="document" />,
@@ -464,11 +465,13 @@ export function NexusRagLibrary({
           titleId="document-library-title"
         >
           <NexusWorkspaceRecordTable
+            locale={content.locale}
             caption={content.title}
             columns={columns}
             empty={
               documents.length === 0 ? (
                 <NexusWorkspaceEmptyState
+                  locale={content.locale}
                   description={
                     content.locale === "id"
                       ? "Unggah dokumen PDF atau DOCX untuk memulainya."
@@ -483,6 +486,7 @@ export function NexusRagLibrary({
                 />
               ) : (
                 <NexusWorkspaceEmptyState
+                  locale={content.locale}
                   description={
                     content.locale === "id"
                       ? "Ubah kata kunci atau filter status untuk melihat dokumen lain."
@@ -500,6 +504,7 @@ export function NexusRagLibrary({
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
+                  locale={content.locale}
                   description={catalog.errorMessage ?? content.loadErrorTitle}
                   onRetry={catalog.reload}
                   title={content.loadErrorTitle}

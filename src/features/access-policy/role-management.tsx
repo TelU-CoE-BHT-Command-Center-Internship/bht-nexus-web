@@ -287,6 +287,7 @@ export function NexusRoleManagement({
         titleId="role-management-title"
       >
         <NexusWorkspaceBreadcrumb
+          locale="id"
           current="Peran & Hak Akses"
           onNavigate={navigate}
           trail={[{ href: ADMINISTRATION_HREF, label: "Administrasi" }]}
@@ -697,6 +698,7 @@ export function NexusRoleManagement({
       titleId="role-management-title"
     >
       <NexusWorkspaceBreadcrumb
+        locale="id"
         current="Peran & Hak Akses"
         onNavigate={navigate}
         trail={[{ href: ADMINISTRATION_HREF, label: "Administrasi" }]}
@@ -843,10 +845,12 @@ export function NexusRoleManagement({
 
                 {activeTab === "users" && accountsKnown ? (
                   <NexusWorkspaceRecordTable
+                    locale="id"
                     caption={`Akun yang memakai peran ${selectedRole.label}`}
                     columns={userColumns}
                     empty={
                       <NexusWorkspaceEmptyState
+                        locale="id"
                         actions={
                           <NexusWorkspaceButton
                             onClick={() => navigate(ADMINISTRATION_HREF)}
@@ -866,6 +870,7 @@ export function NexusRoleManagement({
 
                 {activeTab === "users" && !accountsKnown ? (
                   <NexusWorkspaceEmptyState
+                    locale="id"
                     description={`Akun Anda belum berwenang membaca daftar akun, sehingga akun yang memakai peran ${selectedRole.label} tidak ditampilkan.`}
                     title="Daftar akun tidak dapat dibaca"
                   />

@@ -307,6 +307,7 @@ export function NexusAdministrationInviteDrawer({
                 </header>
                 <div className={styles.formGrid}>
                   <NexusWorkspaceFormField
+                    locale="id"
                     error={errors.email}
                     hint="Alamat ini digunakan sebagai identitas masuk akun."
                     id="administration-invite-email"
@@ -322,6 +323,7 @@ export function NexusAdministrationInviteDrawer({
                     wide
                   />
                   <NexusWorkspaceFormField
+                    locale="id"
                     hint="Opsional; dapat diperbarui saat identitas akun sudah lengkap."
                     id="administration-invite-display-name"
                     label="Nama tampilan"
@@ -407,6 +409,7 @@ export function NexusAdministrationInviteDrawer({
 
                 {draft.memberChoice === "yes" ? (
                   <NexusWorkspaceFormField
+                    locale="id"
                     error={errors.memberId}
                     hint="Hanya profil tanpa akun yang tersedia pada pilihan ini."
                     id="administration-invite-member"
@@ -440,6 +443,7 @@ export function NexusAdministrationInviteDrawer({
                   </div>
                 </header>
                 <NexusWorkspaceFormField
+                  locale="id"
                   error={errors.roleId}
                   id="administration-invite-role"
                   label="Peran"

@@ -3,6 +3,8 @@
 import { WORKER_NOTICE_VISIBLE_MS } from "@configs/limits";
 import { useEffect, useState } from "react";
 import styles from "@/components/workspace/worker-notice.module.css";
+import { workspaceText } from "@/components/workspace/workspace-text";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusWorkerName,
   WORKER_UNAVAILABLE_EVENT,
@@ -11,6 +13,7 @@ import {
 
 /** Short top-right notice when RAG or Scraper is called while the worker is off. */
 export function NexusWorkerNotice() {
+  const text = workspaceText(useLocale());
   const [notice, setNotice] = useState<{
     id: number;
     worker: NexusWorkerName;
@@ -48,7 +51,7 @@ export function NexusWorkerNotice() {
       </span>
       <p>{workerUnavailableMessage(notice.worker)}</p>
       <button
-        aria-label="Tutup pemberitahuan"
+        aria-label={text.closeNotice}
         onClick={() => setNotice(null)}
         type="button"
       >

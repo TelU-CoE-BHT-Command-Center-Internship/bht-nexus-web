@@ -316,7 +316,10 @@ function KmLinkCell({ publication }: { publication: NexusPublicationView }) {
 
   if (!firstLink) {
     /* This column is narrow: a compact marker in the table, a full sentence in the detail. */
-    const emptyCopy = officialKpiEmptyCopy(publication.kpiResolutionStatus);
+    const emptyCopy = officialKpiEmptyCopy(
+      "id",
+      publication.kpiResolutionStatus,
+    );
     return (
       <span className={styles.kmCell} title={emptyCopy.label}>
         <strong data-empty="true">{emptyCopy.shortLabel}</strong>
@@ -640,8 +643,10 @@ export function NexusPublications({
                 <dt>Indikator</dt>
                 <dd>
                   {publication.kmLinks.length === 0
-                    ? officialKpiEmptyCopy(publication.kpiResolutionStatus)
-                        .label
+                    ? officialKpiEmptyCopy(
+                        "id",
+                        publication.kpiResolutionStatus,
+                      ).label
                     : publication.kmLinks
                         .map((link) => link.indicator.id)
                         .join(", ")}{" "}
@@ -708,6 +713,7 @@ export function NexusPublications({
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <NexusPublicationsIcon name="book" />,
@@ -790,6 +796,7 @@ export function NexusPublications({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
+            locale="id"
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
             resultLabel={`${filteredPublications.length} publikasi ditemukan`}
@@ -804,10 +811,12 @@ export function NexusPublications({
           titleId="official-publications-title"
         >
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Publikasi resmi CoE BHT beserta metadata karya, kuartil, dan keterkaitan indikator KM"
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
+                locale="id"
                 description={
                   records.length > 0
                     ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
@@ -828,6 +837,7 @@ export function NexusPublications({
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
+                  locale="id"
                   description={
                     catalog.errorMessage ??
                     "Publikasi resmi belum dapat dimuat."

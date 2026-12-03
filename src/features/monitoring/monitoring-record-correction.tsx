@@ -309,6 +309,7 @@ export function MonitoringRecordCorrection({
 
       {correction.businessDateField ? (
         <NexusWorkspaceFormField
+          locale="id"
           error={submitted ? dateYearConflict || undefined : undefined}
           hint={
             correction.businessDateNote ??
@@ -328,6 +329,7 @@ export function MonitoringRecordCorrection({
 
       {supportsYear ? (
         <NexusWorkspaceFormField
+          locale="id"
           error={submitted ? yearError || undefined : undefined}
           hint="Tahun menentukan apakah rekam termasuk periode evaluasi."
           id="monitoring-correction-year"
@@ -341,6 +343,7 @@ export function MonitoringRecordCorrection({
       ) : null}
 
       <NexusWorkspaceFormField
+        locale="id"
         hint={
           correction.businessDateField
             ? "Dipakai hanya bila tanggal belum tercatat."
@@ -366,6 +369,7 @@ export function MonitoringRecordCorrection({
       {correction.family === "publications" ? (
         <>
           <NexusWorkspaceFormField
+            locale="id"
             id="monitoring-correction-type"
             label="Bentuk karya"
             name="publicationType"
@@ -381,6 +385,7 @@ export function MonitoringRecordCorrection({
           />
           {draft.publicationType === "Artikel Jurnal" ? (
             <NexusWorkspaceFormField
+              locale="id"
               hint="Kuartil jurnal menurut SCImago/Scopus. Kosongkan bila belum diperiksa."
               id="monitoring-correction-quartile"
               label="Kuartil jurnal"
@@ -405,6 +410,7 @@ export function MonitoringRecordCorrection({
       {correction.family === "intellectual-property" ? (
         <>
           <NexusWorkspaceFormField
+            locale="id"
             id="monitoring-correction-protection"
             label="Bentuk perlindungan"
             name="protection"
@@ -419,6 +425,7 @@ export function MonitoringRecordCorrection({
             value={draft.protection}
           />
           <NexusWorkspaceFormField
+            locale="id"
             hint="HKI dihitung setelah memperoleh nomor pencatatan."
             id="monitoring-correction-registration"
             label="Nomor pencatatan"
@@ -457,6 +464,7 @@ export function MonitoringRecordCorrection({
       </fieldset>
 
       <NexusWorkspaceFormField
+        locale="id"
         error={submitted ? reasonError || undefined : undefined}
         hint="Contoh: tanggal terbit diperiksa ulang pada laman penerbit."
         id="monitoring-correction-reason"

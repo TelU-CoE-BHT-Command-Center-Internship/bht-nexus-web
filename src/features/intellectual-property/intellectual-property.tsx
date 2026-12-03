@@ -401,6 +401,7 @@ export function NexusIntellectualProperty({
         signal: (
           <NexusWorkspaceTableSignal
             {...officialKpiTableSignal(
+              "id",
               record.kmLinks,
               record.kpiResolutionStatus,
             )}
@@ -489,6 +490,7 @@ export function NexusIntellectualProperty({
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
+        locale="id"
         metrics={[
           {
             icon: <NexusIntellectualPropertyIcon name="shield" />,
@@ -562,6 +564,7 @@ export function NexusIntellectualProperty({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
+            locale="id"
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
             resultLabel={`${filtered.length} rekam ditemukan`}
@@ -576,10 +579,12 @@ export function NexusIntellectualProperty({
           titleId="official-intellectual-property-title"
         >
           <NexusWorkspaceRecordTable
+            locale="id"
             caption="Kekayaan intelektual resmi CoE BHT beserta nomor pencatatan dan keterkaitan indikator KM"
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
+                locale="id"
                 description={
                   records.length > 0
                     ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
@@ -600,6 +605,7 @@ export function NexusIntellectualProperty({
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
+                  locale="id"
                   description={
                     catalog.errorMessage ??
                     "Kekayaan intelektual resmi belum dapat dimuat."
