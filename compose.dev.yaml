@@ -1,7 +1,8 @@
 # Development container. The source is mounted from this folder; packages and build output live in
 # named volumes inside Podman, so this folder never holds node_modules or .next.
 #   web:    podman compose -f compose.dev.yaml up
-#   checks: podman compose -f compose.dev.yaml run --rm dev sh -c "test -d node_modules/next || npm ci; npm run check"
+#   checks: podman compose -f compose.dev.yaml run --rm dev sh -c "test -d node_modules/next || npm ci; npm run validate:config && npm run check:routes && npm run validate:contrast && npm run lint && npm run typecheck && npm run build"
+#   (`check:leaks` needs git, which the image does not have; the pre-commit hook runs it on the host)
 services:
   dev:
     image: docker.io/library/node:24.18.0-slim
