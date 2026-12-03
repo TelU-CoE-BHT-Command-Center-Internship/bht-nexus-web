@@ -13,6 +13,8 @@ import {
   useNexusWorkspaceUnsavedChanges,
 } from "@/components/workspace/workspace-unsaved-changes";
 import styles from "@/features/cluster-scope/cluster-manager.module.css";
+import { clusterScopeText } from "@/features/cluster-scope/cluster-scope-text";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   createDivision,
@@ -30,6 +32,7 @@ const emptyDraft = {
 };
 
 export function NexusClusterManager() {
+  const text = clusterScopeText(useLocale());
   const router = useRouter();
   const proceed = useNexusWorkspaceProceed();
   const [open, setOpen] = useState(false);
@@ -45,9 +48,8 @@ export function NexusClusterManager() {
   const [notice, setNotice] = useState("");
   useNexusWorkspaceUnsavedChanges({
     isDirty: open && JSON.stringify(draft) !== JSON.stringify(initial),
-    title: "Perubahan klaster belum disimpan",
-    description:
-      "Simpan perubahan klaster sebelum meninggalkan formulir, atau buang perubahan untuk melanjutkan.",
+    title: text.perubahanKlasterBelumDisimpan,
+    description: text.simpanPerubahanKlasterSebelumMeninggalkan,
     confirmLabel: "Buang perubahan",
   });
 
@@ -67,10 +69,7 @@ export function NexusClusterManager() {
       .catch((reason) => {
         if (!cancelled)
           setError(
-            apiErrorMessage(
-              reason,
-              "Daftar klaster belum dapat dimuat. Tutup lalu buka kembali untuk mencoba lagi.",
-            ),
+            apiErrorMessage(reason, text.daftarKlasterBelumDapatDimuat2),
           );
       })
       .finally(() => {
@@ -79,7 +78,7 @@ export function NexusClusterManager() {
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, text]);
 
   function select(row?: NexusDivision) {
     proceed(() => {
@@ -102,7 +101,7 @@ export function NexusClusterManager() {
     event.preventDefault();
     if (saving || !loaded) return;
     if (!draft.name.trim()) {
-      setError("Nama klaster wajib diisi.");
+      setError(text.namaKlasterWajibDiisi);
       return;
     }
     setSaving(true);
@@ -123,17 +122,12 @@ export function NexusClusterManager() {
       setOpen(false);
       setNotice(
         editing
-          ? "Perubahan klaster tersimpan."
-          : "Klaster berhasil ditambahkan. Pilih klaster ini saat menambah atau mengubah profil anggota.",
+          ? text.perubahanKlasterTersimpan
+          : text.klasterBerhasilDitambahkanPilihKlaster,
       );
       router.refresh();
     } catch (reason) {
-      setError(
-        apiErrorMessage(
-          reason,
-          "Klaster belum dapat disimpan. Periksa isian lalu coba lagi.",
-        ),
-      );
+      setError(apiErrorMessage(reason, text.klasterBelumDapatDisimpanPeriksa));
     } finally {
       setSaving(false);
     }
@@ -151,22 +145,22 @@ export function NexusClusterManager() {
         }}
         type="button"
       >
-        Kelola klaster
+        {text.kelolaKlaster}
       </NexusWorkspaceButton>
       {notice ? (
         <NexusWorkspaceNotice tone="success">{notice}</NexusWorkspaceNotice>
       ) : null}
       {open ? (
         <NexusWorkspaceDrawer
-          title="Kelola klaster"
+          title={text.kelolaKlaster}
           eyebrow="Keanggotaan CoE BHT"
-          description="Tambah klaster, ubah namanya, dan pilih ketuanya. Keanggotaan diatur melalui Tambah anggota atau Ubah profil pada direktori anggota."
-          closeLabel="Tutup pengaturan klaster"
+          description={text.tambahKlasterUbahNamanyaDan}
+          closeLabel={text.tutupPengaturanKlaster}
           onClose={() => {
             if (!saving) proceed(() => setOpen(false));
           }}
         >
-          {loading ? <output>Memuat klaster dan anggota…</output> : null}
+          {loading ? <output>{text.memuatKlasterDanAnggota}</output> : null}
           <div className={styles.choices}>
             <NexusWorkspaceButton
               disabled={saving || loading}
@@ -174,7 +168,7 @@ export function NexusClusterManager() {
               type="button"
               tone={editing ? "secondary" : "primary"}
             >
-              Tambah klaster
+              {text.tambahKlaster}
             </NexusWorkspaceButton>
             {divisions.map((row) => (
               <NexusWorkspaceButton
@@ -189,11 +183,11 @@ export function NexusClusterManager() {
             ))}
           </div>
           <form className={styles.form} onSubmit={save} noValidate>
-            <h3>{editing ? "Ubah klaster" : "Klaster baru"}</h3>
+            <h3>{editing ? text.ubahKlaster : text.klasterBaru}</h3>
             <NexusWorkspaceFormField
               locale="id"
               id="cluster-name"
-              label="Nama klaster"
+              label={text.namaKlaster}
               name="name"
               type="text"
               required
@@ -206,7 +200,7 @@ export function NexusClusterManager() {
             <NexusWorkspaceFormField
               locale="id"
               id="cluster-code"
-              label="Kode klaster"
+              label={text.kodeKlaster}
               name="code"
               type="text"
               hint="Opsional, maksimal 32 karakter."
@@ -219,7 +213,7 @@ export function NexusClusterManager() {
             <NexusWorkspaceFormField
               locale="id"
               id="cluster-description"
-              label="Keterangan"
+              label={text.keterangan}
               name="description"
               type="textarea"
               value={draft.description}
@@ -232,12 +226,12 @@ export function NexusClusterManager() {
               <NexusWorkspaceFormField
                 locale="id"
                 id="cluster-leader"
-                label="Ketua klaster"
+                label={text.ketuaKlaster}
                 name="leaderMemberPublicId"
                 type="select"
-                hint="Pilihan berisi anggota klaster ini. Berikan juga peran Ketua klaster pada akun orang tersebut melalui Administrasi agar batas aksesnya berlaku."
+                hint={text.pilihanBerisiAnggotaKlasterIni}
                 options={[
-                  { value: "", label: "Belum ditetapkan" },
+                  { value: "", label: text.belumDitetapkan },
                   ...members
                     .filter((person) => person.division?.publicId === editing)
                     .map((person) => ({
@@ -255,11 +249,7 @@ export function NexusClusterManager() {
                 }
               />
             ) : (
-              <p>
-                Setelah klaster dibuat, masukkan anggotanya melalui profil
-                anggota. Kemudian buka kembali pengaturan ini untuk memilih
-                ketua.
-              </p>
+              <p>{text.setelahKlasterDibuatMasukkanAnggotanya}</p>
             )}
             {error ? (
               <NexusWorkspaceNotice tone="danger">{error}</NexusWorkspaceNotice>
@@ -269,7 +259,7 @@ export function NexusClusterManager() {
               tone="primary"
               type="submit"
             >
-              {saving ? "Menyimpan…" : "Simpan klaster"}
+              {saving ? "Menyimpan…" : text.simpanKlaster}
             </NexusWorkspaceButton>
           </form>
         </NexusWorkspaceDrawer>

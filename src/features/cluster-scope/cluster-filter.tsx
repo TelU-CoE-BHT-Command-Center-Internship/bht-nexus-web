@@ -6,7 +6,9 @@ import {
 } from "@/components/workspace/workspace-select";
 import { useNexusWorkspaceProceed } from "@/components/workspace/workspace-unsaved-changes";
 import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
+import { clusterScopeText } from "@/features/cluster-scope/cluster-scope-text";
 import { NexusMemberContext } from "@/features/members/member-context";
+import { useLocale } from "@/i18n/use-locale";
 
 const ALL_CLUSTERS = "all";
 
@@ -34,6 +36,7 @@ export function NexusClusterSelect({
   onOpenChange: (isOpen: boolean) => void;
   placement?: "bottom" | "top" | "top-on-narrow";
 }) {
+  const text = clusterScopeText(useLocale());
   const cluster = useNexusClusterScope();
   const proceed = useNexusWorkspaceProceed();
   if (!cluster.canChoose) return null;
@@ -41,9 +44,9 @@ export function NexusClusterSelect({
   const config: NexusSelectConfig = {
     defaultValue: ALL_CLUSTERS,
     id: "cluster",
-    label: "Filter klaster",
+    label: text.filterKlaster,
     options: [
-      { label: "Semua klaster", value: ALL_CLUSTERS },
+      { label: text.semuaKlaster, value: ALL_CLUSTERS },
       ...cluster.divisions.map((division) => ({
         label: division.name,
         value: division.publicId,
@@ -74,18 +77,19 @@ export function NexusClusterSelect({
  * cluster's members.
  */
 export function NexusClusterScopeNotice({
-  description = "Daftar dan angka di halaman ini hanya memuat rekam yang melibatkan ketua atau anggota klaster ini, termasuk rekam lintas klaster.",
+  description,
 }: {
   description?: string;
 }) {
+  const text = clusterScopeText(useLocale());
   const { scope } = useNexusClusterScope();
 
   if (scope?.kind === "division") {
     return (
       <NexusMemberContext
-        description={description}
+        description={description ?? text.daftarDanAngkaDiHalaman}
         icon={<ClusterIcon />}
-        label="Cakupan klaster Anda"
+        label={text.cakupanKlasterAnda}
         memberName={scope.division.name}
       />
     );
@@ -93,10 +97,10 @@ export function NexusClusterScopeNotice({
   if (scope?.kind === "none") {
     return (
       <NexusMemberContext
-        description="Akun ini belum terhubung ke anggota sebuah klaster, sehingga belum ada rekam yang dapat ditampilkan. Minta pengelola akun menautkan akun ke anggota klasternya."
+        description={text.akunIniBelumTerhubungKe}
         icon={<ClusterIcon />}
-        label="Klaster belum terhubung"
-        memberName="Belum ada rekam dalam cakupan"
+        label={text.klasterBelumTerhubung}
+        memberName={text.belumAdaRekamDalamCakupan}
       />
     );
   }

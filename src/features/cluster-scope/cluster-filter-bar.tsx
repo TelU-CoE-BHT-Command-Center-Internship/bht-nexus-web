@@ -9,6 +9,8 @@ import {
 } from "@/features/cluster-scope/cluster-filter";
 import styles from "@/features/cluster-scope/cluster-filter-bar.module.css";
 import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
+import { clusterScopeText } from "@/features/cluster-scope/cluster-scope-text";
+import { useLocale } from "@/i18n/use-locale";
 
 export function NexusClusterFilterBar({
   compact = false,
@@ -17,6 +19,7 @@ export function NexusClusterFilterBar({
   compact?: boolean;
   description?: string;
 }) {
+  const text = clusterScopeText(useLocale());
   const cluster = useNexusClusterScope();
   const proceed = useNexusWorkspaceProceed();
   const [isOpen, setIsOpen] = useState(false);
@@ -25,8 +28,8 @@ export function NexusClusterFilterBar({
     return (
       <NexusWorkspaceLoadError
         locale="id"
-        title="Daftar klaster belum dapat dimuat"
-        description="Muat ulang halaman untuk mencoba kembali memilih klaster."
+        title={text.daftarKlasterBelumDapatDimuat}
+        description={text.muatUlangHalamanUntukMencoba}
         onRetry={() => proceed(() => window.location.reload())}
       />
     );
