@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { NEXUS_CLUSTER_COOKIE } from "@/components/nexus-cluster-scope/nexus-cluster-cookie";
-import { NexusDashboardOverview } from "@/components/nexus-dashboard-overview/nexus-dashboard-overview";
-import { getNexusDashboardOverviewContent } from "@/components/nexus-dashboard-overview/nexus-dashboard-overview-content";
-import { loadNexusDashboardLiveContent } from "@/components/nexus-dashboard-overview/nexus-dashboard-overview-server";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspaceState } from "@/components/nexus-workspace-ui/nexus-workspace-state";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
+import { NEXUS_CLUSTER_COOKIE } from "@/features/cluster-scope/cluster-cookie";
+import { NexusDashboardOverview } from "@/features/dashboard-overview/dashboard-overview";
+import { getNexusDashboardOverviewContent } from "@/features/dashboard-overview/dashboard-overview-content";
+import { loadNexusDashboardLiveContent } from "@/features/dashboard-overview/dashboard-overview-server";
 import { getServerSession } from "@/lib/api-server";
 
 export const metadata: Metadata = {

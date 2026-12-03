@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import {
   memberIdFromSearchParams,
   type NexusMemberFilteredPageProps,
-} from "@/components/nexus-members/nexus-member-route";
-import { NexusPublications } from "@/components/nexus-publications/nexus-publications";
-import { getNexusPublicationsContent } from "@/components/nexus-publications/nexus-publications-content";
+} from "@/features/members/member-route";
+import { NexusPublications } from "@/features/publications/publications";
+import { getNexusPublicationsContent } from "@/features/publications/publications-content";
 
 export const metadata: Metadata = {
   title: "Publikasi",

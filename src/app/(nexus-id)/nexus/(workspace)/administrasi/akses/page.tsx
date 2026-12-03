@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { NexusUserAccessLive } from "@/components/nexus-access-policy/nexus-user-access-server";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
-import { NexusWorkspaceNoAccess } from "@/components/nexus-workspace-ui/nexus-workspace-state";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
+import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
+import { NexusUserAccessLive } from "@/features/access-policy/user-access-server";
 
 export const metadata: Metadata = {
   title: "Akses Khusus Pengguna",

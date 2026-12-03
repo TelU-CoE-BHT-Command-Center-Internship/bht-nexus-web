@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NexusProfile } from "@/components/nexus-profile/nexus-profile";
+import { NexusProfile } from "@/features/profile/profile";
 
 export const metadata: Metadata = {
   title: "Profil Saya",

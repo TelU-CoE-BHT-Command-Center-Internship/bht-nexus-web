@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import type { NexusCollectionRequest } from "@/components/nexus-scraper-search/nexus-scraper-search";
-import { NexusScraperSearch } from "@/components/nexus-scraper-search/nexus-scraper-search";
-import { getNexusScraperSearchContent } from "@/components/nexus-scraper-search/nexus-scraper-search-content";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import type { NexusCollectionRequest } from "@/features/scraper-search/scraper-search";
+import { NexusScraperSearch } from "@/features/scraper-search/scraper-search";
+import { getNexusScraperSearchContent } from "@/features/scraper-search/scraper-search-content";
 
 export const metadata: Metadata = {
   title: "Data Collection",

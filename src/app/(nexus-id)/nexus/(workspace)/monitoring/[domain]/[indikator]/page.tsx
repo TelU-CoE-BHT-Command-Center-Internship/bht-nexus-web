@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { nexusFirstAccessibleHref } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
+import { nexusFirstAccessibleHref } from "@/components/shell/dashboard-shell-content";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
+import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
+import {
+  NexusWorkspaceNoAccess,
+  NexusWorkspaceState,
+} from "@/components/workspace/workspace-state";
 import {
   NEXUS_MONITORING_HREF,
   nexusCategoryFromDomainSlug,
@@ -10,15 +16,9 @@ import {
   nexusIndicatorEvaluation,
   nexusIndicatorIdFromSlug,
   nexusIndicatorSlug,
-} from "@/components/nexus-monitoring/nexus-monitoring-evaluation";
-import { NexusMonitoringIndicatorScreen } from "@/components/nexus-monitoring/nexus-monitoring-indicator-screen";
-import { nexusMonitoringPeriodParam } from "@/components/nexus-monitoring/nexus-monitoring-period";
-import { NexusWorkspaceLinkButton } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
-import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
-import {
-  NexusWorkspaceNoAccess,
-  NexusWorkspaceState,
-} from "@/components/nexus-workspace-ui/nexus-workspace-state";
+} from "@/features/monitoring/monitoring-evaluation";
+import { NexusMonitoringIndicatorScreen } from "@/features/monitoring/monitoring-indicator-screen";
+import { nexusMonitoringPeriodParam } from "@/features/monitoring/monitoring-period";
 
 type NexusMonitoringIndicatorPageProps = {
   params: Promise<{ domain: string; indikator: string }>;

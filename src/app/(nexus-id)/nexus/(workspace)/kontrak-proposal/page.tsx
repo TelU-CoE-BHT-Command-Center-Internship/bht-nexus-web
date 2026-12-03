@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NexusContractProposals } from "@/components/nexus-contract-proposals/nexus-contract-proposals";
-import { getNexusContractProposalContent } from "@/components/nexus-contract-proposals/nexus-contract-proposals-content";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusContractProposals } from "@/features/contract-proposals/contract-proposals";
+import { getNexusContractProposalContent } from "@/features/contract-proposals/contract-proposals-content";
 import {
   memberIdFromSearchParams,
   type NexusMemberFilteredPageProps,
-} from "@/components/nexus-members/nexus-member-route";
+} from "@/features/members/member-route";
 
 export const metadata: Metadata = {
   title: "Kontrak & Proposal",

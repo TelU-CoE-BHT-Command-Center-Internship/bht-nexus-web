@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { NexusRagQa } from "@/components/nexus-rag-qa/nexus-rag-qa";
-import { getNexusRagQaContent } from "@/components/nexus-rag-qa/nexus-rag-qa-content";
+import { NexusRagQa } from "@/features/rag-qa/rag-qa";
+import { getNexusRagQaContent } from "@/features/rag-qa/rag-qa-content";
 
 export const metadata: Metadata = {
   title: "Tanya Jawab Dokumen",

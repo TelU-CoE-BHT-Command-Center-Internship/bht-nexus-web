@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { NexusWorkspaceLinkButton } from "@/components/nexus-workspace-ui/nexus-workspace-elements";
-import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
-import { NexusWorkspaceState } from "@/components/nexus-workspace-ui/nexus-workspace-state";
+import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
+import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
+import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 
 export const metadata: Metadata = {
   title: "BHT Nexus in English",

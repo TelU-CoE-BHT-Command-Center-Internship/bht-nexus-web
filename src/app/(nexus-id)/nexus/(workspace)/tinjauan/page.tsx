@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NexusAuditReview } from "@/components/nexus-audit-review/nexus-audit-review";
+import { NexusAuditReview } from "@/features/audit-review/audit-review";
 
 export const metadata: Metadata = {
   title: "Tinjauan Data",

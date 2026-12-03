@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NexusAcademic } from "@/components/nexus-academic/nexus-academic";
-import { getNexusAcademicContent } from "@/components/nexus-academic/nexus-academic-content";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusAcademic } from "@/features/academic/academic";
+import { getNexusAcademicContent } from "@/features/academic/academic-content";
 import {
   memberIdFromSearchParams,
   type NexusMemberFilteredPageProps,
-} from "@/components/nexus-members/nexus-member-route";
+} from "@/features/members/member-route";
 
 export const metadata: Metadata = {
   title: "Akademik",

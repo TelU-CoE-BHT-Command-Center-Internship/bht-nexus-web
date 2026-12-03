@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NexusManualSubmissionPage } from "@/components/nexus-manual-submission/nexus-manual-submission";
-import type { ManualSubmissionDomain } from "@/components/nexus-manual-submission/nexus-manual-submission-model";
+import { NexusManualSubmissionPage } from "@/features/manual-submission/manual-submission";
+import type { ManualSubmissionDomain } from "@/features/manual-submission/manual-submission-model";
 
 const submissionRoutes = {
   akademik: {

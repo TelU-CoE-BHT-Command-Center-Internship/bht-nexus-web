@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getExtractionPageCopy } from "@/components/nexus-rag-extraction/nexus-rag-extraction-content";
-import { NexusRagExtractionPicker } from "@/components/nexus-rag-extraction/nexus-rag-extraction-picker";
+import { getExtractionPageCopy } from "@/features/rag-extraction/rag-extraction-content";
+import { NexusRagExtractionPicker } from "@/features/rag-extraction/rag-extraction-picker";
 
 export const metadata: Metadata = {
   title: "Document Extraction",

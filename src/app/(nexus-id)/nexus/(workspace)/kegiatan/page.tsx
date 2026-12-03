@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NexusActivities } from "@/components/nexus-activities/nexus-activities";
-import { getNexusActivitiesContent } from "@/components/nexus-activities/nexus-activities-content";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusActivities } from "@/features/activities/activities";
+import { getNexusActivitiesContent } from "@/features/activities/activities-content";
 import {
   memberIdFromSearchParams,
   type NexusMemberFilteredPageProps,
-} from "@/components/nexus-members/nexus-member-route";
+} from "@/features/members/member-route";
 
 export const metadata: Metadata = {
   title: "Kegiatan & Pengabdian",

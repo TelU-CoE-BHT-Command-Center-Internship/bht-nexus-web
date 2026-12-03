@@ -1,4 +1,4 @@
-import { NexusWorkspaceLoading } from "@/components/nexus-workspace-ui/nexus-workspace-loading";
+import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
 
 export default function NexusMonitoringLoading() {
   return <NexusWorkspaceLoading label="Memuat pemantauan KM…" />;

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NexusAuditDenials } from "@/components/nexus-audit-denials/nexus-audit-denials";
-import { nexusAuditDenialsContent } from "@/components/nexus-audit-denials/nexus-audit-denials-content";
-import { nexusFirstAccessibleHref } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
-import { nexusAdministrationHomeHref } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
-import { NexusWorkspaceNoAccess } from "@/components/nexus-workspace-ui/nexus-workspace-state";
+import { nexusFirstAccessibleHref } from "@/components/shell/dashboard-shell-content";
+import { nexusAdministrationHomeHref } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
+import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
+import { NexusAuditDenials } from "@/features/audit-denials/audit-denials";
+import { nexusAuditDenialsContent } from "@/features/audit-denials/audit-denials-content";
 
 const AUDIT_HREF = "/nexus/administrasi/audit";
 

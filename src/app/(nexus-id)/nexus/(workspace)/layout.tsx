@@ -1,15 +1,15 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { NEXUS_CLUSTER_COOKIE } from "@/components/nexus-cluster-scope/nexus-cluster-cookie";
-import { NexusClusterScopeProvider } from "@/components/nexus-cluster-scope/nexus-cluster-scope";
-import { NexusDashboardShell } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell";
-import { getNexusDashboardShellPreviewContent } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspaceUnavailable } from "@/components/nexus-dashboard-shell/nexus-workspace-unavailable";
-import { NexusMonitoringSessionProvider } from "@/components/nexus-monitoring/nexus-monitoring-session";
-import { NexusCurrentUserReviewSessionProvider } from "@/components/nexus-review-session/nexus-review-session";
-import { NexusWorkerNotice } from "@/components/nexus-workspace-ui/nexus-worker-notice";
-import { NexusWorkspaceUnsavedChangesProvider } from "@/components/nexus-workspace-ui/nexus-workspace-unsaved-changes";
+import { NexusDashboardShell } from "@/components/shell/dashboard-shell";
+import { getNexusDashboardShellPreviewContent } from "@/components/shell/dashboard-shell-content";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspaceUnavailable } from "@/components/shell/workspace-unavailable";
+import { NexusWorkerNotice } from "@/components/workspace/worker-notice";
+import { NexusWorkspaceUnsavedChangesProvider } from "@/components/workspace/workspace-unsaved-changes";
+import { NEXUS_CLUSTER_COOKIE } from "@/features/cluster-scope/cluster-cookie";
+import { NexusClusterScopeProvider } from "@/features/cluster-scope/cluster-scope";
+import { NexusMonitoringSessionProvider } from "@/features/monitoring/monitoring-session";
+import { NexusCurrentUserReviewSessionProvider } from "@/features/review-session/review-session";
 import { nexusSignInHref } from "@/lib/api-client";
 import type { NexusDivision } from "@/lib/api-divisions";
 import {

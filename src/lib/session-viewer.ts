@@ -1,5 +1,5 @@
-import type { DashboardViewer } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
-import { nexusServerRoleLabel } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
+import type { DashboardViewer } from "@/components/shell/dashboard-shell-content";
+import { nexusServerRoleLabel } from "@/components/shell/workspace-access";
 import type { NexusSessionUser } from "@/lib/api-server";
 
 function initialsFromName(name: string): string {

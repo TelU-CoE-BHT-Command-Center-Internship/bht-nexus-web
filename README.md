@@ -41,13 +41,14 @@ Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and 
 | Folder | Holds |
 |---|---|
 | `src/app/` | Routes, layouts, metadata, global styles and colour tokens |
-| `src/components/` | Components, one folder per page or feature |
+| `src/features/` | One folder per feature: its parts, server adapter, types and logic |
+| `src/components/` | Shared parts: `workspace/` (tables, forms, drawer, states) and `shell/` (header, sidebar) |
 | `src/lib/` | Server API client, session reading, shared helpers |
 | `data/` | `assets/` (brand, icons, posters, stock images) and `content/` (KM indicators, institution links) |
 | `configs/` | Settings: limits and server addresses |
 | `scripts/` | Quality checks |
 
-Server data enters through small adapters per feature (for example `nexus-member-server.ts`), which translate API answers into the shape the components already use.
+Server data enters through small adapters per feature (for example `features/members/member-server.ts`), which translate API answers into the shape the components already use.
 
 ## Docs
 

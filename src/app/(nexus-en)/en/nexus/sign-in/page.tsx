@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NexusLogin } from "@/components/nexus-login/nexus-login";
+import { NexusLogin } from "@/features/login/login";
 import { safeWorkspaceReturnPath } from "@/lib/nexus-request-path";
 
 export const metadata: Metadata = {

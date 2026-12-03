@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import {
   memberIdFromSearchParams,
   type NexusMemberFilteredPageProps,
-} from "@/components/nexus-members/nexus-member-route";
-import { NexusMembers } from "@/components/nexus-members/nexus-members";
-import { getNexusMembersContent } from "@/components/nexus-members/nexus-members-content";
+} from "@/features/members/member-route";
+import { NexusMembers } from "@/features/members/members";
+import { getNexusMembersContent } from "@/features/members/members-content";
 
 export const metadata: Metadata = {
   title: "Anggota",

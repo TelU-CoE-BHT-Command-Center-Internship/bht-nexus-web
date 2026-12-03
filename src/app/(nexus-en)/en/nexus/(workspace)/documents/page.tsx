@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { NexusRagLibrary } from "@/components/nexus-rag-library/nexus-rag-library";
-import { getNexusRagLibraryContent } from "@/components/nexus-rag-library/nexus-rag-library-content";
+import { NexusRagLibrary } from "@/features/rag-library/rag-library";
+import { getNexusRagLibraryContent } from "@/features/rag-library/rag-library-content";
 
 export const metadata: Metadata = {
   title: "Documents",

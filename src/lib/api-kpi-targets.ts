@@ -1,7 +1,7 @@
 import type {
   NexusIndicatorTargetVersion,
   NexusMonitoringPeriodRecord,
-} from "@/components/nexus-monitoring/nexus-monitoring-targets";
+} from "@/features/monitoring/monitoring-targets";
 import { apiFetch } from "@/lib/api-client";
 export type NexusTargetState = {
   periods: NexusMonitoringPeriodRecord[];

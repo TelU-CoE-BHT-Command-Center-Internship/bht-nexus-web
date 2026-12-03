@@ -1,5 +1,5 @@
-import type { BroadcastDocument } from "@/components/nexus-broadcast/nexus-broadcast-content";
-import type { BroadcastRecipientSummary } from "@/components/nexus-broadcast/nexus-broadcast-model";
+import type { BroadcastDocument } from "@/features/broadcast/broadcast-content";
+import type { BroadcastRecipientSummary } from "@/features/broadcast/broadcast-model";
 import { apiFetch } from "@/lib/api-client";
 
 export type BroadcastImage = {

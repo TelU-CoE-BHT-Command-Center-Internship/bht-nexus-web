@@ -1,6 +1,6 @@
 "use client";
 
-import { NexusWorkspaceError } from "@/components/nexus-workspace-ui/nexus-workspace-error";
+import { NexusWorkspaceError } from "@/components/workspace/workspace-error";
 
 export default function WorkspaceErrorBoundary({
   error,

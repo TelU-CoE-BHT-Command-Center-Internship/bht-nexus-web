@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusIntellectualProperty } from "@/components/nexus-intellectual-property/nexus-intellectual-property";
-import { getNexusIntellectualPropertyContent } from "@/components/nexus-intellectual-property/nexus-intellectual-property-content";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusIntellectualProperty } from "@/features/intellectual-property/intellectual-property";
+import { getNexusIntellectualPropertyContent } from "@/features/intellectual-property/intellectual-property-content";
 import {
   memberIdFromSearchParams,
   type NexusMemberFilteredPageProps,
-} from "@/components/nexus-members/nexus-member-route";
+} from "@/features/members/member-route";
 
 export const metadata: Metadata = {
   title: "Kekayaan Intelektual",

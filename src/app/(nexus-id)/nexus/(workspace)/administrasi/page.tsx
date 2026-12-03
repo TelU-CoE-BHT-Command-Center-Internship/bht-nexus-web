@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getNexusAdministrationContent } from "@/components/nexus-administration/nexus-administration-content";
-import { NexusAdministrationLive } from "@/components/nexus-administration/nexus-administration-server";
-import { nexusFirstAccessibleHref } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
+import { nexusFirstAccessibleHref } from "@/components/shell/dashboard-shell-content";
 import {
   nexusAdministrationHomeHref,
   nexusWorkspaceCanOpen,
-} from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
-import { NexusWorkspaceNoAccess } from "@/components/nexus-workspace-ui/nexus-workspace-state";
+} from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
+import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
+import { getNexusAdministrationContent } from "@/features/administration/administration-content";
+import { NexusAdministrationLive } from "@/features/administration/administration-server";
 
 export const metadata: Metadata = {
   title: "Administrasi",

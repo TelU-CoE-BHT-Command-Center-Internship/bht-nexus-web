@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NexusRoleManagement } from "@/components/nexus-access-policy/nexus-role-management";
 import {
   nexusCanOpenRoleManagement,
   nexusWorkspaceCanOpen,
-} from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
-import { NexusWorkspaceNoAccess } from "@/components/nexus-workspace-ui/nexus-workspace-state";
+} from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
+import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
+import { NexusRoleManagement } from "@/features/access-policy/role-management";
 
 export const metadata: Metadata = {
   title: "Peran & Hak Akses",

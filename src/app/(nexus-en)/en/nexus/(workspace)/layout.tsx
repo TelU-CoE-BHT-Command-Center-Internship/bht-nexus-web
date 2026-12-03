@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { NexusDashboardShell } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell";
-import { getNexusDashboardShellPreviewContent } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspaceUnavailable } from "@/components/nexus-dashboard-shell/nexus-workspace-unavailable";
-import { NexusCurrentUserReviewSessionProvider } from "@/components/nexus-review-session/nexus-review-session";
-import { NexusWorkspaceUnsavedChangesProvider } from "@/components/nexus-workspace-ui/nexus-workspace-unsaved-changes";
+import { NexusDashboardShell } from "@/components/shell/dashboard-shell";
+import { getNexusDashboardShellPreviewContent } from "@/components/shell/dashboard-shell-content";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspaceUnavailable } from "@/components/shell/workspace-unavailable";
+import { NexusWorkspaceUnsavedChangesProvider } from "@/components/workspace/workspace-unsaved-changes";
+import { NexusCurrentUserReviewSessionProvider } from "@/features/review-session/review-session";
 import { nexusSignInHref } from "@/lib/api-client";
 import { getRequestPath, getServerSession } from "@/lib/api-server";
 import { deriveDashboardViewer } from "@/lib/session-viewer";

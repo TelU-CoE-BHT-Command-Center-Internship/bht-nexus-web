@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NexusBroadcast } from "@/components/nexus-broadcast/nexus-broadcast";
-import { nexusFirstAccessibleHref } from "@/components/nexus-dashboard-shell/nexus-dashboard-shell-content";
-import { nexusWorkspaceCanOpen } from "@/components/nexus-dashboard-shell/nexus-workspace-access";
-import { getNexusWorkspaceAccess } from "@/components/nexus-dashboard-shell/nexus-workspace-session";
-import { NexusWorkspacePage } from "@/components/nexus-workspace-ui/nexus-workspace-page";
-import { NexusWorkspaceNoAccess } from "@/components/nexus-workspace-ui/nexus-workspace-state";
+import { nexusFirstAccessibleHref } from "@/components/shell/dashboard-shell-content";
+import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
+import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
+import { NexusBroadcast } from "@/features/broadcast/broadcast";
 
 export const metadata: Metadata = {
   title: "Broadcast / Newsletter",
