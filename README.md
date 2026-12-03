@@ -23,7 +23,7 @@ npm run check
 npm run audit:deps
 ```
 
-`npm run check` validates the GitHub config, colour contrast, leaked secrets, lint, types and the production build.
+`npm run check` validates the GitHub config, the route table, colour contrast, leaked secrets, lint, types and the production build.
 
 ## Settings
 
@@ -40,13 +40,13 @@ Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and 
 
 | Folder | Holds |
 |---|---|
-| `src/app/` | Routes, layouts, metadata, global styles and colour tokens |
+| `src/app/` | One route tree, `[locale]/nexus/...`, for both languages; global styles and colour tokens |
 | `src/features/` | One folder per feature: its parts, server adapter, types and logic |
 | `src/components/` | Shared parts: `workspace/` (tables, forms, drawer, states) and `shell/` (header, sidebar) |
 | `src/lib/` | Server API client, session reading, shared helpers |
 | `data/` | `assets/` (brand, icons, posters, stock images) and `content/` (KM indicators, institution links) |
-| `configs/` | Settings: limits and server addresses |
-| `scripts/` | Quality checks |
+| `configs/` | Settings: limits, server addresses, landing page address, and `routes.ts` (page addresses in both languages) |
+| `scripts/` | Quality checks, including `check-routes.mjs` |
 
 Server data enters through small adapters per feature (for example `features/members/member-server.ts`), which translate API answers into the shape the components already use.
 

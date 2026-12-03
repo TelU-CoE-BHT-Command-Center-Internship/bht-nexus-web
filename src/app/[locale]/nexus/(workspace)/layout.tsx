@@ -1,0 +1,86 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { NexusDashboardShell } from "@/components/shell/dashboard-shell";
+import { getNexusDashboardShellPreviewContent } from "@/components/shell/dashboard-shell-content";
+import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
+import { NexusWorkspaceUnavailable } from "@/components/shell/workspace-unavailable";
+import { NexusWorkerNotice } from "@/components/workspace/worker-notice";
+import { NexusWorkspaceUnsavedChangesProvider } from "@/components/workspace/workspace-unsaved-changes";
+import { NEXUS_CLUSTER_COOKIE } from "@/features/cluster-scope/cluster-cookie";
+import { NexusClusterScopeProvider } from "@/features/cluster-scope/cluster-scope";
+import { NexusMonitoringSessionProvider } from "@/features/monitoring/monitoring-session";
+import { NexusCurrentUserReviewSessionProvider } from "@/features/review-session/review-session";
+import { pageLocale } from "@/i18n/page-locale";
+import { nexusSignInHref } from "@/lib/api-client";
+import type { NexusDivision } from "@/lib/api-divisions";
+import {
+  getRequestPath,
+  getServerData,
+  getServerSession,
+} from "@/lib/api-server";
+import { deriveDashboardViewer } from "@/lib/session-viewer";
+
+export default async function NexusWorkspaceLayout({
+  children,
+  params,
+}: LayoutProps<"/[locale]/nexus">) {
+  const locale = await pageLocale(params);
+  const session = await getServerSession();
+  if (session.kind === "anonymous") {
+    redirect(nexusSignInHref(await getRequestPath()));
+  }
+  if (session.kind === "unavailable" || session.kind === "rate-limited") {
+    return (
+      <NexusWorkspaceUnavailable
+        locale={locale}
+        reason={session.kind}
+        retryHref={(await getRequestPath()) ?? "/nexus"}
+      />
+    );
+  }
+
+  const shouldLoadDivisions =
+    session.dataScope?.kind === "all" &&
+    session.permissions?.includes("member.read");
+  const [access, divisions] = await Promise.all([
+    getNexusWorkspaceAccess(),
+    shouldLoadDivisions
+      ? getServerData<NexusDivision[]>("/divisions")
+      : Promise.resolve([]),
+  ]);
+  const initialDivisionPublicId = (await cookies()).get(
+    NEXUS_CLUSTER_COOKIE,
+  )?.value;
+  const content = getNexusDashboardShellPreviewContent(locale, access);
+  content.viewer = deriveDashboardViewer(session.user, session.roles);
+  const actor = {
+    id: content.viewer.id,
+    name: content.viewer.name,
+    roleLabel: content.viewer.roleLabel ?? "Pengguna BHT Nexus",
+  };
+
+  return (
+    <NexusClusterScopeProvider
+      divisions={divisions ?? []}
+      directoryUnavailable={Boolean(shouldLoadDivisions && divisions === null)}
+      initialDivisionPublicId={initialDivisionPublicId}
+      scope={session.dataScope}
+    >
+      <NexusCurrentUserReviewSessionProvider
+        actor={actor}
+        capabilities={content.reviewCapabilities}
+      >
+        <NexusMonitoringSessionProvider
+          canReadTargets={access.allowedNavigationIds.includes("monitoring")}
+        >
+          <NexusWorkspaceUnsavedChangesProvider>
+            <NexusDashboardShell content={content}>
+              {children}
+            </NexusDashboardShell>
+            <NexusWorkerNotice />
+          </NexusWorkspaceUnsavedChangesProvider>
+        </NexusMonitoringSessionProvider>
+      </NexusCurrentUserReviewSessionProvider>
+    </NexusClusterScopeProvider>
+  );
+}
