@@ -1,0 +1,30 @@
+{
+  "id": {
+    "askLabel": "Ajukan pertanyaan",
+    "citationsTitle": "Sumber",
+    "description": "Cari jawaban hanya dari dokumen yang sudah selesai diproses; setiap jawaban yang didukung menyertakan kutipan.",
+    "emptyQuestionLabel": "Tulis pertanyaan sebelum mengirim.",
+    "historyEmptyLabel": "Belum ada pertanyaan.",
+    "historyLoadErrorLabel": "Riwayat pertanyaan belum dapat dimuat.",
+    "historyTitle": "Riwayat pertanyaan",
+    "pageLabel": "Halaman",
+    "queryLabel": "Pertanyaan dokumen",
+    "queryPlaceholder": "Contoh: Bagaimana kandidat publikasi diperiksa?",
+    "title": "Tanya Jawab Dokumen",
+    "unsupportedLabel": "Tidak didukung sumber"
+  },
+  "en": {
+    "askLabel": "Ask question",
+    "citationsTitle": "Sources",
+    "description": "Find answers only in processed documents; every supported answer includes quoted evidence.",
+    "emptyQuestionLabel": "Enter a question before submitting.",
+    "historyEmptyLabel": "No questions yet.",
+    "historyLoadErrorLabel": "Question history could not be loaded.",
+    "historyTitle": "Question history",
+    "pageLabel": "Page",
+    "queryLabel": "Document question",
+    "queryPlaceholder": "Example: How are publication candidates checked?",
+    "title": "Document Q&A",
+    "unsupportedLabel": "Not supported by sources"
+  }
+}

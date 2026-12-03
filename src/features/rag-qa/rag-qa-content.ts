@@ -1,3 +1,4 @@
+import ragQaTexts from "@data/content/rag-qa.json";
 import type { Locale } from "@/i18n/locales";
 
 export type RagPassage = {
@@ -40,38 +41,8 @@ export type NexusRagQaContent = {
   unsupportedLabel: string;
 };
 
-const copy = {
-  id: {
-    askLabel: "Ajukan pertanyaan",
-    citationsTitle: "Sumber",
-    description:
-      "Cari jawaban hanya dari dokumen yang sudah selesai diproses; setiap jawaban yang didukung menyertakan kutipan.",
-    emptyQuestionLabel: "Tulis pertanyaan sebelum mengirim.",
-    historyEmptyLabel: "Belum ada pertanyaan.",
-    historyLoadErrorLabel: "Riwayat pertanyaan belum dapat dimuat.",
-    historyTitle: "Riwayat pertanyaan",
-    pageLabel: "Halaman",
-    queryLabel: "Pertanyaan dokumen",
-    queryPlaceholder: "Contoh: Bagaimana kandidat publikasi diperiksa?",
-    title: "Tanya Jawab Dokumen",
-    unsupportedLabel: "Tidak didukung sumber",
-  },
-  en: {
-    askLabel: "Ask question",
-    citationsTitle: "Sources",
-    description:
-      "Find answers only in processed documents; every supported answer includes quoted evidence.",
-    emptyQuestionLabel: "Enter a question before submitting.",
-    historyEmptyLabel: "No questions yet.",
-    historyLoadErrorLabel: "Question history could not be loaded.",
-    historyTitle: "Question history",
-    pageLabel: "Page",
-    queryLabel: "Document question",
-    queryPlaceholder: "Example: How are publication candidates checked?",
-    title: "Document Q&A",
-    unsupportedLabel: "Not supported by sources",
-  },
-} satisfies Record<Locale, Omit<NexusRagQaContent, "locale">>;
+// The words are in data/content/rag-qa.json, one set per language with the same keys.
+const copy: Record<Locale, Omit<NexusRagQaContent, "locale">> = ragQaTexts;
 
 export function getNexusRagQaContent(locale: Locale): NexusRagQaContent {
   return { ...copy[locale], locale };
