@@ -1,6 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
 import styles from "@/features/members/member-context.module.css";
+import { membersText } from "@/features/members/members-text";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusMemberContextProps = {
   action?: ReactNode;
@@ -73,6 +77,8 @@ export function NexusMemberContextFilter({
    */
   unsupportedDescription?: string;
 }) {
+  const locale = useLocale();
+  const text = membersText(locale);
   if (!memberId) return null;
 
   return (
@@ -80,16 +86,16 @@ export function NexusMemberContextFilter({
       action={
         <NexusWorkspaceLinkButton href={clearHref}>
           <CloseIcon />
-          Hapus filter
+          {text.hapusFilter}
         </NexusWorkspaceLinkButton>
       }
       description={unsupportedDescription}
       label={
         unsupportedDescription
-          ? "Filter anggota belum tersedia"
-          : "Filter anggota aktif"
+          ? text.filterAnggotaBelumTersedia
+          : text.filterAnggotaAktif
       }
-      memberName={memberName ?? "Anggota terpilih"}
+      memberName={memberName ?? text.anggotaTerpilih}
     />
   );
 }

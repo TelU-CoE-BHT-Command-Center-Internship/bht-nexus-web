@@ -24,6 +24,7 @@ import {
   type MemberProfileErrors,
   validateMemberProfile,
 } from "@/features/members/members-model";
+import { membersText } from "@/features/members/members-text";
 import styles from "@/features/profile/profile.module.css";
 import {
   type NexusPasswordDraft,
@@ -217,7 +218,8 @@ function EditAction({
   onClick: () => void;
   section: string;
 }) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   return (
     <NexusWorkspaceButton
       aria-label={fill(text.ubahSection, { section })}
@@ -232,7 +234,8 @@ function EditAction({
 }
 
 export function NexusProfile({ content }: NexusProfileProps) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   const router = useRouter();
   const session = useNexusSessionProfile();
   const profile = session.profile;
@@ -535,6 +538,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
       return;
     }
     const allErrors = validateMemberProfile(
+      membersText(locale),
       memberEditor.value,
       [],
       linkedMember.id,

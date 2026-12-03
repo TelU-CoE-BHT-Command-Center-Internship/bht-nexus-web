@@ -1,6 +1,7 @@
 import type { ImageProps } from "next/image";
 import type { NexusAccountStatus } from "@/features/accounts/account-directory";
 import type { NexusMemberAvatarPosition } from "@/features/members/member-avatar";
+import type { MembersText } from "@/features/members/members-text";
 
 export type NexusMemberStatus = "active" | "inactive" | "on_leave";
 
@@ -70,10 +71,9 @@ export type NexusMembersContent = {
 };
 
 /** Title and description of the Members page. The member directory is read from the server. */
-export function getNexusMembersContent(): NexusMembersContent {
+export function getNexusMembersContent(text: MembersText): NexusMembersContent {
   return {
-    description:
-      "Kelola identitas dan keanggotaan CoE BHT yang menghubungkan orang dengan data organisasi.",
-    title: "Anggota",
+    description: text.kelolaIdentitasDanKeanggotaanCoe,
+    title: text.anggota2,
   };
 }

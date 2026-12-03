@@ -13,6 +13,9 @@ import type {
   ProfileEditorState,
 } from "@/features/members/members-model";
 import { statusDefinitions } from "@/features/members/members-model";
+import { membersText } from "@/features/members/members-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 type ProfileDrawerProps = {
   canDeactivateMember: boolean;
@@ -44,6 +47,8 @@ export function NexusMemberProfileDrawer({
   onSubmit,
   saveError,
 }: ProfileDrawerProps) {
+  const locale = useLocale();
+  const text = membersText(locale);
   const { divisions, directoryUnavailable } = useNexusClusterScope();
   const draft = editor.value;
   const isCreate = editor.mode === "create";
@@ -58,25 +63,27 @@ export function NexusMemberProfileDrawer({
   return (
     <NexusWorkspaceDrawer
       closeLabel={
-        isCreate ? "Tutup formulir anggota baru" : "Tutup formulir profil"
+        isCreate ? text.tutupFormulirAnggotaBaru : text.tutupFormulirProfil
       }
       description={
         isCreate
-          ? "Catat identitas dan keanggotaan CoE terlebih dahulu. Akses BHT Nexus dapat diberikan kemudian dari profil anggota."
-          : "Perbarui identitas organisasi, kontak, bidang keahlian, dan pengenal akademik anggota."
+          ? text.catatIdentitasDanKeanggotaanCoe
+          : text.perbaruiIdentitasOrganisasiKontakBidang
       }
-      eyebrow="Anggota CoE BHT"
+      eyebrow={text.anggotaCoeBht}
       onClose={onClose}
       title={
-        isCreate ? "Tambah anggota" : `Ubah profil · ${memberName ?? "Anggota"}`
+        isCreate
+          ? text.tambahAnggota
+          : fill(text.ubahProfilValue, { value: memberName ?? text.anggota2 })
       }
     >
       <form className={styles.drawerForm} noValidate onSubmit={onSubmit}>
         <section className={styles.drawerSection}>
           <div>
             <span>01</span>
-            <h3>Identitas anggota</h3>
-            <p>Informasi utama yang dipakai pada direktori anggota.</p>
+            <h3>{text.identitasAnggota}</h3>
+            <p>{text.informasiUtamaYangDipakaiPada}</p>
           </div>
           <div className={styles.formGrid}>
             <NexusMemberProfilePhoto
@@ -92,16 +99,16 @@ export function NexusMemberProfileDrawer({
                 })
               }
               originalValue={draft.avatarOriginalSrc}
-              personLabel="anggota"
+              personLabel={text.anggota}
               personName={draft.name}
               position={draft.avatarPosition}
               value={draft.avatarSrc}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.name}
               id="member-name"
-              label="Nama lengkap"
+              label={text.namaLengkap}
               name="name"
               onChange={onChange}
               required
@@ -109,20 +116,20 @@ export function NexusMemberProfileDrawer({
               value={draft.name}
             />
             <NexusWorkspaceFormField
-              locale="id"
-              hint="Jika kosong, nama lengkap akan digunakan."
+              locale={locale}
+              hint={text.jikaKosongNamaLengkapAkan}
               id="member-preferred-name"
-              label="Nama panggilan"
+              label={text.namaPanggilan}
               name="preferredName"
               onChange={onChange}
               type="text"
               value={draft.preferredName}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.coeAssignment}
               id="member-coe-assignment"
-              label="Penugasan CoE"
+              label={text.penugasanCoe}
               name="coeAssignment"
               onChange={onChange}
               required
@@ -130,9 +137,9 @@ export function NexusMemberProfileDrawer({
               value={draft.coeAssignment}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="member-biography"
-              label="Ringkasan profil"
+              label={text.ringkasanProfil}
               name="biography"
               onChange={onChange}
               type="textarea"
@@ -145,15 +152,15 @@ export function NexusMemberProfileDrawer({
         <section className={styles.drawerSection}>
           <div>
             <span>02</span>
-            <h3>Keanggotaan CoE</h3>
-            <p>Hubungan organisasi ini tetap terpisah dari akun untuk login.</p>
+            <h3>{text.tabLabels.membership}</h3>
+            <p>{text.hubunganOrganisasiIniTetapTerpisah}</p>
           </div>
           <div className={styles.formGrid}>
             {canDeactivateMember ? (
               <NexusWorkspaceFormField
-                locale="id"
+                locale={locale}
                 id="member-status"
-                label="Status keanggotaan"
+                label={text.statusKeanggotaan}
                 name="membershipStatus"
                 onChange={(event) =>
                   updateMembershipStatus(
@@ -163,7 +170,7 @@ export function NexusMemberProfileDrawer({
                 options={statusDefinitions
                   .filter((status) => status.id !== "all")
                   .map((status) => ({
-                    label: status.label,
+                    label: text.statusLabels[status.id],
                     value: status.id,
                   }))}
                 required
@@ -172,18 +179,18 @@ export function NexusMemberProfileDrawer({
               />
             ) : null}
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="member-cluster"
-              label="Klaster"
+              label={text.klaster}
               name="divisionPublicId"
               hint={
                 directoryUnavailable
-                  ? "Daftar klaster belum dapat dimuat. Muat ulang halaman sebelum mengubah klaster."
-                  : "Pilih klaster tempat anggota ini bergabung. Pengaturan ini menentukan cakupan data ketua klaster."
+                  ? text.daftarKlasterBelumDapatDimuat
+                  : text.pilihKlasterTempatAnggotaIni
               }
               onChange={onChange}
               options={[
-                { label: "Belum masuk klaster", value: "" },
+                { label: text.belumMasukKlaster, value: "" },
                 ...divisions.map((division) => ({
                   label: division.name,
                   value: division.publicId,
@@ -194,9 +201,9 @@ export function NexusMemberProfileDrawer({
               disabled={directoryUnavailable || isSaving}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="member-joined-at"
-              label="Bergabung sejak"
+              label={text.bergabungSejak}
               name="joinedAt"
               onChange={onChange}
               type="date"
@@ -217,11 +224,8 @@ export function NexusMemberProfileDrawer({
                 type="checkbox"
               />
               <span>
-                <strong>Izinkan profil tampil pada halaman publik</strong>
-                <small>
-                  Informasi publik tetap mengikuti proses penyimpanan dan
-                  persetujuan data anggota.
-                </small>
+                <strong>{text.izinkanProfilTampilPadaHalaman}</strong>
+                <small>{text.informasiPublikTetapMengikutiProses}</small>
               </span>
             </label>
           </div>
@@ -230,15 +234,15 @@ export function NexusMemberProfileDrawer({
         <section className={styles.drawerSection}>
           <div>
             <span>03</span>
-            <h3>Afiliasi & kontak</h3>
-            <p>Unit organisasi dan kanal personal untuk menghubungi anggota.</p>
+            <h3>{text.afiliasiKontak}</h3>
+            <p>{text.unitOrganisasiDanKanalPersonal}</p>
           </div>
           <div className={styles.formGrid}>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.primaryUnit}
               id="member-primary-unit"
-              label="Unit utama"
+              label={text.unitUtama}
               name="primaryUnit"
               onChange={onChange}
               required
@@ -247,38 +251,38 @@ export function NexusMemberProfileDrawer({
               wide
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.institutionalEmail}
               id="member-institutional-email"
-              label="Email institusi personal"
+              label={text.emailInstitusiPersonal}
               name="institutionalEmail"
               onChange={onChange}
               type="email"
               value={draft.institutionalEmail}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.alternateEmail}
               id="member-alternate-email"
-              label="Email alternatif"
+              label={text.emailAlternatif}
               name="alternateEmail"
               onChange={onChange}
               type="email"
               value={draft.alternateEmail}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="member-phone"
-              label="Nomor HP"
+              label={text.nomorHp}
               name="phone"
               onChange={onChange}
               type="text"
               value={draft.phone}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="member-office"
-              label="Lokasi kerja"
+              label={text.lokasiKerja}
               name="office"
               onChange={onChange}
               type="text"
@@ -290,24 +294,24 @@ export function NexusMemberProfileDrawer({
         <section className={styles.drawerSection}>
           <div>
             <span>04</span>
-            <h3>Bidang keahlian</h3>
-            <p>Dipakai untuk pencarian anggota dan pemetaan kompetensi.</p>
+            <h3>{text.bidangKeahlian}</h3>
+            <p>{text.dipakaiUntukPencarianAnggotaDan}</p>
           </div>
           <div className={styles.formGrid}>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="member-primary-expertise"
-              label="Bidang utama"
+              label={text.bidangUtama}
               name="primaryExpertise"
               onChange={onChange}
               type="text"
               value={draft.primaryExpertise}
             />
             <NexusWorkspaceFormField
-              locale="id"
-              hint="Pisahkan beberapa bidang dengan koma."
+              locale={locale}
+              hint={text.pisahkanBeberapaBidangDenganKoma}
               id="member-secondary-expertise"
-              label="Bidang lain"
+              label={text.bidangLain}
               name="secondaryExpertise"
               onChange={onChange}
               type="text"
@@ -319,58 +323,55 @@ export function NexusMemberProfileDrawer({
         <section className={styles.drawerSection}>
           <div>
             <span>05</span>
-            <h3>Identitas akademik</h3>
-            <p>
-              Pengenal eksternal membantu membedakan karya anggota yang namanya
-              mirip.
-            </p>
+            <h3>{text.identitasAkademik2}</h3>
+            <p>{text.pengenalEksternalMembantuMembedakanKarya}</p>
           </div>
           <div className={styles.formGrid}>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.sintaId}
               id="member-sinta-id"
-              label="SINTA ID"
+              label={text.sintaId}
               name="sintaId"
               onChange={onChange}
               type="text"
               value={draft.sintaId}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.orcid}
               id="member-orcid"
-              label="ORCID iD"
+              label={text.orcidId}
               name="orcid"
               onChange={onChange}
               type="text"
               value={draft.orcid}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.googleScholar}
               id="member-google-scholar"
-              label="Google Scholar"
+              label={text.googleScholar}
               name="googleScholar"
               onChange={onChange}
               type="url"
               value={draft.googleScholar}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.scopusAuthorId}
               id="member-scopus-author-id"
-              label="Scopus Author ID"
+              label={text.scopusAuthorId}
               name="scopusAuthorId"
               onChange={onChange}
               type="text"
               value={draft.scopusAuthorId}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.researcherId}
               id="member-researcher-id"
-              label="ResearcherID"
+              label={text.researcherid}
               name="researcherId"
               onChange={onChange}
               type="text"
@@ -382,14 +383,14 @@ export function NexusMemberProfileDrawer({
         {saveError ? <p role="alert">{saveError}</p> : null}
         <footer className={styles.drawerActions}>
           <NexusWorkspaceButton onClick={onClose} type="button">
-            Batal
+            {text.batal}
           </NexusWorkspaceButton>
           <NexusWorkspaceButton
             disabled={isSaving}
             tone="primary"
             type="submit"
           >
-            {isCreate ? "Tambah anggota" : "Simpan perubahan"}
+            {isCreate ? text.tambahAnggota : text.simpanPerubahan}
           </NexusWorkspaceButton>
         </footer>
       </form>

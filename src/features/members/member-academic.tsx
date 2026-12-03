@@ -1,4 +1,9 @@
+"use client";
+
 import type { NexusMemberRecord } from "@/features/members/members-content";
+import { membersText } from "@/features/members/members-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 export type NexusAcademicIdentifier = keyof NexusMemberRecord["academic"];
 
@@ -39,7 +44,7 @@ const identifierLabels: Record<NexusAcademicIdentifier, string> = {
  * text itself is a number that explains nothing.
  */
 export function NexusAcademicIdentifierValue({
-  fallback = "Belum tercatat",
+  fallback,
   identifier,
   value,
 }: {
@@ -47,17 +52,22 @@ export function NexusAcademicIdentifierValue({
   identifier: NexusAcademicIdentifier;
   value?: string;
 }) {
+  const locale = useLocale();
+  const text = membersText(locale);
+  const notRecorded = fallback ?? text.belumTercatat;
   const href = nexusAcademicProfileUrl(identifier, value);
-  if (!href) return <>{fallback}</>;
+  if (!href) return <>{notRecorded}</>;
 
   const label =
     identifier === "googleScholar"
-      ? "Buka profil"
-      : (value?.trim() ?? fallback);
+      ? text.bukaProfil
+      : (value?.trim() ?? notRecorded);
 
   return (
     <a
-      aria-label={`Buka profil ${identifierLabels[identifier]} pada tab baru`}
+      aria-label={fill(text.bukaProfilValuePadaTab, {
+        value: identifierLabels[identifier],
+      })}
       href={href}
       rel="noreferrer"
       target="_blank"

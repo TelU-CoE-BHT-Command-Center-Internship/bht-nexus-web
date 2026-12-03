@@ -10,6 +10,8 @@ import type {
   NexusMemberRecord,
   NexusMemberViewRecord,
 } from "@/features/members/members-content";
+import { membersText } from "@/features/members/members-text";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import {
   getMember,
@@ -211,6 +213,7 @@ export type NexusLoadState = "error" | "loading" | "ready";
 
 /** Member directory from the server, loaded once per page visit. */
 export function useNexusMemberDirectory() {
+  const text = membersText(useLocale());
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<NexusMemberViewRecord[]>([]);
   const [state, setState] = useState<NexusLoadState>("loading");
@@ -230,12 +233,12 @@ export function useNexusMemberDirectory() {
         .catch((error: unknown) => {
           if (request !== latestRequest.current) return;
           setErrorMessage(
-            apiErrorMessage(error, "Direktori anggota belum dapat dimuat."),
+            apiErrorMessage(error, text.direktoriAnggotaBelumDapatDimuat2),
           );
           setState("error");
         });
     },
-    [divisionPublicId],
+    [divisionPublicId, text.direktoriAnggotaBelumDapatDimuat2],
   );
 
   useLoadEffect(load);
@@ -255,41 +258,45 @@ type DetailState = {
 
 /** Detail of one member; the result is kept while the page is open. */
 export function useNexusMemberDetail(publicId: string | undefined) {
+  const text = membersText(useLocale());
   const cache = useRef(new Map<string, NexusMemberViewRecord>());
   const latestRequest = useRef(0);
   const [detail, setDetail] = useState<DetailState>({ state: "idle" });
 
-  const load = useCallback((memberId: string | undefined) => {
-    const request = ++latestRequest.current;
-    if (!memberId) {
-      setDetail({ state: "idle" });
-      return;
-    }
-    const cached = cache.current.get(memberId);
-    if (cached) {
-      setDetail({ record: cached, state: "ready" });
-      return;
-    }
-    setDetail({ state: "loading" });
-    getMember(memberId)
-      .then((member) => {
-        if (request !== latestRequest.current) return;
-        const record = nexusMemberFromDetail(member);
-        cache.current.set(memberId, record);
-        setDetail({ record, state: "ready" });
-      })
-      .catch((error: unknown) => {
-        if (request !== latestRequest.current) return;
-        setDetail({
-          errorMessage: apiErrorMessage(
-            error,
-            "Rincian anggota belum dapat dimuat.",
-          ),
-          notFound: apiErrorKind(error) === "not-found",
-          state: "error",
+  const load = useCallback(
+    (memberId: string | undefined) => {
+      const request = ++latestRequest.current;
+      if (!memberId) {
+        setDetail({ state: "idle" });
+        return;
+      }
+      const cached = cache.current.get(memberId);
+      if (cached) {
+        setDetail({ record: cached, state: "ready" });
+        return;
+      }
+      setDetail({ state: "loading" });
+      getMember(memberId)
+        .then((member) => {
+          if (request !== latestRequest.current) return;
+          const record = nexusMemberFromDetail(member);
+          cache.current.set(memberId, record);
+          setDetail({ record, state: "ready" });
+        })
+        .catch((error: unknown) => {
+          if (request !== latestRequest.current) return;
+          setDetail({
+            errorMessage: apiErrorMessage(
+              error,
+              text.rincianAnggotaBelumDapatDimuat,
+            ),
+            notFound: apiErrorKind(error) === "not-found",
+            state: "error",
+          });
         });
-      });
-  }, []);
+    },
+    [text.rincianAnggotaBelumDapatDimuat],
+  );
 
   useEffect(() => {
     load(publicId);

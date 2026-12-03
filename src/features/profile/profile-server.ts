@@ -14,6 +14,7 @@ import {
   normalizeOrcid,
   validateMemberProfile,
 } from "@/features/members/members-model";
+import { membersText } from "@/features/members/members-text";
 import type {
   NexusProfileDraft,
   NexusProfileErrors,
@@ -234,7 +235,8 @@ export const nexusSelfAcademicFields = [
 
 /** Profile of the signed-in account, read from the server each time the page opens. */
 export function useNexusSessionProfile() {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   const [profile, setProfile] = useState<NexusProfileView>();
   const [state, setState] = useState<NexusProfileLoadState>("loading");
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -343,7 +345,12 @@ export function useNexusSessionProfile() {
         .then((members) => members.map(nexusMemberFromSummary))
         .catch(() => undefined);
       if (records) {
-        const errors = validateMemberProfile(draft, records, memberId);
+        const errors = validateMemberProfile(
+          membersText(locale),
+          draft,
+          records,
+          memberId,
+        );
         const fieldErrors: MemberProfileErrors = {};
         for (const field of nexusSelfAcademicFields) {
           if (errors[field]) fieldErrors[field] = errors[field];
@@ -376,6 +383,7 @@ export function useNexusSessionProfile() {
       load,
       text.identitasAkademikBelumDapatDisimpan,
       text.salahSatuIdentitasAkademikIni,
+      locale,
     ],
   );
 

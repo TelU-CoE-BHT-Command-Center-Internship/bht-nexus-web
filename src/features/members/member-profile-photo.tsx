@@ -11,6 +11,9 @@ import {
   type NexusMemberAvatarPosition,
 } from "@/features/members/member-avatar";
 import styles from "@/features/members/member-profile-photo.module.css";
+import { membersText } from "@/features/members/members-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 const NexusMemberPhotoEditor = dynamic(
   () =>
@@ -85,6 +88,8 @@ export function NexusMemberProfilePhoto({
   position,
   value,
 }: NexusMemberProfilePhotoProps) {
+  const locale = useLocale();
+  const text = membersText(locale);
   const [editorImage, setEditorImage] = useState("");
   const [error, setError] = useState("");
   const [isFileDragging, setIsFileDragging] = useState(false);
@@ -110,7 +115,7 @@ export function NexusMemberProfilePhoto({
           : source,
       );
     } catch {
-      setError("Foto asli belum dapat dimuat. Coba lagi atau pilih foto baru.");
+      setError(text.fotoAsliBelumDapatDimuat);
     } finally {
       setIsLoadingImage(false);
     }
@@ -123,7 +128,7 @@ export function NexusMemberProfilePhoto({
         file.type as (typeof ACCEPTED_PROFILE_PHOTO_TYPES)[number],
       )
     ) {
-      setError("Gunakan foto berformat JPG, PNG, atau WebP.");
+      setError(text.gunakanFotoBerformatJpgPng);
       return;
     }
     if (file.size > MAX_PROFILE_PHOTO_BYTES) {
@@ -136,7 +141,7 @@ export function NexusMemberProfilePhoto({
       "load",
       () => {
         if (typeof reader.result !== "string") {
-          setError("Foto tidak dapat dibaca. Silakan pilih file lain.");
+          setError(text.fotoTidakDapatDibacaSilakan);
           return;
         }
         setError("");
@@ -146,7 +151,7 @@ export function NexusMemberProfilePhoto({
     );
     reader.addEventListener(
       "error",
-      () => setError("Foto tidak dapat dibaca. Silakan pilih file lain."),
+      () => setError(text.fotoTidakDapatDibacaSilakan),
       { once: true },
     );
     reader.readAsDataURL(file);
@@ -183,11 +188,13 @@ export function NexusMemberProfilePhoto({
         onDragOver={(event) => event.preventDefault()}
         onDrop={handleDrop}
       >
-        <legend className={styles.visuallyHidden}>Foto profil</legend>
+        <legend className={styles.visuallyHidden}>{text.fotoProfil2}</legend>
         <div className={styles.preview}>
           {value ? (
             <Image
-              alt={`Foto ${personDisplayName} yang dipilih`}
+              alt={fill(text.fotoPersondisplaynameYangDipilih, {
+                personDisplayName,
+              })}
               fill
               sizes="72px"
               src={value}
@@ -202,11 +209,8 @@ export function NexusMemberProfilePhoto({
         </div>
 
         <div className={styles.copy}>
-          <strong>Foto profil</strong>
-          <p id={helpId}>
-            Tarik foto ke area ini atau pilih file JPG, PNG, atau WebP maksimal
-            2 MB. Posisi foto dapat diatur sebelum diterapkan.
-          </p>
+          <strong>{text.fotoProfil2}</strong>
+          <p id={helpId}>{text.tarikFotoKeAreaIni}</p>
           {error ? (
             <p className={styles.error} id={errorId} role="alert">
               {error}
@@ -222,7 +226,7 @@ export function NexusMemberProfilePhoto({
               type="button"
             >
               <AdjustIcon />
-              {isLoadingImage ? "Memuat foto…" : "Atur foto"}
+              {isLoadingImage ? text.memuatFoto : "Atur foto"}
             </NexusWorkspaceButton>
           ) : null}
           <label className={styles.uploadButton}>
@@ -234,7 +238,7 @@ export function NexusMemberProfilePhoto({
               type="file"
             />
             <UploadIcon />
-            <span>{value ? "Ganti foto" : "Pilih foto"}</span>
+            <span>{value ? "Ganti foto" : text.pilihFoto}</span>
           </label>
           {value ? (
             <NexusWorkspaceButton
@@ -250,7 +254,7 @@ export function NexusMemberProfilePhoto({
               type="button"
             >
               <DeleteIcon />
-              Hapus
+              {text.hapus}
             </NexusWorkspaceButton>
           ) : null}
         </div>

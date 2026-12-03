@@ -17,10 +17,9 @@ import {
 } from "@/features/members/member-ui";
 import styles from "@/features/members/members.module.css";
 import type { NexusMemberRecord } from "@/features/members/members-content";
-import {
-  statusDefinitions,
-  statusLabels,
-} from "@/features/members/members-model";
+import { statusDefinitions } from "@/features/members/members-model";
+import { membersText } from "@/features/members/members-text";
+import { useLocale } from "@/i18n/use-locale";
 
 type StatusFilter = (typeof statusDefinitions)[number]["id"];
 
@@ -82,6 +81,8 @@ export function NexusMemberDirectory({
   title,
   visibleMembers,
 }: MemberDirectoryProps) {
+  const locale = useLocale();
+  const text = membersText(locale);
   const statusTabs = statusDefinitions.map((status) => ({
     count:
       status.id === "all"
@@ -89,10 +90,11 @@ export function NexusMemberDirectory({
         : records.filter((member) => member.membership.status === status.id)
             .length,
     ...status,
+    label: text.statusLabels[status.id],
   }));
 
   return (
-    <aside aria-label="Daftar anggota CoE BHT" className={styles.directory}>
+    <aside aria-label={text.daftarAnggotaCoeBht} className={styles.directory}>
       <header className={styles.directoryHeader}>
         <div className={styles.directoryHeading}>
           <div>
@@ -108,16 +110,16 @@ export function NexusMemberDirectory({
                 type="button"
               >
                 <MemberIcon name="plus" />
-                Tambah anggota
+                {text.tambahAnggota}
               </NexusWorkspaceButton>
             ) : (
               <NexusWorkspacePlannedButton
-                locale="id"
+                locale={locale}
                 className={styles.addMemberButton}
                 tone="primary"
               >
                 <MemberIcon name="plus" />
-                Tambah anggota
+                {text.tambahAnggota}
               </NexusWorkspacePlannedButton>
             )
           ) : null}
@@ -126,22 +128,22 @@ export function NexusMemberDirectory({
       <div className={styles.scopeControls}>
         <NexusClusterFilterBar
           compact
-          description="Direktori ini menampilkan ketua dan anggota klaster Anda."
+          description={text.direktoriIniMenampilkanKetuaDan}
         />
         {creationAvailable && canCreateMember ? <NexusClusterManager /> : null}
       </div>
 
       <div className={styles.searchRow}>
         <NexusWorkspaceSearch
-          label="Cari anggota"
+          label={text.cariAnggota}
           name="member-search"
           onValueChange={onQueryChange}
-          placeholder="Cari anggota atau bidang keahlian"
+          placeholder={text.cariAnggotaAtauBidangKeahlian}
           value={query}
         />
         <button
           aria-expanded={filterOpen}
-          aria-label="Filter penugasan anggota"
+          aria-label={text.filterPenugasanAnggota}
           className={styles.filterButton}
           data-active={fieldFilter !== "all" || undefined}
           onClick={() => onFilterOpenChange(!filterOpen)}
@@ -154,13 +156,13 @@ export function NexusMemberDirectory({
       {filterOpen ? (
         <div className={styles.filterPanel}>
           <NexusWorkspaceFormField
-            locale="id"
+            locale={locale}
             id="member-field-filter"
-            label="Penugasan CoE"
+            label={text.penugasanCoe}
             name="fieldFilter"
             onChange={(event) => onFieldFilterChange(event.currentTarget.value)}
             options={[
-              { label: "Semua penugasan", value: "all" },
+              { label: text.semuaPenugasan, value: "all" },
               ...fieldOptions.map((field) => ({ label: field, value: field })),
             ]}
             type="select"
@@ -172,14 +174,14 @@ export function NexusMemberDirectory({
               onClick={() => onFieldFilterChange("all")}
               type="button"
             >
-              Hapus filter
+              {text.hapusFilter}
             </NexusWorkspaceButton>
           ) : null}
         </div>
       ) : null}
 
       <div
-        aria-label="Filter anggota berdasarkan status"
+        aria-label={text.filterAnggotaBerdasarkanStatus}
         className={styles.statusTabs}
         role="tablist"
       >
@@ -203,14 +205,14 @@ export function NexusMemberDirectory({
       >
         {isLoading ? (
           <div className={styles.emptyList}>
-            <strong>Memuat direktori anggota…</strong>
+            <strong>{text.memuatDirektoriAnggota}</strong>
           </div>
         ) : loadError ? (
           <NexusWorkspaceLoadError
-            locale="id"
+            locale={locale}
             description={loadError}
             onRetry={onRetry}
-            title="Direktori anggota belum dapat dimuat"
+            title={text.direktoriAnggotaBelumDapatDimuat}
           />
         ) : visibleMembers.length > 0 ? (
           visibleMembers.map((member) => (
@@ -229,7 +231,7 @@ export function NexusMemberDirectory({
                   className={styles.statusBadge}
                   data-tone={memberStatusTone(member.membership.status)}
                 >
-                  {statusLabels[member.membership.status]}
+                  {text.statusLabels[member.membership.status]}
                 </span>
               </span>
               <span className={styles.rowChevron}>
@@ -241,13 +243,13 @@ export function NexusMemberDirectory({
           <div className={styles.emptyList}>
             <strong>
               {records.length === 0
-                ? "Belum ada anggota"
-                : "Tidak ada anggota yang cocok"}
+                ? text.belumAdaAnggota
+                : text.tidakAdaAnggotaYangCocok}
             </strong>
             <p>
               {records.length === 0
-                ? "Tambahkan profil anggota pertama untuk memulai direktori CoE BHT."
-                : "Ubah kata kunci atau filter untuk melihat anggota lainnya."}
+                ? text.tambahkanProfilAnggotaPertamaUntuk
+                : text.ubahKataKunciAtauFilter}
             </p>
             {records.length > 0 || (canCreateMember && creationAvailable) ? (
               <NexusWorkspaceButton
@@ -257,8 +259,8 @@ export function NexusMemberDirectory({
                 type="button"
               >
                 {records.length === 0
-                  ? "Tambah anggota pertama"
-                  : "Tampilkan semua anggota"}
+                  ? text.tambahAnggotaPertama
+                  : text.tampilkanSemuaAnggota}
               </NexusWorkspaceButton>
             ) : null}
           </div>
@@ -269,14 +271,14 @@ export function NexusMemberDirectory({
         <NexusTablePagination
           currentPage={currentPage}
           itemCount={filteredCount}
-          navigationLabel="Navigasi halaman anggota"
-          nextPageLabel="Halaman anggota berikutnya"
+          navigationLabel={text.navigasiHalamanAnggota}
+          nextPageLabel={text.halamanAnggotaBerikutnya}
           onPageChange={onPageChange}
-          pageLabel="Halaman"
+          pageLabel={text.halaman}
           pageSizeValue={String(pageSize)}
-          previousPageLabel="Halaman anggota sebelumnya"
+          previousPageLabel={text.halamanAnggotaSebelumnya}
           rangePrefix="Menampilkan"
-          totalUnit="anggota"
+          totalUnit={text.anggota}
         />
       ) : null}
     </aside>

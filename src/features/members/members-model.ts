@@ -10,6 +10,8 @@ import type {
   NexusMemberRecord,
   NexusMemberStatus,
 } from "@/features/members/members-content";
+import type { MembersText } from "@/features/members/members-text";
+import { fill } from "@/i18n/fill";
 
 export type MemberProfileDraft = {
   divisionPublicId: string;
@@ -49,17 +51,11 @@ export type ProfileEditorState = {
 export const DEFAULT_MEMBER_UNIT = "CoE Biomedical & Healthcare Technology";
 
 export const statusDefinitions = [
-  { id: "all", label: "Semua" },
-  { id: "active", label: "Aktif" },
-  { id: "on_leave", label: "Cuti" },
-  { id: "inactive", label: "Nonaktif" },
+  { id: "all" },
+  { id: "active" },
+  { id: "on_leave" },
+  { id: "inactive" },
 ] as const;
-
-export const statusLabels: Record<NexusMemberStatus, string> = {
-  active: "Aktif",
-  inactive: "Nonaktif",
-  on_leave: "Cuti",
-};
 
 export function createEditDraft(member: NexusMemberRecord): MemberProfileDraft {
   return {
@@ -200,34 +196,34 @@ function duplicateOwner(
 }
 
 export function validateMemberProfile(
+  text: MembersText,
   draft: MemberProfileDraft,
   records: readonly NexusMemberRecord[],
   currentMemberId?: string,
 ) {
   const errors: MemberProfileErrors = {};
 
-  if (!draft.name.trim()) errors.name = "Nama lengkap wajib diisi.";
+  if (!draft.name.trim()) errors.name = text.namaLengkapWajibDiisi;
   if (!draft.coeAssignment.trim()) {
-    errors.coeAssignment = "Penugasan CoE wajib diisi.";
+    errors.coeAssignment = text.penugasanCoeWajibDiisi;
   }
-  if (!draft.primaryUnit.trim()) errors.primaryUnit = "Unit utama wajib diisi.";
+  if (!draft.primaryUnit.trim()) errors.primaryUnit = text.unitUtamaWajibDiisi;
 
   if (
     draft.institutionalEmail.trim() &&
     !nexusValidEmail(draft.institutionalEmail)
   ) {
-    errors.institutionalEmail = "Gunakan alamat email yang valid.";
+    errors.institutionalEmail = text.gunakanAlamatEmailYangValid;
   }
   if (draft.alternateEmail.trim() && !nexusValidEmail(draft.alternateEmail)) {
-    errors.alternateEmail = "Gunakan alamat email yang valid.";
+    errors.alternateEmail = text.gunakanAlamatEmailYangValid;
   }
 
   if (draft.sintaId.trim() && !/^\d{4,}$/.test(draft.sintaId.trim())) {
-    errors.sintaId = "Gunakan ID numerik dari profil SINTA.";
+    errors.sintaId = text.gunakanIdNumerikDariProfil;
   }
   if (draft.orcid.trim() && !validOrcid(draft.orcid)) {
-    errors.orcid =
-      "ORCID iD tidak valid. Periksa 16 digit dan digit pemeriksa.";
+    errors.orcid = text.orcidIdTidakValidPeriksa;
   }
   if (draft.googleScholar.trim() && !validGoogleScholar(draft.googleScholar)) {
     errors.googleScholar =
@@ -237,7 +233,7 @@ export function validateMemberProfile(
     draft.scopusAuthorId.trim() &&
     !/^\d{6,15}$/.test(draft.scopusAuthorId.trim())
   ) {
-    errors.scopusAuthorId = "Scopus Author ID harus berupa 6–15 digit.";
+    errors.scopusAuthorId = text.scopusAuthorIdHarusBerupa;
   }
   if (
     draft.researcherId.trim() &&
@@ -281,7 +277,11 @@ export function validateMemberProfile(
       selector,
       value,
     );
-    if (owner) errors[field] = `${label} sudah digunakan oleh ${owner.name}`;
+    if (owner)
+      errors[field] = fill(text.labelSudahDigunakanOlehName, {
+        label,
+        name: owner.name,
+      });
   }
 
   return errors;

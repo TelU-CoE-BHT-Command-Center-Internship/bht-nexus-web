@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { personInitials } from "@/components/workspace/workspace-format";
@@ -9,6 +11,8 @@ import type {
   NexusMemberRecord,
   NexusMemberStatus,
 } from "@/features/members/members-content";
+import { type MembersText, membersText } from "@/features/members/members-text";
+import { useLocale } from "@/i18n/use-locale";
 
 export type MemberIconName =
   | "arrow"
@@ -89,12 +93,12 @@ export function MemberIcon({ name }: { name: MemberIconName }) {
   );
 }
 
-export function displayMemberValue(value?: string) {
-  return value?.trim() || "Belum tercatat";
+export function displayMemberValue(text: MembersText, value?: string) {
+  return value?.trim() || text.belumTercatat;
 }
 
-export function displayMemberDate(value?: string) {
-  if (!value) return "Belum tercatat";
+export function displayMemberDate(text: MembersText, value?: string) {
+  if (!value) return text.belumTercatat;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
 
   return new Intl.DateTimeFormat("id-ID", {
@@ -119,6 +123,8 @@ export function MemberDetailCard({
   title: string;
   wide?: boolean;
 }) {
+  const locale = useLocale();
+  const text = membersText(locale);
   return (
     <section className={styles.detailCard} data-wide={wide || undefined}>
       <h3>{title}</h3>
@@ -126,7 +132,7 @@ export function MemberDetailCard({
         {items.map((item) => (
           <div key={item.label}>
             <dt>{item.label}</dt>
-            <dd>{item.value || "Belum tercatat"}</dd>
+            <dd>{item.value || text.belumTercatat}</dd>
           </div>
         ))}
       </dl>

@@ -42,6 +42,8 @@ import {
   type statusDefinitions,
   validateMemberProfile,
 } from "@/features/members/members-model";
+import { membersText } from "@/features/members/members-text";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   createMember,
@@ -86,6 +88,8 @@ export function NexusMembers({
   initialMemberId,
   relatedCatalogIds,
 }: NexusMembersProps) {
+  const locale = useLocale();
+  const text = membersText(locale);
   const router = useRouter();
   const directory = useNexusMemberDirectory();
   const records: readonly NexusMemberViewRecord[] = directory.records;
@@ -244,6 +248,7 @@ export function NexusMembers({
     const currentMember =
       profileEditor.mode === "edit" ? detail.record : undefined;
     const errors = validateMemberProfile(
+      text,
       profileEditor.value,
       records,
       currentMember?.id,
@@ -287,8 +292,8 @@ export function NexusMembers({
       detail.reload(stored.publicId);
       setAnnouncement(
         profileEditor.mode === "create"
-          ? "Anggota baru berhasil ditambahkan."
-          : "Perubahan profil anggota berhasil disimpan.",
+          ? text.anggotaBaruBerhasilDitambahkan
+          : text.perubahanProfilAnggotaBerhasilDisimpan,
       );
       setSelectedMemberId(stored.publicId);
       setActiveStatus("all");
@@ -300,7 +305,7 @@ export function NexusMembers({
       setProfileEditor(null);
     } catch (error) {
       setProfileSaveError(
-        apiErrorMessage(error, "Profil anggota belum dapat disimpan."),
+        apiErrorMessage(error, text.profilAnggotaBelumDapatDisimpan),
       );
     } finally {
       setIsSavingProfile(false);
@@ -325,11 +330,8 @@ export function NexusMembers({
       return (
         <article className={`${styles.detail} ${styles.detailEmpty}`}>
           <div className={styles.detailEmptyContent}>
-            <h2>Rincian anggota belum tersedia</h2>
-            <p>
-              Rincian akan tampil di sini setelah direktori anggota berhasil
-              dimuat.
-            </p>
+            <h2>{text.rincianAnggotaBelumTersedia}</h2>
+            <p>{text.rincianAkanTampilDiSini}</p>
           </div>
         </article>
       );
@@ -359,19 +361,19 @@ export function NexusMembers({
           <div className={styles.detailEmptyContent} role="alert">
             <h2>
               {detail.notFound
-                ? "Profil anggota tidak ditemukan"
-                : "Rincian anggota belum dapat dimuat"}
+                ? text.profilAnggotaTidakDitemukan
+                : text.rincianAnggotaBelumDapatDimuat2}
             </h2>
             <p>
               {detail.notFound
-                ? "Profil ini sudah tidak tersedia. Pilih anggota lain dari direktori."
+                ? text.profilIniSudahTidakTersedia
                 : detail.errorMessage}
             </p>
             <NexusWorkspaceButton
               onClick={detail.notFound ? directory.retry : detail.retry}
               type="button"
             >
-              {detail.notFound ? "Muat ulang direktori" : "Coba lagi"}
+              {detail.notFound ? "Muat ulang direktori" : text.cobaLagi}
             </NexusWorkspaceButton>
           </div>
         </article>
@@ -385,7 +387,7 @@ export function NexusMembers({
           className={`${styles.detail} ${styles.detailEmpty}`}
         >
           <div className={styles.detailEmptyContent}>
-            <h2>Memuat profil anggota…</h2>
+            <h2>{text.memuatProfilAnggota}</h2>
           </div>
         </article>
       );
@@ -399,17 +401,17 @@ export function NexusMembers({
           </span>
           <h2>
             {showsInvalidContext
-              ? "Profil anggota tidak ditemukan"
+              ? text.profilAnggotaTidakDitemukan
               : records.length === 0
-                ? "Direktori anggota belum dimulai"
-                : "Tidak ada anggota pada hasil ini"}
+                ? text.direktoriAnggotaBelumDimulai
+                : text.tidakAdaAnggotaPadaHasil}
           </h2>
           <p>
             {showsInvalidContext
-              ? "ID anggota pada tautan ini tidak tersedia. Kembali ke direktori untuk memilih profil yang benar."
+              ? text.idAnggotaPadaTautanIni
               : records.length === 0
-                ? "Catat identitas anggota terlebih dahulu. Akses akun dapat diberikan kemudian."
-                : "Ubah pencarian atau filter di daftar anggota untuk memilih profil lain."}
+                ? text.catatIdentitasAnggotaTerlebihDahulu
+                : text.ubahPencarianAtauFilterDi}
           </p>
           {showsInvalidContext ? (
             <NexusWorkspaceButton
@@ -420,7 +422,7 @@ export function NexusMembers({
               }}
               type="button"
             >
-              Kembali ke direktori
+              {text.kembaliKeDirektori}
             </NexusWorkspaceButton>
           ) : records.length === 0 && capabilities.canCreateMember ? (
             <NexusWorkspaceButton
@@ -429,11 +431,11 @@ export function NexusMembers({
               type="button"
             >
               <MemberIcon name="plus" />
-              Tambah anggota pertama
+              {text.tambahAnggotaPertama}
             </NexusWorkspaceButton>
           ) : records.length > 0 ? (
             <NexusWorkspaceButton onClick={resetFilters} type="button">
-              Tampilkan semua anggota
+              {text.tampilkanSemuaAnggota}
             </NexusWorkspaceButton>
           ) : null}
         </div>
@@ -511,10 +513,10 @@ export function NexusMembers({
         <NexusWorkspaceConfirmDialog
           cancelLabel="Lanjutkan mengisi"
           confirmLabel="Buang perubahan"
-          description="Perubahan pada profil belum disimpan dan akan hilang jika formulir ditutup."
+          description={text.perubahanPadaProfilBelumDisimpan}
           onCancel={() => setProfileDiscardConfirmationOpen(false)}
           onConfirm={closeProfileEditor}
-          title="Buang perubahan profil?"
+          title={text.buangPerubahanProfil}
         />
       ) : null}
 

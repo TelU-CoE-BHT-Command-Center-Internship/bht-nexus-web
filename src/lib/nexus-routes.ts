@@ -112,3 +112,10 @@ export function switchLocaleHref(pathname: string, target: Language): string {
   const found = translate("en", "id", rest);
   return found ? join("/nexus", found.address) : "/nexus";
 }
+
+/** Public workspace address of a page in one language, from the page's English folder name, e.g. "publications". */
+export function workspaceHref(locale: Language, enAddress: string): string {
+  if (locale === "en") return join("/en/nexus", enAddress);
+  const found = translate("en", "id", split(enAddress));
+  return found ? join("/nexus", found.address) : "/nexus";
+}

@@ -24,7 +24,7 @@ import {
   nexusValidEmail,
   normalizedMemberDraft,
 } from "@/features/members/members-model";
-import { type ProfileText, profileText } from "@/features/profile/profile-text";
+import type { ProfileText } from "@/features/profile/profile-text";
 
 /**
  * One profile projection for all BHT Nexus surfaces. Account and member stay separate entities.

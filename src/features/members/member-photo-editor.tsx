@@ -1,6 +1,8 @@
 "use client";
 
 import Cropper, { type Area, type Point } from "react-easy-crop";
+import { membersText } from "@/features/members/members-text";
+import { useLocale } from "@/i18n/use-locale";
 import "react-easy-crop/react-easy-crop.css";
 import { AVATAR_MAX_ZOOM } from "@configs/limits";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -71,6 +73,8 @@ export function NexusMemberPhotoEditor({
   onCancel,
   personName,
 }: NexusMemberPhotoEditorProps) {
+  const locale = useLocale();
+  const text = membersText(locale);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>();
@@ -112,7 +116,7 @@ export function NexusMemberPhotoEditor({
     setIsApplying(true);
 
     try {
-      const croppedImage = await cropMemberAvatar({
+      const croppedImage = await cropMemberAvatar(text, {
         crop: croppedAreaPixels,
         imageSrc,
         rotation,
@@ -122,7 +126,7 @@ export function NexusMemberPhotoEditor({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : "Foto tidak dapat diterapkan. Silakan coba lagi.",
+          : text.fotoTidakDapatDiterapkanSilakan,
       );
       setIsApplying(false);
     }
@@ -142,15 +146,14 @@ export function NexusMemberPhotoEditor({
       <div className={styles.editorShell}>
         <header className={styles.editorHeader}>
           <div>
-            <p>FOTO PROFIL</p>
-            <h2 id="member-photo-editor-title">Atur foto profil</h2>
+            <p>{text.fotoProfil}</p>
+            <h2 id="member-photo-editor-title">{text.aturFotoProfil}</h2>
             <span id="member-photo-editor-description">
-              Geser dan perbesar foto hingga wajah terlihat jelas di dalam
-              bingkai.
+              {text.geserDanPerbesarFotoHingga}
             </span>
           </div>
           <button
-            aria-label="Tutup editor foto"
+            aria-label={text.tutupEditorFoto}
             className={styles.editorCloseButton}
             disabled={isApplying}
             onClick={closeEditor}
@@ -189,16 +192,19 @@ export function NexusMemberPhotoEditor({
             zoomSpeed={0.2}
           />
           <p className={styles.cropStageHint}>
-            Seret foto untuk mengatur posisi
+            {text.seretFotoUntukMengaturPosisi}
           </p>
         </div>
 
-        <section aria-label="Pengaturan foto" className={styles.editorControls}>
+        <section
+          aria-label={text.pengaturanFoto}
+          className={styles.editorControls}
+        >
           <div className={styles.zoomControl}>
-            <span>Perbesar foto</span>
+            <span>{text.perbesarFoto}</span>
             <div>
               <button
-                aria-label="Perkecil foto"
+                aria-label={text.perkecilFoto}
                 disabled={isApplying || zoom <= MIN_ZOOM}
                 onClick={() =>
                   setZoom((current) => boundedZoom(current - ZOOM_STEP))
@@ -208,7 +214,7 @@ export function NexusMemberPhotoEditor({
                 <MinusIcon />
               </button>
               <input
-                aria-label="Tingkat pembesaran foto"
+                aria-label={text.tingkatPembesaranFoto}
                 disabled={isApplying}
                 max={AVATAR_MAX_ZOOM}
                 min={MIN_ZOOM}
@@ -218,7 +224,7 @@ export function NexusMemberPhotoEditor({
                 value={zoom}
               />
               <button
-                aria-label="Perbesar foto"
+                aria-label={text.perbesarFoto}
                 disabled={isApplying || zoom >= AVATAR_MAX_ZOOM}
                 onClick={() =>
                   setZoom((current) => boundedZoom(current + ZOOM_STEP))
@@ -238,11 +244,11 @@ export function NexusMemberPhotoEditor({
               type="button"
             >
               <RotateIcon />
-              Putar 90°
+              {text.putar90}
             </button>
             <button disabled={isApplying} onClick={resetEditor} type="button">
               <ResetIcon />
-              Atur ulang
+              {text.aturUlang}
             </button>
           </div>
         </section>
@@ -254,14 +260,14 @@ export function NexusMemberPhotoEditor({
         ) : null}
 
         <footer className={styles.editorFooter}>
-          <p>Hasil foto akan dipakai pada setiap tampilan profil orang ini.</p>
+          <p>{text.hasilFotoAkanDipakaiPada}</p>
           <div>
             <NexusWorkspaceButton
               disabled={isApplying}
               onClick={closeEditor}
               type="button"
             >
-              Batal
+              {text.batal}
             </NexusWorkspaceButton>
             <NexusWorkspaceButton
               disabled={!croppedAreaPixels || isApplying}

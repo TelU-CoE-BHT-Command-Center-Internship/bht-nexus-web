@@ -23,7 +23,9 @@ import {
 } from "@/features/members/member-ui";
 import styles from "@/features/members/members.module.css";
 import type { NexusMemberViewRecord } from "@/features/members/members-content";
-import { statusLabels } from "@/features/members/members-model";
+import { membersText } from "@/features/members/members-text";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 export type MemberDetailTab =
   | "access"
@@ -32,45 +34,20 @@ export type MemberDetailTab =
   | "profile"
   | "related";
 
-const detailTabs: { id: MemberDetailTab; label: string }[] = [
-  { id: "profile", label: "Profil" },
-  { id: "membership", label: "Keanggotaan CoE" },
-  { id: "academic", label: "Identitas Akademik" },
-  { id: "related", label: "Data Terkait" },
-  { id: "access", label: "Akses BHT Nexus" },
+const detailTabs: { id: MemberDetailTab }[] = [
+  { id: "profile" },
+  { id: "membership" },
+  { id: "academic" },
+  { id: "related" },
+  { id: "access" },
 ];
 
 const relatedCatalogs = [
-  {
-    description: "Karya ilmiah resmi yang mencantumkan anggota ini.",
-    href: "/nexus/publikasi",
-    id: "publications",
-    label: "Publikasi",
-  },
-  {
-    description: "Hak cipta dan paten yang mencantumkan anggota ini.",
-    href: "/nexus/kekayaan-intelektual",
-    id: "intellectual-property",
-    label: "Kekayaan Intelektual",
-  },
-  {
-    description: "Kontrak dan proposal yang melibatkan anggota ini.",
-    href: "/nexus/kontrak-proposal",
-    id: "contracts",
-    label: "Kontrak & Proposal",
-  },
-  {
-    description: "Bimbingan dan rekam akademik anggota ini.",
-    href: "/nexus/akademik",
-    id: "academic",
-    label: "Akademik",
-  },
-  {
-    description: "Kegiatan dan pengabdian yang melibatkan anggota ini.",
-    href: "/nexus/kegiatan",
-    id: "activities",
-    label: "Kegiatan & Pengabdian",
-  },
+  { id: "publications" },
+  { id: "intellectual-property" },
+  { id: "contracts" },
+  { id: "academic" },
+  { id: "activities" },
 ] as const;
 
 export type MemberRelatedCatalogId = (typeof relatedCatalogs)[number]["id"];
@@ -108,12 +85,14 @@ export function NexusMemberDetail({
   onTabChange,
   relatedCatalogIds,
 }: MemberDetailProps) {
+  const locale = useLocale();
+  const text = membersText(locale);
   const linkedAccount =
     member.accountAccess.kind === "LINKED"
       ? member.accountAccess.account
       : undefined;
   const accountRoleLabel = linkedAccount
-    ? (linkedAccount.roleLabel ?? "Belum ditetapkan")
+    ? (linkedAccount.roleLabel ?? text.belumDitetapkan)
     : undefined;
   const visibleCatalogs = relatedCatalogs.filter(
     (catalog) => !relatedCatalogIds || relatedCatalogIds.includes(catalog.id),
@@ -171,7 +150,7 @@ export function NexusMemberDetail({
       <div className={styles.detailToolbar}>
         <button className={styles.backButton} onClick={onBack} type="button">
           <MemberIcon name="arrow" />
-          Kembali ke daftar
+          {text.kembaliKeDaftar}
         </button>
         <div className={styles.detailActions}>
           {showsEditing ? (
@@ -182,15 +161,15 @@ export function NexusMemberDetail({
                 type="button"
               >
                 <MemberIcon name="edit" />
-                Ubah profil
+                {text.ubahProfil}
               </NexusWorkspaceButton>
             ) : (
               <NexusWorkspacePlannedButton
-                locale="id"
+                locale={locale}
                 className={styles.detailActionButton}
               >
                 <MemberIcon name="edit" />
-                Ubah profil
+                {text.ubahProfil}
               </NexusWorkspacePlannedButton>
             )
           ) : null}
@@ -202,16 +181,16 @@ export function NexusMemberDetail({
                 tone="primary"
               >
                 <MemberIcon name="lock" />
-                Beri akses BHT Nexus
+                {text.beriAksesBhtNexus}
               </NexusWorkspaceLinkButton>
             ) : (
               <NexusWorkspacePlannedButton
-                locale="id"
+                locale={locale}
                 className={styles.detailActionButton}
                 tone="primary"
               >
                 <MemberIcon name="lock" />
-                Beri akses BHT Nexus
+                {text.beriAksesBhtNexus}
               </NexusWorkspacePlannedButton>
             )
           ) : null}
@@ -232,49 +211,48 @@ export function NexusMemberDetail({
               </a>
             ) : (
               <span>
-                <MemberIcon name="email" /> Email personal belum tercatat
+                <MemberIcon name="email" /> {text.emailPersonalBelumTercatat}
               </span>
             )}
             <span>
               <MemberIcon name="phone" />
-              {displayMemberValue(member.contact.phone)}
+              {displayMemberValue(text, member.contact.phone)}
             </span>
             <span>
               <MemberIcon name="location" />
-              {displayMemberValue(member.affiliation.office)}
+              {displayMemberValue(text, member.affiliation.office)}
             </span>
           </div>
         </div>
         <dl className={styles.membershipSummary}>
           <div>
-            <dt>Status keanggotaan</dt>
+            <dt>{text.statusKeanggotaan}</dt>
             <dd>
               <span
                 className={styles.statusBadge}
                 data-tone={memberStatusTone(member.membership.status)}
               >
-                {statusLabels[member.membership.status]}
+                {text.statusLabels[member.membership.status]}
               </span>
             </dd>
           </div>
           <div>
-            <dt>Bergabung sejak</dt>
-            <dd>{displayMemberDate(member.membership.joinedAt)}</dd>
+            <dt>{text.bergabungSejak}</dt>
+            <dd>{displayMemberDate(text, member.membership.joinedAt)}</dd>
           </div>
           <div>
-            <dt>ID anggota</dt>
+            <dt>{text.idAnggota}</dt>
             <dd title={member.id}>{displayRecordId(member.id)}</dd>
           </div>
         </dl>
       </header>
 
       <span className={styles.visuallyHidden} id="member-tabs-instructions">
-        Gunakan tombol panah kiri dan kanan untuk berpindah tab. Gunakan Home
-        untuk tab pertama dan End untuk tab terakhir.
+        {text.gunakanTombolPanahKiriDan}
       </span>
       <div
         aria-describedby="member-tabs-instructions"
-        aria-label="Rincian anggota"
+        aria-label={text.rincianAnggota}
         aria-orientation="horizontal"
         className={styles.detailTabs}
         role="tablist"
@@ -292,7 +270,7 @@ export function NexusMemberDetail({
             tabIndex={activeTab === tab.id ? 0 : -1}
             type="button"
           >
-            {tab.label}
+            {text.tabLabels[tab.id]}
           </button>
         ))}
       </div>
@@ -307,41 +285,47 @@ export function NexusMemberDetail({
           <div className={styles.cardGrid}>
             <MemberDetailCard
               items={[
-                { label: "Nama lengkap", value: member.name },
+                { label: text.namaLengkap, value: member.name },
                 {
-                  label: "Nama panggilan",
+                  label: text.namaPanggilan,
                   value: member.identity.preferredName,
                 },
                 {
-                  label: "Email institusi personal",
+                  label: text.emailInstitusiPersonal,
                   value: member.contact.institutionalEmail,
                 },
                 {
-                  label: "Email alternatif",
+                  label: text.emailAlternatif,
                   value: member.contact.alternateEmail,
                 },
-                { label: "Nomor HP", value: member.contact.phone },
+                { label: text.nomorHp, value: member.contact.phone },
               ]}
-              title="Informasi umum"
+              title={text.informasiUmum}
             />
             <MemberDetailCard
               items={[
-                { label: "Institusi", value: member.affiliation.institution },
-                { label: "Unit utama", value: member.affiliation.primaryUnit },
-                { label: "Penugasan CoE", value: member.coeAssignment },
                 {
-                  label: "Klaster riset",
-                  value: member.division?.name ?? "Belum ditetapkan",
+                  label: text.institusi,
+                  value: member.affiliation.institution,
                 },
-                { label: "Lokasi kerja", value: member.affiliation.office },
+                {
+                  label: text.unitUtama,
+                  value: member.affiliation.primaryUnit,
+                },
+                { label: text.penugasanCoe, value: member.coeAssignment },
+                {
+                  label: text.klasterRiset,
+                  value: member.division?.name ?? text.belumDitetapkan,
+                },
+                { label: text.lokasiKerja, value: member.affiliation.office },
               ]}
-              title="Afiliasi & unit"
+              title={text.afiliasiUnit}
             />
             <MemberDetailCard
               items={[
-                { label: "Bidang utama", value: member.expertise.primary },
+                { label: text.bidangUtama, value: member.expertise.primary },
                 {
-                  label: "Bidang lain",
+                  label: text.bidangLain,
                   value:
                     member.expertise.secondary.length > 0 ? (
                       <span className={styles.tagList}>
@@ -351,9 +335,9 @@ export function NexusMemberDetail({
                       </span>
                     ) : undefined,
                 },
-                { label: "Ringkasan profil", value: member.biography },
+                { label: text.ringkasanProfil, value: member.biography },
               ]}
-              title="Bidang keahlian"
+              title={text.bidangKeahlian}
               wide
             />
           </div>
@@ -363,35 +347,41 @@ export function NexusMemberDetail({
           <div className={styles.cardGrid}>
             <MemberDetailCard
               items={[
-                { label: "ID anggota", value: member.id },
+                { label: text.idAnggota, value: member.id },
                 {
-                  label: "Status",
-                  value: statusLabels[member.membership.status],
+                  label: text.status,
+                  value: text.statusLabels[member.membership.status],
                 },
                 {
-                  label: "Bergabung sejak",
-                  value: displayMemberDate(member.membership.joinedAt),
+                  label: text.bergabungSejak,
+                  value: displayMemberDate(text, member.membership.joinedAt),
                 },
                 {
-                  label: "Profil publik",
+                  label: text.profilPublik,
                   value: member.membership.publicProfile
                     ? "Diizinkan tampil"
                     : "Disembunyikan",
                 },
               ]}
-              title="Keanggotaan"
+              title={text.keanggotaan}
             />
             <MemberDetailCard
               items={[
-                { label: "Institusi", value: member.affiliation.institution },
-                { label: "Unit utama", value: member.affiliation.primaryUnit },
-                { label: "Penugasan", value: member.coeAssignment },
                 {
-                  label: "Klaster riset",
-                  value: member.division?.name ?? "Belum ditetapkan",
+                  label: text.institusi,
+                  value: member.affiliation.institution,
+                },
+                {
+                  label: text.unitUtama,
+                  value: member.affiliation.primaryUnit,
+                },
+                { label: text.penugasan, value: member.coeAssignment },
+                {
+                  label: text.klasterRiset,
+                  value: member.division?.name ?? text.belumDitetapkan,
                 },
               ]}
-              title="Penempatan organisasi"
+              title={text.penempatanOrganisasi}
             />
           </div>
         ) : null}
@@ -401,7 +391,7 @@ export function NexusMemberDetail({
             <MemberDetailCard
               items={[
                 {
-                  label: "SINTA ID",
+                  label: text.sintaId,
                   value: (
                     <NexusAcademicIdentifierValue
                       identifier="sintaId"
@@ -410,7 +400,7 @@ export function NexusMemberDetail({
                   ),
                 },
                 {
-                  label: "ORCID iD",
+                  label: text.orcidId,
                   value: (
                     <NexusAcademicIdentifierValue
                       identifier="orcid"
@@ -419,7 +409,7 @@ export function NexusMemberDetail({
                   ),
                 },
                 {
-                  label: "Google Scholar",
+                  label: text.googleScholar,
                   value: (
                     <NexusAcademicIdentifierValue
                       identifier="googleScholar"
@@ -428,7 +418,7 @@ export function NexusMemberDetail({
                   ),
                 },
                 {
-                  label: "Scopus Author ID",
+                  label: text.scopusAuthorId,
                   value: (
                     <NexusAcademicIdentifierValue
                       identifier="scopusAuthorId"
@@ -437,7 +427,7 @@ export function NexusMemberDetail({
                   ),
                 },
                 {
-                  label: "ResearcherID",
+                  label: text.researcherid,
                   value: (
                     <NexusAcademicIdentifierValue
                       identifier="researcherId"
@@ -446,7 +436,7 @@ export function NexusMemberDetail({
                   ),
                 },
               ]}
-              title="Identitas akademik & riset"
+              title={text.identitasAkademikRiset}
               wide
             />
             <MemberGuidanceCard
@@ -456,7 +446,7 @@ export function NexusMemberDetail({
                     href={`/nexus/pengumpulan?${collectionParams.toString()}`}
                     tone="primary"
                   >
-                    Mulai pengumpulan
+                    {text.mulaiPengumpulan}
                     <MemberIcon name="chevron" />
                   </NexusWorkspaceLinkButton>
                 ) : !hasAcademicSource && showsEditing ? (
@@ -465,20 +455,20 @@ export function NexusMemberDetail({
                       onClick={onOpenAcademicEditor}
                       type="button"
                     >
-                      Lengkapi identitas akademik
+                      {text.lengkapiIdentitasAkademik}
                     </NexusWorkspaceButton>
                   ) : (
-                    <NexusWorkspacePlannedButton locale="id">
-                      Lengkapi identitas akademik
+                    <NexusWorkspacePlannedButton locale={locale}>
+                      {text.lengkapiIdentitasAkademik}
                     </NexusWorkspacePlannedButton>
                   )
                 ) : !hasAcademicSource ? (
-                  <small>Identitas akademik belum tersedia.</small>
+                  <small>{text.identitasAkademikBelumTersedia}</small>
                 ) : undefined
               }
-              description="Gunakan SINTA dan Google Scholar yang sudah tercatat untuk mengumpulkan karya ilmiah anggota ini."
+              description={text.gunakanSintaDanGoogleScholar}
               icon="download"
-              title="Kumpulkan data akademik"
+              title={text.kumpulkanDataAkademik}
             />
           </section>
         ) : null}
@@ -486,22 +476,22 @@ export function NexusMemberDetail({
         {activeTab === "related" ? (
           <section className={styles.relatedSection}>
             <div>
-              <h3>Data resmi yang terkait dengan anggota</h3>
-              <p>
-                Pilih katalog untuk melihat data resmi yang terhubung langsung
-                ke profil anggota ini.
-              </p>
+              <h3>{text.dataResmiYangTerkaitDengan}</h3>
+              <p>{text.pilihKatalogUntukMelihatData}</p>
             </div>
             <div className={styles.relatedGrid}>
               {visibleCatalogs.map((catalog) => (
                 <Link
-                  href={relatedDataHref(catalog.href, member.id)}
-                  key={catalog.href}
+                  href={relatedDataHref(
+                    workspaceHref(locale, catalog.id),
+                    member.id,
+                  )}
+                  key={catalog.id}
                 >
-                  <span>{catalog.label}</span>
-                  <small>{catalog.description}</small>
+                  <span>{text.relatedCatalogs[catalog.id].label}</span>
+                  <small>{text.relatedCatalogs[catalog.id].description}</small>
                   <strong>
-                    Buka data terkait <MemberIcon name="chevron" />
+                    {text.bukaDataTerkait} <MemberIcon name="chevron" />
                   </strong>
                 </Link>
               ))}
@@ -516,32 +506,32 @@ export function NexusMemberDetail({
                 <div className={styles.cardGrid}>
                   <MemberDetailCard
                     items={[
-                      { label: "Email akun", value: linkedAccount.email },
+                      { label: text.emailAkun, value: linkedAccount.email },
                       {
-                        label: "Status akun",
+                        label: text.statusAkun,
                         value: linkedAccount.status
                           ? accountStatusLabels[linkedAccount.status]
                           : undefined,
                       },
                       {
-                        label: "Hubungan profil",
-                        value: "Terhubung ke anggota ini",
+                        label: text.hubunganProfil,
+                        value: text.terhubungKeAnggotaIni,
                       },
                     ]}
-                    title="Akun BHT Nexus"
+                    title={text.akunBhtNexus}
                   />
                   <MemberDetailCard
                     items={[
                       {
-                        label: "Peran akun",
+                        label: text.peranAkun,
                         value: accountRoleLabel,
                       },
                       {
-                        label: "Ringkasan akses",
-                        value: "Rincian izin mengikuti kebijakan akses akun",
+                        label: text.ringkasanAkses,
+                        value: text.rincianIzinMengikutiKebijakanAkses,
                       },
                     ]}
-                    title="Ringkasan akses"
+                    title={text.ringkasanAkses}
                   />
                 </div>
                 <MemberGuidanceCard
@@ -552,19 +542,22 @@ export function NexusMemberDetail({
                           href={`/nexus/administrasi?account=${encodeURIComponent(linkedAccount.id)}`}
                           tone="primary"
                         >
-                          Kelola akun
+                          {text.kelolaAkun}
                           <MemberIcon name="chevron" />
                         </NexusWorkspaceLinkButton>
                       ) : (
-                        <NexusWorkspacePlannedButton locale="id" tone="primary">
-                          Kelola akun
+                        <NexusWorkspacePlannedButton
+                          locale={locale}
+                          tone="primary"
+                        >
+                          {text.kelolaAkun}
                         </NexusWorkspacePlannedButton>
                       )
                     ) : undefined
                   }
-                  description="Menangguhkan akun tidak menghapus profil atau riwayat keanggotaan orang ini."
+                  description={text.menangguhkanAkunTidakMenghapusProfil}
                   icon="link"
-                  title="Akun terhubung ke profil anggota"
+                  title={text.akunTerhubungKeProfilAnggota}
                 />
               </>
             ) : member.accountAccess.kind === "CONFLICT" ? (
@@ -572,11 +565,8 @@ export function NexusMemberDetail({
                 <span aria-hidden="true">
                   <MemberIcon name="link" />
                 </span>
-                <h3>Hubungan akun perlu diperiksa</h3>
-                <p>
-                  Terdapat catatan akun yang bertentangan untuk profil anggota
-                  ini.
-                </p>
+                <h3>{text.hubunganAkunPerluDiperiksa}</h3>
+                <p>{text.terdapatCatatanAkunYangBertentangan}</p>
                 {showsAccountManagement ? (
                   accountManagementAvailable ? (
                     <NexusWorkspaceLinkButton
@@ -587,28 +577,23 @@ export function NexusMemberDetail({
                       }
                       tone="primary"
                     >
-                      Tinjau di Administrasi
+                      {text.tinjauDiAdministrasi}
                     </NexusWorkspaceLinkButton>
                   ) : (
-                    <NexusWorkspacePlannedButton locale="id" tone="primary">
-                      Tinjau di Administrasi
+                    <NexusWorkspacePlannedButton locale={locale} tone="primary">
+                      {text.tinjauDiAdministrasi}
                     </NexusWorkspacePlannedButton>
                   )
                 ) : null}
-                <small>
-                  Periksa hubungan yang benar sebelum mengubah akses anggota.
-                </small>
+                <small>{text.periksaHubunganYangBenarSebelum}</small>
               </div>
             ) : (
               <div className={styles.accessEmpty}>
                 <span aria-hidden="true">
                   <MemberIcon name="lock" />
                 </span>
-                <h3>Belum memiliki akses BHT Nexus</h3>
-                <p>
-                  Anggota tetap dapat dicatat tanpa akun. Berikan akses hanya
-                  jika orang ini memang perlu masuk ke sistem.
-                </p>
+                <h3>{text.belumMemilikiAksesBhtNexus}</h3>
+                <p>{text.anggotaTetapDapatDicatatTanpa}</p>
                 {showsAccountManagement ? (
                   accountManagementAvailable ? (
                     <>
@@ -616,16 +601,13 @@ export function NexusMemberDetail({
                         href={`/nexus/administrasi?inviteMember=${encodeURIComponent(member.id)}`}
                         tone="primary"
                       >
-                        Beri akses BHT Nexus
+                        {text.beriAksesBhtNexus}
                       </NexusWorkspaceLinkButton>
-                      <small>
-                        Alur undangan akan dibuka dengan anggota ini sudah
-                        terpilih.
-                      </small>
+                      <small>{text.alurUndanganAkanDibukaDengan}</small>
                     </>
                   ) : (
-                    <NexusWorkspacePlannedButton locale="id" tone="primary">
-                      Beri akses BHT Nexus
+                    <NexusWorkspacePlannedButton locale={locale} tone="primary">
+                      {text.beriAksesBhtNexus}
                     </NexusWorkspacePlannedButton>
                   )
                 ) : null}
@@ -638,7 +620,7 @@ export function NexusMemberDetail({
       {member.updatedAt ? (
         <footer className={styles.updatedMeta}>
           <MemberIcon name="calendar" />
-          Terakhir diperbarui: {member.updatedAt}
+          {text.terakhirDiperbarui} {member.updatedAt}
         </footer>
       ) : null}
     </article>

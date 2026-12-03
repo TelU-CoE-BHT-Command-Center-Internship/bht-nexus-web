@@ -19,7 +19,7 @@ import type {
   NexusProfileDraft,
   NexusProfileErrors,
 } from "@/features/profile/profile-model";
-import { type ProfileText, profileText } from "@/features/profile/profile-text";
+import { profileText } from "@/features/profile/profile-text";
 import { useLocale } from "@/i18n/use-locale";
 
 type FormChangeHandler = (
