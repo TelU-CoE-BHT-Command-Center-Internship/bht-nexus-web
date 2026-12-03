@@ -10,15 +10,12 @@
 }
 
 /*
- * Lebar tabel dan lebar kolom di bawah ini adalah nilai bawaan. Keduanya
- * ditulis dengan `:where()` supaya spesifisitasnya nol, sehingga stylesheet
- * halaman dapat menyetel kolomnya sendiri. Tanpa itu aturan bersama dan
- * aturan halaman berspesifisitas sama, dan yang dimuat belakangan menang
- * secara kebetulan.
+ * Table width and column widths below are defaults. Both use `:where()` so their specificity is
+ * zero and a page stylesheet can set its own columns. Without it the shared and page rules have
+ * equal specificity and whichever loads later wins by accident.
  *
- * Kolom `primary` sengaja tidak diberi lebar: dengan `table-layout: fixed`
- * kolom tanpa lebar menyerap sisa ruang, sehingga judul tidak pernah
- * tergencet ketika kolom lain bertambah.
+ * The `primary` column deliberately has no width: with `table-layout: fixed` a column without width
+ * takes the remaining space, so the title is never squeezed when other columns are added.
  */
 .desktopTable :where(table) {
   min-width: 64rem;
@@ -71,7 +68,7 @@
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.45;
-  /* Kata yang lebih lebar dari kolomnya dipatahkan, tidak menabrak kolom sebelah. */
+  /* A word wider than its column is broken, not overlapping the next column. */
   overflow-wrap: anywhere;
   text-align: left;
   text-transform: none;
@@ -151,10 +148,9 @@
 }
 
 /*
- * Badge dibatasi selebar selnya dan boleh membungkus. Dengan `nowrap` sebuah
- * label panjang akan keluar dari sel dan menabrak kolom sebelahnya, sedangkan
- * memotongnya dengan elipsis justru menyembunyikan status. Lebar kolom pada
- * setiap halaman disetel agar label yang lazim tetap muat satu baris.
+ * Badges are limited to the cell width and may wrap. With `nowrap` a long label would leave the
+ * cell and hit the next column, while cutting it with an ellipsis would hide the status. Column
+ * widths on each page are set so common labels fit one line.
  */
 .badge {
   display: inline-flex;
@@ -218,7 +214,7 @@
   line-height: 1.1;
 }
 
-/* Penanda berupa kalimat: tetap terbaca tanpa seberat kode indikator. */
+/* Marker that is a sentence: stays readable without the weight of an indicator code. */
 .signal[data-subdued="true"] strong {
   color: var(--color-nexus-text-soft);
   font-size: 0.7rem;
@@ -296,9 +292,8 @@
 }
 
 /*
- * Kartu ringkas mengisi penuh sel kisinya lalu menjadi kolom lentur, sehingga
- * kartu yang bersebelahan selalu setinggi kartu dengan judul terpanjang dan
- * tombolnya rata di dasar kartu.
+ * The compact card fills its grid cell and becomes a flexible column, so adjacent cards are always
+ * as tall as the one with the longest title and their buttons align at the card bottom.
  */
 .mobileList > * {
   display: flex;
@@ -400,10 +395,9 @@
 }
 
 /*
- * Tabel workspace memuat tujuh sampai delapan kolom. Pada Surface dan iPad,
- * ruang efektif makin sempit setelah navigasi sehingga scroll horizontal
- * membuat label terpotong dan kolom aksi tersembunyi. Kartu mempertahankan
- * informasi inti dan memindahkan rincian sekunder ke drawer yang sama.
+ * Workspace tables hold seven to eight columns. On Surface and iPad the effective space is narrower
+ * after navigation, so horizontal scroll cuts labels and hides the action column. Cards keep the
+ * core information and move secondary details to the same drawer.
  */
 @media (max-width: 68rem) {
   .desktopTable {
@@ -418,8 +412,10 @@
     padding: 0.75rem;
   }
 
-  /* Kartu terakhir yang tidak berpasangan memenuhi baris, sehingga daftar
-     berisi satu kartu tidak menyisakan separuh panel kosong. */
+  /*
+   * The last unpaired card fills the row, so a list with one card does not leave half the panel
+   * empty.
+   */
   .mobileList > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
@@ -449,10 +445,9 @@
 }
 
 /*
- * Wadah daftar rekam resmi: baris tab, baris filter, dan tabelnya. Jarak atas
- * dan perilaku menyempitnya dipegang di sini supaya seluruh rumah data
- * mempunyai ritme vertikal yang sama; lebar kolom tabel tetap milik tiap
- * halaman karena kolomnya memang berbeda.
+ * Container of the official records list: tab row, filter row and table. Top spacing and narrowing
+ * behaviour are held here so all data homes share the same vertical rhythm; table column widths
+ * stay with each page because their columns differ.
  */
 .catalog {
   min-width: 0;
@@ -465,7 +460,7 @@
   }
 }
 
-/* Keterangan pendek di bawah judul pada kartu ringkas. */
+/* Short note under the title on a compact card. */
 .mobileSubtitle {
   margin: -0.25rem 0 0;
   color: var(--color-nexus-text-muted);
@@ -473,7 +468,7 @@
   line-height: 1.5;
 }
 
-/* Nilai sel tabel yang tidak memerlukan penekanan tersendiri. */
+/* Table cell value that needs no emphasis of its own. */
 .plainCell {
   color: var(--color-nexus-text-soft);
   font-size: 0.72rem;

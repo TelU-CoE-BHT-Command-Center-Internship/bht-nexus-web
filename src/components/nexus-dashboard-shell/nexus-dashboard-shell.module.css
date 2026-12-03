@@ -273,8 +273,8 @@
 }
 
 /*
- * Penanda tertulis dipakai karena perbedaan warna saja tidak cukup: pada
- * layar sentuh tidak ada hover, sehingga tooltip tidak pernah terbaca.
+ * A written marker is used because colour alone is not enough: touch screens have no hover, so a
+ * tooltip would never be read.
  */
 .navPlannedCopy {
   display: grid;
@@ -782,7 +782,7 @@
   object-fit: cover;
 }
 
-/* Pemicu identitas: foto, satu nama, lalu tanda buka menu. */
+/* Identity trigger: photo, one name, then the menu-open mark. */
 .profileCopy {
   display: block;
   max-width: 12.5rem;
@@ -984,7 +984,7 @@
   background: #eef3f8;
 }
 
-/* Tanpa daftar menu, pemisah tetap ada agar Keluar tidak menempel identitas. */
+/* Without a menu list, the separator stays so Sign out does not touch the identity. */
 .profilePanel:not(:has(.profilePanelMenu)) .profilePanelIdentity {
   padding-bottom: 0.75rem;
   border-bottom: 1px solid #e3e8ef;
@@ -1083,9 +1083,9 @@
 }
 
 /*
- * Sejajar dengan ambang kartu di nexus-workspace-records.module.css (68rem):
- * navigasi harus sudah menjadi overlay sebelum tabel berubah menjadi kartu,
- * agar kartu dua kolom tidak berdesakan dengan sidebar yang masih terbuka.
+ * Aligned with the card threshold in nexus-workspace-records.module.css (68rem): navigation must
+ * already be an overlay before the table becomes cards, so two-column cards do not crowd an open
+ * sidebar.
  */
 @media (max-width: 68rem) {
   .shell,

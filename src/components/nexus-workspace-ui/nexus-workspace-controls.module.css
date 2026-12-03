@@ -196,17 +196,13 @@
 }
 
 /*
- * Baris pencarian dan filter yang sama untuk seluruh ruang kerja.
+ * The same search and filter row for all workspaces. The filter column floor is measured from the
+ * longest control: a 141 px label plus 51 px padding and icon, so one control needs about 12.25rem.
+ * A lower floor wraps the label to two lines, and since all cells of a grid row grow together, one
+ * narrow control would make its whole row taller than other pages.
  *
- * Lantai kolom filter diukur dari kontrol terpanjang: label 141 px ditambah
- * padding dan ikon 51 px, sehingga satu kontrol membutuhkan sekitar 12,25rem.
- * Lantai yang lebih rendah membuat label terbungkus dua baris, dan karena
- * seluruh sel satu baris kisi ikut meninggi, satu kontrol sempit membuat
- * seluruh barisnya lebih tinggi daripada halaman lain.
- *
- * Jumlah kolomnya ditentukan `auto-fit`, bukan disetel per halaman, sehingga
- * halaman dengan tiga filter dan halaman dengan lima filter memakai geometri
- * yang sama tanpa ada angka yang perlu disetel ulang saat filternya bertambah.
+ * The column count is set by `auto-fit`, not per page, so a page with three filters and a page with
+ * five use the same geometry and no number needs retuning when filters are added.
  */
 .toolbar {
   display: grid;
@@ -222,25 +218,24 @@
 }
 
 /*
- * Jarak setelah garis bawah baris tab. Diberikan lewat kedekatan elemen, bukan
- * disetel tiap halaman, sehingga halaman bertab selalu mendapatkannya dan
- * halaman tanpa tab tidak mendapat ruang kosong yang tidak dibutuhkan.
+ * Spacing after the tab row's bottom border. It is given by element adjacency, not set per page, so
+ * tabbed pages always get it and pages without tabs get no unneeded space.
  */
 .tabs + .toolbar {
   padding-top: 1rem;
 }
 
 /*
- * Bila baris jumlah hasil tidak tampil (misalnya daftar gagal dimuat), bagian
- * tabel tetap berjarak dari baris filter.
+ * When the result count row is not shown (e.g. the list failed to load), the table section still
+ * keeps its distance from the filter row.
  */
 .toolbar + section {
   margin-top: 1.1rem;
 }
 
 /*
- * Di bawah lebar ini satu kolom pencarian dan satu kolom filter tidak lagi
- * muat berdampingan, sehingga kolomnya ditumpuk daripada dibiarkan meluber.
+ * Below this width one search column and one filter column no longer fit side by side, so the
+ * columns stack instead of overflowing.
  */
 @media (max-width: 42rem) {
   .toolbar {

@@ -269,7 +269,7 @@
   margin-top: 1rem;
 }
 
-/* Kartu matriks */
+/* Matrix card */
 
 .matrixCard {
   min-width: 0;
@@ -581,7 +581,7 @@
   font-weight: 620;
 }
 
-/* Kendali tiga keadaan */
+/* Three-state control */
 
 .modeControl {
   display: inline-grid;
@@ -681,7 +681,7 @@
   line-height: 1.55;
 }
 
-/* Baris aksi menempel di bawah supaya tidak perlu digulir dahulu */
+/* Action row sticks to the bottom so it needs no scrolling first. */
 
 .actionBar {
   position: sticky;
@@ -733,8 +733,10 @@
   gap: 0.5rem;
 }
 
-/* Tanpa peran aktif, lencana "Belum dapat dihitung" lebih lebar daripada kolom
-   keadaan bawaan sehingga kolomnya dilebarkan agar tidak menimpa kendali. */
+/*
+ * Without an active role, the "Cannot be computed yet" badge is wider than the default state
+ * column, so the column is widened to avoid overlapping the control.
+ */
 @media (min-width: 60.0625rem) {
   .matrixCard[data-unresolved="true"] .columnHeader,
   .matrixCard[data-unresolved="true"] .permissionRow {

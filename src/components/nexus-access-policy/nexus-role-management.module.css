@@ -335,8 +335,8 @@
 }
 
 /*
- * Tabel pengguna berdiri di dalam panel rincian, bukan pada lebar halaman
- * penuh, sehingga lantai lebarnya diturunkan dari aturan tabel bersama.
+ * The users table sits inside the detail panel, not at full page width, so its width floor is
+ * lowered from the shared table rule.
  */
 .roleDetailPanel table {
   min-width: 43rem;
@@ -537,7 +537,7 @@
   font-weight: 620;
 }
 
-/* Formulir peran pada drawer */
+/* Role form in the drawer */
 
 .roleForm {
   display: grid;

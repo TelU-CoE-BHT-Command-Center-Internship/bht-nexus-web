@@ -2,7 +2,7 @@
   min-width: 65rem;
 }
 
-/* Lebar kolom indikator memuat "Belum diklasifikasikan" dalam satu baris. */
+/* The indicator column width fits "Not classified" on one line. */
 .catalog th[data-column="signal"] {
   width: 7.75rem;
 }
@@ -32,8 +32,8 @@
 }
 
 /*
- * Mengembalikan skala tipografi Publikasi sebelum pindah ke tabel bersama:
- * baris penulis - jurnal tetap 0.75rem seperti sel tabel lainnya.
+ * Restores the Publications type scale before moving to the shared table: the author - journal row
+ * stays 0.75rem like other table cells.
  */
 .catalog th[data-column="primary"] span {
   font-size: 0.75rem;
@@ -52,7 +52,7 @@
   white-space: nowrap;
 }
 
-/* Penanda tanpa indikator berupa kalimat, jadi boleh turun baris. */
+/* The no-indicator marker is a sentence, so it may wrap. */
 .kmCell strong[data-empty="true"] {
   font-weight: 600;
   white-space: normal;

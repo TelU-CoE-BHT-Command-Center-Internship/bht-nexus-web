@@ -84,7 +84,7 @@
   stroke-width: 1.6;
 }
 
-/* Formulir mengisi sisa tinggi panel supaya baris aksi selalu terjangkau. */
+/* The form fills the remaining panel height so the action row is always reachable. */
 .form {
   display: flex;
   min-height: 0;

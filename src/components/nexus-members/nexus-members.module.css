@@ -21,9 +21,11 @@
   background: #fff;
 }
 
-/* `position: sticky` membuat lapisan tumpukan sendiri. Selama panel dari
-   direktori (Kelola klaster) terbuka, lapisannya dinaikkan agar panel menutupi
-   rincian anggota, kepala halaman, dan navigasi seperti panel lain. */
+/*
+ * `position: sticky` creates its own stacking layer. While the directory panel (Manage clusters) is
+ * open, its layer is raised so the panel covers the member detail, page header and navigation like
+ * other panels.
+ */
 .directory:has([aria-modal="true"]) {
   z-index: 100;
 }

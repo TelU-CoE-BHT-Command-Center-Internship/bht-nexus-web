@@ -46,8 +46,8 @@
 }
 
 /*
- * Pembungkus isi tombol supaya ikon opsional dan nilainya tetap satu kelompok
- * di kiri, sedangkan chevron tetap menempel di kanan.
+ * Wrapper of the button content so the optional icon and its value stay one group on the left while
+ * the chevron stays on the right.
  */
 .selectTriggerCopy {
   display: flex;
@@ -166,11 +166,10 @@
 }
 
 /*
- * Lebar menu tetap disetel per filter. Lebar berbasis isi (`max-content`) sudah
- * dicoba dan tidak dapat dipakai di sini: baris pilihan memakai kisi dengan
- * trek `minmax(0, 1fr)`, sehingga lebar yang diminta isinya runtuh dan label
- * justru mulai terpotong. Nilai di bawah ini diukur dari pilihan terpanjang
- * masing-masing filter.
+ * Menu width is set per filter. Content-based width (`max-content`) was tried and cannot be used
+ * here: option rows use a grid with a `minmax(0, 1fr)` track, so the width requested by the content
+ * collapses and labels start to be cut off. The values below were measured from each filter's
+ * longest option.
  */
 .selectField[data-filter="status"] .selectMenu,
 .selectField[data-filter="completeness"] .selectMenu,
@@ -180,9 +179,9 @@
 }
 
 /*
- * Pilihan indikator KM memuat nama indikator sehingga lebih panjang daripada
- * filter lain. Menu dilebarkan hanya untuk filter ini supaya teksnya terbaca
- * penuh tanpa mengubah lebar menu pada ruang kerja lain.
+ * The KM indicator option holds the indicator name, so it is longer than other filters. The menu is
+ * widened only for this filter so the text is fully readable without changing menu width in other
+ * workspaces.
  */
 .selectField[data-filter="indicator"] .selectMenu {
   width: max(100%, 21rem);
@@ -284,9 +283,8 @@
 }
 
 /*
- * Nama kategori dan rentang evaluasi adalah informasi utama, bukan metadata
- * sekunder. Keduanya boleh membungkus agar tidak terpotong pada viewport yang
- * lebih sempit daripada lebar menu idealnya.
+ * Category name and evaluation range are main information, not secondary metadata. Both may wrap so
+ * they are not cut off on viewports narrower than the ideal menu width.
  */
 .selectField[data-filter="monitoring-progress-category"] .optionLabel,
 .selectField[data-detailed="true"] .optionLabel,

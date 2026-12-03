@@ -57,7 +57,7 @@
   width: 12.5%;
 }
 
-/* Judul kolom ini lebih panjang daripada isinya, jadi dibiarkan dua baris. */
+/* This column title is longer than its content, so it stays on two lines. */
 .queue th[data-column="period"] {
   width: 8%;
   line-height: 1.25;

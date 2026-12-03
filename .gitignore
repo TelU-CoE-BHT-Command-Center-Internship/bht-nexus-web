@@ -22,7 +22,7 @@
 .DS_Store
 *.pem
 
-# berkas kerja lokal dan hasil pemeriksaan manual
+# local working files and manual check output
 /tmp/
 .playwright-cli/
 playwright-report/
@@ -45,7 +45,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# konfigurasi alat bantu lokal yang tidak dipakai bersama
+# local tool configuration that is not shared
 /.claude/launch.json
 
 .vercel

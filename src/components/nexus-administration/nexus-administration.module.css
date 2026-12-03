@@ -352,7 +352,7 @@
   line-height: 1.45;
 }
 
-/* Ringkasan profil pengguna: bentuknya sama untuk akun anggota dan non-anggota. */
+/* User profile summary: the same shape for member and non-member accounts. */
 .profileSummary {
   display: flex;
   min-width: 0;
@@ -365,7 +365,7 @@
   background: #fbfcfe;
 }
 
-/* Tanpa rincian di bawahnya, ringkasan menutup bagiannya sendiri. */
+/* Without details below it, the summary closes its own section. */
 .profileSummary[data-standalone="true"] {
   margin-bottom: 1rem;
 }
@@ -551,7 +551,7 @@
   font-weight: 650;
 }
 
-/* Keterangan yang menyertai tindakan akun: akun sendiri atau penolakan server. */
+/* Note shown with an account action: own account or a server rejection. */
 .detailActionNotice {
   padding: 1rem 1rem 0;
 }

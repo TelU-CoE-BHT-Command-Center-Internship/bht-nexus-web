@@ -37,9 +37,8 @@
 }
 
 /*
- * Input disembunyikan secara visual, bukan ditumpuk di atas track. Dengan
- * begitu seluruh area label menjadi target klik dan tidak ada sisi sakelar
- * yang meleset ketika keadaannya berubah.
+ * The input is visually hidden, not stacked over the track, so the whole label area is the click
+ * target and no side of the switch is missed when its state changes.
  */
 .switchInput {
   position: absolute;
@@ -134,7 +133,7 @@
 }
 
 .switchState {
-  /* Dikunci selebar label terpanjang supaya kendali tidak bergeser. */
+  /* Fixed to the width of the longest label so the control does not shift. */
   min-width: 3.5rem;
   color: #6b7789;
   font-size: 0.67rem;
@@ -204,9 +203,9 @@
 }
 
 /*
- * Sel baris tetap berupa table-cell. Menjadikannya flex membuat sel keluar
- * dari perhitungan tinggi baris, sehingga garis bawahnya tidak sejajar dengan
- * kolom tindakan di kanannya. Tata letak flex dipindahkan ke pembungkus dalam.
+ * The row cell stays a table-cell. Making it flex takes it out of the row height calculation, so
+ * its bottom border would not line up with the action column on its right. The flex layout moves to
+ * an inner wrapper.
  */
 .desktopMatrix tbody th {
   min-width: 0;
@@ -287,7 +286,7 @@
   font-size: 0.85rem;
 }
 
-/* Kartu modul untuk layar sempit */
+/* Module card for narrow screens */
 
 .mobileMatrix {
   display: none;

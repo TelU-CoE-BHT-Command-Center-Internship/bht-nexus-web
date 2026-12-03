@@ -1,8 +1,7 @@
 /*
- * Tampilan email memakai ukuran piksel dan warna templat email
- * `baseEmailLayout` di bht-nexus-server, bukan token ruang kerja, karena
- * yang ditampilkan adalah email yang diterima anggota. Perubahan pada templat
- * server perlu diikuti di sini agar tampilan dan hasil kirim tetap sama.
+ * The email view uses the pixel sizes and colours of the `baseEmailLayout` email template in
+ * bht-nexus-server, not workspace tokens, because it shows the email members receive. Changes to
+ * the server template must be followed here so the view matches what is sent.
  */
 
 .canvas {
@@ -21,8 +20,10 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Templat server tidak menyempitkan padding pada layar kecil; kartu mengisi
-   lebar layar dan jarak isinya tetap 32 px. */
+/*
+ * The server template does not narrow padding on small screens; the card fills the screen width and
+ * keeps 32 px content spacing.
+ */
 .canvas[data-variant="mobile"] {
   padding: 24px 0;
 }
@@ -66,7 +67,7 @@
   margin: 0 0 16px;
 }
 
-/* Judul memulai bagian baru di bawah gambar kiri atau kanan, tidak di sampingnya. */
+/* A heading starts a new block below a left or right image, not beside it. */
 .title {
   margin: 24px 0 8px;
   clear: both;
@@ -90,7 +91,9 @@
   margin-top: 8px;
 }
 
-/* Daftar di samping gambar kiri atau kanan menempati kolomnya sendiri agar tanda butirnya tidak menempel pada gambar. */
+/*
+ * A list beside a left or right image takes its own column so its bullets do not touch the image.
+ */
 .list {
   margin: 0 0 16px;
   padding-left: 24px;
@@ -177,10 +180,9 @@
 }
 
 /*
- * Aturan layar kecil pada email: pada layar selebar 600 px atau kurang,
- * gambar kiri atau kanan memenuhi lebar isi agar kolom teks tidak terjepit.
- * Batas ini diukur dari lebar layar email, sehingga tampilan "Desktop" di
- * layar sempit menampilkan hasil yang sama dengan email pada layar selebar itu.
+ * Small-screen rule of the email: at 600 px or less, left and right images fill the content width
+ * so the text column is not squeezed. The limit is measured from the email screen width, so the
+ * "Desktop" view on a narrow screen shows the same as the email on a screen that wide.
  */
 @container broadcast-email (max-width: 600px) {
   .image[data-align="left"],
@@ -224,7 +226,7 @@
   text-decoration: underline;
 }
 
-/* Pengirim pada bingkai kotak masuk Desktop dan Ponsel */
+/* Sender in the Desktop and Phone inbox frames */
 
 .sender {
   display: flex;

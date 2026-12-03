@@ -19,9 +19,9 @@
 }
 
 /*
- * Filter sebaris penuh hanya muat ketika setiap kontrol mendapat sekitar
- * 11,5rem; di bawah itu labelnya terpotong. Ambangnya diukur di peramban,
- * lalu turun ke tiga kolom yang masih lega sebelum menjadi satu kolom.
+ * A full inline filter only fits when each control gets about 11.5rem; below that its label is cut
+ * off. The threshold was measured in the browser, then it drops to three roomy columns before one
+ * column.
  */
 @media (max-width: 90rem) {
   .toolbar > :first-child {

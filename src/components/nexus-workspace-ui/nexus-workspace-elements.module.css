@@ -91,9 +91,8 @@
 }
 
 /*
- * Tindakan yang belum tersedia: tetap terbaca, bukan hanya dibedakan warna.
- * Label dan penanda ditumpuk di dalam tinggi tombol yang sama, sehingga ukuran
- * tombol tidak berbeda dari tombol aslinya.
+ * Unavailable action: still readable, not only distinguished by colour. Label and marker are
+ * stacked inside the same button height, so the button size does not differ from the real button.
  */
 .button[data-planned="true"] {
   flex-direction: column;

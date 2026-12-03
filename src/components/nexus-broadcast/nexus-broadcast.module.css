@@ -5,7 +5,9 @@
   color: var(--color-ink);
 }
 
-/* Pita judul mengikuti sambutan Dashboard: latar biru muda dengan motif surat. */
+/*
+ * The title ribbon follows the Dashboard greeting: light blue background with an envelope pattern.
+ */
 .hero {
   position: relative;
   display: flex;
@@ -75,7 +77,7 @@
   gap: 1rem;
 }
 
-/* Rail berdampingan dengan penulis hanya bila ruangnya cukup. */
+/* The rail sits beside the writer only when there is enough room. */
 @container (min-width: 62rem) {
   .studio {
     grid-template-columns: minmax(0, 1fr) minmax(19.5rem, 22rem);
@@ -88,7 +90,7 @@
   }
 }
 
-/* Kartu dasar */
+/* Base card */
 
 .composer,
 .panel,
@@ -182,7 +184,7 @@
   stroke-width: 1.8;
 }
 
-/* Baris amplop: Dari, Kepada, Judul */
+/* Envelope row: From, To, Title */
 
 .envelope {
   border-top: 1px solid var(--color-nexus-border-soft);

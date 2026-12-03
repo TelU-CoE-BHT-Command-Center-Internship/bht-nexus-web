@@ -32,7 +32,6 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # Build berjalan di Vercel dengan setelan proyek, termasuk alamat server
-      # yang dibaca saat build.
+      # The build runs on Vercel with the project settings, including the server address.
       - name: Men-deploy ke Vercel
         run: npx --yes vercel@50.44.0 deploy --prod --yes --token "$VERCEL_TOKEN"

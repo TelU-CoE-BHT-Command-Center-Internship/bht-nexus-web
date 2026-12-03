@@ -1,10 +1,8 @@
 /*
- * Editor Broadcast. Perkakas bergrup di atas kertas tulis, mengikuti editor isi
- * LMS dan pengolah dokumen: penulis cukup menekan tombol, tanpa sintaks.
- * Kertasnya adalah kartu email `baseEmailLayout` (600 px, padding 32 px, Arial
- * 14 px) sehingga ukuran, posisi gambar, dan panjang baris sama dengan email
- * yang diterima anggota. Nilai piksel di sini mengikuti
- * nexus-broadcast-email.module.css.
+ * Broadcast editor. Grouped tools sit above the writing paper, like an LMS or word processor: the
+ * writer only presses buttons, no syntax. The paper is the `baseEmailLayout` email card (600 px, 32
+ * px padding, Arial 14 px) so size, image position and line length match the email members receive.
+ * Pixel values follow nexus-broadcast-email.module.css.
  */
 
 .editorFrame {
@@ -13,7 +11,7 @@
   background: #eef2f7;
 }
 
-/* Perkakas menempel di atas saat isi pesan panjang digulir. */
+/* Tools stick to the top while long message content scrolls. */
 .toolbar {
   position: sticky;
   z-index: 4;
@@ -83,7 +81,7 @@
   color: var(--color-brand-navy);
 }
 
-/* Keadaan aktif ditandai latar dan garis, bukan hanya warna ikon. */
+/* Active state is marked by background and border, not only icon colour. */
 .toolButton[aria-pressed="true"] {
   border-color: #b9cbe3;
   background: #e1eaf8;
@@ -118,8 +116,8 @@
 }
 
 /*
- * Perkakas pertama dan terakhir di setiap grup memunculkan keterangan ke arah
- * dalam agar tidak terpotong di tepi ketika perkakas terlipat ke baris baru.
+ * The first and last tool in each group show their tooltip inward so it is not cut off at the edge
+ * when tools wrap to a new row.
  */
 .toolGroup > .toolButton:first-child .tooltip {
   left: 0;
@@ -180,7 +178,7 @@
   opacity: 0.55;
 }
 
-/* Kanvas dan kertas tulis */
+/* Canvas and writing paper */
 
 .canvas {
   padding: clamp(1rem, 2.6vw, 2rem) clamp(0.75rem, 2.6vw, 2rem)
@@ -190,7 +188,7 @@
     #eef2f7;
 }
 
-/* 600 px kartu email ditambah garis tepi 1 px di kedua sisi. */
+/* 600 px email card plus a 1 px border on both sides. */
 .paper {
   position: relative;
   max-width: 602px;
@@ -221,7 +219,7 @@
     0 14px 32px -18px rgb(15 23 42 / 30%);
 }
 
-/* Bagian kartu email yang tidak disunting: pita, judul email, catatan kaki. */
+/* Parts of the email card that are not edited: ribbon, email title, footnote. */
 .paperBand,
 .paperSubject,
 .paperFooter {
@@ -295,8 +293,8 @@
 }
 
 /*
- * Aturan dasar ProseMirror ditulis di sini, bukan disuntikkan pustaka editor,
- * supaya gaya editor tidak pernah menyentuh bagian lain ruang kerja.
+ * The base ProseMirror rules are written here, not injected by the editor library, so editor styles
+ * never touch other parts of the workspace.
  */
 .prose {
   position: relative;
@@ -365,7 +363,7 @@
   margin: 0 0 16px;
 }
 
-/* Judul memulai bagian baru di bawah gambar kiri atau kanan, sama seperti email. */
+/* A heading starts a new block below a left or right image, like the email. */
 .prose h2 {
   margin: 24px 0 8px;
   clear: both;
@@ -384,15 +382,14 @@
   line-height: 1.4;
 }
 
-/* Jarak dari judul email diatur padding; gambar samping tetap memakai jarak atasnya. */
+/* Spacing from the email title is set by padding; side images keep their own top spacing. */
 .prose > :first-child:not(.imageNode) {
   margin-top: 0;
 }
 
 /*
- * Daftar di samping gambar kiri atau kanan menempati kolomnya sendiri agar
- * tanda butirnya tidak tertutup gambar. Email memakai `overflow: hidden`
- * untuk hasil yang sama.
+ * A list beside a left or right image takes its own column so its bullets are not covered by the
+ * image. The email uses `overflow: hidden` for the same result.
  */
 .prose ul,
 .prose ol {
@@ -427,7 +424,7 @@
   font-weight: 700;
 }
 
-/* Gambar pada isi pesan */
+/* Images in the message content */
 
 .imageNode {
   position: relative;
@@ -438,8 +435,8 @@
 }
 
 /*
- * Gambar kiri atau kanan membuat teks mengalir di sampingnya, seperti email.
- * Dua gambar kecil yang sama-sama di kiri (atau kiri dan kanan) berjajar.
+ * A left or right image lets text flow beside it, like email. Two small images that are both left
+ * (or left and right) sit side by side.
  */
 .imageNode[data-align="left"] {
   float: left;
@@ -458,7 +455,7 @@
   line-height: 0;
 }
 
-/* Kendali gambar adalah bagian antarmuka, bukan isi email, sehingga memakai huruf ruang kerja. */
+/* Image controls are part of the interface, not email content, so they use the workspace font. */
 .imageMissing,
 .altChip,
 .resizeBadge,
@@ -540,7 +537,7 @@
   stroke-width: 2.2;
 }
 
-/* Pegangan tarik di sisi gambar, seperti editor blog pada umumnya. */
+/* Drag handle on the image side, as in most blog editors. */
 .resizeHandle {
   position: absolute;
   z-index: 2;
@@ -592,8 +589,8 @@
 }
 
 /*
- * Perkakas gambar muncul di bawah gambar yang sedang dipilih, satu baris
- * selebar isinya walaupun gambarnya kecil.
+ * The image toolbar appears below the selected image, one row as wide as its content even when the
+ * image is small.
  */
 .imageToolbar {
   position: absolute;
@@ -702,9 +699,8 @@
 }
 
 /*
- * Perkakas, bingkai pilihan, dan pegangan gambar hanya tampil selama penulis
- * menyunting isi pesan, sehingga tidak menutupi tulisan saat bekerja di bagian
- * lain halaman.
+ * Toolbar, selection frame and image handles only show while the writer edits the message, so they
+ * do not cover text while working elsewhere on the page.
  */
 .paperBody:not(:focus-within) .imageToolbar,
 .paperBody:not(:focus-within) .imageNarrowNote {
@@ -720,9 +716,8 @@
 }
 
 /*
- * Pada kertas yang sempit, seperti email di ponsel, gambar kiri dan kanan
- * kembali memenuhi lebar agar kolom teks tidak terjepit. Pegangan tarik
- * disembunyikan karena lebarnya hanya berlaku di layar lebar.
+ * On a narrow paper, like email on a phone, left and right images fill the width again so the text
+ * column is not squeezed. The drag handle is hidden because its width only applies on wide screens.
  */
 @container (max-width: 26rem) {
   .imageNode[data-align="left"],
@@ -826,7 +821,7 @@
   stroke-width: 1.9;
 }
 
-/* Isian di dalam dialog tautan dan gambar */
+/* Fields inside the link and image dialogs */
 
 .dialogField {
   display: grid;

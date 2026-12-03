@@ -54,11 +54,10 @@
   min-height: 3rem;
 }
 
-/**
- * Tombol keputusan memakai warna penuh, termasuk saat disorot dan ditekan.
- * Nada tombol bersama mempunyai aturan hover-nya sendiri dengan bobot yang
- * sama, sehingga aturan di sini harus menyebut keadaan yang sama agar latar
- * dan warna teksnya tidak pernah berasal dari dua aturan yang berbeda.
+/*
+ * Decision buttons use full colour, including hover and pressed. The shared button tone has its own
+ * hover rule with the same weight, so the rule here must name the same states so background and
+ * text colour never come from two different rules.
  */
 .actions .confirmAction[data-tone="danger"] {
   border-color: var(--color-brand-red);

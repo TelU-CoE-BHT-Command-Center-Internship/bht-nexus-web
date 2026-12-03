@@ -1,8 +1,7 @@
 /*
- * Bahasa desain rincian untuk rumah data resmi (Publikasi, Kekayaan
- * Intelektual, dan berikutnya). Berisi kerangka drawer: ringkasan atas, seksi
- * bernomor, daftar kelengkapan metadata, jejak sumber, serta keputusan
- * tinjauan. Gaya khas satu domain tetap tinggal di stylesheet domain itu.
+ * Detail design language for official data homes (Publications, Intellectual Property and later
+ * ones). Holds the drawer frame: top summary, numbered sections, metadata completeness list, source
+ * trail and review decision. Styles specific to one domain stay in that domain's stylesheet.
  */
 
 .overview,

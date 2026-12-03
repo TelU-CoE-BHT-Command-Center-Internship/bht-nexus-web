@@ -55,7 +55,7 @@
   line-height: 1.55;
 }
 
-/* Wadah luar profil: satu bingkai yang menampung seluruh kartu profil. */
+/* Outer profile container: one frame holding all profile cards. */
 .shell {
   min-width: 0;
   padding: 1.5rem;
@@ -124,7 +124,7 @@
   line-height: 1.55;
 }
 
-/* Bagian atas kartu utama: foto, identitas, dan satu tindakan ubah. */
+/* Top of the main card: photo, identity and one edit action. */
 .hero {
   display: flex;
   min-width: 0;
@@ -203,7 +203,7 @@
   flex: 0 0 auto;
 }
 
-/* Tindakan ubah milik kartu; pada layar sempit menjadi ikon di pojok kartu. */
+/* Edit action belonging to the card; on narrow screens it becomes an icon in the card corner. */
 .editAction {
   flex: 0 0 auto;
 }
@@ -218,7 +218,7 @@
   stroke-width: 1.7;
 }
 
-/* Kisi label dan nilai mengikuti irama rujukan: empat kolom lalu menyusut. */
+/* Label and value grid follows the reference rhythm: four columns, then it narrows. */
 .infoGrid {
   display: grid;
   min-width: 0;
@@ -260,7 +260,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Tautan pengenal tidak dibedakan hanya oleh warna. */
+/* Identifier links are not distinguished by colour alone. */
 .infoGrid dd a {
   color: var(--color-brand-navy);
   text-decoration: underline;
@@ -357,7 +357,7 @@
   line-height: 1.55;
 }
 
-/* Baris keamanan mengikuti geometri kartu rujukan: keterangan lalu tindakan. */
+/* Security row follows the reference card geometry: caption then action. */
 .securityRows {
   display: grid;
   min-width: 0;
@@ -423,8 +423,10 @@
     flex-direction: column;
   }
 
-  /* Ikon ubah menempel di pojok kanan atas kartunya, seperti kebiasaan pada
-     antarmuka ponsel, sehingga isi kartu tidak terdorong oleh tombol lebar. */
+  /*
+   * The edit icon sits in the top-right corner of its card, as is usual on phone interfaces, so
+   * card content is not pushed by a wide button.
+   */
   .editAction {
     position: absolute;
     top: 1.15rem;

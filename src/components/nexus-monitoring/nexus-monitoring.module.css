@@ -1,10 +1,10 @@
 /*
- * Komposisi analitik Monitoring KM. Geometri kartu, kisi 12 kolom, irama jarak,
- * dan proporsi kartu target mengikuti dashboard TailAdmin; warna, tipografi,
- * ikon, fokus, dan bahasa status tetap milik BHT Nexus.
+ * Composition of KM Monitoring analytics. Card geometry, 12-column grid, spacing rhythm and target
+ * card proportions follow the TailAdmin dashboard; colour, typography, icons, focus and status
+ * language stay BHT Nexus.
  */
 
-/* Kartu analitik dasar. */
+/* Base analytics card. */
 .card {
   display: flex;
   min-width: 0;
@@ -71,7 +71,7 @@
   min-width: 0;
 }
 
-/* Kartu metrik: kotak ikon, label, angka besar, dan penanda status. */
+/* Metric card: icon box, label, large number and status marker. */
 .metricCard {
   --metric-accent: #315ca8;
   --metric-soft: #edf3fc;
@@ -175,9 +175,9 @@
 }
 
 /*
- * Varian ringkas dipakai pada Ringkasan lintas domain. Anatominya mengikuti
- * dashboard rujukan: ikon lembut di kiri, label dan nilai di kanan, lalu satu
- * baris konteks yang menjelaskan arti angka tanpa tren buatan.
+ * Compact variant used in the cross-domain Summary. Anatomy follows the reference dashboard: soft
+ * icon on the left, label and value on the right, then one context line explaining the number
+ * without an invented trend.
  */
 .metricCard[data-variant="summary"] {
   display: flex;
@@ -229,7 +229,7 @@
   line-height: 1.2;
 }
 
-/* Penanda status; selalu memakai teks, tidak pernah warna saja. */
+/* Status marker; always text, never colour alone. */
 .badge {
   display: inline-flex;
   max-width: 100%;
@@ -261,7 +261,7 @@
   color: var(--color-nexus-danger);
 }
 
-/* Kartu target: bingkai luar abu, panel putih, lalu baris ringkasan bawah. */
+/* Target card: grey outer frame, white panel, then a bottom summary row. */
 .targetCard {
   display: flex;
   height: 100%;
@@ -293,8 +293,8 @@
 }
 
 /*
- * Busur setengah lingkaran hanya memakai bagian atas kanvasnya; sisa ruang di
- * bawahnya dipangkas supaya penanda dan keterangan tetap rapat pada busur.
+ * The half-circle arc only uses the top of its canvas; the space below is trimmed so the marker and
+ * caption stay close to the arc.
  */
 .targetChart {
   overflow: hidden;
@@ -362,7 +362,7 @@
   background: var(--color-nexus-border);
 }
 
-/* Kendali segmen pada kepala kartu grafik. */
+/* Segment control in the chart card header. */
 .segment {
   display: inline-flex;
   max-width: 100%;
@@ -398,7 +398,7 @@
   color: var(--color-nexus-text-strong);
 }
 
-/* Area grafik: menggulir sendiri ketika kategorinya banyak. */
+/* Chart area: scrolls by itself when there are many categories. */
 .chartScroll {
   max-width: 100%;
   overflow-x: auto;
@@ -417,9 +417,8 @@
 }
 
 /*
- * Pada layar lebar grafik mengikuti lebar kartunya sehingga tidak ada gulir
- * di dalam kartu; batas minimum hanya berlaku pada layar sempit agar sepuluh
- * indikator tetap terbaca.
+ * On wide screens the chart follows the card width so the card has no inner scroll; the minimum
+ * only applies on narrow screens so ten indicators stay readable.
  */
 @media (min-width: 75rem) {
   .chartInner {
@@ -427,7 +426,7 @@
   }
 }
 
-/* Ruang grafik sebelum berkas grafiknya selesai dimuat. */
+/* Space for the chart before its chart file finishes loading. */
 .chartPlaceholder {
   min-height: 11.5rem;
   border-radius: 0.75rem;
@@ -439,7 +438,7 @@
   );
 }
 
-/* Daftar sebaran: label, jumlah, meteran, dan porsi. */
+/* Distribution list: label, count, meter and share. */
 .distribution {
   display: flex;
   flex-direction: column;
@@ -524,7 +523,7 @@
   font-weight: 500;
 }
 
-/* Tautan sebaris berpanah; dipakai kartu domain, tabel, dan halaman rincian. */
+/* Inline link with an arrow; used by domain cards, tables and detail pages. */
 .inlineLink {
   display: inline-flex;
   align-items: center;
@@ -550,20 +549,18 @@
 }
 
 /*
- * Pemilih periode dan pemilih domain pada Ringkasan Monitoring KM.
- * Anatomi chip domain — ikon berwarna, nama tebal, keterangan kecil, dan
- * keadaan terpilih bertepi biru — dicangkok dari dashboard rujukan; warna,
- * tipografi, dan fokus tetap memakai token BHT Nexus.
+ * Period picker and domain picker in the KM Monitoring Summary. The domain chip anatomy (coloured
+ * icon, bold name, small caption, blue-bordered selected state) is adapted from the reference
+ * dashboard; colour, typography and focus use BHT Nexus tokens.
  */
 .summaryPeriod {
   width: min(17rem, 100%);
 }
 
 /*
- * Tindakan kanan atas: periode, kelola target, dan unduh. Tombol mengikuti
- * tinggi pemilih periode supaya satu baris tampak rata; pada layar sempit
- * pemilih periode mengambil satu baris penuh dan kedua tombol berbagi baris
- * berikutnya.
+ * Top-right actions: period, manage targets and download. Buttons follow the period picker height
+ * so one row looks level; on narrow screens the period picker takes a full row and the two buttons
+ * share the next.
  */
 .exportActions {
   display: flex;
@@ -645,9 +642,8 @@
 }
 
 /*
- * Wadah pemilih domain. Barisnya digeser mendatar tanpa batang gulir supaya
- * tepinya tetap bersih; bayangan tipis di kiri dan kanan menandakan masih ada
- * domain lain di arah tersebut.
+ * Domain picker container. The row scrolls horizontally without a scroll bar to keep its edge
+ * clean; thin shadows at left and right show more domains in that direction.
  */
 .domainBar {
   position: relative;
@@ -697,9 +693,7 @@
   opacity: 1;
 }
 
-/*
- * Chip tidak pernah turun ke baris kedua supaya tinggi barisnya tetap sama.
- */
+/* Chips never wrap to a second row so the row height stays the same. */
 .domainRow {
   display: flex;
   min-width: 0;
@@ -795,7 +789,7 @@
   white-space: nowrap;
 }
 
-/* Panel yang berganti saat pengguna memilih domain. */
+/* Panel that changes when the user selects a domain. */
 .domainPanel {
   min-width: 0;
   margin-top: 1rem;
@@ -809,8 +803,8 @@
 }
 
 /*
- * Dua panel analitik mengikuti komposisi rujukan: perbandingan domain menjadi
- * bukti utama di kiri, sedangkan gauge ringkasan menjadi konteks di kanan.
+ * Two analytics panels follow the reference composition: the domain comparison is the main evidence
+ * on the left, the summary gauge is context on the right.
  */
 .summaryAnalyticsGrid {
   display: grid;
@@ -865,17 +859,16 @@
 }
 
 /*
- * Blok selebar halaman pada ikhtisar domain dan rincian indikator: grafik
- * capaian, kartu keterangan, daftar indikator, dan daftar rekam pembentuk.
- * Proporsi indikator yang mencapai target sudah menjadi kartu metrik, sehingga
- * tidak ada gauge kedua yang mengulang angka yang sama.
+ * Full-width blocks in the domain overview and indicator detail: achievement chart, explanation
+ * card, indicator list and forming record list. The share of indicators reaching target is already
+ * a metric card, so there is no second gauge repeating it.
  */
 .monitoringSection {
   min-width: 0;
   margin-top: 1rem;
 }
 
-/* Kartu wawasan berdampingan pada layar lebar, menumpuk pada layar sempit. */
+/* Insight cards sit side by side on wide screens and stack on narrow ones. */
 .insightGrid {
   display: grid;
   min-width: 0;
@@ -996,9 +989,9 @@
 }
 
 /*
- * Warna segmen capaian dipasang pada grafik dan legendanya sendiri, bukan pada
- * kartu pembungkusnya, supaya grafik yang sama tetap berwarna benar di mana pun
- * ia dipakai: Ringkasan lintas domain maupun ikhtisar satu domain.
+ * Achievement segment colours are set on the chart and its own legend, not on the wrapping card, so
+ * the same chart stays correctly coloured wherever it is used: cross-domain Summary or one domain
+ * overview.
  */
 .categoryProgressViewport,
 .categoryProgressLegend {
@@ -1261,8 +1254,8 @@
 }
 
 /*
- * Jejak halaman pada alamat satu indikator diberi jarak sendiri supaya judul,
- * keterangan, dan jejaknya tidak menempel menjadi satu blok.
+ * The breadcrumb on a single indicator address gets its own spacing so title, caption and trail do
+ * not stick into one block.
  */
 .indicatorTrail {
   display: flex;
@@ -1280,9 +1273,8 @@
 }
 
 /*
- * Perpindahan ke indikator tetangga di dalam domain yang sama. Urutannya
- * mengikuti tabel ikhtisar domain, sehingga menekan Berikutnya dari tabel dan
- * dari sini selalu membuka indikator yang sama.
+ * Move to neighbouring indicators in the same domain. The order follows the domain overview table,
+ * so pressing Next from the table and from here always opens the same indicator.
  */
 .indicatorNav {
   display: flex;
@@ -1339,10 +1331,9 @@
 }
 
 /*
- * Pada layar sempit, baris remah dan navigasi indikator berpindah ke barisnya
- * sendiri. Navigasinya menjadi dua kolom sama lebar supaya tombol Sebelumnya
- * dan Berikutnya seimbang dan tidak ada yang terpotong tepi layar; ketika
- * indikatornya hanya punya satu tetangga, tombol itu memakai lebar penuh.
+ * On narrow screens, the breadcrumb row and indicator navigation move to their own row. The
+ * navigation becomes two equal columns so Previous and Next are balanced and none is cut by the
+ * screen edge; with only one neighbour, that button takes the full width.
  */
 @media (max-width: 40rem) {
   .indicatorTrail {
@@ -1367,10 +1358,9 @@
 }
 
 /*
- * Kartu yang berdampingan pada satu baris selalu setinggi baris itu, bukan
- * setinggi isinya masing-masing. Sebaran triwulan tidak selalu dapat dibentuk,
- * sehingga tanpa aturan ini kartu kiri menyusut dan menyisakan ruang kosong di
- * sebelah kartu kanan yang lebih panjang.
+ * Cards side by side in one row are always as tall as the row, not as tall as their own content.
+ * The quarterly distribution cannot always be built, so without this rule the left card would
+ * shrink and leave empty space beside the longer right card.
  */
 .indicatorAnalyticsGrid {
   display: grid;
@@ -1508,8 +1498,8 @@
 }
 
 /*
- * Daftar aturan pengukuran. Nilainya berupa kalimat penuh dari workbook,
- * sehingga barisnya dibiarkan membungkus dan tidak pernah dipotong elipsis.
+ * List of measurement rules. Values are full sentences from the workbook, so rows wrap and are
+ * never cut with an ellipsis.
  */
 .ruleList {
   display: grid;
@@ -1543,10 +1533,9 @@
 }
 
 /*
- * Ketika kartu memenuhi tinggi barisnya, baris penutup tiap kartu menempel ke
- * bawah: rincian per triwulan pada kartu sebaran, dan kalimat capaian pada
- * kartu dasar perhitungan. Grafiknya sendiri tetap setinggi aslinya supaya
- * tidak teregang.
+ * When a card fills its row height, each card's closing row sticks to the bottom: quarter detail on
+ * the distribution card, achievement sentence on the calculation basis card. The chart itself keeps
+ * its natural height so it is not stretched.
  */
 .indicatorAnalyticsGrid .card[data-fill="true"] .indicatorQuarterGrid,
 .indicatorAnalyticsGrid .card[data-fill="true"] .ruleSource {
@@ -1554,9 +1543,9 @@
 }
 
 /*
- * Tabel rekam pembentuk pada rincian indikator. Berbeda dari tabel pembaruan
- * pada Ringkasan, tabel ini masih diikuti keterangan saringan, sehingga
- * bingkainya berdiri sendiri tanpa ditarik ke tepi bawah kartu.
+ * Table of forming records in the indicator detail. Unlike the update table in the Summary, this
+ * table is still followed by a filter note, so its frame stands alone without being pulled to the
+ * card's bottom edge.
  */
 .indicatorRecordsTable {
   margin-top: 1rem;
@@ -1569,11 +1558,10 @@
 }
 
 /*
- * Lebar kolom tabel rekam pembentuk. Mengikuti aturan kit tabel bersama:
- * kolom berisi nilai pendek diberi lebar tetap, sedangkan kolom `record`
- * sengaja dibiarkan tanpa lebar supaya judul rekam menyerap sisa ruang.
- * Tanpa ini `table-layout: fixed` membagi seluruh kolom sama rata dan kolom
- * paling kanan menyisakan ruang kosong yang lebar.
+ * Column widths of the forming records table. Follows the shared table kit rule: columns with short
+ * values get a fixed width, while the `record` column deliberately has none so the record title
+ * takes the remaining space. Without this, `table-layout: fixed` splits all columns equally and the
+ * right-most column leaves a wide empty gap.
  */
 .indicatorRecordsTable th[data-column="house"] {
   width: 9.25rem;
@@ -1591,7 +1579,7 @@
   width: 8.5rem;
 }
 
-/* Tanggal bisnis satu rekam beserta triwulan yang dihasilkannya. */
+/* Business date of a record with the quarter it produces. */
 .indicatorRecordDate {
   display: flex;
   flex-direction: column;
@@ -1787,9 +1775,9 @@
 }
 
 /*
- * Lebar kolom tabel Monitoring. Aturan bersama menulis lebarnya dengan
- * `:where()` sehingga penyetelan di sini menang tanpa `!important`; kolom
- * utama sengaja dibiarkan tanpa lebar agar menyerap sisa ruang.
+ * Column widths of the Monitoring table. The shared rule writes widths with `:where()` so settings
+ * here win without `!important`; the main column deliberately has no width so it takes the
+ * remaining space.
  */
 .tableSurface th[data-column="house"] {
   width: 9.5rem;
@@ -1808,8 +1796,8 @@
 }
 
 /*
- * Catatan mengapa sebagian indikator belum dapat dihitung. Ditempatkan di bawah
- * tabel indikator supaya status pada baris tidak berhenti tanpa penjelasan.
+ * Note on why some indicators cannot be computed yet. Placed below the indicator table so the row
+ * status does not stop without explanation.
  */
 .computabilityNotes {
   display: flex;
@@ -1824,8 +1812,8 @@
   list-style: none;
 }
 
-/* Keadaan tidak tersedia di dalam kartu analitik. */
-/* Komposisi: cincin proporsi beserta legendanya yang memuat angka aslinya. */
+/* Unavailable state inside an analytics card. */
+/* Composition: proportion ring with its legend, which holds the original numbers. */
 .composition {
   display: flex;
   min-width: 0;
@@ -1859,9 +1847,8 @@
 }
 
 /*
- * Bentuk terpusat untuk kartu selebar penuh: legenda berhenti melebar mengikuti
- * kartu, sehingga cincin dan keterangannya berdiri sebagai satu blok di tengah
- * dan tidak meninggalkan jarak panjang menuju tepi kanan.
+ * Centred shape for a full-width card: the legend stops stretching with the card, so the ring and
+ * caption stand as one centred block and leave no long gap to the right edge.
  */
 .composition[data-variant="centered"] {
   gap: 1rem 2.25rem;
@@ -1980,7 +1967,7 @@
   line-height: 1.5;
 }
 
-/* Ringkasan teks yang selalu mendampingi grafik. */
+/* Text summary that always accompanies the chart. */
 .chartSummary {
   margin: 1rem 0 0;
   color: var(--color-nexus-text-muted);
@@ -2000,8 +1987,10 @@
   white-space: nowrap;
 }
 
-/* Kartu yang berdampingan pada satu kisi: isinya memenuhi tinggi yang tersedia
- * supaya kartu berisi lebih pendek tidak menyisakan ruang kosong di bawahnya. */
+/*
+ * Cards side by side in one grid: content fills the available height so a shorter card leaves no
+ * empty space below.
+ */
 .card[data-fill="true"] .cardBody {
   display: flex;
   min-width: 0;
@@ -2022,9 +2011,9 @@
 }
 
 /*
- * Pengelolaan target dan koreksi rekam. Kontrolnya memakai token yang sama
- * dengan bidang formulir ruang kerja; baris target dipadatkan menjadi tiga
- * kolom supaya seluruh indikator satu periode dapat ditinjau sekaligus.
+ * Target management and record correction. Controls use the same tokens as workspace form fields;
+ * target rows are condensed to three columns so all indicators of one period can be reviewed at
+ * once.
  */
 .targetForm {
   display: grid;

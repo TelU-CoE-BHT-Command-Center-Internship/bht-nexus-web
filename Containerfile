@@ -32,7 +32,7 @@ USER nonroot
 
 EXPOSE 3000
 
-# No HEALTHCHECK here (see wiki/lessons.md #26) - Podman's default OCI build
+# No HEALTHCHECK here - Podman's default OCI build
 # format silently ignores this instruction, the real healthcheck belongs in
 # whichever compose file runs this image, not in the image itself.
 

@@ -1,8 +1,7 @@
 /*
- * Gaya yang hanya berlaku untuk rincian Publikasi. Susunan drawer, seksi
- * bernomor, daftar kelengkapan, jejak sumber, dan keputusan tinjauan memakai
- * `nexus-workspace-detail.module.css` yang dipakai bersama rumah data resmi
- * lainnya.
+ * Styles that only apply to the Publication detail. The drawer layout, numbered sections,
+ * completeness list, source trail and review decision use `nexus-workspace-detail.module.css`,
+ * shared with the other official data homes.
  */
 
 .metadataSummary {
