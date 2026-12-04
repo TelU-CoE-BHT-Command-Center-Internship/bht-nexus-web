@@ -151,27 +151,20 @@ function activeHrefsOf(
 }
 
 /**
- * The dashboard is not mature: its code stays and opens by its address, but it is not in the
- * navigation and is never a destination after sign-in.
- */
-const hiddenFromNavigation: ReadonlySet<NexusWorkspaceNavigationId> = new Set([
-  "dashboard",
-]);
-
-/**
  * First page an account may open, used as the destination after sign-in and when returning from a
- * no-access state. My Profile is always available.
+ * no-access state. Prefers the signed-in system role's approved landing page when accessible and
+ * built, otherwise falls back to navigation order, then My Profile.
  */
 export function nexusFirstAccessibleHref(
   access: NexusWorkspaceAccess,
   locale: Locale = "id",
 ): string {
-  const first = NEXUS_NAVIGATION.find(
-    (item) =>
-      isBuilt(locale, item.address) &&
-      !hiddenFromNavigation.has(item.id) &&
-      nexusWorkspaceCanOpen(access, item.id),
-  );
+  const canUse = (item: (typeof NEXUS_NAVIGATION)[number]) =>
+    isBuilt(locale, item.address) && nexusWorkspaceCanOpen(access, item.id);
+  const preferred = access.preferredNavigationIds
+    ?.map((id) => NEXUS_NAVIGATION.find((item) => item.id === id))
+    .find((item) => item && canUse(item));
+  const first = preferred ?? NEXUS_NAVIGATION.find(canUse);
   return workspaceHref(locale, first?.address ?? "profile");
 }
 
@@ -200,10 +193,7 @@ export function getNexusDashboardShellPreviewContent(
   const navigationGroups = NEXUS_NAVIGATION_GROUPS.map((group) => ({
     id: group,
     items: NEXUS_NAVIGATION.filter(
-      (item) =>
-        item.group === group &&
-        !hiddenFromNavigation.has(item.id) &&
-        nexusWorkspaceCanOpen(access, item.id),
+      (item) => item.group === group && nexusWorkspaceCanOpen(access, item.id),
     ).map((item) => ({
       activeHrefs: activeHrefsOf(item, locale),
       href: workspaceHref(locale, item.address),

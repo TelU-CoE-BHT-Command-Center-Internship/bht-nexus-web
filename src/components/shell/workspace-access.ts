@@ -24,6 +24,8 @@ export type NexusWorkspaceNavigationId =
 export type NexusWorkspaceAccess = {
   administrationCapabilities: NexusAdministrationCapabilities;
   allowedNavigationIds: readonly NexusWorkspaceNavigationId[];
+  /** Preferred landing pages by system role priority; falls back to navigation order. */
+  preferredNavigationIds?: readonly NexusWorkspaceNavigationId[];
   broadcastCapabilities: NexusBroadcastCapabilities;
   collectionCapabilities: NexusCollectionCapabilities;
   memberCapabilities: NexusMemberCapabilities;
@@ -209,7 +211,6 @@ const serverRolePermissions: Record<
     "intellectual_property.read",
     "contract.read",
     "academic.read",
-    "audit.read",
     "kpi.read",
     "dashboard.read",
     "dashboard.export",
@@ -231,7 +232,6 @@ const serverRolePermissions: Record<
     "broadcast.manage",
     "review.read",
     "review.decide",
-    "job.read",
     "publication.read",
     "member.read",
     "activity.read",
@@ -240,7 +240,6 @@ const serverRolePermissions: Record<
     "academic.read",
     "kpi.read",
     "dashboard.read",
-    "audit.read",
   ],
   external_partner: ["publication.read"],
   intern: ["publication.read"],
@@ -288,9 +287,49 @@ export function nexusServerRoleLabel(roleName: string): string {
   return isServerRoleName(roleName) ? serverRoleLabels[roleName] : roleName;
 }
 
+const systemRolePriority: readonly NexusServerRoleName[] = [
+  "director",
+  "admin",
+  "auditor",
+  "officer",
+  "cluster_head",
+  "member",
+  "external_partner",
+  "intern",
+];
+
+const systemRoleFirstScreen: Record<
+  NexusServerRoleName,
+  NexusWorkspaceNavigationId
+> = {
+  admin: "administration",
+  auditor: "reviews",
+  cluster_head: "reviews",
+  director: "dashboard",
+  external_partner: "publications",
+  intern: "publications",
+  member: "publications",
+  officer: "collection",
+};
+
+function preferredNavigationIdsForRoles(
+  roles: readonly string[] | null,
+): NexusWorkspaceNavigationId[] {
+  if (!roles?.length) return [];
+  const roleSet = new Set(roles);
+  const preferred: NexusWorkspaceNavigationId[] = [];
+  for (const role of systemRolePriority) {
+    if (!roleSet.has(role)) continue;
+    const screen = systemRoleFirstScreen[role];
+    if (!preferred.includes(screen)) preferred.push(screen);
+  }
+  return preferred;
+}
+
 /** Navigation and capabilities opened by one set of server permissions. */
 function accessFromPermissions(
   permissions: ReadonlySet<string>,
+  roles: readonly string[] | null = null,
 ): NexusWorkspaceAccess {
   const has = (permission: NexusServerPermission) =>
     permissions.has(permission);
@@ -337,6 +376,7 @@ function accessFromPermissions(
       nexusPreviewWorkspaceAccess.allowedNavigationIds.filter((id) =>
         navigation.has(id),
       ),
+    preferredNavigationIds: preferredNavigationIdsForRoles(roles),
     broadcastCapabilities: { canCompose: has("broadcast.manage") },
     collectionCapabilities: {
       canCreateJob: has("job.create"),
@@ -377,6 +417,7 @@ export function nexusWorkspaceAccessFromRoles(
         .filter(isServerRoleName)
         .flatMap((role) => serverRolePermissions[role]),
     ),
+    roles,
   );
 }
 
@@ -390,7 +431,7 @@ export function nexusWorkspaceAccessFromSession(
 ): NexusWorkspaceAccess {
   if (permissions === null) return nexusWorkspaceAccessFromRoles(roles);
 
-  return accessFromPermissions(new Set(permissions));
+  return accessFromPermissions(new Set(permissions), roles);
 }
 
 export function nexusWorkspaceCanOpen(
