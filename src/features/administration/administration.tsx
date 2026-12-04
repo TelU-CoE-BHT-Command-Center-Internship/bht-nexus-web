@@ -1,6 +1,9 @@
 "use client";
 
-import { ADMINISTRATION_PAGE_SIZE } from "@configs/limits";
+import {
+  ADMINISTRATION_PAGE_SIZE,
+  ANNOUNCEMENT_VISIBLE_MS,
+} from "@configs/limits";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -361,7 +364,10 @@ export function NexusAdministration({
   useEffect(() => {
     if (!announcement) return;
 
-    const timeoutId = window.setTimeout(() => setAnnouncement(""), 4500);
+    const timeoutId = window.setTimeout(
+      () => setAnnouncement(""),
+      ANNOUNCEMENT_VISIBLE_MS,
+    );
     return () => window.clearTimeout(timeoutId);
   }, [announcement]);
 

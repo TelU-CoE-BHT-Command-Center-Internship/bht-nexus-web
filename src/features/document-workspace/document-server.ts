@@ -1,5 +1,6 @@
 "use client";
 
+import { DOCUMENT_INDEX_REFRESH_MS } from "@configs/limits";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatTimestamp } from "@/components/workspace/workspace-format";
 import { getAutomationStatusLabel } from "@/features/automation-status/automation-status-content";
@@ -67,8 +68,6 @@ export function nexusDocumentFromServer(
   };
 }
 
-const indexRefreshMs = 5000;
-
 export type NexusDocumentLoadState = "error" | "loading" | "ready";
 
 /** Documents from the server, loaded when the page opens and reloadable after an upload. */
@@ -119,7 +118,7 @@ export function useNexusDocumentCatalog(locale: Locale) {
   );
   useEffect(() => {
     if (!isIndexing) return;
-    const timer = setInterval(() => load(true), indexRefreshMs);
+    const timer = setInterval(() => load(true), DOCUMENT_INDEX_REFRESH_MS);
     return () => clearInterval(timer);
   }, [isIndexing, load]);
 

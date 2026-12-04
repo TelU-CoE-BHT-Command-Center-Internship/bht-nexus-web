@@ -1,5 +1,6 @@
 "use client";
 
+import { ANNOUNCEMENT_VISIBLE_MS } from "@configs/limits";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -208,7 +209,10 @@ export function NexusRoleManagement({
 
   useEffect(() => {
     if (!announcement) return;
-    const timeoutId = window.setTimeout(() => setAnnouncement(""), 4500);
+    const timeoutId = window.setTimeout(
+      () => setAnnouncement(""),
+      ANNOUNCEMENT_VISIBLE_MS,
+    );
     return () => window.clearTimeout(timeoutId);
   }, [announcement]);
 
@@ -296,7 +300,7 @@ export function NexusRoleManagement({
         titleId="role-management-title"
       >
         <NexusWorkspaceBreadcrumb
-          locale="id"
+          locale={locale}
           current={text.peranHakAkses}
           onNavigate={navigate}
           trail={[
@@ -714,7 +718,7 @@ export function NexusRoleManagement({
       titleId="role-management-title"
     >
       <NexusWorkspaceBreadcrumb
-        locale="id"
+        locale={locale}
         current={text.peranHakAkses}
         onNavigate={navigate}
         trail={[
@@ -862,14 +866,14 @@ export function NexusRoleManagement({
 
                 {activeTab === "users" && accountsKnown ? (
                   <NexusWorkspaceRecordTable
-                    locale="id"
+                    locale={locale}
                     caption={fill(text.akunYangMemakaiPeranLabel, {
                       label: selectedRole.label,
                     })}
                     columns={userColumns(text)}
                     empty={
                       <NexusWorkspaceEmptyState
-                        locale="id"
+                        locale={locale}
                         actions={
                           <NexusWorkspaceButton
                             onClick={() =>
@@ -891,7 +895,7 @@ export function NexusRoleManagement({
 
                 {activeTab === "users" && !accountsKnown ? (
                   <NexusWorkspaceEmptyState
-                    locale="id"
+                    locale={locale}
                     description={fill(text.akunAndaBelumBerwenangMembaca, {
                       label: selectedRole.label,
                     })}
@@ -1118,9 +1122,7 @@ export function NexusRoleManagement({
           confirmLabel={text.nonaktifkanPeran}
           description={fill(text.peranLabelDikeluarkanDariDaftar, {
             label: selectedRole.label,
-            value: isDirty
-              ? " Perubahan peran yang belum disimpan akan dibuang."
-              : "",
+            value: isDirty ? ` ${text.unsavedRoleChangesDiscarded}` : "",
           })}
           onCancel={() => setPendingDialog(null)}
           onConfirm={() => {

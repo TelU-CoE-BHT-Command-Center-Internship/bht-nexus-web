@@ -19,7 +19,8 @@ export function NexusClusterFilterBar({
   compact?: boolean;
   description?: string;
 }) {
-  const text = clusterScopeText(useLocale());
+  const locale = useLocale();
+  const text = clusterScopeText(locale);
   const cluster = useNexusClusterScope();
   const proceed = useNexusWorkspaceProceed();
   const [isOpen, setIsOpen] = useState(false);
@@ -27,7 +28,7 @@ export function NexusClusterFilterBar({
   if (cluster.directoryUnavailable) {
     return (
       <NexusWorkspaceLoadError
-        locale="id"
+        locale={locale}
         title={text.daftarKlasterBelumDapatDimuat}
         description={text.muatUlangHalamanUntukMencoba}
         onRetry={() => proceed(() => window.location.reload())}

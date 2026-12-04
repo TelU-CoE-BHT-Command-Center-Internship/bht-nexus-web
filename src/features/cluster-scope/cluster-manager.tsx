@@ -32,7 +32,8 @@ const emptyDraft = {
 };
 
 export function NexusClusterManager() {
-  const text = clusterScopeText(useLocale());
+  const locale = useLocale();
+  const text = clusterScopeText(locale);
   const router = useRouter();
   const proceed = useNexusWorkspaceProceed();
   const [open, setOpen] = useState(false);
@@ -185,7 +186,7 @@ export function NexusClusterManager() {
           <form className={styles.form} onSubmit={save} noValidate>
             <h3>{editing ? text.ubahKlaster : text.klasterBaru}</h3>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="cluster-name"
               label={text.namaKlaster}
               name="name"
@@ -198,7 +199,7 @@ export function NexusClusterManager() {
               }
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="cluster-code"
               label={text.kodeKlaster}
               name="code"
@@ -211,7 +212,7 @@ export function NexusClusterManager() {
               }
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="cluster-description"
               label={text.keterangan}
               name="description"
@@ -224,7 +225,7 @@ export function NexusClusterManager() {
             />
             {editing ? (
               <NexusWorkspaceFormField
-                locale="id"
+                locale={locale}
                 id="cluster-leader"
                 label={text.ketuaKlaster}
                 name="leaderMemberPublicId"

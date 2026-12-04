@@ -1,6 +1,10 @@
 "use client";
 
 import {
+  ROLE_DESCRIPTION_MAX_LENGTH,
+  ROLE_LABEL_MAX_LENGTH,
+} from "@configs/limits";
+import {
   createContext,
   type ReactNode,
   useCallback,
@@ -60,9 +64,6 @@ type NexusAccessPolicySessionValue = {
 const NexusAccessPolicySessionContext =
   createContext<NexusAccessPolicySessionValue | null>(null);
 
-const ROLE_LABEL_MAX_LENGTH = 60;
-const ROLE_DESCRIPTION_MAX_LENGTH = 200;
-
 function customRoleSequence(roles: readonly NexusRoleRecord[]) {
   return roles.reduce((highest, role) => {
     const match = /^peran_kustom_(\d+)$/.exec(role.id);
@@ -98,11 +99,11 @@ function assertUsableLabel(
   return trimmed;
 }
 
-function assertUsableDescription(description: string) {
+function assertUsableDescription(text: AccessPolicyText, description: string) {
   const trimmed = description.trim();
   if (trimmed.length > ROLE_DESCRIPTION_MAX_LENGTH) {
     throw new Error(
-      `Deskripsi maksimal ${ROLE_DESCRIPTION_MAX_LENGTH} karakter.`,
+      fill(text.descriptionTooLong, { max: ROLE_DESCRIPTION_MAX_LENGTH }),
     );
   }
   return trimmed;
@@ -131,7 +132,7 @@ export function NexusAccessPolicySessionProvider({
   const createRole = useCallback(
     (input: NexusRoleDraftInput) => {
       const label = assertUsableLabel(text, input.label, roles);
-      const description = assertUsableDescription(input.description);
+      const description = assertUsableDescription(text, input.description);
       const source = input.copyFromRoleId
         ? roles.find((role) => role.id === input.copyFromRoleId)
         : undefined;
@@ -157,7 +158,7 @@ export function NexusAccessPolicySessionProvider({
   const updateRoleDetails = useCallback(
     (roleId: string, details: { description: string; label: string }) => {
       const label = assertUsableLabel(text, details.label, roles, roleId);
-      const description = assertUsableDescription(details.description);
+      const description = assertUsableDescription(text, details.description);
       setRoles((current) =>
         current.map((role) =>
           role.id === roleId ? { ...role, description, label } : role,

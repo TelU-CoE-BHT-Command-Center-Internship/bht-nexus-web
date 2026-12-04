@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  ROLE_DESCRIPTION_MAX_LENGTH,
+  ROLE_LABEL_MAX_LENGTH,
+} from "@configs/limits";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { DashboardShellIconName } from "@/components/shell/dashboard-shell-content";
 import { nexusServerRoleLabel } from "@/components/shell/workspace-access";
@@ -347,9 +351,6 @@ export type RoleSaveInput = {
   permissions: readonly NexusPermissionId[];
 };
 
-const ROLE_LABEL_MAX_LENGTH = 60;
-const ROLE_DESCRIPTION_MAX_LENGTH = 200;
-
 /** Rules for the role name and description; returns a message when the input cannot be used. */
 function roleDetailsError(
   text: AccessPolicyText,
@@ -373,7 +374,7 @@ function roleDetailsError(
     return text.namaPeranIniSudahDigunakan;
   }
   if (description.length > ROLE_DESCRIPTION_MAX_LENGTH) {
-    return `Deskripsi maksimal ${ROLE_DESCRIPTION_MAX_LENGTH} karakter.`;
+    return fill(text.descriptionTooLong, { max: ROLE_DESCRIPTION_MAX_LENGTH });
   }
   return undefined;
 }

@@ -48,7 +48,8 @@ function ModalActions({
   onClose,
   saveError,
 }: SaveState & { onClose: () => void }) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   return (
     <>
       {saveError ? (
@@ -90,7 +91,8 @@ export function NexusProfilePersonalEditor({
   onPhotoChange: (value: NexusProfilePhotoChange) => void;
   onSubmit: SubmitHandler;
 }) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   return (
     <NexusProfileModal
       closeLabel={text.tutupFormulirInformasiPribadi}
@@ -116,7 +118,7 @@ export function NexusProfilePersonalEditor({
             <h3>{text.informasiPribadi}</h3>
             <div className={styles.grid}>
               <NexusWorkspaceFormField
-                locale="id"
+                locale={locale}
                 error={errors.fullName}
                 id="profile-full-name"
                 label={text.namaLengkap}
@@ -128,7 +130,7 @@ export function NexusProfilePersonalEditor({
               />
               {includeMemberFields ? (
                 <NexusWorkspaceFormField
-                  locale="id"
+                  locale={locale}
                   hint={text.jikaKosongNamaLengkapAkan}
                   id="profile-preferred-name"
                   label={text.namaPanggilan}
@@ -139,7 +141,7 @@ export function NexusProfilePersonalEditor({
                 />
               ) : null}
               <NexusWorkspaceFormField
-                locale="id"
+                locale={locale}
                 error={errors.phone}
                 id="profile-phone"
                 hint={text.bolehDilengkapiNanti}
@@ -151,7 +153,7 @@ export function NexusProfilePersonalEditor({
               />
               {includeMemberFields ? (
                 <NexusWorkspaceFormField
-                  locale="id"
+                  locale={locale}
                   error={errors.alternateEmail}
                   hint={text.kanalCadanganUntukDihubungiBukan}
                   id="profile-alternate-email"
@@ -164,7 +166,7 @@ export function NexusProfilePersonalEditor({
               ) : null}
               {includeMemberFields ? (
                 <NexusWorkspaceFormField
-                  locale="id"
+                  locale={locale}
                   error={errors.institutionalEmail}
                   id="profile-institutional-email"
                   label={text.emailInstitusiPersonal}
@@ -176,7 +178,7 @@ export function NexusProfilePersonalEditor({
                 />
               ) : null}
               <NexusWorkspaceFormField
-                locale="id"
+                locale={locale}
                 error={errors.biography}
                 id="profile-biography"
                 label={text.ringkasanProfil}
@@ -214,7 +216,8 @@ export function NexusProfileMemberEditor({
   onPublicProfileChange: (publicProfile: boolean) => void;
   onSubmit: SubmitHandler;
 }) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   return (
     <NexusProfileModal
       closeLabel={text.tutupFormulirProfilAnggota}
@@ -226,7 +229,7 @@ export function NexusProfileMemberEditor({
         <div className={styles.body}>
           <div className={styles.grid}>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="profile-office"
               label={text.lokasiKerja}
               name="office"
@@ -273,7 +276,8 @@ export function NexusProfileExpertiseEditor({
   onClose: () => void;
   onSubmit: SubmitHandler;
 }) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   return (
     <NexusProfileModal
       closeLabel={text.tutupFormulirBidangKeahlian}
@@ -285,7 +289,7 @@ export function NexusProfileExpertiseEditor({
         <div className={styles.body}>
           <div className={styles.grid}>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               id="profile-primary-expertise"
               label={text.bidangUtama}
               name="primaryExpertise"
@@ -294,7 +298,7 @@ export function NexusProfileExpertiseEditor({
               value={draft.primaryExpertise}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               hint={text.pisahkanBeberapaBidangDenganKoma}
               id="profile-secondary-expertise"
               label={text.bidangLain}
@@ -330,7 +334,8 @@ export function NexusProfileAcademicEditor({
   onClose: () => void;
   onSubmit: SubmitHandler;
 }) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   return (
     <NexusProfileModal
       closeLabel={text.tutupFormulirIdentitasAkademik}
@@ -342,7 +347,7 @@ export function NexusProfileAcademicEditor({
         <div className={styles.body}>
           <div className={styles.grid}>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.sintaId}
               id="profile-sinta-id"
               label={text.sintaId}
@@ -352,7 +357,7 @@ export function NexusProfileAcademicEditor({
               value={draft.sintaId}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.orcid}
               id="profile-orcid"
               label={text.orcidId}
@@ -362,7 +367,7 @@ export function NexusProfileAcademicEditor({
               value={draft.orcid}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.googleScholar}
               id="profile-google-scholar"
               label={text.googleScholar}
@@ -373,7 +378,7 @@ export function NexusProfileAcademicEditor({
               wide
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.scopusAuthorId}
               id="profile-scopus-author-id"
               label={text.scopusAuthorId}
@@ -383,7 +388,7 @@ export function NexusProfileAcademicEditor({
               value={draft.scopusAuthorId}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               error={errors.researcherId}
               id="profile-researcher-id"
               label={text.researcherid}
@@ -429,7 +434,8 @@ export function NexusProfilePasswordEditor({
   onClose: () => void;
   onSubmit: SubmitHandler;
 }) {
-  const text = profileText(useLocale());
+  const locale = useLocale();
+  const text = profileText(locale);
   return (
     <NexusProfileModal
       closeLabel={text.tutupFormulirGantiKataSandi}
@@ -449,7 +455,7 @@ export function NexusProfilePasswordEditor({
           />
           <div className={styles.grid}>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               autoComplete="current-password"
               error={errors.currentPassword}
               id="profile-current-password"
@@ -462,7 +468,7 @@ export function NexusProfilePasswordEditor({
               wide
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               autoComplete="new-password"
               error={errors.newPassword}
               hint={text.minimal8Karakter}
@@ -475,7 +481,7 @@ export function NexusProfilePasswordEditor({
               value={draft.newPassword}
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               autoComplete="new-password"
               error={errors.confirmPassword}
               id="profile-confirm-password"

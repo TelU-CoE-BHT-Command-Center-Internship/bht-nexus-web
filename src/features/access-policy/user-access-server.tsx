@@ -133,7 +133,7 @@ function useNexusUserAccessDirectory(
           members: members
             ? members.map(nexusMemberFromSummary)
             : accounts.flatMap(nexusLinkedMemberFromAccount),
-          modules: permissionMatrixModules("id", permissions),
+          modules: permissionMatrixModules(locale, permissions),
           overrides: account
             ? overridesFromServer(account.publicId, permissions)
             : [],

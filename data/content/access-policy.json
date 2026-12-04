@@ -373,7 +373,9 @@
     "dapatMengisiAtauMemperbaruiData": "Dapat mengisi atau memperbarui data pada {editable} modul",
     "tidakDapatMengubahData": "Tidak dapat mengubah data",
     "memegangKewenanganTinjauanPersetujuanAtau": "Memegang kewenangan tinjauan, persetujuan, atau pengelolaan pada {decisions} modul",
-    "tidakMemegangKewenanganTinjauanAtau": "Tidak memegang kewenangan tinjauan atau pengelolaan"
+    "tidakMemegangKewenanganTinjauanAtau": "Tidak memegang kewenangan tinjauan atau pengelolaan",
+    "unsavedRoleChangesDiscarded": "Perubahan peran yang belum disimpan akan dibuang.",
+    "descriptionTooLong": "Deskripsi maksimal {max} karakter."
   },
   "en": {
     "namaPeranWajibDiisi": "The role name is required.",
@@ -749,6 +751,8 @@
     "dapatMengisiAtauMemperbaruiData": "Can fill in or update data in {editable} modules",
     "tidakDapatMengubahData": "Cannot change data",
     "memegangKewenanganTinjauanPersetujuanAtau": "Holds review, approval or management authority in {decisions} modules",
-    "tidakMemegangKewenanganTinjauanAtau": "Holds no review or management authority"
+    "tidakMemegangKewenanganTinjauanAtau": "Holds no review or management authority",
+    "unsavedRoleChangesDiscarded": "Unsaved role changes will be discarded.",
+    "descriptionTooLong": "The description can have at most {max} characters."
   }
 }

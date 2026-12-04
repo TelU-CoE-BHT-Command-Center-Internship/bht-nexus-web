@@ -1,5 +1,6 @@
 "use client";
 
+import { ANNOUNCEMENT_VISIBLE_MS } from "@configs/limits";
 import { useEffect, useMemo, useState } from "react";
 import { DashboardShellIcon } from "@/components/shell/dashboard-shell-icons";
 import {
@@ -145,7 +146,10 @@ export function NexusUserAccess({
 
   useEffect(() => {
     if (!announcement) return;
-    const timeoutId = window.setTimeout(() => setAnnouncement(""), 4500);
+    const timeoutId = window.setTimeout(
+      () => setAnnouncement(""),
+      ANNOUNCEMENT_VISIBLE_MS,
+    );
     return () => window.clearTimeout(timeoutId);
   }, [announcement]);
 
@@ -352,7 +356,7 @@ export function NexusUserAccess({
       titleId="user-access-title"
     >
       <NexusWorkspaceBreadcrumb
-        locale="id"
+        locale={locale}
         current={text.aksesKhususPengguna}
         onNavigate={navigate}
         trail={[

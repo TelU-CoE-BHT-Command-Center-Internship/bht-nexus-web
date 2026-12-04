@@ -1,5 +1,6 @@
 "use client";
 
+import { ANNOUNCEMENT_VISIBLE_MS } from "@configs/limits";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -278,7 +279,10 @@ export function NexusProfile({ content }: NexusProfileProps) {
 
   useEffect(() => {
     if (!announcement) return;
-    const timeoutId = window.setTimeout(() => setAnnouncement(""), 4500);
+    const timeoutId = window.setTimeout(
+      () => setAnnouncement(""),
+      ANNOUNCEMENT_VISIBLE_MS,
+    );
     return () => window.clearTimeout(timeoutId);
   }, [announcement]);
 

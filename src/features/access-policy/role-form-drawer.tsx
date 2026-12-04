@@ -38,7 +38,8 @@ export function NexusRoleFormDrawer({
   onSubmit,
   roles,
 }: NexusRoleFormDrawerProps) {
-  const text = accessPolicyText(useLocale());
+  const locale = useLocale();
+  const text = accessPolicyText(locale);
   const startingDraft: RoleDraft = duplicateSource
     ? {
         copyFromRoleId: duplicateSource.id,
@@ -115,7 +116,7 @@ export function NexusRoleFormDrawer({
           ) : null}
 
           <NexusWorkspaceFormField
-            locale="id"
+            locale={locale}
             error={error}
             hint={text.namaPeranTampilPadaDaftar}
             id="role-form-label"
@@ -134,7 +135,7 @@ export function NexusRoleFormDrawer({
           />
 
           <NexusWorkspaceFormField
-            locale="id"
+            locale={locale}
             hint={text.jelaskanTanggungJawabPeranIni}
             id="role-form-description"
             label={text.deskripsi}
@@ -151,7 +152,7 @@ export function NexusRoleFormDrawer({
 
           {duplicateSource ? null : (
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               hint={text.hakAksesBawaanTetapDapat}
               id="role-form-source"
               label={text.mulaiDari}

@@ -46,3 +46,18 @@ export const MAX_PAGE_SIZE = 100;
 
 // In bytes
 export const DOCUMENT_UPLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
+
+// In milliseconds: how long a screen-reader announcement stays on the page
+export const ANNOUNCEMENT_VISIBLE_MS = 4500;
+
+// In milliseconds: how often the document index list refreshes while it is indexing
+export const DOCUMENT_INDEX_REFRESH_MS = 5000;
+
+// In characters
+export const ROLE_LABEL_MAX_LENGTH = 60;
+
+// In characters
+export const ROLE_DESCRIPTION_MAX_LENGTH = 200;
+
+// Earliest publication year accepted in a metadata form
+export const EARLIEST_RECORD_YEAR = 1900;

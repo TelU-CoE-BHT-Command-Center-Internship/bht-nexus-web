@@ -1,6 +1,6 @@
 "use client";
 
-import { MEMBERS_PAGE_SIZE } from "@configs/limits";
+import { ANNOUNCEMENT_VISIBLE_MS, MEMBERS_PAGE_SIZE } from "@configs/limits";
 import { useRouter } from "next/navigation";
 import {
   type ChangeEvent,
@@ -125,7 +125,10 @@ export function NexusMembers({
   useEffect(() => {
     if (!announcement) return;
 
-    const timeoutId = window.setTimeout(() => setAnnouncement(""), 4500);
+    const timeoutId = window.setTimeout(
+      () => setAnnouncement(""),
+      ANNOUNCEMENT_VISIBLE_MS,
+    );
     return () => window.clearTimeout(timeoutId);
   }, [announcement]);
 

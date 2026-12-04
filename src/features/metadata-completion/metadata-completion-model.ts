@@ -1,3 +1,4 @@
+import { EARLIEST_RECORD_YEAR } from "@configs/limits";
 /**
  * Vocabulary of metadata fields that may be proposed through the completion flow. One vocabulary is
  * shared by all official data homes so the proposal shape, exception rules and display do not
@@ -85,7 +86,6 @@ export type MetadataCompletionFieldConfig = {
 };
 
 /** Earliest year that is still plausible for any CoE record. */
-const EARLIEST_RECORD_YEAR = 1900;
 
 /** An evidence link is only accepted when complete and using HTTPS. */
 function isHttpsUrl(value: string) {
