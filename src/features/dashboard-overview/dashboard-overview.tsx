@@ -8,14 +8,20 @@ import { NexusDashboardOverviewIcon } from "@/features/dashboard-overview/dashbo
 import type { NexusDashboardOverviewContent } from "@/features/dashboard-overview/dashboard-overview-types";
 import { NexusDashboardRecentProjects } from "@/features/dashboard-overview/dashboard-recent-projects";
 import { NexusDashboardResearchActivity } from "@/features/dashboard-overview/dashboard-research-activity";
+import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
+import type { Locale } from "@/i18n/locales";
 
 type NexusDashboardOverviewProps = {
   content: NexusDashboardOverviewContent;
+  locale: Locale;
 };
 
 export function NexusDashboardOverview({
   content,
+  locale,
 }: NexusDashboardOverviewProps) {
+  const words = dashboardText(locale).overview;
+
   return (
     <div className={styles.page}>
       <NexusClusterFilterBar />
@@ -52,9 +58,7 @@ export function NexusDashboardOverview({
         </div>
 
         {content.metrics.length === 0 ? (
-          <p className={styles.emptyState}>
-            Ringkasan metrik belum tersambung ke data resmi.
-          </p>
+          <p className={styles.emptyState}>{words.metricsEmpty}</p>
         ) : null}
 
         <div className={styles.metricsGrid}>
@@ -118,8 +122,8 @@ export function NexusDashboardOverview({
       />
 
       <div className={styles.dashboardGrid}>
-        <NexusDashboardResearchActivity content={content} />
-        <NexusDashboardRecentProjects content={content} />
+        <NexusDashboardResearchActivity content={content} locale={locale} />
+        <NexusDashboardRecentProjects content={content} locale={locale} />
       </div>
     </div>
   );

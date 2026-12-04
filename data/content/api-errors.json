@@ -1,0 +1,40 @@
+{
+  "id": {
+    "api": {
+      "conflict": "Data sudah berubah atau bentrok dengan data lain. Muat ulang lalu coba lagi.",
+      "forbidden": "Akun Anda tidak memiliki izin untuk tindakan ini.",
+      "not-found": "Data tidak ditemukan atau sudah tidak tersedia.",
+      "rate-limited": "Terlalu banyak percobaan. Coba lagi dalam beberapa saat.",
+      "unauthenticated": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+      "unavailable": "Layanan belum dapat dihubungi. Coba lagi beberapa saat lagi.",
+      "validation": "Periksa kembali isian Anda."
+    },
+    "export": {
+      "csvUnavailable": "Server belum dapat menghasilkan laporan CSV. Silakan coba lagi.",
+      "excelUnavailable": "Laporan Excel belum tersedia pada server. Gunakan CSV sementara atau hubungi pengelola.",
+      "fallback": "Berkas laporan belum dapat dibuat. Silakan coba lagi."
+    },
+    "paginationMissingMeta": "Respons paginasi tidak menyertakan meta.",
+    "profilePhotoRequired": "Pilih dan atur foto sebelum menyimpan.",
+    "workerUnavailable": "{worker} Worker sedang tidak Aktif"
+  },
+  "en": {
+    "api": {
+      "conflict": "This data changed or conflicts with another record. Reload and try again.",
+      "forbidden": "Your account is not allowed to perform this action.",
+      "not-found": "The data was not found or is no longer available.",
+      "rate-limited": "Too many attempts. Please try again in a moment.",
+      "unauthenticated": "Your session has ended. Please sign in again.",
+      "unavailable": "The service cannot be reached right now. Please try again.",
+      "validation": "Please check your input."
+    },
+    "export": {
+      "csvUnavailable": "The server could not generate the CSV report. Please try again.",
+      "excelUnavailable": "Excel reports are not yet available on the server. Use CSV for now or contact the administrator.",
+      "fallback": "The report file could not be generated. Please try again."
+    },
+    "paginationMissingMeta": "Paginated response did not include metadata.",
+    "profilePhotoRequired": "Choose and adjust a photo before saving.",
+    "workerUnavailable": "{worker} Worker is currently unavailable"
+  }
+}

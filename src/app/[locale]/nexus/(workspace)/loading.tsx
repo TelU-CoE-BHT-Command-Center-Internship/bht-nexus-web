@@ -1,15 +1,13 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
-import type { Locale } from "@/i18n/locales";
-
-const labels: Record<Locale, string> = {
-  id: "Memuat ruang kerja…",
-  en: "Loading workspace…",
-};
+import { pageText } from "@/i18n/page-text";
+import { useLocale } from "@/i18n/use-locale";
 
 export default function Loading() {
-  const { locale } = useParams<{ locale: Locale }>();
-  return <NexusWorkspaceLoading label={labels[locale]} />;
+  return (
+    <NexusWorkspaceLoading
+      label={pageText(useLocale()).common.loadingWorkspace}
+    />
+  );
 }

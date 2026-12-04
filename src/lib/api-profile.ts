@@ -1,4 +1,6 @@
+import { LOCALES, type Locale } from "@/i18n/locales";
 import { apiFetch } from "@/lib/api-client";
+import { apiErrorsText } from "@/lib/api-errors-text";
 import type { MembershipStatus } from "@/lib/api-members";
 
 export type ProfileAccountStatus = "active" | "invited" | "suspended";
@@ -106,6 +108,7 @@ export function removeMyPhoto(): Promise<MyProfile> {
 export async function updateMyPhoto(
   cropped: string,
   original: string,
+  locale: Locale = LOCALES[0],
 ): Promise<MyProfile> {
   const body = new FormData();
   for (const [field, value] of [
@@ -113,7 +116,7 @@ export async function updateMyPhoto(
     ["original", original],
   ]) {
     const type = /^data:image\/(jpeg|png|webp);base64,/.exec(value)?.[1];
-    if (!type) throw new Error("Pilih dan atur foto sebelum menyimpan.");
+    if (!type) throw new Error(apiErrorsText(locale).profilePhotoRequired);
     const blob = await fetch(value).then((response) => response.blob());
     body.append(field, blob, `${field}.${type === "jpeg" ? "jpg" : type}`);
   }

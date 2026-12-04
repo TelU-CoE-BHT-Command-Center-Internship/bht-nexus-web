@@ -96,9 +96,10 @@ function NexusMonitoringIndicatorScreenContent({
                       Number(period.year),
                       divisionPublicId,
                       format,
+                      locale,
                     );
                   } catch (error) {
-                    setExportError(dashboardExportErrorMessage(error));
+                    setExportError(dashboardExportErrorMessage(error, locale));
                   }
                 }
               : undefined

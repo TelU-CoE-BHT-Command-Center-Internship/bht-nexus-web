@@ -1,10 +1,36 @@
 {
   "id": {
+    "candidatesSentNote": "{count} kandidat masuk ke Tinjauan.",
+    "cardDescription": "Ekstraksi berjalan pada satu dokumen dengan satu profil KM 2026. Hasilnya masuk ke Tinjauan sebagai kandidat, tidak mengubah data resmi.",
+    "cardTitle": "Pilih dokumen untuk diekstrak",
     "description": "Periksa setiap kandidat isian beserta potongan sumber sebelum mengirimkannya ke antrean Tinjauan.",
+    "documentSelectLabel": "Pilih dokumen",
+    "missingSelectionError": "Pilih dokumen dan profil ekstraksi lebih dulu.",
+    "noMatchesNote": "Tidak ada data yang cocok dengan profil ini pada dokumen.",
+    "openLibraryLabel": "Buka Pustaka dokumen",
+    "openReviewLabel": "Buka Tinjauan",
+    "profileSelectLabel": "Profil ekstraksi",
+    "profilesLoadError": "Profil ekstraksi belum dapat dimuat.",
+    "startError": "Ekstraksi belum dapat dimulai.",
+    "startLabel": "Mulai ekstraksi",
+    "statusMessage": "Ekstraksi {status}.",
     "title": "Ekstraksi Dokumen"
   },
   "en": {
+    "candidatesSentNote": "{count} candidates were sent to Review.",
+    "cardDescription": "Extraction runs on one document with one KM 2026 profile. The result goes to Review as a candidate and never changes official data.",
+    "cardTitle": "Choose a document to extract",
     "description": "Check every candidate field and its source passage before it goes to the Review queue.",
+    "documentSelectLabel": "Choose a document",
+    "missingSelectionError": "Choose a document and an extraction profile first.",
+    "noMatchesNote": "The document holds no data matching this profile.",
+    "openLibraryLabel": "Open document library",
+    "openReviewLabel": "Open Review",
+    "profileSelectLabel": "Extraction profile",
+    "profilesLoadError": "Extraction profiles could not be loaded.",
+    "startError": "The extraction could not be started.",
+    "startLabel": "Start extraction",
+    "statusMessage": "Extraction {status}.",
     "title": "Document Extraction"
   }
 }

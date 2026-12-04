@@ -1,0 +1,26 @@
+{
+  "id": {
+    "loadError": "Dokumen belum dapat dimuat.",
+    "nav": {
+      "items": {
+        "extraction": "Ekstraksi",
+        "library": "Pustaka",
+        "qa": "Tanya jawab"
+      },
+      "label": "Bagian ruang kerja dokumen"
+    },
+    "statusNotIndexed": "Tidak diindeks"
+  },
+  "en": {
+    "loadError": "Documents could not be loaded.",
+    "nav": {
+      "items": {
+        "extraction": "Extraction",
+        "library": "Library",
+        "qa": "Q&A"
+      },
+      "label": "Document workspace sections"
+    },
+    "statusNotIndexed": "Not indexed"
+  }
+}

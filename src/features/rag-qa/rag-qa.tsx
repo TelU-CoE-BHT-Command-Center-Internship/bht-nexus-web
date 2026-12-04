@@ -52,13 +52,17 @@ function QaIcon({ name }: { name: "answer" | "document" | "source" }) {
   );
 }
 
-function languageLabel(language: string) {
-  return language === "en" ? "English" : "Bahasa Indonesia";
+function languageLabel(
+  language: string,
+  languages: NexusRagQaContent["languages"],
+) {
+  return language === "en" ? languages.en : languages.id;
 }
 
 function exchangeFromAnswer(
   result: RagAnswer,
   locale: NexusRagQaContent["locale"],
+  languages: NexusRagQaContent["languages"],
 ): RagExchange {
   const bySource = new Map<string, RagExchange["sources"][number]>();
   for (const [index, citation] of result.citations.entries()) {
@@ -83,13 +87,16 @@ function exchangeFromAnswer(
     citationCount: result.citations.length,
     id: result.queryPublicId,
     question: result.question,
-    questionLanguageLabel: languageLabel(result.language),
+    questionLanguageLabel: languageLabel(result.language, languages),
     sources: [...bySource.values()],
     supported: !result.isRefused,
   };
 }
 
-function exchangeFromHistory(item: RagHistoryItem): RagExchange {
+function exchangeFromHistory(
+  item: RagHistoryItem,
+  languages: NexusRagQaContent["languages"],
+): RagExchange {
   return {
     answer: item.isRefused ? (item.refusalReason ?? "") : (item.answer ?? ""),
     askedAt: item.askedAt,
@@ -97,7 +104,7 @@ function exchangeFromHistory(item: RagHistoryItem): RagExchange {
     citationCount: item.citationsCount,
     id: item.queryPublicId,
     question: item.question,
-    questionLanguageLabel: languageLabel(item.language),
+    questionLanguageLabel: languageLabel(item.language, languages),
     sources: [],
     supported: !item.isRefused,
   };
@@ -124,7 +131,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
         setExchanges((current) => [
           ...current,
           ...items
-            .map(exchangeFromHistory)
+            .map((item) => exchangeFromHistory(item, content.languages))
             .filter(
               (item) => !current.some((existing) => existing.id === item.id),
             ),
@@ -132,23 +139,22 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        setHistoryError(apiErrorMessage(cause, content.historyLoadErrorLabel));
+        setHistoryError(
+          apiErrorMessage(cause, content.historyLoadErrorLabel, content.locale),
+        );
       });
     return () => {
       cancelled = true;
     };
-  }, [content.historyLoadErrorLabel]);
+  }, [content.historyLoadErrorLabel, content.languages, content.locale]);
 
   const scopeConfig: NexusSelectConfig = {
     defaultValue: "all",
     id: "qa-document-scope",
-    label: content.locale === "id" ? "Cakupan dokumen" : "Document scope",
+    label: content.scopeLabel,
     options: [
       {
-        label:
-          content.locale === "id"
-            ? "Semua dokumen siap"
-            : "All ready documents",
+        label: content.scopeAllLabel,
         value: "all",
       },
       ...readyDocuments.map((document) => ({
@@ -182,20 +188,12 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
         question,
       });
       setExchanges((current) => [
-        exchangeFromAnswer(result, content.locale),
+        exchangeFromAnswer(result, content.locale, content.languages),
         ...current,
       ]);
       setQuery("");
     } catch (cause) {
-      setError(
-        apiErrorMessage(
-          cause,
-          content.locale === "id"
-            ? "Pertanyaan belum dapat dijawab."
-            : "The question could not be answered.",
-          content.locale,
-        ),
-      );
+      setError(apiErrorMessage(cause, content.askErrorLabel, content.locale));
     } finally {
       setIsAsking(false);
     }
@@ -214,28 +212,26 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
           {
             icon: <QaIcon name="document" />,
             id: "documents",
-            label: content.locale === "id" ? "Dokumen Siap" : "Ready Documents",
+            label: content.metrics.documentsLabel,
             tone: "completed",
-            unit: content.locale === "id" ? "data" : "files",
+            unit: content.metrics.documentsUnit,
             value: readyDocuments.length,
           },
           {
             icon: <QaIcon name="answer" />,
             id: "answers",
-            label:
-              content.locale === "id" ? "Jawaban Tersimpan" : "Saved Answers",
+            label: content.metrics.answersLabel,
             tone: "waiting",
-            unit: content.locale === "id" ? "data" : "answers",
+            unit: content.metrics.answersUnit,
             value: exchanges.length,
           },
           {
             icon: <QaIcon name="source" />,
             id: "citations",
-            label:
-              content.locale === "id" ? "Kutipan Sumber" : "Source Citations",
+            label: content.metrics.citationsLabel,
             tone:
               supportedCount === exchanges.length ? "completed" : "needs-fix",
-            unit: content.locale === "id" ? "bukti" : "passages",
+            unit: content.metrics.citationsUnit,
             value: citationCount,
           },
         ]}
@@ -244,14 +240,8 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
       <div className={styles.workspace}>
         <NexusDocumentNav locale={content.locale} />
         <NexusWorkspaceCard
-          description={
-            content.locale === "id"
-              ? "Jawaban tidak akan mengarang saat bukti tidak ditemukan. Setiap klaim yang didukung ditautkan ke halaman sumber."
-              : "Answers do not invent information when evidence is missing. Every supported claim links to a source page."
-          }
-          title={
-            content.locale === "id" ? "Ajukan pertanyaan" : "Ask a question"
-          }
+          description={content.askCardDescription}
+          title={content.askCardTitle}
         >
           <form className={styles.askForm} onSubmit={ask}>
             <NexusWorkspaceField
@@ -302,15 +292,10 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
             <div>
               <h3 id="qa-history-title">{content.historyTitle}</h3>
               <p>
-                {exchanges.length}{" "}
-                {content.locale === "id" ? "pertanyaan" : "questions"}
+                {exchanges.length} {content.questionCountUnit}
               </p>
             </div>
-            <p>
-              {content.locale === "id"
-                ? "Periksa kutipan sebelum memakai jawaban sebagai dasar keputusan."
-                : "Check citations before using an answer as a decision basis."}
-            </p>
+            <p>{content.historyGuidance}</p>
           </header>
           {historyError ? (
             <NexusWorkspaceNotice tone="danger">
@@ -326,7 +311,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
                 <div className={styles.exchangeHeader}>
                   <div>
                     <span className={styles.eyebrow}>
-                      {content.locale === "id" ? "Pertanyaan" : "Question"}
+                      {content.questionEyebrow}
                     </span>
                     <h4>{exchange.question}</h4>
                   </div>
@@ -334,9 +319,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
                     tone={exchange.supported ? "success" : "danger"}
                   >
                     {exchange.supported
-                      ? content.locale === "id"
-                        ? "Didukung sumber"
-                        : "Source-supported"
+                      ? content.supportedLabel
                       : content.unsupportedLabel}
                   </NexusWorkspaceTableBadge>
                 </div>
@@ -347,7 +330,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
                     {exchange.askedAtLabel}
                   </time>
                   {exchange.sources.length === 0 && exchange.citationCount > 0
-                    ? ` · ${exchange.citationCount} ${content.locale === "id" ? "kutipan" : "citations"}`
+                    ? ` · ${exchange.citationCount} ${content.citationUnit}`
                     : ""}
                 </p>
                 {exchange.sources.length > 0 ? (

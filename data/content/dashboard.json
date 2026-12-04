@@ -1,0 +1,264 @@
+{
+  "id": {
+    "featuredPrograms": {
+      "jasmine-call-for-papers-2026": {
+        "badge": "Call for Papers",
+        "description": "JASMINE menerima naskah AI dan machine learning, termasuk biomedical engineering serta bioinformatika.",
+        "details": {
+          "publication-schedule": {
+            "label": "Jadwal terbit",
+            "value": "Mei & November"
+          },
+          "research-scope": {
+            "label": "Cakupan",
+            "value": "AI/ML & Biomedis"
+          },
+          "publication-fee": {
+            "label": "Biaya publikasi",
+            "value": "Gratis"
+          }
+        },
+        "imageAlt": "Poster Call for Papers JASMINE, Journal of Intelligent Systems and Machine Learning",
+        "linkLabel": "Pelajari program",
+        "title": "JASMINE Call for Papers 2026"
+      },
+      "basic-training-ultrasonography": {
+        "badge": "Program Pelatihan",
+        "description": "Program penguatan kompetensi pencitraan biomedis melalui pelatihan ultrasonografi untuk anggota dan mitra CoE BHT.",
+        "details": {
+          "program-status": {
+            "label": "Status",
+            "value": "Segera hadir"
+          },
+          "program-audience": {
+            "label": "Peserta",
+            "value": "Anggota & mitra"
+          },
+          "program-focus": {
+            "label": "Fokus",
+            "value": "Pencitraan klinis"
+          }
+        },
+        "imageAlt": "Tenaga medis melakukan pemeriksaan ultrasonografi kepada pasien",
+        "linkLabel": "Lihat program",
+        "title": "Basic Training Ultrasonography"
+      }
+    },
+    "activityPeriodLabel": "6 bulan terakhir",
+    "activitySubtitle": "Perkembangan data yang telah lolos peninjauan",
+    "activityTitle": "Aktivitas Riset",
+    "activityXAxis": ["Mar", "Apr", "Mei", "Jun", "Jul", "Agu"],
+    "greetingTemplate": "Selamat datang kembali, {name}",
+    "intro": "Memajukan riset dan inovasi biomedis serta teknologi kesehatan bersama.",
+    "recentActivitiesActionLabel": "Lihat semua",
+    "recentActivitiesTitle": "Aktivitas Terkini",
+    "recentProjectsActionLabel": "Lihat semua proyek",
+    "recentProjectsColumns": {
+      "leadResearcher": "Peneliti Utama",
+      "project": "Proyek",
+      "status": "Status",
+      "updatedAt": "Diperbarui"
+    },
+    "recentProjectsTitle": "Proyek Terkini",
+    "server": {
+      "typeLabels": {
+        "book_chapter": "Buku / Book Chapter",
+        "collaboration": "Kolaborasi",
+        "community_service": "Pengabdian masyarakat",
+        "conference_paper": "Makalah Konferensi",
+        "internship": "Magang",
+        "journal_article": "Artikel Jurnal",
+        "other": "Lainnya",
+        "patent": "Paten",
+        "research": "Riset"
+      },
+      "metrics": {
+        "publications": {
+          "label": "Publikasi Resmi",
+          "detail": "Karya dengan status data resmi"
+        },
+        "intellectualProperty": {
+          "label": "Kekayaan Intelektual",
+          "detail": "Hak cipta, paten, dan perlindungan lain"
+        },
+        "activeResearchers": {
+          "label": "Peneliti Aktif",
+          "detail": "Anggota dengan status aktif"
+        }
+      },
+      "recentActivities": {
+        "publicationAction": "Publikasi resmi tercatat",
+        "activityAction": "Kegiatan resmi tercatat",
+        "defaultDetail": "Rekam resmi"
+      }
+    },
+    "overview": {
+      "metricsEmpty": "Ringkasan metrik belum tersambung ke data resmi."
+    },
+    "researchActivity": {
+      "legendAriaLabel": "Legenda grafik",
+      "chartDescriptionTemplate": "{subtitle}. Grafik memuat proyek, publikasi, dan dataset selama enam bulan.",
+      "tableCaption": "Data alternatif untuk grafik aktivitas riset",
+      "categoryHeader": "Kategori",
+      "emptyState": "Belum ada data aktivitas riset untuk ditampilkan."
+    },
+    "recentProjects": {
+      "emptyState": "Belum ada data proyek untuk ditampilkan.",
+      "projectStatuses": {
+        "running": "Berjalan",
+        "in-review": "Ditinjau",
+        "planning": "Perencanaan",
+        "done": "Selesai"
+      }
+    },
+    "insights": {
+      "gridAriaLabel": "Ringkasan aktivitas dan program",
+      "collapseLabel": "Ringkas",
+      "emptyActivities": "Belum ada aktivitas untuk ditampilkan.",
+      "featuredProgramHeading": "Program Unggulan",
+      "previousProgramLabel": "Program sebelumnya",
+      "nextProgramLabel": "Program berikutnya",
+      "viewFullPosterTemplate": "Lihat poster penuh: {title}",
+      "newTabNotice": "(dibuka di tab baru)",
+      "posterDialogEyebrow": "Poster program",
+      "closePosterLabel": "Tutup poster"
+    },
+    "announcement": {
+      "positionTemplate": "{active} dari {total}",
+      "srAnnouncementPrefix": "Pengumuman",
+      "newTabNotice": "(dibuka di tab baru)",
+      "closeTemplate": "Tutup pengumuman {position}: {title}"
+    }
+  },
+  "en": {
+    "featuredPrograms": {
+      "jasmine-call-for-papers-2026": {
+        "badge": "Call for Papers",
+        "description": "JASMINE welcomes manuscripts on AI and machine learning, including biomedical engineering and bioinformatics.",
+        "details": {
+          "publication-schedule": {
+            "label": "Publication schedule",
+            "value": "May & November"
+          },
+          "research-scope": {
+            "label": "Scope",
+            "value": "AI/ML & Biomedical"
+          },
+          "publication-fee": {
+            "label": "Publication fee",
+            "value": "Free"
+          }
+        },
+        "imageAlt": "JASMINE Call for Papers poster, Journal of Intelligent Systems and Machine Learning",
+        "linkLabel": "Explore programme",
+        "title": "JASMINE Call for Papers 2026"
+      },
+      "basic-training-ultrasonography": {
+        "badge": "Training Programme",
+        "description": "A programme strengthening biomedical imaging competence through ultrasonography training for CoE BHT members and partners.",
+        "details": {
+          "program-status": {
+            "label": "Status",
+            "value": "Coming soon"
+          },
+          "program-audience": {
+            "label": "Participants",
+            "value": "Members & partners"
+          },
+          "program-focus": {
+            "label": "Focus",
+            "value": "Clinical imaging"
+          }
+        },
+        "imageAlt": "Medical staff performing an ultrasonography examination on a patient",
+        "linkLabel": "View programme",
+        "title": "Basic Training Ultrasonography"
+      }
+    },
+    "activityPeriodLabel": "Last 6 months",
+    "activitySubtitle": "Progress of data that has passed review",
+    "activityTitle": "Research Activity",
+    "activityXAxis": ["Mar", "Apr", "May", "Jun", "Jul", "Aug"],
+    "greetingTemplate": "Welcome back, {name}",
+    "intro": "Advancing biomedical research and healthcare technology innovation together.",
+    "recentActivitiesActionLabel": "View all",
+    "recentActivitiesTitle": "Recent Activity",
+    "recentProjectsActionLabel": "View all projects",
+    "recentProjectsColumns": {
+      "leadResearcher": "Lead Researcher",
+      "project": "Project",
+      "status": "Status",
+      "updatedAt": "Updated"
+    },
+    "recentProjectsTitle": "Recent Projects",
+    "server": {
+      "typeLabels": {
+        "book_chapter": "Book / Book Chapter",
+        "collaboration": "Collaboration",
+        "community_service": "Community service",
+        "conference_paper": "Conference Paper",
+        "internship": "Internship",
+        "journal_article": "Journal Article",
+        "other": "Other",
+        "patent": "Patent",
+        "research": "Research"
+      },
+      "metrics": {
+        "publications": {
+          "label": "Official Publications",
+          "detail": "Works with official data status"
+        },
+        "intellectualProperty": {
+          "label": "Intellectual Property",
+          "detail": "Copyrights, patents, and other protections"
+        },
+        "activeResearchers": {
+          "label": "Active Researchers",
+          "detail": "Members with active status"
+        }
+      },
+      "recentActivities": {
+        "publicationAction": "Official publication recorded",
+        "activityAction": "Official activity recorded",
+        "defaultDetail": "Official record"
+      }
+    },
+    "overview": {
+      "metricsEmpty": "The metrics summary is not yet connected to official data."
+    },
+    "researchActivity": {
+      "legendAriaLabel": "Chart legend",
+      "chartDescriptionTemplate": "{subtitle}. The chart displays projects, publications, and datasets over six months.",
+      "tableCaption": "Alternative data for the research activity chart",
+      "categoryHeader": "Category",
+      "emptyState": "No research activity data to display yet."
+    },
+    "recentProjects": {
+      "emptyState": "No project data to display yet.",
+      "projectStatuses": {
+        "running": "Running",
+        "in-review": "In review",
+        "planning": "Planning",
+        "done": "Completed"
+      }
+    },
+    "insights": {
+      "gridAriaLabel": "Activity and programme summary",
+      "collapseLabel": "Show less",
+      "emptyActivities": "No activity to display yet.",
+      "featuredProgramHeading": "Featured Programmes",
+      "previousProgramLabel": "Previous programme",
+      "nextProgramLabel": "Next programme",
+      "viewFullPosterTemplate": "View full poster: {title}",
+      "newTabNotice": "(opens in a new tab)",
+      "posterDialogEyebrow": "Programme poster",
+      "closePosterLabel": "Close poster"
+    },
+    "announcement": {
+      "positionTemplate": "{active} of {total}",
+      "srAnnouncementPrefix": "Announcement",
+      "newTabNotice": "(opens in a new tab)",
+      "closeTemplate": "Close announcement {position}: {title}"
+    }
+  }
+}

@@ -87,7 +87,7 @@ export type ResearchActivitySeries = {
 export type RecentProject = {
   id: string;
   leadResearcher: string;
-  status: "Berjalan" | "Ditinjau" | "Perencanaan" | "Selesai";
+  status: "running" | "in-review" | "planning" | "done";
   title: string;
   updatedAt: string;
 };

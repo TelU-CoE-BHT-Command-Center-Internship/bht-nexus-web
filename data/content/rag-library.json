@@ -1,30 +1,112 @@
 {
   "id": {
+    "allStatusesLabel": "Semua status",
+    "askActionLabel": "Tanya",
     "columns": {
+      "action": "Aksi",
       "document": "Dokumen",
+      "format": "Format",
       "owner": "Pemilik",
+      "ownerUnit": "Unit pemilik",
       "status": "Status pemrosesan",
+      "updated": "Diperbarui",
       "updatedAt": "Diunggah"
     },
     "description": "Kelola dokumen yang diizinkan untuk pencarian bersitasi dan ekstraksi kandidat.",
+    "empty": {
+      "noDocumentsDescription": "Unggah dokumen PDF atau DOCX untuk memulainya.",
+      "noDocumentsTitle": "Belum ada dokumen",
+      "noMatchesDescription": "Ubah kata kunci atau filter status untuk melihat dokumen lain.",
+      "noMatchesTitle": "Tidak ada dokumen yang cocok"
+    },
+    "extractActionLabel": "Ekstrak",
     "fileErrorLabel": "Pilih berkas PDF atau DOCX berukuran maksimal 50 MB.",
+    "issueLabel": "Kendala",
     "loadErrorTitle": "Dokumen belum dapat dimuat",
+    "metrics": {
+      "documentsLabel": "Dokumen Terkelola",
+      "queueLabel": "Dalam Pemrosesan",
+      "readyLabel": "Siap Digunakan",
+      "unit": "data"
+    },
+    "pageSizeLabel": "Jumlah dokumen per halaman",
+    "pageSizeOption": "{size} / halaman",
+    "pagination": {
+      "navigationLabel": "Navigasi halaman dokumen",
+      "nextPageLabel": "Halaman berikutnya",
+      "pageLabel": "Halaman",
+      "previousPageLabel": "Halaman sebelumnya",
+      "rangePrefix": "Menampilkan",
+      "totalUnit": "dokumen"
+    },
+    "queueingLabel": "Mengantrekan…",
+    "reindexErrorLabel": "Dokumen belum dapat diindeks ulang.",
+    "reindexLabel": "Indeks ulang",
+    "resultsFound": "{count} dokumen ditemukan",
+    "searchLabel": "Cari dokumen",
+    "searchPlaceholder": "Cari judul, format, atau unit pemilik...",
+    "tableGuidance": "Hanya dokumen selesai diproses yang dapat digunakan untuk jawaban bersitasi dan ekstraksi.",
+    "tableSummary": "{filtered} sesuai filter dari {total} dokumen",
+    "tableTitle": "Pustaka dokumen",
     "title": "Dokumen",
+    "updatingSearchLabel": "Memperbarui hasil pencarian...",
+    "uploadErrorLabel": "Dokumen belum dapat diunggah.",
     "uploadLabel": "Pilih dokumen",
     "uploadNote": "PDF atau DOCX, maksimal 50 MB",
     "uploadSuccessLabel": "tersimpan di server dan menunggu pemrosesan."
   },
   "en": {
+    "allStatusesLabel": "All statuses",
+    "askActionLabel": "Ask",
     "columns": {
+      "action": "Action",
       "document": "Document",
+      "format": "Format",
       "owner": "Owner",
+      "ownerUnit": "Owning unit",
       "status": "Processing status",
+      "updated": "Updated",
       "updatedAt": "Uploaded"
     },
     "description": "Manage documents authorised for cited search and candidate extraction.",
+    "empty": {
+      "noDocumentsDescription": "Upload a PDF or DOCX document to begin.",
+      "noDocumentsTitle": "No documents yet",
+      "noMatchesDescription": "Change the keyword or status filter to see other documents.",
+      "noMatchesTitle": "No matching documents"
+    },
+    "extractActionLabel": "Extract",
     "fileErrorLabel": "Choose a PDF or DOCX file up to 50 MB.",
+    "issueLabel": "Issue",
     "loadErrorTitle": "Documents could not be loaded",
+    "metrics": {
+      "documentsLabel": "Managed Documents",
+      "queueLabel": "Processing",
+      "readyLabel": "Ready to Use",
+      "unit": "files"
+    },
+    "pageSizeLabel": "Documents per page",
+    "pageSizeOption": "{size} / page",
+    "pagination": {
+      "navigationLabel": "Document page navigation",
+      "nextPageLabel": "Next page",
+      "pageLabel": "Page",
+      "previousPageLabel": "Previous page",
+      "rangePrefix": "Showing",
+      "totalUnit": "documents"
+    },
+    "queueingLabel": "Queueing…",
+    "reindexErrorLabel": "The document could not be indexed again.",
+    "reindexLabel": "Index again",
+    "resultsFound": "{count} documents found",
+    "searchLabel": "Search documents",
+    "searchPlaceholder": "Search title, format, or owning unit...",
+    "tableGuidance": "Only processed documents can be used for cited answers and extraction.",
+    "tableSummary": "{filtered} matching of {total} documents",
+    "tableTitle": "Document library",
     "title": "Documents",
+    "updatingSearchLabel": "Updating search results...",
+    "uploadErrorLabel": "The document could not be uploaded.",
     "uploadLabel": "Choose document",
     "uploadNote": "PDF or DOCX, up to 50 MB",
     "uploadSuccessLabel": "was stored on the server and is waiting to be processed."

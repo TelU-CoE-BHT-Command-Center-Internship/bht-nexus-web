@@ -106,3 +106,11 @@ export const MONITORING_PERIOD_MAX_YEAR = 2100;
 
 // In milliseconds: how long a monitoring confirmation toast stays visible
 export const MONITORING_TOAST_VISIBLE_MS = 7000;
+
+export const DASHBOARD_INITIAL_ACTIVITY_COUNT = 5;
+
+// In milliseconds: delay before revoking temporary export object URLs
+export const EXPORT_BLOB_REVOKE_MS = 30_000;
+
+export const RAG_LIBRARY_DEFAULT_PAGE_SIZE = "10";
+export const RAG_LIBRARY_PAGE_SIZES = ["10", "20", "50"] as const;

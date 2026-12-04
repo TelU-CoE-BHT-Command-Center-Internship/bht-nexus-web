@@ -1,5 +1,6 @@
 "use client";
 
+import { DASHBOARD_INITIAL_ACTIVITY_COUNT } from "@configs/limits";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import styles from "@/features/dashboard-insights/dashboard-insights.module.css";
@@ -8,6 +9,9 @@ import type {
   DashboardFeaturedProgram,
   DashboardRecentActivity,
 } from "@/features/dashboard-overview/dashboard-overview-types";
+import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusDashboardInsightsProps = {
   activities: DashboardRecentActivity[];
@@ -16,22 +20,22 @@ type NexusDashboardInsightsProps = {
   programs: DashboardFeaturedProgram[];
 };
 
-const initialActivityCount = 5;
-
 export function NexusDashboardInsights({
   activities,
   activitiesActionLabel,
   activitiesTitle,
   programs,
 }: NexusDashboardInsightsProps) {
+  const words = dashboardText(useLocale()).insights;
   const posterDialogRef = useRef<HTMLDialogElement>(null);
   const [activeProgramIndex, setActiveProgramIndex] = useState(0);
   const [showAllActivities, setShowAllActivities] = useState(false);
   const activeProgram = programs[activeProgramIndex] ?? programs[0];
-  const hasAdditionalActivities = activities.length > initialActivityCount;
+  const hasAdditionalActivities =
+    activities.length > DASHBOARD_INITIAL_ACTIVITY_COUNT;
   const visibleActivities = showAllActivities
     ? activities
-    : activities.slice(0, initialActivityCount);
+    : activities.slice(0, DASHBOARD_INITIAL_ACTIVITY_COUNT);
   const hasMultiplePrograms = programs.length > 1;
 
   if (!activeProgram) {
@@ -59,10 +63,7 @@ export function NexusDashboardInsights({
   }
 
   return (
-    <section
-      aria-label="Ringkasan aktivitas dan program"
-      className={styles.grid}
-    >
+    <section aria-label={words.gridAriaLabel} className={styles.grid}>
       <section
         aria-labelledby="dashboard-recent-activity-title"
         className={`${styles.panel} ${styles.activityPanel}`}
@@ -77,15 +78,13 @@ export function NexusDashboardInsights({
               onClick={() => setShowAllActivities((isVisible) => !isVisible)}
               type="button"
             >
-              {showAllActivities ? "Ringkas" : activitiesActionLabel}
+              {showAllActivities ? words.collapseLabel : activitiesActionLabel}
             </button>
           ) : null}
         </div>
 
         {activities.length === 0 ? (
-          <p className={styles.emptyState}>
-            Belum ada aktivitas untuk ditampilkan.
-          </p>
+          <p className={styles.emptyState}>{words.emptyActivities}</p>
         ) : (
           <ul
             className={styles.activityList}
@@ -126,11 +125,13 @@ export function NexusDashboardInsights({
         className={`${styles.panel} ${styles.programPanel}`}
       >
         <div className={styles.panelHeader}>
-          <h2 id="dashboard-featured-program-title">Program Unggulan</h2>
+          <h2 id="dashboard-featured-program-title">
+            {words.featuredProgramHeading}
+          </h2>
           {hasMultiplePrograms ? (
             <div className={styles.carouselControls}>
               <button
-                aria-label="Program sebelumnya"
+                aria-label={words.previousProgramLabel}
                 onClick={showPreviousProgram}
                 type="button"
               >
@@ -140,7 +141,7 @@ export function NexusDashboardInsights({
                 {activeProgramIndex + 1} / {programs.length}
               </span>
               <button
-                aria-label="Program berikutnya"
+                aria-label={words.nextProgramLabel}
                 onClick={showNextProgram}
                 type="button"
               >
@@ -153,7 +154,9 @@ export function NexusDashboardInsights({
         <article aria-live="polite" className={styles.programContent}>
           <div className={styles.programBanner} key={activeProgram.id}>
             <button
-              aria-label={`Lihat poster penuh: ${activeProgram.title}`}
+              aria-label={fill(words.viewFullPosterTemplate, {
+                title: activeProgram.title,
+              })}
               className={styles.programImageButton}
               onClick={openPoster}
               type="button"
@@ -183,7 +186,7 @@ export function NexusDashboardInsights({
                 {activeProgram.linkLabel}
                 <NexusDashboardInsightsIcon name="external" />
                 <span className={styles.visuallyHidden}>
-                  (dibuka di tab baru)
+                  {words.newTabNotice}
                 </span>
               </a>
             </div>
@@ -225,11 +228,11 @@ export function NexusDashboardInsights({
         >
           <div className={styles.dialogHeader}>
             <div>
-              <span>Poster program</span>
+              <span>{words.posterDialogEyebrow}</span>
               <h3 id="featured-program-poster-title">{activeProgram.title}</h3>
             </div>
             <button
-              aria-label="Tutup poster"
+              aria-label={words.closePosterLabel}
               onClick={closePoster}
               type="button"
             >

@@ -58,9 +58,10 @@ export type NexusRagExtractionContent = {
   title: string;
 };
 
+type RagExtractionTexts = (typeof extractionTexts)["id"];
+
 // The words are in data/content/rag-extraction.json, one set per language with the same keys.
-const pageCopy: Record<Locale, { description: string; title: string }> =
-  extractionTexts;
+const pageCopy: Record<Locale, RagExtractionTexts> = extractionTexts;
 
 export function getExtractionPageCopy(locale: Locale) {
   return pageCopy[locale];

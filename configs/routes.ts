@@ -34,6 +34,7 @@ export const NEXUS_ROUTES = [
 // leads to the status page until its words exist. Add a page here when its English words are in.
 export const NEXUS_ENGLISH_READY: readonly string[] = [
   "sign-in",
+  "dashboard",
   "broadcast",
   "collection",
   "search",

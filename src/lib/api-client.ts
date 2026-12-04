@@ -1,4 +1,6 @@
 import { API_BASE_URL } from "@configs/api";
+import { LOCALES, type Locale } from "@/i18n/locales";
+import { apiErrorsText } from "@/lib/api-errors-text";
 import {
   announceWorkerUnavailable,
   WORKER_UNAVAILABLE_CODE,
@@ -94,29 +96,6 @@ export function whenForbidden<T>(fallback: T) {
   };
 }
 
-const apiErrorCopy = {
-  en: {
-    conflict:
-      "This data changed or conflicts with another record. Reload and try again.",
-    forbidden: "Your account is not allowed to perform this action.",
-    "not-found": "The data was not found or is no longer available.",
-    "rate-limited": "Too many attempts. Please try again in a moment.",
-    unauthenticated: "Your session has ended. Please sign in again.",
-    unavailable: "The service cannot be reached right now. Please try again.",
-    validation: "Please check your input.",
-  },
-  id: {
-    conflict:
-      "Data sudah berubah atau bentrok dengan data lain. Muat ulang lalu coba lagi.",
-    forbidden: "Akun Anda tidak memiliki izin untuk tindakan ini.",
-    "not-found": "Data tidak ditemukan atau sudah tidak tersedia.",
-    "rate-limited": "Terlalu banyak percobaan. Coba lagi dalam beberapa saat.",
-    unauthenticated: "Sesi Anda telah berakhir. Silakan masuk kembali.",
-    unavailable: "Layanan belum dapat dihubungi. Coba lagi beberapa saat lagi.",
-    validation: "Periksa kembali isian Anda.",
-  },
-} as const;
-
 /**
  * Product message for a request failure. Server validation messages are used as is because they
  * explain the input to fix; other states use product wording so technical details are not shown to
@@ -125,7 +104,7 @@ const apiErrorCopy = {
 export function apiErrorMessage(
   error: unknown,
   fallback: string,
-  locale: "en" | "id" = "id",
+  locale: Locale = LOCALES[0],
 ): string {
   if (
     error instanceof ApiRequestError &&
@@ -133,7 +112,7 @@ export function apiErrorMessage(
   ) {
     const worker = (error.errors as { worker?: unknown } | undefined)?.worker;
     if (worker === "rag" || worker === "scraper") {
-      return workerUnavailableMessage(worker);
+      return workerUnavailableMessage(worker, locale);
     }
   }
   const kind = apiErrorKind(error);
@@ -145,7 +124,7 @@ export function apiErrorMessage(
   ) {
     return error.message;
   }
-  return apiErrorCopy[locale][kind];
+  return apiErrorsText(locale).api[kind];
 }
 
 function readCookie(name: string): string | undefined {
@@ -303,7 +282,7 @@ export async function apiFetchPaginated<T>(
     throw new ApiRequestError(
       body.statusCode,
       "INVALID_RESPONSE",
-      "Respons paginasi tidak menyertakan meta.",
+      apiErrorsText(LOCALES[0]).paginationMissingMeta,
     );
   }
   return { data: body.data, meta: body.meta };

@@ -6,6 +6,7 @@ import { formatTimestamp } from "@/components/workspace/workspace-format";
 import { getAutomationStatusLabel } from "@/features/automation-status/automation-status-content";
 import type { AutomationJobStatus } from "@/features/automation-status/automation-status-types";
 import type { NexusDocumentRecord } from "@/features/document-workspace/document-content";
+import { documentWorkspaceText } from "@/features/document-workspace/document-workspace-text";
 import type { Locale } from "@/i18n/locales";
 import { apiErrorMessage } from "@/lib/api-client";
 import { type DocumentSummary, listAllDocuments } from "@/lib/api-documents";
@@ -58,9 +59,7 @@ export function nexusDocumentFromServer(
       status,
     },
     statusLabel: notIndexed
-      ? locale === "id"
-        ? "Tidak diindeks"
-        : "Not indexed"
+      ? documentWorkspaceText(locale).statusNotIndexed
       : getAutomationStatusLabel(locale, status),
     title: document.title,
     updatedAt: document.createdAt,
@@ -95,9 +94,7 @@ export function useNexusDocumentCatalog(locale: Locale) {
           setErrorMessage(
             apiErrorMessage(
               error,
-              locale === "id"
-                ? "Dokumen belum dapat dimuat."
-                : "Documents could not be loaded.",
+              documentWorkspaceText(locale).loadError,
               locale,
             ),
           );

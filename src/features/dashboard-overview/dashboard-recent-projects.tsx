@@ -1,6 +1,8 @@
 import styles from "@/features/dashboard-overview/dashboard-overview.module.css";
 import { NexusDashboardOverviewIcon } from "@/features/dashboard-overview/dashboard-overview-icons";
 import type { NexusDashboardOverviewContent } from "@/features/dashboard-overview/dashboard-overview-types";
+import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
+import type { Locale } from "@/i18n/locales";
 
 type RecentProjectsProps = {
   content: Pick<
@@ -10,9 +12,15 @@ type RecentProjectsProps = {
     | "recentProjectsColumns"
     | "recentProjectsTitle"
   >;
+  locale: Locale;
 };
 
-export function NexusDashboardRecentProjects({ content }: RecentProjectsProps) {
+export function NexusDashboardRecentProjects({
+  content,
+  locale,
+}: RecentProjectsProps) {
+  const words = dashboardText(locale).recentProjects;
+
   return (
     <section
       aria-labelledby="recent-projects-title"
@@ -29,9 +37,7 @@ export function NexusDashboardRecentProjects({ content }: RecentProjectsProps) {
       </div>
 
       {content.recentProjects.length === 0 ? (
-        <p className={styles.panelEmptyState}>
-          Belum ada data proyek untuk ditampilkan.
-        </p>
+        <p className={styles.panelEmptyState}>{words.emptyState}</p>
       ) : (
         <div className={styles.projectsTableWrap}>
           <table className={styles.projectsTable}>
@@ -57,7 +63,7 @@ export function NexusDashboardRecentProjects({ content }: RecentProjectsProps) {
                       className={styles.projectStatus}
                       data-status={project.status}
                     >
-                      {project.status}
+                      {words.projectStatuses[project.status]}
                     </span>
                   </td>
                   <td data-label={content.recentProjectsColumns.updatedAt}>

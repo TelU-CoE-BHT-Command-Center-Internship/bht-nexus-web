@@ -1,29 +1,73 @@
 {
   "id": {
+    "askCardDescription": "Jawaban tidak akan mengarang saat bukti tidak ditemukan. Setiap klaim yang didukung ditautkan ke halaman sumber.",
+    "askCardTitle": "Ajukan pertanyaan",
+    "askErrorLabel": "Pertanyaan belum dapat dijawab.",
     "askLabel": "Ajukan pertanyaan",
+    "citationUnit": "kutipan",
     "citationsTitle": "Sumber",
     "description": "Cari jawaban hanya dari dokumen yang sudah selesai diproses; setiap jawaban yang didukung menyertakan kutipan.",
     "emptyQuestionLabel": "Tulis pertanyaan sebelum mengirim.",
     "historyEmptyLabel": "Belum ada pertanyaan.",
+    "historyGuidance": "Periksa kutipan sebelum memakai jawaban sebagai dasar keputusan.",
     "historyLoadErrorLabel": "Riwayat pertanyaan belum dapat dimuat.",
     "historyTitle": "Riwayat pertanyaan",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    },
+    "metrics": {
+      "answersLabel": "Jawaban Tersimpan",
+      "answersUnit": "data",
+      "citationsLabel": "Kutipan Sumber",
+      "citationsUnit": "bukti",
+      "documentsLabel": "Dokumen Siap",
+      "documentsUnit": "data"
+    },
     "pageLabel": "Halaman",
     "queryLabel": "Pertanyaan dokumen",
     "queryPlaceholder": "Contoh: Bagaimana kandidat publikasi diperiksa?",
+    "questionCountUnit": "pertanyaan",
+    "questionEyebrow": "Pertanyaan",
+    "scopeAllLabel": "Semua dokumen siap",
+    "scopeLabel": "Cakupan dokumen",
+    "supportedLabel": "Didukung sumber",
     "title": "Tanya Jawab Dokumen",
     "unsupportedLabel": "Tidak didukung sumber"
   },
   "en": {
+    "askCardDescription": "Answers do not invent information when evidence is missing. Every supported claim links to a source page.",
+    "askCardTitle": "Ask a question",
+    "askErrorLabel": "The question could not be answered.",
     "askLabel": "Ask question",
+    "citationUnit": "citations",
     "citationsTitle": "Sources",
     "description": "Find answers only in processed documents; every supported answer includes quoted evidence.",
     "emptyQuestionLabel": "Enter a question before submitting.",
     "historyEmptyLabel": "No questions yet.",
+    "historyGuidance": "Check citations before using an answer as a decision basis.",
     "historyLoadErrorLabel": "Question history could not be loaded.",
     "historyTitle": "Question history",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    },
+    "metrics": {
+      "answersLabel": "Saved Answers",
+      "answersUnit": "answers",
+      "citationsLabel": "Source Citations",
+      "citationsUnit": "passages",
+      "documentsLabel": "Ready Documents",
+      "documentsUnit": "files"
+    },
     "pageLabel": "Page",
     "queryLabel": "Document question",
     "queryPlaceholder": "Example: How are publication candidates checked?",
+    "questionCountUnit": "questions",
+    "questionEyebrow": "Question",
+    "scopeAllLabel": "All ready documents",
+    "scopeLabel": "Document scope",
+    "supportedLabel": "Source-supported",
     "title": "Document Q&A",
     "unsupportedLabel": "Not supported by sources"
   }

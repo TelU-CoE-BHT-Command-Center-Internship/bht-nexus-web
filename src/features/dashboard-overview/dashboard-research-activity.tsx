@@ -4,6 +4,12 @@ import type {
   NexusDashboardOverviewContent,
   ResearchActivitySeries,
 } from "@/features/dashboard-overview/dashboard-overview-types";
+import {
+  type DashboardText,
+  dashboardText,
+} from "@/features/dashboard-overview/dashboard-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 type ResearchActivityContent = Pick<
   NexusDashboardOverviewContent,
@@ -16,6 +22,7 @@ type ResearchActivityContent = Pick<
 
 type ResearchActivityProps = {
   content: ResearchActivityContent;
+  locale: Locale;
 };
 
 type ChartPoint = {
@@ -70,9 +77,15 @@ function createSmoothPath(points: ChartPoint[]) {
   return `${curve} T ${points.at(-1)?.x} ${points.at(-1)?.y}`;
 }
 
-function ActivityLegend({ series }: { series: ResearchActivitySeries[] }) {
+function ActivityLegend({
+  legendAriaLabel,
+  series,
+}: {
+  legendAriaLabel: string;
+  series: ResearchActivitySeries[];
+}) {
   return (
-    <ul aria-label="Legenda grafik" className={styles.chartLegend}>
+    <ul aria-label={legendAriaLabel} className={styles.chartLegend}>
       {series.map((item) => (
         <li data-tone={item.tone} key={item.id}>
           <span aria-hidden="true" />
@@ -83,7 +96,13 @@ function ActivityLegend({ series }: { series: ResearchActivitySeries[] }) {
   );
 }
 
-function ResearchActivityChart({ content }: ResearchActivityProps) {
+function ResearchActivityChart({
+  content,
+  words,
+}: {
+  content: ResearchActivityContent;
+  words: DashboardText["researchActivity"];
+}) {
   const seriesWithPoints = content.activitySeries.map((series) => ({
     ...series,
     points: createChartPoints(series.values),
@@ -103,8 +122,9 @@ function ResearchActivityChart({ content }: ResearchActivityProps) {
           {content.activityTitle}
         </title>
         <desc id="research-activity-chart-description">
-          {content.activitySubtitle}. Grafik memuat proyek, publikasi, dan
-          dataset selama enam bulan.
+          {fill(words.chartDescriptionTemplate, {
+            subtitle: content.activitySubtitle,
+          })}
         </desc>
 
         {CHART_TICKS.map((tick) => {
@@ -172,10 +192,10 @@ function ResearchActivityChart({ content }: ResearchActivityProps) {
       </svg>
 
       <table className={styles.chartDataTable}>
-        <caption>Data alternatif untuk grafik aktivitas riset</caption>
+        <caption>{words.tableCaption}</caption>
         <thead>
           <tr>
-            <th scope="col">Kategori</th>
+            <th scope="col">{words.categoryHeader}</th>
             {content.activityXAxis.map((label) => (
               <th key={label} scope="col">
                 {label}
@@ -202,7 +222,9 @@ function ResearchActivityChart({ content }: ResearchActivityProps) {
 
 export function NexusDashboardResearchActivity({
   content,
+  locale,
 }: ResearchActivityProps) {
+  const words = dashboardText(locale).researchActivity;
   const hasData = content.activitySeries.length > 0;
 
   return (
@@ -222,13 +244,14 @@ export function NexusDashboardResearchActivity({
 
       {hasData ? (
         <>
-          <ActivityLegend series={content.activitySeries} />
-          <ResearchActivityChart content={content} />
+          <ActivityLegend
+            legendAriaLabel={words.legendAriaLabel}
+            series={content.activitySeries}
+          />
+          <ResearchActivityChart content={content} words={words} />
         </>
       ) : (
-        <p className={styles.panelEmptyState}>
-          Belum ada data aktivitas riset untuk ditampilkan.
-        </p>
+        <p className={styles.panelEmptyState}>{words.emptyState}</p>
       )}
     </section>
   );

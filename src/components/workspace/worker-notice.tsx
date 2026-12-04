@@ -13,7 +13,8 @@ import {
 
 /** Short top-right notice when RAG or Scraper is called while the worker is off. */
 export function NexusWorkerNotice() {
-  const text = workspaceText(useLocale());
+  const locale = useLocale();
+  const text = workspaceText(locale);
   const [notice, setNotice] = useState<{
     id: number;
     worker: NexusWorkerName;
@@ -49,7 +50,7 @@ export function NexusWorkerNotice() {
       <span aria-hidden="true" className={styles.icon}>
         !
       </span>
-      <p>{workerUnavailableMessage(notice.worker)}</p>
+      <p>{workerUnavailableMessage(notice.worker, locale)}</p>
       <button
         aria-label={text.closeNotice}
         onClick={() => setNotice(null)}

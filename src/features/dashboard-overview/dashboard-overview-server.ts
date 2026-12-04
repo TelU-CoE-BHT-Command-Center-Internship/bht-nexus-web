@@ -1,10 +1,14 @@
+import { WORKSPACE_TIME_ZONE } from "@configs/site";
 import type { NexusDashboardLiveContent } from "@/features/dashboard-overview/dashboard-overview-content";
 import type {
   DashboardAnnouncement,
   DashboardMetric,
   DashboardRecentActivity,
 } from "@/features/dashboard-overview/dashboard-overview-types";
+import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
+import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
 import { getServerData } from "@/lib/api-server";
+import { switchLocaleHref } from "@/lib/nexus-routes";
 
 /**
  * Translates the server dashboard summary to the page shape. The server only opens the summary to
@@ -39,20 +43,6 @@ type AnnouncementsResponse = {
   }>;
 };
 
-const count = new Intl.NumberFormat("id-ID");
-
-const typeLabels: Record<string, string> = {
-  book_chapter: "Buku / Book Chapter",
-  collaboration: "Kolaborasi",
-  community_service: "Pengabdian masyarakat",
-  conference_paper: "Makalah Konferensi",
-  internship: "Magang",
-  journal_article: "Artikel Jurnal",
-  other: "Lainnya",
-  patent: "Paten",
-  research: "Riset",
-};
-
 const publicationTypes = new Set([
   "book_chapter",
   "conference_paper",
@@ -60,10 +50,10 @@ const publicationTypes = new Set([
   "patent",
 ]);
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: Locale) {
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
@@ -71,29 +61,35 @@ function formatDate(value: string) {
   }).format(date);
 }
 
-function metrics(data: OverviewResponse["metrics"]): DashboardMetric[] {
+function metrics(
+  data: OverviewResponse["metrics"],
+  locale: Locale,
+): DashboardMetric[] {
+  const count = new Intl.NumberFormat(INTL_LOCALE[locale]);
+  const words = dashboardText(locale).server.metrics;
+
   return [
     {
-      detail: "Karya dengan status data resmi",
+      detail: words.publications.detail,
       icon: "publications",
       id: "publications",
-      label: "Publikasi Resmi",
+      label: words.publications.label,
       tone: "blue",
       value: count.format(data.totalPublications),
     },
     {
-      detail: "Hak cipta, paten, dan perlindungan lain",
+      detail: words.intellectualProperty.detail,
       icon: "datasets",
       id: "intellectual-property",
-      label: "Kekayaan Intelektual",
+      label: words.intellectualProperty.label,
       tone: "gold",
       value: count.format(data.totalIpr),
     },
     {
-      detail: "Anggota dengan status aktif",
+      detail: words.activeResearchers.detail,
       icon: "researchers",
       id: "active-researchers",
-      label: "Peneliti Aktif",
+      label: words.activeResearchers.label,
       tone: "violet",
       value: count.format(data.activeResearchers),
     },
@@ -102,59 +98,71 @@ function metrics(data: OverviewResponse["metrics"]): DashboardMetric[] {
 
 function recentActivities(
   items: OverviewResponse["recentActivities"],
+  locale: Locale,
 ): DashboardRecentActivity[] {
+  const words = dashboardText(locale).server;
+  const typeLabels: Record<string, string> = words.typeLabels;
+
   return items.map((item) => {
     const isPublication = publicationTypes.has(item.type);
     return {
       action: isPublication
-        ? "Publikasi resmi tercatat"
-        : "Kegiatan resmi tercatat",
-      detail: typeLabels[item.type] ?? "Rekam resmi",
+        ? words.recentActivities.publicationAction
+        : words.recentActivities.activityAction,
+      detail: typeLabels[item.type] ?? words.recentActivities.defaultDetail,
       icon: isPublication ? "document" : "project",
       id: item.publicId,
       occurredAt: item.date,
       subject: item.title,
-      timeLabel: formatDate(item.date),
+      timeLabel: formatDate(item.date, locale),
       tone: isPublication ? "blue" : "teal",
     };
   });
 }
 
 /** An announcement link is only used when it points to a web page or the workspace. */
-function usableHref(href: string | null | undefined) {
+function usableHref(href: string | null | undefined, locale: Locale) {
   if (!href) return undefined;
-  return /^https?:\/\//.test(href) || href.startsWith("/nexus")
-    ? href
-    : undefined;
+  if (/^https?:\/\//.test(href)) return href;
+  if (!/^\/(?:en\/)?nexus(?:$|[/?#])/.test(href)) return undefined;
+  if (locale === "en" && (href === "/nexus" || href.startsWith("/nexus/"))) {
+    const [, path = href, suffix = ""] = /^([^?#]*)(.*)$/.exec(href) ?? [];
+    return `${switchLocaleHref(path, locale)}${suffix}`;
+  }
+  return href;
 }
 
 function announcements(
   items: AnnouncementsResponse["data"],
+  locale: Locale,
 ): DashboardAnnouncement[] {
   return items.map((item) => {
-    const href = usableHref(item.href);
+    const href = usableHref(item.href, locale);
     const deadline = item.deadlineAt ?? undefined;
     return {
-      actionLabel: href ? item.actionLabel?.id : undefined,
+      actionLabel: href
+        ? (item.actionLabel?.[locale] ?? item.actionLabel?.id)
+        : undefined,
       deadlineAt: deadline,
       deadlineLabel: deadline
-        ? new Intl.DateTimeFormat("id-ID", {
+        ? new Intl.DateTimeFormat(INTL_LOCALE[locale], {
             day: "numeric",
             month: "long",
-            timeZone: "Asia/Jakarta",
+            timeZone: WORKSPACE_TIME_ZONE,
             year: "numeric",
           }).format(new Date(deadline))
         : undefined,
       href,
       id: item.publicId,
-      summary: item.summary.id,
-      title: item.title.id,
+      summary: item.summary[locale] ?? item.summary.id,
+      title: item.title[locale] ?? item.title.id,
     };
   });
 }
 
 export async function loadNexusDashboardLiveContent(
   divisionPublicId?: string,
+  locale: Locale = LOCALES[0],
 ): Promise<NexusDashboardLiveContent> {
   const [overview, announcementList] = await Promise.all([
     getServerData<OverviewResponse>(
@@ -164,10 +172,10 @@ export async function loadNexusDashboardLiveContent(
   ]);
 
   return {
-    announcements: announcements(announcementList?.data ?? []),
-    metrics: overview ? metrics(overview.metrics) : [],
+    announcements: announcements(announcementList?.data ?? [], locale),
+    metrics: overview ? metrics(overview.metrics, locale) : [],
     recentActivities: overview
-      ? recentActivities(overview.recentActivities)
+      ? recentActivities(overview.recentActivities, locale)
       : [],
   };
 }

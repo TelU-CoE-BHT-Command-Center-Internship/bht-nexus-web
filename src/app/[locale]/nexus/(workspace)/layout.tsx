@@ -11,6 +11,7 @@ import { NexusClusterScopeProvider } from "@/features/cluster-scope/cluster-scop
 import { NexusMonitoringSessionProvider } from "@/features/monitoring/monitoring-session";
 import { NexusCurrentUserReviewSessionProvider } from "@/features/review-session/review-session";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageText } from "@/i18n/page-text";
 import { nexusSignInHref } from "@/lib/api-client";
 import type { NexusDivision } from "@/lib/api-divisions";
 import {
@@ -18,6 +19,7 @@ import {
   getServerData,
   getServerSession,
 } from "@/lib/api-server";
+import { workspaceHome } from "@/lib/nexus-routes";
 import { deriveDashboardViewer } from "@/lib/session-viewer";
 
 export default async function NexusWorkspaceLayout({
@@ -34,7 +36,7 @@ export default async function NexusWorkspaceLayout({
       <NexusWorkspaceUnavailable
         locale={locale}
         reason={session.kind}
-        retryHref={(await getRequestPath()) ?? "/nexus"}
+        retryHref={(await getRequestPath()) ?? workspaceHome(locale)}
       />
     );
   }
@@ -56,7 +58,8 @@ export default async function NexusWorkspaceLayout({
   const actor = {
     id: content.viewer.id,
     name: content.viewer.name,
-    roleLabel: content.viewer.roleLabel ?? "Pengguna BHT Nexus",
+    roleLabel:
+      content.viewer.roleLabel ?? pageText(locale).common.defaultRoleLabel,
   };
 
   return (

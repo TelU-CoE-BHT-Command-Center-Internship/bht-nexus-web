@@ -1,5 +1,16 @@
 {
   "id": {
+    "site": {
+      "description": "Ruang kerja digital internal CoE Biomedical & Healthcare Technology."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Ruang kerja internal BHT Nexus.",
+      "noAccessEyebrow": "Akses dibatasi",
+      "noAccessTitle": "Dashboard tidak tersedia untuk akun ini",
+      "noAccessDescription": "Hubungi pengelola akun jika Anda memerlukan akses ke ringkasan dashboard.",
+      "defaultViewerName": "Pengguna"
+    },
     "profile": {
       "title": "Profil Saya",
       "description": "Informasi pribadi dan akun BHT Nexus yang Anda gunakan.",
@@ -13,7 +24,9 @@
       "returnToWorkspace": "Kembali ke ruang kerja",
       "referenceLabel": "Referensi kendala",
       "retry": "Coba lagi",
-      "returnToAdministration": "Kembali ke Administrasi"
+      "returnToAdministration": "Kembali ke Administrasi",
+      "defaultRoleLabel": "Pengguna BHT Nexus",
+      "loadingWorkspace": "Memuat ruang kerja…"
     },
     "administration": {
       "title": "Administrasi",
@@ -169,6 +182,17 @@
     }
   },
   "en": {
+    "site": {
+      "description": "The internal digital workspace for CoE Biomedical & Healthcare Technology."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Internal workspace of BHT Nexus.",
+      "noAccessEyebrow": "Restricted access",
+      "noAccessTitle": "Dashboard is not available for this account",
+      "noAccessDescription": "Contact an account administrator if you need access to the dashboard summary.",
+      "defaultViewerName": "User"
+    },
     "profile": {
       "title": "My Profile",
       "description": "Your personal information and the BHT Nexus account you use.",
@@ -182,7 +206,9 @@
       "returnToWorkspace": "Back to the workspace",
       "referenceLabel": "Error reference",
       "retry": "Try again",
-      "returnToAdministration": "Back to Administration"
+      "returnToAdministration": "Back to Administration",
+      "defaultRoleLabel": "BHT Nexus User",
+      "loadingWorkspace": "Loading workspace…"
     },
     "administration": {
       "title": "Administration",

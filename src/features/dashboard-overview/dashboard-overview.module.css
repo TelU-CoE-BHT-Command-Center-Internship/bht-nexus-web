@@ -583,17 +583,17 @@
   content: "";
 }
 
-.projectStatus[data-status="Ditinjau"] {
+.projectStatus[data-status="in-review"] {
   --status-color: #b16906;
   --status-bg: #fff1d8;
 }
 
-.projectStatus[data-status="Selesai"] {
+.projectStatus[data-status="done"] {
   --status-color: #128344;
   --status-bg: #e1f5e8;
 }
 
-.projectStatus[data-status="Perencanaan"] {
+.projectStatus[data-status="planning"] {
   --status-color: #657187;
   --status-bg: #edf0f4;
 }

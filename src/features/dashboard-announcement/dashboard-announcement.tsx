@@ -12,6 +12,9 @@ import {
   subscribeToDismissedAnnouncements,
 } from "@/features/dashboard-announcement/dashboard-announcement-session";
 import type { DashboardAnnouncement } from "@/features/dashboard-overview/dashboard-overview-types";
+import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 type NexusDashboardAnnouncementProps = {
   announcements: DashboardAnnouncement[];
@@ -36,6 +39,7 @@ function ArrowIcon() {
 export function NexusDashboardAnnouncement({
   announcements,
 }: NexusDashboardAnnouncementProps) {
+  const words = dashboardText(useLocale()).announcement;
   const dismissedSnapshot = useSyncExternalStore(
     subscribeToDismissedAnnouncements,
     getDismissedAnnouncementSnapshot,
@@ -54,7 +58,10 @@ export function NexusDashboardAnnouncement({
     announcements.findIndex(
       (announcement) => announcement.id === activeAnnouncement.id,
     ) + 1;
-  const positionLabel = `${activePosition} dari ${announcements.length}`;
+  const positionLabel = fill(words.positionTemplate, {
+    active: activePosition,
+    total: announcements.length,
+  });
   const isExternalLink = activeAnnouncement.href?.startsWith("http") ?? false;
 
   return (
@@ -78,7 +85,9 @@ export function NexusDashboardAnnouncement({
         <div className={styles.titleRow}>
           <h2 id="dashboard-announcement-title">{activeAnnouncement.title}</h2>
           <span className={styles.positionLabel}>
-            <span className={styles.visuallyHidden}>Pengumuman </span>
+            <span className={styles.visuallyHidden}>
+              {words.srAnnouncementPrefix}{" "}
+            </span>
             {positionLabel}
           </span>
         </div>
@@ -102,14 +111,17 @@ export function NexusDashboardAnnouncement({
         >
           {activeAnnouncement.actionLabel}
           {isExternalLink ? (
-            <span className={styles.visuallyHidden}> (dibuka di tab baru)</span>
+            <span className={styles.visuallyHidden}> {words.newTabNotice}</span>
           ) : null}
           <ArrowIcon />
         </a>
       ) : null}
 
       <button
-        aria-label={`Tutup pengumuman ${positionLabel}: ${activeAnnouncement.title}`}
+        aria-label={fill(words.closeTemplate, {
+          position: positionLabel,
+          title: activeAnnouncement.title,
+        })}
         className={styles.closeButton}
         onClick={() => dismissAnnouncementForSession(activeAnnouncement.id)}
         type="button"

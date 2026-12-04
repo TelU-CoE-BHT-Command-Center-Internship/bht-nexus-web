@@ -1,6 +1,10 @@
 "use client";
 
-import { DOCUMENT_UPLOAD_LIMIT_BYTES } from "@configs/limits";
+import {
+  DOCUMENT_UPLOAD_LIMIT_BYTES,
+  RAG_LIBRARY_DEFAULT_PAGE_SIZE,
+  RAG_LIBRARY_PAGE_SIZES,
+} from "@configs/limits";
 import { type ChangeEvent, useDeferredValue, useMemo, useState } from "react";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
 import {
@@ -41,16 +45,13 @@ import type {
   NexusRagLibraryContent,
   RagDocument,
 } from "@/features/rag-library/rag-library-content";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
 import { apiErrorMessage } from "@/lib/api-client";
 import { reindexDocument, uploadDocument } from "@/lib/api-documents";
+import { workspaceHref } from "@/lib/nexus-routes";
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Dokumen", primary: true },
-  { id: "owner", label: "Unit pemilik" },
-  { id: "status", label: "Status pemrosesan" },
-  { id: "updated", label: "Diperbarui" },
-  { id: "action", label: "Aksi" },
-];
+const [firstPageSize, ...otherPageSizes] = RAG_LIBRARY_PAGE_SIZES;
 
 function DocumentIcon({ name }: { name: "document" | "queue" | "ready" }) {
   const shared = {
@@ -92,14 +93,23 @@ export function NexusRagLibrary({
   const [status, setStatus] = useState("all");
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSizeValue, setPageSizeValue] = useState("10");
+  const [pageSizeValue, setPageSizeValue] = useState<string>(
+    RAG_LIBRARY_DEFAULT_PAGE_SIZE,
+  );
+  const columns: readonly NexusWorkspaceRecordColumn[] = [
+    { id: "primary", label: content.columns.document, primary: true },
+    { id: "owner", label: content.columns.ownerUnit },
+    { id: "status", label: content.columns.status },
+    { id: "updated", label: content.columns.updated },
+    { id: "action", label: content.columns.action },
+  ];
   const statusConfig: NexusSelectConfig = {
     defaultValue: "all",
     id: "document-status",
     label: content.columns.status,
     options: [
       {
-        label: content.locale === "id" ? "Semua status" : "All statuses",
+        label: content.allStatusesLabel,
         value: "all",
       },
       {
@@ -135,22 +145,24 @@ export function NexusRagLibrary({
     ],
   };
   const pageSizeConfig: NexusSelectConfig = {
-    defaultValue: "10",
+    defaultValue: RAG_LIBRARY_DEFAULT_PAGE_SIZE,
     id: "document-page-size",
-    label:
-      content.locale === "id"
-        ? "Jumlah dokumen per halaman"
-        : "Documents per page",
+    label: content.pageSizeLabel,
     options: [
-      { label: "10 / halaman", value: "10" },
-      { label: "20 / halaman", value: "20" },
-      { label: "50 / halaman", value: "50" },
+      {
+        label: fill(content.pageSizeOption, { size: firstPageSize }),
+        value: firstPageSize,
+      },
+      ...otherPageSizes.map((size) => ({
+        label: fill(content.pageSizeOption, { size }),
+        value: size,
+      })),
     ],
   };
   const filteredDocuments = useMemo(() => {
     const needle = deferredQuery
       .trim()
-      .toLocaleLowerCase(content.locale === "id" ? "id-ID" : "en-US");
+      .toLocaleLowerCase(INTL_LOCALE[content.locale]);
     return documents.filter(
       (document) =>
         (status === "all" ||
@@ -207,9 +219,7 @@ export function NexusRagLibrary({
       setFeedback({
         message: apiErrorMessage(
           error,
-          content.locale === "id"
-            ? "Dokumen belum dapat diunggah."
-            : "The document could not be uploaded.",
+          content.uploadErrorLabel,
           content.locale,
         ),
         tone: "danger",
@@ -229,9 +239,7 @@ export function NexusRagLibrary({
       setFeedback({
         message: apiErrorMessage(
           error,
-          content.locale === "id"
-            ? "Dokumen belum dapat diindeks ulang."
-            : "The document could not be indexed again.",
+          content.reindexErrorLabel,
           content.locale,
         ),
         tone: "danger",
@@ -247,25 +255,25 @@ export function NexusRagLibrary({
     const tone = document.notIndexed
       ? ("waiting" as const)
       : statusTone(processingStatus);
-    const questionHref = `${
-      content.locale === "id"
-        ? "/nexus/tanya-dokumen"
-        : "/en/nexus/ask-documents"
-    }?document=${encodeURIComponent(document.id)}`;
-    const extractionHref = `${
-      content.locale === "id" ? "/nexus/ekstraksi" : "/en/nexus/extraction"
-    }?document=${encodeURIComponent(document.id)}`;
+    const questionHref = `${workspaceHref(
+      content.locale,
+      "ask-documents",
+    )}?document=${encodeURIComponent(document.id)}`;
+    const extractionHref = `${workspaceHref(
+      content.locale,
+      "extraction",
+    )}?document=${encodeURIComponent(document.id)}`;
     const action =
       processingStatus === "succeeded" && document.capabilities.length > 0 ? (
         <span className={styles.documentActions} key={`${document.id}-action`}>
           {document.capabilities.includes("qa") ? (
             <NexusWorkspaceLinkButton href={questionHref}>
-              {content.locale === "id" ? "Tanya" : "Ask"}
+              {content.askActionLabel}
             </NexusWorkspaceLinkButton>
           ) : null}
           {document.capabilities.includes("extraction") ? (
             <NexusWorkspaceLinkButton href={extractionHref}>
-              {content.locale === "id" ? "Ekstrak" : "Extract"}
+              {content.extractActionLabel}
             </NexusWorkspaceLinkButton>
           ) : null}
         </span>
@@ -277,12 +285,8 @@ export function NexusRagLibrary({
           type="button"
         >
           {reindexingId === document.id
-            ? content.locale === "id"
-              ? "Mengantrekan…"
-              : "Queueing…"
-            : content.locale === "id"
-              ? "Indeks ulang"
-              : "Index again"}
+            ? content.queueingLabel
+            : content.reindexLabel}
         </NexusWorkspaceButton>
       ) : (
         <span className={styles.noAction} key={`${document.id}-action`}>
@@ -306,7 +310,7 @@ export function NexusRagLibrary({
             </NexusWorkspaceTableBadge>
             {failureReason ? (
               <NexusWorkspaceInfoHint
-                label={content.locale === "id" ? "Kendala" : "Issue"}
+                label={content.issueLabel}
                 text={failureReason}
               />
             ) : null}
@@ -336,12 +340,12 @@ export function NexusRagLibrary({
                 <dd>{document.updatedLabel}</dd>
               </div>
               <div>
-                <dt>Format</dt>
+                <dt>{content.columns.format}</dt>
                 <dd>{document.fileLabel}</dd>
               </div>
               {failureReason ? (
                 <div>
-                  <dt>{content.locale === "id" ? "Kendala" : "Issue"}</dt>
+                  <dt>{content.issueLabel}</dt>
                   <dd>{failureReason}</dd>
                 </div>
               ) : null}
@@ -381,28 +385,25 @@ export function NexusRagLibrary({
           {
             icon: <DocumentIcon name="document" />,
             id: "documents",
-            label:
-              content.locale === "id"
-                ? "Dokumen Terkelola"
-                : "Managed Documents",
+            label: content.metrics.documentsLabel,
             tone: "completed",
-            unit: content.locale === "id" ? "data" : "files",
+            unit: content.metrics.unit,
             value: documents.length,
           },
           {
             icon: <DocumentIcon name="ready" />,
             id: "ready",
-            label: content.locale === "id" ? "Siap Digunakan" : "Ready to Use",
+            label: content.metrics.readyLabel,
             tone: "completed",
-            unit: content.locale === "id" ? "data" : "files",
+            unit: content.metrics.unit,
             value: readyCount,
           },
           {
             icon: <DocumentIcon name="queue" />,
             id: "queue",
-            label: content.locale === "id" ? "Dalam Pemrosesan" : "Processing",
+            label: content.metrics.queueLabel,
             tone: "waiting",
-            unit: content.locale === "id" ? "data" : "files",
+            unit: content.metrics.unit,
             value: queueCount,
           },
         ]}
@@ -417,19 +418,13 @@ export function NexusRagLibrary({
         ) : null}
         <NexusWorkspaceToolbar>
           <NexusWorkspaceSearch
-            label={
-              content.locale === "id" ? "Cari dokumen" : "Search documents"
-            }
+            label={content.searchLabel}
             name="document-search"
             onValueChange={(value) => {
               setQuery(value);
               setCurrentPage(1);
             }}
-            placeholder={
-              content.locale === "id"
-                ? "Cari judul, format, atau unit pemilik..."
-                : "Search title, format, or owning unit..."
-            }
+            placeholder={content.searchPlaceholder}
             value={query}
           />
           <NexusWorkspaceSelect
@@ -446,22 +441,17 @@ export function NexusRagLibrary({
         </NexusWorkspaceToolbar>
         <div aria-live="polite" className={styles.resultMeta}>
           {query !== deferredQuery
-            ? content.locale === "id"
-              ? "Memperbarui hasil pencarian..."
-              : "Updating search results..."
-            : `${filteredDocuments.length} ${content.locale === "id" ? "dokumen ditemukan" : "documents found"}`}
+            ? content.updatingSearchLabel
+            : fill(content.resultsFound, { count: filteredDocuments.length })}
         </div>
 
         <NexusWorkspaceTableSection
-          guidance={
-            content.locale === "id"
-              ? "Hanya dokumen selesai diproses yang dapat digunakan untuk jawaban bersitasi dan ekstraksi."
-              : "Only processed documents can be used for cited answers and extraction."
-          }
-          summary={`${filteredDocuments.length} ${content.locale === "id" ? "sesuai filter dari" : "matching of"} ${documents.length} ${content.locale === "id" ? "dokumen" : "documents"}`}
-          title={
-            content.locale === "id" ? "Pustaka dokumen" : "Document library"
-          }
+          guidance={content.tableGuidance}
+          summary={fill(content.tableSummary, {
+            filtered: filteredDocuments.length,
+            total: documents.length,
+          })}
+          title={content.tableTitle}
           titleId="document-library-title"
         >
           <NexusWorkspaceRecordTable
@@ -472,31 +462,15 @@ export function NexusRagLibrary({
               documents.length === 0 ? (
                 <NexusWorkspaceEmptyState
                   locale={content.locale}
-                  description={
-                    content.locale === "id"
-                      ? "Unggah dokumen PDF atau DOCX untuk memulainya."
-                      : "Upload a PDF or DOCX document to begin."
-                  }
-                  title={
-                    content.locale === "id"
-                      ? "Belum ada dokumen"
-                      : "No documents yet"
-                  }
+                  description={content.empty.noDocumentsDescription}
+                  title={content.empty.noDocumentsTitle}
                   tone="search"
                 />
               ) : (
                 <NexusWorkspaceEmptyState
                   locale={content.locale}
-                  description={
-                    content.locale === "id"
-                      ? "Ubah kata kunci atau filter status untuk melihat dokumen lain."
-                      : "Change the keyword or status filter to see other documents."
-                  }
-                  title={
-                    content.locale === "id"
-                      ? "Tidak ada dokumen yang cocok"
-                      : "No matching documents"
-                  }
+                  description={content.empty.noMatchesDescription}
+                  title={content.empty.noMatchesTitle}
                   tone="search"
                 />
               )
@@ -516,31 +490,19 @@ export function NexusRagLibrary({
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filteredDocuments.length}
-                navigationLabel={
-                  content.locale === "id"
-                    ? "Navigasi halaman dokumen"
-                    : "Document page navigation"
-                }
-                nextPageLabel={
-                  content.locale === "id" ? "Halaman berikutnya" : "Next page"
-                }
+                navigationLabel={content.pagination.navigationLabel}
+                nextPageLabel={content.pagination.nextPageLabel}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel={content.locale === "id" ? "Halaman" : "Page"}
+                pageLabel={content.pagination.pageLabel}
                 pageSizeConfig={pageSizeConfig}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel={
-                  content.locale === "id"
-                    ? "Halaman sebelumnya"
-                    : "Previous page"
-                }
-                rangePrefix={
-                  content.locale === "id" ? "Menampilkan" : "Showing"
-                }
-                totalUnit={content.locale === "id" ? "dokumen" : "documents"}
+                previousPageLabel={content.pagination.previousPageLabel}
+                rangePrefix={content.pagination.rangePrefix}
+                totalUnit={content.pagination.totalUnit}
               />
             }
             rows={rows}

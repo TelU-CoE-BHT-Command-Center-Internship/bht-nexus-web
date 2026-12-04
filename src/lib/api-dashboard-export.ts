@@ -1,17 +1,20 @@
 import { API_BASE_URL } from "@configs/api";
+import { EXPORT_BLOB_REVOKE_MS } from "@configs/limits";
+import { LOCALES, type Locale } from "@/i18n/locales";
 import { ApiRequestError, apiErrorMessage } from "@/lib/api-client";
+import { apiErrorsText } from "@/lib/api-errors-text";
 
 export type DashboardExportFormat = "xlsx" | "csv";
 
 class ExportFormatUnavailableError extends Error {}
 
-export function dashboardExportErrorMessage(error: unknown): string {
+export function dashboardExportErrorMessage(
+  error: unknown,
+  locale: Locale = LOCALES[0],
+): string {
   return error instanceof ExportFormatUnavailableError
     ? error.message
-    : apiErrorMessage(
-        error,
-        "Berkas laporan belum dapat dibuat. Silakan coba lagi.",
-      );
+    : apiErrorMessage(error, apiErrorsText(locale).export.fallback, locale);
 }
 
 /** Downloads the report for the year and scope checked by the server. */
@@ -19,6 +22,7 @@ export async function downloadDashboardExport(
   year: number,
   divisionPublicId?: string,
   format: DashboardExportFormat = "xlsx",
+  locale: Locale = LOCALES[0],
 ): Promise<void> {
   let response: Response;
   try {
@@ -58,10 +62,9 @@ export async function downloadDashboardExport(
       ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       : "text/csv";
   if (contentType !== expectedType) {
+    const messages = apiErrorsText(locale).export;
     throw new ExportFormatUnavailableError(
-      format === "xlsx"
-        ? "Laporan Excel belum tersedia pada server. Gunakan CSV sementara atau hubungi pengelola."
-        : "Server belum dapat menghasilkan laporan CSV. Silakan coba lagi.",
+      format === "xlsx" ? messages.excelUnavailable : messages.csvUnavailable,
     );
   }
   const url = URL.createObjectURL(await response.blob());
@@ -71,5 +74,5 @@ export async function downloadDashboardExport(
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  window.setTimeout(() => URL.revokeObjectURL(url), EXPORT_BLOB_REVOKE_MS);
 }

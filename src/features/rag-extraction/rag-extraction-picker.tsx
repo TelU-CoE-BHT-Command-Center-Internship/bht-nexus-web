@@ -16,7 +16,9 @@ import {
 import { getAutomationStatusLabel } from "@/features/automation-status/automation-status-content";
 import { NexusDocumentNav } from "@/features/document-workspace/document-nav";
 import { useNexusDocumentCatalog } from "@/features/document-workspace/document-server";
+import { getExtractionPageCopy } from "@/features/rag-extraction/rag-extraction-content";
 import styles from "@/features/rag-extraction/rag-extraction-picker.module.css";
+import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import { apiErrorMessage } from "@/lib/api-client";
 import { getJob, type JobStatus } from "@/lib/api-jobs";
@@ -27,6 +29,7 @@ import {
   listExtractionProfiles,
   startExtraction,
 } from "@/lib/api-rag";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 const TERMINAL: readonly JobStatus[] = [
   "succeeded",
@@ -45,9 +48,9 @@ export function NexusRagExtractionPicker({
   locale,
   title,
 }: NexusRagExtractionPickerProps) {
-  const isId = locale === "id";
-  const libraryHref = isId ? "/nexus/dokumen" : "/en/nexus/documents";
-  const reviewHref = "/nexus/tinjauan";
+  const copy = getExtractionPageCopy(locale);
+  const libraryHref = workspaceHref(locale, "documents");
+  const reviewHref = workspaceHref(locale, "reviews");
   const catalog = useNexusDocumentCatalog(locale);
   const [profiles, setProfiles] = useState<ExtractionProfile[]>([]);
   const [profilesError, setProfilesError] = useState("");
@@ -72,19 +75,13 @@ export function NexusRagExtractionPicker({
       .catch((cause: unknown) => {
         if (cancelled) return;
         setProfilesError(
-          apiErrorMessage(
-            cause,
-            isId
-              ? "Profil ekstraksi belum dapat dimuat."
-              : "Extraction profiles could not be loaded.",
-            locale,
-          ),
+          apiErrorMessage(cause, copy.profilesLoadError, locale),
         );
       });
     return () => {
       cancelled = true;
     };
-  }, [isId, locale]);
+  }, [copy.profilesLoadError, locale]);
 
   useEffect(() => {
     if (!job || TERMINAL.includes(job.status)) return;
@@ -141,7 +138,7 @@ export function NexusRagExtractionPicker({
     return {
       defaultValue: first.id,
       id: "extraction-document",
-      label: isId ? "Pilih dokumen" : "Choose a document",
+      label: copy.documentSelectLabel,
       options: [
         { label: `${first.label} · ${first.meta}`, value: first.id },
         ...rest.map((document) => ({
@@ -150,14 +147,14 @@ export function NexusRagExtractionPicker({
         })),
       ],
     };
-  }, [documents, isId]);
+  }, [copy.documentSelectLabel, documents]);
   const profileConfig = useMemo<NexusSelectConfig | null>(() => {
     const [first, ...rest] = profiles;
     if (!first) return null;
     return {
       defaultValue: first.id,
       id: "extraction-profile",
-      label: isId ? "Profil ekstraksi" : "Extraction profile",
+      label: copy.profileSelectLabel,
       options: [
         { label: `${first.id} · ${first.name[locale]}`, value: first.id },
         ...rest.map((profile) => ({
@@ -166,16 +163,12 @@ export function NexusRagExtractionPicker({
         })),
       ],
     };
-  }, [isId, locale, profiles]);
+  }, [copy.profileSelectLabel, locale, profiles]);
 
   async function start() {
     if (isStarting) return;
     if (!documentId || !profileId) {
-      setError(
-        isId
-          ? "Pilih dokumen dan profil ekstraksi lebih dulu."
-          : "Choose a document and an extraction profile first.",
-      );
+      setError(copy.missingSelectionError);
       return;
     }
     setError("");
@@ -192,15 +185,7 @@ export function NexusRagExtractionPicker({
       });
     } catch (cause) {
       setJob(null);
-      setError(
-        apiErrorMessage(
-          cause,
-          isId
-            ? "Ekstraksi belum dapat dimulai."
-            : "The extraction could not be started.",
-          locale,
-        ),
-      );
+      setError(apiErrorMessage(cause, copy.startError, locale));
     } finally {
       setIsStarting(false);
     }
@@ -217,16 +202,8 @@ export function NexusRagExtractionPicker({
       <div className={styles.empty}>
         <div className={styles.panel}>
           <NexusWorkspaceCard
-            description={
-              isId
-                ? "Ekstraksi berjalan pada satu dokumen dengan satu profil KM 2026. Hasilnya masuk ke Tinjauan sebagai kandidat, tidak mengubah data resmi."
-                : "Extraction runs on one document with one KM 2026 profile. The result goes to Review as a candidate and never changes official data."
-            }
-            title={
-              isId
-                ? "Pilih dokumen untuk diekstrak"
-                : "Choose a document to extract"
-            }
+            description={copy.cardDescription}
+            title={copy.cardTitle}
           >
             <div className={styles.picker}>
               {documentConfig ? (
@@ -240,7 +217,7 @@ export function NexusRagExtractionPicker({
                 />
               ) : (
                 <NexusWorkspaceLinkButton href={libraryHref}>
-                  {isId ? "Buka Pustaka dokumen" : "Open document library"}
+                  {copy.openLibraryLabel}
                 </NexusWorkspaceLinkButton>
               )}
               {profileConfig ? (
@@ -259,7 +236,7 @@ export function NexusRagExtractionPicker({
                 tone="primary"
                 type="button"
               >
-                {isId ? "Mulai ekstraksi" : "Start extraction"}
+                {copy.startLabel}
               </NexusWorkspaceButton>
             </div>
           </NexusWorkspaceCard>
@@ -282,23 +259,22 @@ export function NexusRagExtractionPicker({
                     : undefined
               }
             >
-              {isId ? "Ekstraksi" : "Extraction"}{" "}
-              {getAutomationStatusLabel(locale, job.status).toLocaleLowerCase()}
-              .
+              {fill(copy.statusMessage, {
+                status: getAutomationStatusLabel(
+                  locale,
+                  job.status,
+                ).toLocaleLowerCase(),
+              })}
               {job.status !== "succeeded" || candidateCount === null
                 ? ""
                 : candidateCount === 0
-                  ? isId
-                    ? " Tidak ada data yang cocok dengan profil ini pada dokumen."
-                    : " The document holds no data matching this profile."
-                  : isId
-                    ? ` ${candidateCount} kandidat masuk ke Tinjauan.`
-                    : ` ${candidateCount} candidates were sent to Review.`}
+                  ? ` ${copy.noMatchesNote}`
+                  : ` ${fill(copy.candidatesSentNote, { count: candidateCount })}`}
             </NexusWorkspaceNotice>
           ) : null}
           {job?.status === "succeeded" && candidateCount ? (
             <NexusWorkspaceLinkButton href={reviewHref}>
-              {isId ? "Buka Tinjauan" : "Open Review"}
+              {copy.openReviewLabel}
             </NexusWorkspaceLinkButton>
           ) : null}
         </div>
