@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
+import { pageLocale } from "@/i18n/page-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
-export default function SearchRedirectPage() {
-  redirect("/nexus/pengumpulan");
+export default async function SearchRedirectPage({
+  params,
+}: PageProps<"/[locale]/nexus/search">) {
+  redirect(workspaceHref(await pageLocale(params), "collection"));
 }

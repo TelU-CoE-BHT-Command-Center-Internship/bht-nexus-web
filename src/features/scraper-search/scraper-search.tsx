@@ -1,6 +1,14 @@
 "use client";
 
 import {
+  COLLECTION_DEFAULT_PAGE_SIZE,
+  COLLECTION_JOBS_FETCH_LIMIT,
+  COLLECTION_PAGE_SIZES,
+  COLLECTION_POLL_IDLE_MS,
+  COLLECTION_POLL_RETRY_MS,
+  COLLECTION_POLL_RUNNING_MS,
+} from "@configs/limits";
+import {
   type FormEvent,
   useDeferredValue,
   useEffect,
@@ -56,8 +64,14 @@ import styles from "@/features/scraper-search/scraper-search.module.css";
 import type {
   CollectionJob,
   CollectionSource,
-  NexusScraperSearchContent,
 } from "@/features/scraper-search/scraper-search-content";
+import {
+  type ScraperSearchText,
+  scraperSearchText,
+} from "@/features/scraper-search/scraper-search-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   createJob,
@@ -69,17 +83,7 @@ import {
   retryJob,
   syncReviewCasesFromJob,
 } from "@/lib/api-jobs";
-
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "10",
-  id: "collection-page-size",
-  label: "Jumlah pekerjaan per halaman",
-  options: [
-    { label: "10 / halaman", value: "10" },
-    { label: "20 / halaman", value: "20" },
-    { label: "50 / halaman", value: "50" },
-  ],
-};
+import { workspaceHref } from "@/lib/nexus-routes";
 
 export type NexusCollectionRequest = {
   memberId?: string;
@@ -88,16 +92,6 @@ export type NexusCollectionRequest = {
   sintaUrl?: string;
 };
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Peneliti", primary: true },
-  { id: "sinta", label: "SINTA" },
-  { id: "scholar", label: "Scholar" },
-  { id: "status", label: "Status" },
-  { id: "result", label: "Hasil" },
-  { id: "submitted", label: "Diajukan" },
-  { id: "action", label: "Aksi" },
-];
-
 /**
  * Each job carries only one profile (SINTA or Scholar), while the same researcher may end up with
  * both once the cross-source resolver finds the counterpart. The cell is empty until the profile is
@@ -105,23 +99,30 @@ const columns: readonly NexusWorkspaceRecordColumn[] = [
  */
 function ProfileLinkCell({
   source,
+  text,
   url,
 }: {
   source: CollectionSource;
+  text: ScraperSearchText;
   url?: string;
 }) {
   if (!url) {
-    return <NexusWorkspaceTableText>Belum ada</NexusWorkspaceTableText>;
+    return (
+      <NexusWorkspaceTableText>
+        {text.table.noProfileYet}
+      </NexusWorkspaceTableText>
+    );
   }
-  const label = source === "sinta" ? "SINTA" : "Scholar";
+  const sourceLabel =
+    source === "sinta" ? text.sources.sintaShort : text.sources.scholarShort;
   return (
     <a
-      aria-label={`Buka profil ${label} pada tab baru`}
+      aria-label={fill(text.table.openProfileAria, { source: sourceLabel })}
       href={url}
       rel="noreferrer"
       target="_blank"
     >
-      Buka profil
+      {text.table.openProfile}
     </a>
   );
 }
@@ -140,10 +141,9 @@ type CollectionReviewSync = {
   firstReviewCaseId?: string;
 };
 
-/** Status polling interval: short while a job runs so the countdown moves. */
 const pollDelayMs = (status: JobRecord["status"]) =>
-  status === "running" ? 5000 : 15000;
-const pollRetryDelayMs = 30000;
+  status === "running" ? COLLECTION_POLL_RUNNING_MS : COLLECTION_POLL_IDLE_MS;
+
 const inProgressStatuses: ReadonlySet<string> = new Set([
   "queued",
   "retrying",
@@ -169,12 +169,6 @@ function jobProgressFields(record: JobRecord) {
     progressNote: running ? record.progressMessage : undefined,
   };
 }
-
-const attemptSourceLabels: Record<string, string> = {
-  google_scholar: "Google Scholar",
-  scholar: "Google Scholar",
-  sinta: "SINTA",
-};
 
 /**
  * `inputValue` has different shapes by `inputKind`: "combined_profile" stores JSON {name, sintaUrl,
@@ -219,23 +213,20 @@ function parseJobInput(record: JobRecord) {
 
 function jobRecordToCollectionJob(
   record: JobRecord,
-  content: NexusScraperSearchContent,
+  locale: ReturnType<typeof useLocale>,
+  text: ScraperSearchText,
 ): CollectionJob {
   const parsedInput = parseJobInput(record);
   const sintaUrl = parsedInput.sintaUrl;
   const scholarUrl = parsedInput.scholarUrl;
   const source: CollectionSource = sintaUrl ? "sinta" : "scholar";
-  const sourceLabel =
-    content.sourceOptions.find((option) => option.id === source)?.label ??
-    source;
+  const sourceLabel = text.sources[source];
 
   return {
     candidates: [],
     ...jobProgressFields(record),
     fullName:
-      record.normalizedName ??
-      parsedInput.name ??
-      (content.locale === "id" ? "Belum diketahui" : "Unknown"),
+      record.normalizedName ?? parsedInput.name ?? text.table.unknownName,
     id: record.publicId,
     profileUrl: sintaUrl ?? scholarUrl ?? "",
     scholarUrl,
@@ -243,7 +234,7 @@ function jobRecordToCollectionJob(
     source,
     sourceLabel,
     status: record.status,
-    statusLabel: getAutomationStatusLabel(content.locale, record.status),
+    statusLabel: getAutomationStatusLabel(locale, record.status),
     submittedAt: record.createdAt,
     submittedAtLabel: formatTimestamp(record.createdAt),
   };
@@ -260,15 +251,52 @@ function statusTone(status: CollectionJob["status"]) {
 export function NexusScraperSearch({
   canOpenReviews,
   capabilities,
-  content,
   initialRequest,
 }: {
   /** The Review queue can be opened by this account. */
   canOpenReviews: boolean;
   capabilities: NexusCollectionCapabilities;
-  content: NexusScraperSearchContent;
   initialRequest?: NexusCollectionRequest;
 }) {
+  const locale = useLocale();
+  const text = scraperSearchText(locale);
+  const intlLocale = INTL_LOCALE[locale];
+  const attemptSourceLabels: Record<string, string> = {
+    google_scholar: text.sources.scholar,
+    scholar: text.sources.scholar,
+    sinta: text.sources.sinta,
+  };
+  const pageSizeConfig = useMemo<NexusSelectConfig>(() => {
+    const [firstSize, ...restSizes] = COLLECTION_PAGE_SIZES;
+    return {
+      defaultValue: COLLECTION_DEFAULT_PAGE_SIZE,
+      id: "collection-page-size",
+      label: text.pagination.pageSizeLabel,
+      options: [
+        {
+          label: fill(text.pagination.pageSizeOption, { size: firstSize }),
+          value: firstSize,
+        },
+        ...restSizes.map((size) => ({
+          label: fill(text.pagination.pageSizeOption, { size }),
+          value: size,
+        })),
+      ],
+    };
+  }, [text.pagination.pageSizeLabel, text.pagination.pageSizeOption]);
+  const columns = useMemo<readonly NexusWorkspaceRecordColumn[]>(
+    () => [
+      { id: "primary", label: text.table.columns.primary, primary: true },
+      { id: "sinta", label: text.table.columns.sinta },
+      { id: "scholar", label: text.table.columns.scholar },
+      { id: "status", label: text.table.columns.status },
+      { id: "result", label: text.table.columns.result },
+      { id: "submitted", label: text.table.columns.submitted },
+      { id: "action", label: text.table.columns.action },
+    ],
+    [text.table.columns],
+  );
+
   const [jobs, setJobs] = useState<CollectionJob[]>([]);
   const [jobsTotal, setJobsTotal] = useState<number | null>(null);
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
@@ -289,16 +317,18 @@ export function NexusScraperSearch({
       isMounted.current = false;
     };
   }, []);
-  const reviewHref = canOpenReviews ? content.reviewHref : undefined;
+  const reviewHref = canOpenReviews
+    ? workspaceHref(locale, "reviews")
+    : undefined;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: content is stable per locale; jobsRequest only changes when the user retries
+  // biome-ignore lint/correctness/useExhaustiveDependencies: jobsRequest only changes when the user retries
   useEffect(() => {
     let cancelled = false;
-    listJobs({ kind: "scraper", limit: 50 })
+    listJobs({ kind: "scraper", limit: COLLECTION_JOBS_FETCH_LIMIT })
       .then((result) => {
         if (cancelled) return;
         const fetched = result.data.map((record) =>
-          jobRecordToCollectionJob(record, content),
+          jobRecordToCollectionJob(record, locale, text),
         );
         setJobs((current) => [
           ...current.filter((job) => job.id.startsWith("local-")),
@@ -315,13 +345,7 @@ export function NexusScraperSearch({
       .catch((error: unknown) => {
         if (cancelled) return;
         setLoadJobsError(
-          apiErrorMessage(
-            error,
-            content.locale === "id"
-              ? "Riwayat pengumpulan belum dapat dimuat."
-              : "The collection history could not be loaded.",
-            content.locale,
-          ),
+          apiErrorMessage(error, text.table.loadErrorFallback, locale),
         );
       })
       .finally(() => {
@@ -384,13 +408,7 @@ export function NexusScraperSearch({
       .catch((error: unknown) => {
         if (cancelled) return;
         setAttemptsError(
-          apiErrorMessage(
-            error,
-            content.locale === "id"
-              ? "Riwayat percobaan belum dapat dimuat."
-              : "The attempt history could not be loaded.",
-            content.locale,
-          ),
+          apiErrorMessage(error, text.attempts.loadErrorFallback, locale),
         );
       })
       .finally(() => {
@@ -399,9 +417,11 @@ export function NexusScraperSearch({
     return () => {
       cancelled = true;
     };
-  }, [attemptsJobId, content.locale]);
+  }, [attemptsJobId, locale, text.attempts.loadErrorFallback]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSizeValue, setPageSizeValue] = useState("10");
+  const [pageSizeValue, setPageSizeValue] = useState(
+    COLLECTION_DEFAULT_PAGE_SIZE,
+  );
   const [historyQuery, setHistoryQuery] = useState("");
   const deferredHistoryQuery = useDeferredValue(historyQuery);
   const [historySource, setHistorySource] = useState("all");
@@ -412,63 +432,66 @@ export function NexusScraperSearch({
     () => ({
       defaultValue: "all",
       id: "collection-history-source",
-      label: content.columns.source,
+      label: text.filters.sourceLabel,
       options: [
         {
-          label: content.locale === "id" ? "Semua sumber" : "All sources",
+          label: text.filters.allSources,
           value: "all",
         },
-        ...content.sourceOptions.map((option) => ({
-          label: option.label,
-          value: option.id,
-        })),
+        { label: text.sources.sinta, value: "sinta" },
+        { label: text.sources.scholar, value: "scholar" },
       ],
     }),
-    [content.columns.source, content.locale, content.sourceOptions],
+    [
+      text.filters.allSources,
+      text.filters.sourceLabel,
+      text.sources.scholar,
+      text.sources.sinta,
+    ],
   );
   const historyStatusConfig = useMemo<NexusSelectConfig>(
     () => ({
       defaultValue: "all",
       id: "collection-history-status",
-      label: content.columns.status,
+      label: text.filters.statusLabel,
       options: [
         {
-          label: content.locale === "id" ? "Semua status" : "All statuses",
+          label: text.filters.allStatuses,
           value: "all",
         },
         {
-          label: getAutomationStatusLabel(content.locale, "succeeded"),
+          label: getAutomationStatusLabel(locale, "succeeded"),
           tone: "completed",
           value: "succeeded",
         },
         {
-          label: getAutomationStatusLabel(content.locale, "running"),
+          label: getAutomationStatusLabel(locale, "running"),
           tone: "waiting",
           value: "running",
         },
         {
-          label: getAutomationStatusLabel(content.locale, "queued"),
+          label: getAutomationStatusLabel(locale, "queued"),
           tone: "neutral",
           value: "queued",
         },
         {
-          label: getAutomationStatusLabel(content.locale, "retrying"),
+          label: getAutomationStatusLabel(locale, "retrying"),
           tone: "needs-fix",
           value: "retrying",
         },
         {
-          label: getAutomationStatusLabel(content.locale, "failed"),
+          label: getAutomationStatusLabel(locale, "failed"),
           tone: "needs-fix",
           value: "failed",
         },
         {
-          label: getAutomationStatusLabel(content.locale, "failed_permanently"),
+          label: getAutomationStatusLabel(locale, "failed_permanently"),
           tone: "needs-fix",
           value: "failed_permanently",
         },
       ],
     }),
-    [content.columns.status, content.locale],
+    [locale, text.filters.allStatuses, text.filters.statusLabel],
   );
   const filteredJobs = useMemo(() => {
     const needle = normalizeWorkspaceSearch(deferredHistoryQuery);
@@ -505,26 +528,25 @@ export function NexusScraperSearch({
     {
       icon: <CollectionIcon name="search" />,
       id: "jobs",
-      label:
-        content.locale === "id" ? "Pekerjaan Pengumpulan" : "Collection Jobs",
+      label: text.metrics.jobsLabel,
       tone: "completed" as const,
-      unit: content.locale === "id" ? "data" : "jobs",
+      unit: text.metrics.unit,
       value: isLoadingJobs ? null : (jobsTotal ?? jobs.length),
     },
     {
       icon: <CollectionIcon name="clock" />,
       id: "active",
-      label: content.locale === "id" ? "Sedang Diproses" : "In Progress",
+      label: text.metrics.activeLabel,
       tone: "waiting" as const,
-      unit: content.locale === "id" ? "data" : "jobs",
+      unit: text.metrics.unit,
       value: isLoadingJobs ? null : activeCount,
     },
     {
       icon: <CollectionIcon name="check" />,
       id: "completed",
-      label: content.locale === "id" ? "Selesai Diproses" : "Completed",
+      label: text.metrics.completedLabel,
       tone: "completed" as const,
-      unit: content.locale === "id" ? "data" : "jobs",
+      unit: text.metrics.unit,
       value: isLoadingJobs ? null : completedCount,
     },
   ];
@@ -538,8 +560,8 @@ export function NexusScraperSearch({
               status: record.status,
               statusLabel:
                 extra !== undefined
-                  ? `${getAutomationStatusLabel(content.locale, record.status)} · ${extra}`
-                  : getAutomationStatusLabel(content.locale, record.status),
+                  ? `${getAutomationStatusLabel(locale, record.status)} · ${extra}`
+                  : getAutomationStatusLabel(locale, record.status),
               ...jobProgressFields(record),
             }
           : job,
@@ -571,26 +593,18 @@ export function NexusScraperSearch({
       if (announce) {
         setFeedback({
           message:
-            content.locale === "id"
-              ? result.createdCount > 0
-                ? `${result.createdCount} kandidat baru masuk ke antrean Tinjauan.`
-                : "Seluruh kandidat dari pekerjaan ini sudah ada di antrean Tinjauan."
-              : result.createdCount > 0
-                ? `${result.createdCount} new candidates were sent to review.`
-                : "All candidates from this job are already in review.",
+            result.createdCount > 0
+              ? fill(text.table.sentNewCandidates, {
+                  count: result.createdCount.toLocaleString(intlLocale),
+                })
+              : text.table.allAlreadyInReview,
           tone: "success",
         });
       }
     } catch (error) {
       if (announce && isMounted.current) {
         setFeedback({
-          message: apiErrorMessage(
-            error,
-            content.locale === "id"
-              ? "Hasil pengumpulan belum dapat dikirim ke Tinjauan."
-              : "The collection results could not be sent to review.",
-            content.locale,
-          ),
+          message: apiErrorMessage(error, text.table.sendToReviewError, locale),
           tone: "danger",
         });
       }
@@ -610,7 +624,7 @@ export function NexusScraperSearch({
         try {
           record = await getJob(publicId);
         } catch {
-          await wait(pollRetryDelayMs);
+          await wait(COLLECTION_POLL_RETRY_MS);
           continue;
         }
         if (!isMounted.current) return;
@@ -635,18 +649,12 @@ export function NexusScraperSearch({
       const record = await retryJob(job.id);
       if (!isMounted.current) return;
       applyJobUpdate(job.id, record);
-      setFeedback({ message: content.queuedLabel, tone: "success" });
+      setFeedback({ message: text.form.queuedNotice, tone: "success" });
       void pollJob(job.id);
     } catch (error) {
       if (!isMounted.current) return;
       setFeedback({
-        message: apiErrorMessage(
-          error,
-          content.locale === "id"
-            ? "Pekerjaan belum dapat diajukan ulang."
-            : "The job could not be submitted again.",
-          content.locale,
-        ),
+        message: apiErrorMessage(error, text.form.retryError, locale),
         tone: "danger",
       });
     } finally {
@@ -665,7 +673,7 @@ export function NexusScraperSearch({
       !collectionProfileMatchesSource(cleanSintaUrl, "sinta") ||
       !collectionProfileMatchesSource(cleanScholarUrl, "scholar")
     ) {
-      setFeedback({ message: content.errorLabel, tone: "danger" });
+      setFeedback({ message: text.form.validationError, tone: "danger" });
       return;
     }
 
@@ -687,15 +695,15 @@ export function NexusScraperSearch({
           scholarUrl: cleanScholarUrl,
           sintaUrl: cleanSintaUrl,
           source: "sinta",
-          sourceLabel: "SINTA",
+          sourceLabel: text.sources.sinta,
           status: created.status,
-          statusLabel: getAutomationStatusLabel(content.locale, created.status),
+          statusLabel: getAutomationStatusLabel(locale, created.status),
           submittedAt: now.toISOString(),
           submittedAtLabel: formatTimestamp(now.toISOString()),
         };
         setJobs((current) => [queued, ...current]);
         setJobsTotal((total) => (total === null ? total : total + 1));
-        setFeedback({ message: content.queuedLabel, tone: "success" });
+        setFeedback({ message: text.form.queuedNotice, tone: "success" });
         setName("");
         setSintaUrl("");
         setScholarUrl("");
@@ -705,13 +713,7 @@ export function NexusScraperSearch({
       .catch((error: unknown) => {
         if (!isMounted.current) return;
         setFeedback({
-          message: apiErrorMessage(
-            error,
-            content.locale === "id"
-              ? "Pekerjaan belum dapat diajukan."
-              : "The job could not be submitted.",
-            content.locale,
-          ),
+          message: apiErrorMessage(error, text.form.submitError, locale),
           tone: "danger",
         });
       })
@@ -732,10 +734,7 @@ export function NexusScraperSearch({
       job.status === "succeeded" && reviewSync
         ? {
             primary: reviewSync.createdCount,
-            secondary:
-              content.locale === "id"
-                ? "kandidat baru di Tinjauan"
-                : "new candidates in review",
+            secondary: text.table.newCandidatesSecondary,
             tone:
               reviewSync.createdCount > 0
                 ? ("success" as const)
@@ -743,11 +742,8 @@ export function NexusScraperSearch({
           }
         : job.status === "succeeded"
           ? {
-              primary: content.locale === "id" ? "Selesai" : "Done",
-              secondary:
-                content.locale === "id"
-                  ? "Kandidat diperiksa di Tinjauan"
-                  : "Candidates are checked in review",
+              primary: text.table.donePrimary,
+              secondary: text.table.doneSecondary,
               tone: "neutral" as const,
             }
           : inProgress
@@ -758,14 +754,12 @@ export function NexusScraperSearch({
                     : "—",
                 secondary:
                   (job.status === "running" && job.progressNote) ||
-                  (content.locale === "id"
-                    ? "Menunggu hasil"
-                    : "Waiting for results"),
+                  text.table.waitingSecondary,
                 tone: "neutral" as const,
               }
             : {
                 primary: "—",
-                secondary: content.noResultsLabel,
+                secondary: text.table.noResultsLabel,
                 tone: "neutral" as const,
               };
     const action =
@@ -778,7 +772,9 @@ export function NexusScraperSearch({
           href={`${reviewHref}?record=${encodeURIComponent(reviewSync.firstReviewCaseId)}`}
           key={`${job.id}-action`}
         >
-          {`Tinjau ${reviewSync.createdCount} kandidat`}
+          {fill(text.table.reviewCandidatesButton, {
+            count: reviewSync.createdCount.toLocaleString(intlLocale),
+          })}
         </NexusWorkspaceLinkButton>
       ) : job.status === "succeeded" &&
         !reviewSync &&
@@ -790,17 +786,11 @@ export function NexusScraperSearch({
           onClick={() => void sendToReview(job.id, true)}
           type="button"
         >
-          {isBusy
-            ? content.locale === "id"
-              ? "Mengirim…"
-              : "Sending…"
-            : content.locale === "id"
-              ? "Kirim ke Tinjauan"
-              : "Send to review"}
+          {isBusy ? text.table.sendingButton : text.table.sendToReviewButton}
         </NexusWorkspaceButton>
       ) : job.status === "succeeded" && reviewHref ? (
         <NexusWorkspaceLinkButton href={reviewHref} key={`${job.id}-action`}>
-          {content.reviewLabel}
+          {text.table.openReviewButton}
         </NexusWorkspaceLinkButton>
       ) : failed && !isLocal && capabilities.canCreateJob ? (
         <NexusWorkspaceButton
@@ -809,13 +799,7 @@ export function NexusScraperSearch({
           onClick={() => void retry(job)}
           type="button"
         >
-          {isBusy
-            ? content.locale === "id"
-              ? "Mengajukan…"
-              : "Submitting…"
-            : content.locale === "id"
-              ? "Ajukan ulang"
-              : "Submit again"}
+          {isBusy ? text.table.submittingButton : text.table.retryButton}
         </NexusWorkspaceButton>
       ) : (
         <span className={styles.noAction} key={`${job.id}-action`}>
@@ -831,8 +815,12 @@ export function NexusScraperSearch({
             title={job.fullName}
           />
         ),
-        sinta: <ProfileLinkCell source="sinta" url={job.sintaUrl} />,
-        scholar: <ProfileLinkCell source="scholar" url={job.scholarUrl} />,
+        sinta: (
+          <ProfileLinkCell source="sinta" text={text} url={job.sintaUrl} />
+        ),
+        scholar: (
+          <ProfileLinkCell source="scholar" text={text} url={job.scholarUrl} />
+        ),
         status: (
           <span className={styles.statusDetail}>
             <NexusWorkspaceTableBadge tone={tone}>
@@ -840,7 +828,7 @@ export function NexusScraperSearch({
             </NexusWorkspaceTableBadge>
             {job.failureReason ? (
               <NexusWorkspaceInfoHint
-                label={content.locale === "id" ? "Kendala" : "Issue"}
+                label={text.table.issueLabel}
                 text={job.failureReason}
               />
             ) : null}
@@ -869,30 +857,38 @@ export function NexusScraperSearch({
           meta={
             <dl>
               <div>
-                <dt>SINTA</dt>
+                <dt>{text.table.columns.sinta}</dt>
                 <dd>
-                  <ProfileLinkCell source="sinta" url={job.sintaUrl} />
+                  <ProfileLinkCell
+                    source="sinta"
+                    text={text}
+                    url={job.sintaUrl}
+                  />
                 </dd>
               </div>
               <div>
-                <dt>Scholar</dt>
+                <dt>{text.table.columns.scholar}</dt>
                 <dd>
-                  <ProfileLinkCell source="scholar" url={job.scholarUrl} />
+                  <ProfileLinkCell
+                    source="scholar"
+                    text={text}
+                    url={job.scholarUrl}
+                  />
                 </dd>
               </div>
               <div>
-                <dt>{content.columns.candidates}</dt>
+                <dt>{text.table.columns.result}</dt>
                 <dd>
                   {resultSignal.primary} · {resultSignal.secondary}
                 </dd>
               </div>
               <div>
-                <dt>{content.columns.submittedAt}</dt>
+                <dt>{text.table.columns.submitted}</dt>
                 <dd>{job.submittedAtLabel}</dd>
               </div>
               {job.failureReason ? (
                 <div>
-                  <dt>{content.locale === "id" ? "Kendala" : "Issue"}</dt>
+                  <dt>{text.table.issueLabel}</dt>
                   <dd>{job.failureReason}</dd>
                 </div>
               ) : null}
@@ -906,36 +902,28 @@ export function NexusScraperSearch({
 
   return (
     <NexusWorkspacePage
-      description={content.description}
+      description={text.description}
       descriptionId="collection-description"
-      title={content.title}
+      title={text.title}
       titleId="collection-title"
     >
       <NexusWorkspaceMetrics
-        locale={content.locale}
+        locale={locale}
         metrics={metrics}
         unavailable={loadJobsError !== null}
       />
       <div className={styles.workspace}>
         <NexusWorkspaceCard
-          description={
-            content.locale === "id"
-              ? "Nama lengkap, URL SINTA, dan URL Google Scholar wajib diisi. Hasil selalu masuk ke antrean Tinjauan."
-              : "Full name, SINTA URL, and Google Scholar URL are all required. Candidate review is currently completed in the Indonesian workspace."
-          }
-          title={
-            content.locale === "id"
-              ? "Ajukan profil publik"
-              : "Submit public profile"
-          }
+          description={text.form.cardDescription}
+          title={text.form.cardTitle}
         >
           {activeMemberBinding ? (
             <div className={styles.feedback}>
               <NexusMemberContext
-                description="Hasil pengumpulan akan ditautkan ke profil anggota ini."
-                label="Anggota terpilih"
+                description={text.form.memberContextDescription}
+                label={text.form.memberContextLabel}
                 memberName={activeMemberBinding.memberName}
-                sourceLabel="SINTA"
+                sourceLabel={text.sources.sinta}
               />
             </div>
           ) : null}
@@ -944,9 +932,9 @@ export function NexusScraperSearch({
               <NexusWorkspaceField
                 autoComplete="off"
                 id="collection-name"
-                label={content.nameLabel}
+                label={text.form.nameLabel}
                 onChange={(event) => setName(event.target.value)}
-                placeholder={content.namePlaceholder}
+                placeholder={text.form.namePlaceholder}
                 required
                 value={name}
               />
@@ -954,9 +942,9 @@ export function NexusScraperSearch({
                 autoComplete="url"
                 id="collection-sinta-url"
                 inputMode="url"
-                label={content.sintaUrlLabel}
+                label={text.form.sintaUrlLabel}
                 onChange={(event) => setSintaUrl(event.target.value)}
-                placeholder={content.sintaUrlPlaceholder}
+                placeholder={text.form.sintaUrlPlaceholder}
                 required
                 spellCheck={false}
                 type="url"
@@ -966,9 +954,9 @@ export function NexusScraperSearch({
                 autoComplete="url"
                 id="collection-scholar-url"
                 inputMode="url"
-                label={content.scholarUrlLabel}
+                label={text.form.scholarUrlLabel}
                 onChange={(event) => setScholarUrl(event.target.value)}
-                placeholder={content.scholarUrlPlaceholder}
+                placeholder={text.form.scholarUrlPlaceholder}
                 required
                 spellCheck={false}
                 type="url"
@@ -979,14 +967,12 @@ export function NexusScraperSearch({
                 tone="primary"
                 type="submit"
               >
-                {content.submitLabel}
+                {text.form.submitLabel}
               </NexusWorkspaceButton>
             </form>
           ) : (
             <NexusWorkspaceNotice>
-              {content.locale === "id"
-                ? "Akun Anda dapat melihat riwayat pengumpulan, tetapi belum dapat mengajukan pekerjaan baru. Hubungi pengelola bila memerlukan akses."
-                : "Your account can view the collection history but cannot submit new jobs. Contact an administrator if you need access."}
+              {text.form.noCreateAccess}
             </NexusWorkspaceNotice>
           )}
           {feedback ? (
@@ -1000,21 +986,13 @@ export function NexusScraperSearch({
 
         <div className={styles.historyToolbar}>
           <NexusWorkspaceSearch
-            label={
-              content.locale === "id"
-                ? "Cari pekerjaan pengumpulan"
-                : "Search collection jobs"
-            }
+            label={text.filters.searchLabel}
             name="collection-history-search"
             onValueChange={(value) => {
               setHistoryQuery(value);
               setCurrentPage(1);
             }}
-            placeholder={
-              content.locale === "id"
-                ? "Cari peneliti, URL profil, atau status..."
-                : "Search researcher, profile URL, or status..."
-            }
+            placeholder={text.filters.searchPlaceholder}
             value={historyQuery}
           />
           <NexusWorkspaceSelect
@@ -1043,81 +1021,55 @@ export function NexusScraperSearch({
         {loadJobsError === null ? (
           <div aria-live="polite" className={styles.historyResultMeta}>
             {historyQuery !== deferredHistoryQuery
-              ? content.locale === "id"
-                ? "Memperbarui hasil pencarian..."
-                : "Updating search results..."
-              : `${filteredJobs.length} ${content.locale === "id" ? "pekerjaan ditemukan" : "jobs found"}`}
+              ? text.filters.updatingResults
+              : fill(text.filters.jobsFound, {
+                  count: filteredJobs.length.toLocaleString(intlLocale),
+                })}
           </div>
         ) : null}
 
         <NexusWorkspaceTableSection
-          guidance={
-            content.locale === "id"
-              ? "Pekerjaan otomatis tidak pernah menulis langsung ke data resmi; kandidat harus diputuskan oleh reviewer."
-              : "Automated jobs never write directly to official data. Use the Indonesian workspace for candidate review."
-          }
+          guidance={text.table.sectionGuidance}
           summary={
             loadJobsError === null
-              ? `${filteredJobs.length} ${content.locale === "id" ? "sesuai filter dari" : "matching of"} ${jobs.length} ${content.locale === "id" ? "pekerjaan" : "jobs"} · ${completedCount} ${content.locale === "id" ? "selesai" : "completed"}`
+              ? fill(text.filters.historySummary, {
+                  filtered: filteredJobs.length.toLocaleString(intlLocale),
+                  total: jobs.length.toLocaleString(intlLocale),
+                  completed: completedCount.toLocaleString(intlLocale),
+                })
               : undefined
           }
-          title={
-            content.locale === "id"
-              ? "Riwayat pengumpulan"
-              : "Collection history"
-          }
+          title={text.table.sectionTitle}
           titleId="collection-history-title"
         >
           <NexusWorkspaceRecordTable
-            locale={content.locale}
-            caption={content.tableCaption}
+            locale={locale}
+            caption={text.table.caption}
             columns={columns}
             empty={
               isHistoryFiltered ? (
                 <NexusWorkspaceEmptyState
-                  locale={content.locale}
-                  description={
-                    content.locale === "id"
-                      ? "Ubah kata kunci atau filter untuk melihat pekerjaan lainnya."
-                      : "Change the keyword or filters to see other jobs."
-                  }
+                  locale={locale}
+                  description={text.table.filteredEmptyDescription}
                   onResetFilters={resetHistoryFilters}
-                  title={
-                    content.locale === "id"
-                      ? "Tidak ada pekerjaan yang cocok"
-                      : "No matching jobs"
-                  }
+                  title={text.table.filteredEmptyTitle}
                 />
               ) : (
                 <NexusWorkspaceEmptyState
-                  locale={content.locale}
-                  description={
-                    content.locale === "id"
-                      ? "Isi formulir di atas untuk mulai mengumpulkan data dari profil SINTA dan Google Scholar seorang peneliti."
-                      : "Fill in the form above to start collecting data from a researcher's SINTA and Google Scholar profiles."
-                  }
-                  title={
-                    content.locale === "id"
-                      ? "Belum ada pekerjaan pengumpulan"
-                      : "No collection jobs yet"
-                  }
+                  locale={locale}
+                  description={text.table.emptyDescription}
+                  title={text.table.emptyTitle}
                 />
               )
             }
             error={
               loadJobsError === null ? undefined : (
                 <NexusWorkspaceLoadError
-                  locale={content.locale}
+                  locale={locale}
                   description={loadJobsError}
                   onRetry={retryLoadJobs}
-                  retryLabel={
-                    content.locale === "id" ? "Coba lagi" : "Try again"
-                  }
-                  title={
-                    content.locale === "id"
-                      ? "Riwayat pengumpulan belum dapat dimuat"
-                      : "The collection history could not be loaded"
-                  }
+                  retryLabel={text.table.retryLoadButton}
+                  title={text.table.loadErrorTitle}
                 />
               )
             }
@@ -1126,31 +1078,19 @@ export function NexusScraperSearch({
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filteredJobs.length}
-                navigationLabel={
-                  content.locale === "id"
-                    ? "Navigasi halaman pekerjaan"
-                    : "Job page navigation"
-                }
-                nextPageLabel={
-                  content.locale === "id" ? "Halaman berikutnya" : "Next page"
-                }
+                navigationLabel={text.pagination.navigationLabel}
+                nextPageLabel={text.pagination.nextPageLabel}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel={content.locale === "id" ? "Halaman" : "Page"}
+                pageLabel={text.pagination.pageLabel}
                 pageSizeConfig={pageSizeConfig}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel={
-                  content.locale === "id"
-                    ? "Halaman sebelumnya"
-                    : "Previous page"
-                }
-                rangePrefix={
-                  content.locale === "id" ? "Menampilkan" : "Showing"
-                }
-                totalUnit={content.locale === "id" ? "pekerjaan" : "jobs"}
+                previousPageLabel={text.pagination.previousPageLabel}
+                rangePrefix={text.pagination.rangePrefix}
+                totalUnit={text.pagination.totalUnit}
               />
             }
             rows={rows}
@@ -1160,13 +1100,9 @@ export function NexusScraperSearch({
 
       {attemptsJobId !== null ? (
         <NexusWorkspaceDrawer
-          closeLabel={content.locale === "id" ? "Tutup" : "Close"}
-          description={
-            content.locale === "id"
-              ? "Riwayat percobaan pengumpulan untuk pekerjaan ini."
-              : "Collection attempt history for this job."
-          }
-          eyebrow={content.locale === "id" ? "Percobaan" : "Attempts"}
+          closeLabel={text.attempts.closeLabel}
+          description={text.attempts.description}
+          eyebrow={text.attempts.eyebrow}
           onClose={() => setAttemptsJobId(null)}
           title={jobs.find((job) => job.id === attemptsJobId)?.fullName ?? ""}
         >
@@ -1175,13 +1111,9 @@ export function NexusScraperSearch({
               {attemptsError}
             </NexusWorkspaceNotice>
           ) : isLoadingAttempts ? (
-            <p>{content.locale === "id" ? "Memuat…" : "Loading…"}</p>
+            <p>{text.attempts.loading}</p>
           ) : attempts.length === 0 ? (
-            <p>
-              {content.locale === "id"
-                ? "Belum ada percobaan."
-                : "No attempts yet."}
-            </p>
+            <p>{text.attempts.empty}</p>
           ) : (
             <ul className={styles.attemptList}>
               {attempts.map((attempt) => (
@@ -1200,13 +1132,9 @@ export function NexusScraperSearch({
                       }
                     >
                       {attempt.status === "succeeded"
-                        ? content.locale === "id"
-                          ? "Berhasil"
-                          : "Succeeded"
+                        ? text.attempts.statusSucceeded
                         : attempt.status === "failed"
-                          ? content.locale === "id"
-                            ? "Gagal"
-                            : "Failed"
+                          ? text.attempts.statusFailed
                           : attempt.status}
                     </NexusWorkspaceTableBadge>
                   </div>
@@ -1215,11 +1143,7 @@ export function NexusScraperSearch({
                   </time>
                   {attempt.errorMessage ? (
                     <details>
-                      <summary>
-                        {content.locale === "id"
-                          ? "Detail teknis"
-                          : "Technical details"}
-                      </summary>
+                      <summary>{text.attempts.technicalDetails}</summary>
                       <p>{attempt.errorMessage}</p>
                     </details>
                   ) : null}

@@ -35,6 +35,7 @@ export const NEXUS_ROUTES = [
 export const NEXUS_ENGLISH_READY: readonly string[] = [
   "sign-in",
   "collection",
+  "search",
   "documents",
   "ask-documents",
   "extraction",

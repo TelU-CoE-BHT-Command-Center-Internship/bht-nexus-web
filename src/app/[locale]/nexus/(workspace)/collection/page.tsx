@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
-import type { NexusCollectionRequest } from "@/features/scraper-search/scraper-search";
-import { NexusScraperSearch } from "@/features/scraper-search/scraper-search";
-import { getNexusScraperSearchContent } from "@/features/scraper-search/scraper-search-content";
+import {
+  type NexusCollectionRequest,
+  NexusScraperSearch,
+} from "@/features/scraper-search/scraper-search";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { isEnglishReady } from "@/lib/nexus-routes";
@@ -40,7 +41,6 @@ export default async function CollectionPage({
         (locale === "id" || isEnglishReady("reviews"))
       }
       capabilities={access.collectionCapabilities}
-      content={getNexusScraperSearchContent(locale)}
       initialRequest={initialRequest}
     />
   );
