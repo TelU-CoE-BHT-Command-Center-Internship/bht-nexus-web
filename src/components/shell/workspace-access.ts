@@ -1,3 +1,4 @@
+import systemRolesData from "@data/system_roles.json";
 import type { NexusReviewCapabilities } from "@/features/review-session/review-session";
 import type { Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/lib/nexus-routes";
@@ -174,99 +175,6 @@ type NexusServerPermission =
   | "user_role.manage"
   | "user_role.read";
 
-/**
- * Mirror of the default permissions of each system role on the server. Used only while the server
- * has not answered the account's effective permissions; meanwhile custom roles and per-account
- * special access are not reflected in navigation. The server still rejects every request that is
- * not allowed.
- */
-const serverRolePermissions: Record<
-  NexusServerRoleName,
-  readonly NexusServerPermission[]
-> = {
-  admin: [
-    "iam.manage",
-    "member.read",
-    "user.read",
-    "user_role.read",
-    "user_role.manage",
-    "role.read",
-    "role.manage",
-    "permission.read",
-    "permission.manage",
-    "role_permission.read",
-    "role_permission.manage",
-    "audit.read",
-  ],
-  auditor: [
-    "kpi.target.manage",
-    "job.create",
-    "job.read",
-    "review.read",
-    "review.edit",
-    "review.decide",
-    "publication.read",
-    "member.read",
-    "activity.read",
-    "intellectual_property.read",
-    "contract.read",
-    "academic.read",
-    "kpi.read",
-    "dashboard.read",
-    "dashboard.export",
-  ],
-  cluster_head: [
-    "review.read",
-    "review.edit",
-    "publication.read",
-    "member.read",
-    "activity.read",
-    "intellectual_property.read",
-    "contract.read",
-    "academic.read",
-    "kpi.read",
-    "dashboard.read",
-  ],
-  director: [
-    "broadcast.read",
-    "broadcast.manage",
-    "review.read",
-    "review.decide",
-    "publication.read",
-    "member.read",
-    "activity.read",
-    "intellectual_property.read",
-    "contract.read",
-    "academic.read",
-    "kpi.read",
-    "dashboard.read",
-  ],
-  external_partner: ["publication.read"],
-  intern: ["publication.read"],
-  member: [
-    "member.read",
-    "publication.read",
-    "activity.read",
-    "intellectual_property.read",
-    "contract.read",
-    "academic.read",
-  ],
-  officer: [
-    "job.create",
-    "job.read",
-    "review.read",
-    "review.edit",
-    "publication.read",
-    "member.read",
-    "activity.read",
-    "intellectual_property.read",
-    "contract.read",
-    "academic.read",
-    "kpi.read",
-    "dashboard.read",
-  ],
-};
-
 const serverRoleLabels: Record<NexusServerRoleName, string> = {
   admin: "Admin",
   auditor: "Auditor",
@@ -279,8 +187,18 @@ const serverRoleLabels: Record<NexusServerRoleName, string> = {
 };
 
 function isServerRoleName(value: string): value is NexusServerRoleName {
-  return Object.hasOwn(serverRolePermissions, value);
+  return Object.hasOwn(serverRoleLabels, value);
 }
+
+/**
+ * Mirror of the default permissions of each system role in `data/system_roles.json` (synced from
+ * the backend). Used only while the server has not answered the account's effective permissions;
+ * meanwhile custom roles and per-account special access are not reflected in navigation. The
+ * server still rejects every request that is not allowed.
+ */
+const serverRolePermissions = new Map<string, readonly string[]>(
+  systemRolesData.map((entry) => [entry.name, entry.permissions]),
+);
 
 /** Role label for the user identity; roles outside the system catalogue are shown as they are. */
 export function nexusServerRoleLabel(roleName: string): string {
@@ -412,11 +330,7 @@ export function nexusWorkspaceAccessFromRoles(
   if (roles === null) return nexusPreviewWorkspaceAccess;
 
   return accessFromPermissions(
-    new Set(
-      roles
-        .filter(isServerRoleName)
-        .flatMap((role) => serverRolePermissions[role]),
-    ),
+    new Set(roles.flatMap((role) => serverRolePermissions.get(role) ?? [])),
     roles,
   );
 }

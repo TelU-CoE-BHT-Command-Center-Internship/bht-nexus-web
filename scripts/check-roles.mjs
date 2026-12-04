@@ -6,6 +6,7 @@ import ts from "typescript";
 const load = (file, requires = {}) => {
   const js = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: {
+      esModuleInterop: true,
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2022,
     },
@@ -21,11 +22,14 @@ const load = (file, requires = {}) => {
 
 const routesConfig = load("configs/routes.ts");
 const navConfig = load("configs/navigation.ts");
+const systemRoles = JSON.parse(readFileSync("data/system_roles.json", "utf8"));
 const locales = load("src/i18n/locales.ts");
 const nexusRoutes = load("src/lib/nexus-routes.ts", {
   "@configs/routes": routesConfig,
 });
-const workspaceAccess = load("src/components/shell/workspace-access.ts");
+const workspaceAccess = load("src/components/shell/workspace-access.ts", {
+  "@data/system_roles.json": systemRoles,
+});
 
 const emptyLabels = new Proxy({}, { get: () => "" });
 const shellTextStub = {

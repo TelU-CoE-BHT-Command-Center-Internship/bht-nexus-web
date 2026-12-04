@@ -1,0 +1,120 @@
+[
+  {
+    "name": "auditor",
+    "category": "coe_admin",
+    "permissions": [
+      "kpi.target.manage",
+      "job.create",
+      "job.read",
+      "review.read",
+      "review.edit",
+      "review.decide",
+      "publication.read",
+      "member.read",
+      "activity.read",
+      "intellectual_property.read",
+      "contract.read",
+      "academic.read",
+      "kpi.read",
+      "dashboard.read",
+      "dashboard.export",
+      "content.read"
+    ]
+  },
+  {
+    "name": "admin",
+    "category": "coe_admin",
+    "permissions": [
+      "iam.manage",
+      "member.read",
+      "user.read",
+      "user_role.read",
+      "user_role.manage",
+      "role.read",
+      "role.manage",
+      "permission.read",
+      "permission.manage",
+      "role_permission.read",
+      "role_permission.manage",
+      "audit.read"
+    ]
+  },
+  {
+    "name": "director",
+    "category": "coe_internal",
+    "permissions": [
+      "broadcast.read",
+      "broadcast.manage",
+      "review.read",
+      "review.decide",
+      "publication.read",
+      "member.read",
+      "activity.read",
+      "intellectual_property.read",
+      "contract.read",
+      "academic.read",
+      "kpi.read",
+      "dashboard.read",
+      "content.read",
+      "content.publish"
+    ]
+  },
+  {
+    "name": "officer",
+    "category": "coe_internal",
+    "permissions": [
+      "job.create",
+      "job.read",
+      "review.read",
+      "review.edit",
+      "publication.read",
+      "member.read",
+      "activity.read",
+      "intellectual_property.read",
+      "contract.read",
+      "academic.read",
+      "kpi.read",
+      "dashboard.read",
+      "content.read",
+      "content.edit"
+    ]
+  },
+  {
+    "name": "cluster_head",
+    "category": "coe_internal",
+    "permissions": [
+      "review.read",
+      "review.edit",
+      "publication.read",
+      "member.read",
+      "activity.read",
+      "intellectual_property.read",
+      "contract.read",
+      "academic.read",
+      "kpi.read",
+      "dashboard.read"
+    ]
+  },
+  {
+    "name": "member",
+    "category": "coe_member",
+    "permissions": [
+      "member.read",
+      "publication.read",
+      "activity.read",
+      "intellectual_property.read",
+      "contract.read",
+      "academic.read"
+    ]
+  },
+  {
+    "name": "external_partner",
+    "category": "coe_eksternal",
+    "permissions": ["publication.read"]
+  },
+  {
+    "name": "intern",
+    "category": "coe_eksternal",
+    "permissions": ["publication.read"]
+  }
+]
