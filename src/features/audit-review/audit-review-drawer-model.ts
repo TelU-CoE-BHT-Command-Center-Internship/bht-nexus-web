@@ -8,11 +8,13 @@ import type {
   AuditReviewRecord,
   AuditReviewStatus,
 } from "@/features/audit-review/audit-review-content";
+import type { AuditReviewText } from "@/features/audit-review/audit-review-text";
 import type { MetadataCompletionResolutions } from "@/features/metadata-completion/metadata-completion-model";
 import type {
   AuditRuntimeState,
   NexusRecordCapabilities,
 } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
 
 export type { AuditRuntimeState };
 
@@ -59,10 +61,11 @@ export type ReviewSectionIndexes = {
 /** Record ID for display; a UUID is shortened to its first eight characters. */
 export const auditRecordLabel = displayRecordId;
 
-export function auditStatusLabel(status: AuditReviewStatus) {
-  if (status === "completed") return "Selesai ditinjau";
-  if (status === "needs_fix") return "Perlu perbaikan";
-  return "Menunggu tinjauan";
+export function auditStatusLabel(
+  status: AuditReviewStatus,
+  labels: AuditReviewText["page"]["statuses"],
+) {
+  return labels[status];
 }
 
 export function auditStatusTone(status: AuditReviewStatus) {
@@ -128,8 +131,11 @@ export function auditEffectiveSubtitle(
   return values.length > 0 ? values.join(" · ") : record.subtitle;
 }
 
-export function auditEvaluationPeriodLabel(record: AuditReviewRecord) {
-  return record.evaluationPeriodLabel ?? "Belum ditetapkan";
+export function auditEvaluationPeriodLabel(
+  record: AuditReviewRecord,
+  unsetLabel: string,
+) {
+  return record.evaluationPeriodLabel ?? unsetLabel;
 }
 
 export function auditSectionIndexes(
@@ -154,46 +160,59 @@ export function auditSectionIndexes(
 
 export function auditDecisionConsequence(
   choice: AuditDecisionKind | null,
+  copy: AuditReviewText["drawer"]["consequences"],
   selectedMatch?: AuditOfficialMatch,
 ) {
   if (choice === "merged") {
     return {
-      body: `Kandidat akan dihubungkan ke ${selectedMatch ? auditRecordLabel(selectedMatch.id) : "rekam terpilih"}. Sumber dan perbedaannya dipertahankan pada rekam resmi yang sama.`,
-      title: "Kandidat dihubungkan tanpa membuat duplikat",
+      body: fill(copy.mergedBody, {
+        target: selectedMatch
+          ? auditRecordLabel(selectedMatch.id)
+          : copy.selectedFallback,
+      }),
+      title: copy.mergedTitle,
     };
   }
   if (choice === "approved_update") {
     return {
-      body: `Perubahan yang diperiksa akan diterapkan ke ${selectedMatch ? auditRecordLabel(selectedMatch.id) : "rekam resmi terpilih"}. Nilai sebelumnya, sumber, reviewer, waktu, dan versi tetap tercatat.`,
-      title: "Rekam resmi diperbarui dengan jejak versi",
+      body: fill(copy.approvedUpdateBody, {
+        target: selectedMatch
+          ? auditRecordLabel(selectedMatch.id)
+          : copy.selectedOfficialFallback,
+      }),
+      title: copy.approvedUpdateTitle,
     };
   }
   if (choice === "approved_completion") {
     return {
-      body: `Nilai atau pengecualian yang diajukan diterapkan pada ${selectedMatch ? auditRecordLabel(selectedMatch.id) : "rekam resmi tujuan"}. Status kelengkapan dihitung ulang tanpa membuat rekam baru.`,
-      title: "Pelengkapan metadata diterapkan",
+      body: fill(copy.approvedCompletionBody, {
+        target: selectedMatch
+          ? auditRecordLabel(selectedMatch.id)
+          : copy.targetOfficialFallback,
+      }),
+      title: copy.approvedCompletionTitle,
     };
   }
   if (choice === "approved_new") {
     return {
-      body: "Kandidat akan menjadi rekam resmi baru bersama bukti, hasil verifikasi indikator, reviewer, waktu, dan versinya.",
-      title: "Kandidat menjadi data resmi baru",
+      body: copy.approvedNewBody,
+      title: copy.approvedNewTitle,
     };
   }
   if (choice === "changes_requested") {
     return {
-      body: "Kandidat dikembalikan kepada pihak pengusul atau pengelola yang berwenang untuk memperbaiki bidang yang dipilih. Rekam resmi dan perhitungan evaluasi belum berubah.",
-      title: "Perbaikan diminta sebelum data dipakai",
+      body: copy.changesRequestedBody,
+      title: copy.changesRequestedTitle,
     };
   }
   if (choice === "rejected") {
     return {
-      body: "Kandidat ditutup tanpa mengubah data resmi. Alasan penolakan dan jejak pemeriksaan tetap tersimpan pada riwayat tinjauan.",
-      title: "Kandidat tidak diterapkan",
+      body: copy.rejectedBody,
+      title: copy.rejectedTitle,
     };
   }
   return {
-    body: "Pilih satu keputusan untuk melihat akibatnya sebelum disimpan.",
-    title: "Akibat keputusan",
+    body: copy.noneBody,
+    title: copy.noneTitle,
   };
 }

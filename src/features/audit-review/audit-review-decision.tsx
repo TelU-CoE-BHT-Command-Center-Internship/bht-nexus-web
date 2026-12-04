@@ -1,3 +1,10 @@
+"use client";
+
+import {
+  AUDIT_REVIEW_NOTE_MAX_LENGTH,
+  AUDIT_REVIEW_REASON_MAX_LENGTH,
+  AUDIT_REVIEW_REASON_MIN_LENGTH,
+} from "@configs/limits";
 import {
   kmIndicator,
   type NexusKmIndicatorId,
@@ -26,6 +33,7 @@ import {
   auditRecordLabel,
   type ReviewSectionIndexes,
 } from "@/features/audit-review/audit-review-drawer-model";
+import { auditReviewText } from "@/features/audit-review/audit-review-text";
 import { manualDomainForReviewRecord } from "@/features/manual-submission/manual-submission-comparison";
 import {
   type ManualSubmissionValues,
@@ -50,17 +58,15 @@ import { metadataCompletionText } from "@/features/metadata-completion/metadata-
 import {
   type NexusMonitoringSourceFamily,
   nexusEvaluations,
-  nexusMonitoringSourceHouses,
 } from "@/features/monitoring/monitoring-evaluation";
 import {
   memberPersonField,
   reviewPeople,
 } from "@/features/review-session/member-person-binding";
 import { auditMatchingIsCurrent } from "@/features/review-session/review-session";
-
-/** Words of the metadata completion and manual submission flows; follows the route locale once audit-review is converted. */
-const mcText = metadataCompletionText("id");
-const msText = manualSubmissionText("id");
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 
 const familyByManualDomain: Record<
   ReturnType<typeof manualDomainForReviewRecord>,
@@ -115,6 +121,14 @@ export function AuditReviewDecisionSection({
   selectedMatch,
   state,
 }: AuditReviewDecisionSectionProps) {
+  const locale = useLocale();
+  const intl = INTL_LOCALE[locale];
+  const text = auditReviewText(locale);
+  const copy = text.decision;
+  const form = copy.decideForm;
+  const mcText = metadataCompletionText(locale);
+  const msText = manualSubmissionText(locale);
+
   /*
    * An incomplete candidate cannot be accepted; the server rejects approval, so the accept option
    * is locked from the start.
@@ -348,32 +362,42 @@ export function AuditReviewDecisionSection({
       item.input.type === "select" &&
       !item.input.choices?.some((choice) => choice.value === value)
     ) {
-      correctionErrors[item.id] = `${item.label} tidak dikenal.`;
+      correctionErrors[item.id] = fill(
+        copy.correctionForm.errors.unknownOption,
+        {
+          label: item.label,
+        },
+      );
     } else if (item.input.type === "number") {
       const number = Number(value);
       if (!Number.isFinite(number)) {
-        correctionErrors[item.id] = `${item.label} harus berupa angka.`;
+        correctionErrors[item.id] = fill(
+          copy.correctionForm.errors.mustBeNumber,
+          { label: item.label },
+        );
       } else if (
         item.input.min !== undefined &&
         number < Number(item.input.min)
       ) {
-        correctionErrors[item.id] = `${item.label} minimal ${item.input.min}.`;
+        correctionErrors[item.id] = fill(copy.correctionForm.errors.minValue, {
+          label: item.label,
+          min: item.input.min,
+        });
       }
     } else if (
       item.input.type === "date" &&
       !/^\d{4}-\d{2}-\d{2}$/.test(value)
     ) {
-      correctionErrors[item.id] =
-        `Gunakan tanggal yang valid untuk ${item.label.toLocaleLowerCase("id-ID")}.`;
+      correctionErrors[item.id] = fill(copy.correctionForm.errors.invalidDate, {
+        label: item.label.toLowerCase(),
+      });
     } else if (item.input.type === "url") {
       try {
         if (new URL(value).protocol !== "https:") {
-          correctionErrors[item.id] =
-            "Gunakan tautan lengkap yang diawali https://.";
+          correctionErrors[item.id] = copy.correctionForm.errors.invalidUrl;
         }
       } catch {
-        correctionErrors[item.id] =
-          "Gunakan tautan lengkap yang diawali https://.";
+        correctionErrors[item.id] = copy.correctionForm.errors.invalidUrl;
       }
     }
   }
@@ -401,8 +425,7 @@ export function AuditReviewDecisionSection({
       correctionFields.some((item) => item.id === "startDate") &&
       manualErrors.endDate
     ) {
-      correctionErrors.startDate =
-        "Tanggal mulai tidak boleh lebih akhir dari tanggal selesai kontrak.";
+      correctionErrors.startDate = copy.correctionForm.errors.startAfterEnd;
     }
     const hiddenError = Object.keys(manualErrors).find(
       (fieldId) => !correctionFields.some((item) => item.id === fieldId),
@@ -412,7 +435,7 @@ export function AuditReviewDecisionSection({
       correctionFields.some((item) => item.id === "record_type")
     ) {
       correctionErrors.record_type =
-        "Jenis baru memerlukan metadata yang belum lengkap. Pilih kembali jenisnya lalu lengkapi semua bidang yang ditampilkan.";
+        copy.correctionForm.errors.incompleteNewType;
     }
   }
   if (isCompletionCorrection) {
@@ -430,8 +453,7 @@ export function AuditReviewDecisionSection({
     if (relationalErrors.contractEnd && correctsContractEnd) {
       correctionErrors.contractEnd = relationalErrors.contractEnd;
     } else if (relationalErrors.contractEnd && correctsContractStart) {
-      correctionErrors.contractStart =
-        "Tanggal mulai tidak boleh lebih akhir dari tanggal selesai kontrak.";
+      correctionErrors.contractStart = copy.correctionForm.errors.startAfterEnd;
     }
   }
   const correctionComplete =
@@ -442,7 +464,7 @@ export function AuditReviewDecisionSection({
         if (!resolution || correctionErrors[item.id]) return false;
         return resolution.status === "provided"
           ? resolution.value.length > 0
-          : resolution.reason.length >= 8;
+          : resolution.reason.length >= AUDIT_REVIEW_REASON_MIN_LENGTH;
       }
 
       return (
@@ -450,7 +472,11 @@ export function AuditReviewDecisionSection({
         !correctionErrors[item.id]
       );
     });
-  const consequence = auditDecisionConsequence(decisionChoice, selectedMatch);
+  const consequence = auditDecisionConsequence(
+    decisionChoice,
+    text.drawer.consequences,
+    selectedMatch,
+  );
   const correctionSelectionReady =
     decisionChoice !== "changes_requested" || selectedFieldIds.length > 0;
   const targetSelectionReady =
@@ -556,6 +582,7 @@ export function AuditReviewDecisionSection({
     !memberPersonBindingRequired ||
     Boolean(effectiveTargetPersonId);
   const kpiFamily = familyByManualDomain[manualDomainForReviewRecord(record)];
+  const kpiFamilyLabel = form.sourceFamilyLabels[kpiFamily];
   const kpiChoices = kpiChoicesFor(kpiFamily);
   const kpiResolutionReady =
     !resolvesKpi ||
@@ -638,9 +665,7 @@ export function AuditReviewDecisionSection({
     setDecisionChoice(null);
     setNote("");
     setSelectedFieldIds([]);
-    setActionNotice(
-      "Keputusan tersimpan. Kandidat masih menunggu keputusan pemeriksa lain.",
-    );
+    setActionNotice(copy.noticeWaitingSecondReviewer);
   };
 
   const submitCorrection = async (
@@ -665,8 +690,8 @@ export function AuditReviewDecisionSection({
           <AuditReviewSectionHeading
             id="audit-correction-title"
             index={decisionIndex}
-            meta="Menunggu pihak berwenang"
-            title="Perbaikan telah diminta"
+            meta={copy.correctionReadOnly.meta}
+            title={copy.correctionReadOnly.title}
           />
           <NexusWorkspaceNotice tone="danger">
             {state.fixRequest.reason}
@@ -674,33 +699,30 @@ export function AuditReviewDecisionSection({
           <div className={drawerStyles.reviewCorrectionRequest}>
             <dl>
               <div>
-                <dt>Status</dt>
-                <dd>Menunggu perbaikan</dd>
+                <dt>{copy.correctionReadOnly.statusLabel}</dt>
+                <dd>{copy.correctionReadOnly.statusValue}</dd>
               </div>
               <div>
-                <dt>Penerima</dt>
+                <dt>{copy.correctionReadOnly.assigneeLabel}</dt>
                 <dd>
                   {state.fixRequest.assigneeLabel ??
-                    "Akan ditentukan berdasarkan hak akses sistem"}
+                    copy.correctionReadOnly.assigneeFallback}
                 </dd>
               </div>
             </dl>
             <div>
-              <strong>Bidang yang diminta</strong>
+              <strong>{copy.correctionReadOnly.fieldsHeading}</strong>
               <ul>
                 {correctionFields.map((item) => (
                   <li key={item.id}>{item.label}</li>
                 ))}
               </ul>
             </div>
-            <p>
-              Pemeriksa dapat melihat status dan riwayat permintaan, tetapi
-              tidak mengubah kandidat atas nama pihak lain.
-            </p>
+            <p>{copy.correctionReadOnly.note}</p>
           </div>
           <div className={drawerStyles.reviewDecisionActions}>
             <NexusWorkspaceButton onClick={onClose} type="button">
-              Tutup status perbaikan
+              {copy.correctionReadOnly.closeButton}
             </NexusWorkspaceButton>
           </div>
         </section>
@@ -715,8 +737,10 @@ export function AuditReviewDecisionSection({
         <AuditReviewSectionHeading
           id="audit-correction-title"
           index={decisionIndex}
-          meta={`${correctionFields.length} bidang perbaikan`}
-          title="Lengkapi perbaikan kandidat"
+          meta={fill(copy.correctionForm.metaCount, {
+            count: correctionFields.length.toLocaleString(intl),
+          })}
+          title={copy.correctionForm.title}
         />
         <NexusWorkspaceNotice tone="danger">
           {state.fixRequest.reason}
@@ -804,7 +828,9 @@ export function AuditReviewDecisionSection({
                 <div className={drawerStyles.reviewTextField} key={item.id}>
                   <span>{item.label}</span>
                   <select
-                    aria-label={`Penyelesaian ${item.label}`}
+                    aria-label={fill(copy.correctionForm.selectResolutionAria, {
+                      label: item.label,
+                    })}
                     onChange={(event) =>
                       updateResolution({
                         reason: "",
@@ -864,11 +890,16 @@ export function AuditReviewDecisionSection({
                       aria-describedby={error ? `${fieldId}-error` : undefined}
                       aria-invalid={error ? true : undefined}
                       id={fieldId}
-                      maxLength={320}
+                      maxLength={AUDIT_REVIEW_REASON_MAX_LENGTH}
                       onChange={(event) =>
                         updateResolution({ reason: event.currentTarget.value })
                       }
-                      placeholder={`Alasan ${mcText.resolutionLabels[resolution.status].toLocaleLowerCase("id-ID")}`}
+                      placeholder={fill(copy.correctionForm.reasonPlaceholder, {
+                        status:
+                          mcText.resolutionLabels[
+                            resolution.status
+                          ].toLowerCase(),
+                      })}
                       rows={3}
                       value={resolution.reason}
                     />
@@ -902,7 +933,9 @@ export function AuditReviewDecisionSection({
                     value={draft[item.id] ?? ""}
                   >
                     <option value="">
-                      Pilih {item.label.toLocaleLowerCase("id-ID")}
+                      {fill(copy.correctionForm.selectFieldPlaceholder, {
+                        label: item.label.toLowerCase(),
+                      })}
                     </option>
                     {inputConfig.choices?.map((choice) => (
                       <option key={choice.value} value={choice.value}>
@@ -951,12 +984,13 @@ export function AuditReviewDecisionSection({
         </div>
         <label className={drawerStyles.reviewTextField}>
           <span>
-            Catatan bukti perbaikan <b>WAJIB</b>
+            {copy.correctionForm.evidenceLabel}{" "}
+            <b>{copy.correctionForm.requiredTag}</b>
           </span>
           <textarea
-            maxLength={600}
+            maxLength={AUDIT_REVIEW_NOTE_MAX_LENGTH}
             onChange={(event) => setEvidenceNote(event.currentTarget.value)}
-            placeholder="Jelaskan dokumen atau sumber yang menjadi dasar perubahan"
+            placeholder={copy.correctionForm.evidencePlaceholder}
             rows={4}
             value={evidenceNote}
           />
@@ -970,7 +1004,7 @@ export function AuditReviewDecisionSection({
         ) : null}
         <div className={drawerStyles.reviewDecisionActions}>
           <NexusWorkspaceButton onClick={onClose} type="button">
-            Tutup tanpa mengirim
+            {copy.correctionForm.closeButton}
           </NexusWorkspaceButton>
           <NexusWorkspaceButton
             className={drawerStyles.reviewPrimaryAction}
@@ -1006,8 +1040,8 @@ export function AuditReviewDecisionSection({
             type="button"
           >
             {isSubmitting
-              ? "Mengirim perbaikan…"
-              : "Kirim ulang untuk ditinjau"}
+              ? copy.correctionForm.submittingButton
+              : copy.correctionForm.resubmitButton}
           </NexusWorkspaceButton>
         </div>
       </section>
@@ -1023,8 +1057,8 @@ export function AuditReviewDecisionSection({
         <AuditReviewSectionHeading
           id="audit-final-decision-title"
           index={decisionIndex}
-          meta="Keputusan final tercatat"
-          title="Hasil tinjauan"
+          meta={copy.completed.meta}
+          title={copy.completed.title}
         />
         <div
           className={drawerStyles.reviewFinalState}
@@ -1040,41 +1074,39 @@ export function AuditReviewDecisionSection({
         ) : record.candidateKind === "metadata_completion" &&
           state.decision.kind === "approved_completion" ? (
           <NexusWorkspaceNotice>
-            Pelengkapan yang disetujui sudah tercermin pada Data Resmi dan
-            tercatat bersama jejak tinjauannya.
+            {copy.completed.approvedCompletionNote}
           </NexusWorkspaceNotice>
         ) : state.decision.kind !== "rejected" ? (
           <NexusWorkspaceNotice>
-            Keputusan sudah diterapkan pada Data Resmi bersama sumber, reviewer,
-            waktu, dan jejak auditnya.
+            {copy.completed.appliedOfficialNote}
           </NexusWorkspaceNotice>
         ) : null}
         <dl className={drawerStyles.reviewFinalMeta}>
           <div>
-            <dt>Reviewer</dt>
+            <dt>{copy.completed.reviewerLabel}</dt>
             <dd>
               {state.decision.actor}
-              {state.decision.selfReview ? " · persetujuan mandiri" : ""}
+              {state.decision.selfReview ? copy.completed.selfReviewSuffix : ""}
             </dd>
           </div>
           <div>
-            <dt>Waktu keputusan</dt>
-            <dd>{formatAuditTimestamp(state.decision.occurredAt)}</dd>
+            <dt>{copy.completed.decidedAtLabel}</dt>
+            <dd>{formatAuditTimestamp(state.decision.occurredAt, locale)}</dd>
           </div>
           <div>
-            <dt>Versi kandidat</dt>
+            <dt>{copy.completed.versionLabel}</dt>
             <dd>V{state.version}</dd>
           </div>
           {state.decision.targetRecordId ? (
             <div>
-              <dt>Rekam tujuan</dt>
+              <dt>{copy.completed.targetRecordLabel}</dt>
               <dd>{auditRecordLabel(state.decision.targetRecordId)}</dd>
             </div>
           ) : null}
         </dl>
         <div className={drawerStyles.reviewDecisionActions}>
           <NexusWorkspaceButton onClick={onClose} type="button">
-            Tutup hasil tinjauan
+            {copy.completed.closeButton}
           </NexusWorkspaceButton>
         </div>
       </section>
@@ -1090,19 +1122,19 @@ export function AuditReviewDecisionSection({
         <AuditReviewSectionHeading
           id="audit-review-access-title"
           index={decisionIndex}
-          meta="Menunggu pemeriksa lain"
-          title="Kandidat tidak dapat Anda putuskan"
+          meta={copy.blocked.meta}
+          title={copy.blocked.title}
         />
         <NexusWorkspaceNotice>
           {capabilities.reviewBlockReason === "unknown_submitter"
-            ? "Identitas pengirim belum tersedia, sehingga keputusan ditutup untuk mencegah persetujuan yang tidak sah. Lengkapi identitas pengirim sebelum meninjau kandidat."
+            ? copy.blocked.unknownSubmitter
             : capabilities.reviewBlockReason === "self_submitted"
-              ? "Pengirim versi terbaru tidak dapat menyetujui kandidatnya sendiri. Kandidat tetap berada di antrean sampai diperiksa pengguna lain yang berwenang."
-              : "Akun ini belum mempunyai kewenangan untuk menetapkan keputusan. Kandidat tetap berada di antrean sampai diperiksa pengguna yang berwenang."}
+              ? copy.blocked.selfSubmitted
+              : copy.blocked.noAuthority}
         </NexusWorkspaceNotice>
         <div className={drawerStyles.reviewDecisionActions}>
           <NexusWorkspaceButton onClick={onClose} type="button">
-            Tutup rincian
+            {copy.blocked.closeButton}
           </NexusWorkspaceButton>
         </div>
       </section>
@@ -1117,32 +1149,25 @@ export function AuditReviewDecisionSection({
       <AuditReviewSectionHeading
         id="audit-decision-title"
         index={decisionIndex}
-        meta="Data resmi aman sampai keputusan dikonfirmasi"
-        title="Tetapkan keputusan"
+        meta={form.meta}
+        title={form.title}
       />
 
       {capabilities.selfReview ? (
-        <NexusWorkspaceNotice>
-          Kandidat ini Anda ajukan sendiri. Keputusan tetap dapat Anda tetapkan
-          dan dicatat sebagai persetujuan mandiri pada riwayat tinjauan.
-        </NexusWorkspaceNotice>
+        <NexusWorkspaceNotice>{form.selfReviewNotice}</NexusWorkspaceNotice>
       ) : null}
 
       {matching?.state === "loading" ? (
         <NexusWorkspaceNotice>
-          Menunggu hasil pencocokan dengan Data Resmi. Pilihan menerima aktif
-          setelah pembanding tersedia.
+          {form.matchingLoadingNotice}
         </NexusWorkspaceNotice>
       ) : matching?.state === "error" ? (
         <NexusWorkspaceNotice tone="danger">
-          Pencocokan dengan Data Resmi belum dapat dimuat. Muat ulang pembanding
-          sebelum menerima atau menghubungkan data.
+          {form.matchingErrorNotice}
         </NexusWorkspaceNotice>
       ) : matchingIsStale ? (
         <NexusWorkspaceNotice tone="danger">
-          Pencocokan versi sebelumnya sudah kedaluwarsa setelah kandidat
-          diperbaiki. Perbarui hasil pencocokan sebelum menerima, memperbarui,
-          atau menghubungkan data.
+          {form.matchingStaleNotice}
         </NexusWorkspaceNotice>
       ) : null}
 
@@ -1154,9 +1179,9 @@ export function AuditReviewDecisionSection({
 
       {resolvesKpi ? (
         <div className={drawerStyles.reviewTextField}>
-          <span>Keputusan keterkaitan indikator KM · wajib saat menerima</span>
+          <span>{form.kpiSectionLabel}</span>
           <select
-            aria-label="Keputusan keterkaitan indikator KM"
+            aria-label={form.kpiSectionAria}
             onChange={(event) => {
               const status = event.currentTarget.value as
                 | AuditKpiResolution["status"]
@@ -1171,21 +1196,24 @@ export function AuditReviewDecisionSection({
             }}
             value={kpiResolutionStatus}
           >
-            <option value="">Pilih hasil verifikasi indikator</option>
+            <option value="">{form.kpiSelectPrompt}</option>
             {record.kpiLinks.length > 0 ? (
               <option value="confirmed">
-                Konfirmasi saran{" "}
-                {record.kpiLinks.map((link) => link.indicator.id).join(", ")}
+                {fill(form.kpiConfirmPrefix, {
+                  ids: record.kpiLinks
+                    .map((link) => link.indicator.id)
+                    .join(", "),
+                })}
               </option>
             ) : null}
-            <option value="changed">Ubah / tentukan indikator lain</option>
-            <option value="removed">Tidak terkait indikator KM</option>
-            <option value="undetermined">Belum dapat ditentukan</option>
+            <option value="changed">{form.kpiChangeOption}</option>
+            <option value="removed">{form.kpiRemoveOption}</option>
+            <option value="undetermined">{form.kpiUndeterminedOption}</option>
           </select>
           {kpiResolutionStatus === "changed" ? (
             <div className={drawerStyles.reviewKpiSelection}>
               <select
-                aria-label="Tambahkan indikator KM hasil verifikasi"
+                aria-label={form.kpiAddAria}
                 onChange={(event) => {
                   const indicatorId = event.currentTarget
                     .value as NexusKmIndicatorId;
@@ -1196,9 +1224,11 @@ export function AuditReviewDecisionSection({
                 }}
                 value=""
               >
-                <option value="">Tambahkan indikator KM</option>
+                <option value="">{form.kpiAddOption}</option>
                 <optgroup
-                  label={`Dihitung dari ${nexusMonitoringSourceHouses[kpiFamily].label}`}
+                  label={fill(form.kpiGroupFromFamily, {
+                    family: kpiFamilyLabel,
+                  })}
                 >
                   {kpiChoices.matching
                     .filter(
@@ -1210,7 +1240,7 @@ export function AuditReviewDecisionSection({
                       </option>
                     ))}
                 </optgroup>
-                <optgroup label="Indikator yang belum dipantau">
+                <optgroup label={form.kpiGroupUnmonitored}>
                   {kpiChoices.unmonitored
                     .filter(
                       (indicator) => !selectedKpiIds.includes(indicator.id),
@@ -1223,7 +1253,7 @@ export function AuditReviewDecisionSection({
                 </optgroup>
               </select>
               {selectedKpiIds.length > 0 ? (
-                <ul aria-label="Indikator KM hasil verifikasi">
+                <ul aria-label={form.kpiSelectedListAria}>
                   {selectedKpiIds.map((indicatorId) => {
                     const indicator = kmIndicator(indicatorId);
 
@@ -1234,7 +1264,9 @@ export function AuditReviewDecisionSection({
                           {indicator.label}
                         </span>
                         <button
-                          aria-label={`Hapus ${indicator.id} dari hasil verifikasi`}
+                          aria-label={fill(form.kpiRemoveAria, {
+                            id: indicator.id,
+                          })}
                           onClick={() => {
                             setSelectedKpiIds((current) =>
                               current.filter((item) => item !== indicatorId),
@@ -1243,36 +1275,26 @@ export function AuditReviewDecisionSection({
                           }}
                           type="button"
                         >
-                          Hapus
+                          {form.kpiRemoveButton}
                         </button>
                       </li>
                     );
                   })}
                 </ul>
               ) : (
-                <small>
-                  Tambahkan sedikitnya satu indikator, atau pilih “Tidak
-                  terkait” maupun “Belum dapat ditentukan”.
-                </small>
+                <small>{form.kpiRequiredHint}</small>
               )}
             </div>
           ) : null}
-          <small>
-            Saran sistem tidak pernah menjadi keputusan otomatis. Reviewer harus
-            mengonfirmasi, mengubah, menghapus, atau menandainya belum dapat
-            ditentukan. Satu kandidat boleh terkait dengan lebih dari satu
-            indikator KM. Indikator yang dipantau hanya ditawarkan bila
-            realisasinya dibentuk dari{" "}
-            {nexusMonitoringSourceHouses[kpiFamily].label}.
-          </small>
+          <small>{fill(form.kpiSystemHint, { family: kpiFamilyLabel })}</small>
         </div>
       ) : null}
 
       {memberPersonBindingRequired ? (
         <div className={drawerStyles.reviewTextField}>
-          <span>Orang yang mewakili anggota · wajib</span>
+          <span>{form.memberPersonLabel}</span>
           <select
-            aria-label="Orang pada kandidat yang mewakili anggota"
+            aria-label={form.memberPersonAria}
             onChange={(event) => {
               setSelectedMemberPersonId(event.currentTarget.value);
               setSelectedTargetPersonId("");
@@ -1280,28 +1302,21 @@ export function AuditReviewDecisionSection({
             }}
             value={selectedMemberPersonId}
           >
-            <option value="">Pilih orang pada kandidat</option>
+            <option value="">{form.memberPersonPlaceholder}</option>
             {personOptions.map((person) => (
               <option key={person.id} value={person.id}>
                 {person.name}
               </option>
             ))}
           </select>
-          <small>
-            Pilihan ini menautkan ID anggota ke orang yang tepat. Sistem tidak
-            menebak hubungan hanya dari kemiripan nama atau urutan penulis.
-          </small>
+          <small>{form.memberPersonHint}</small>
         </div>
       ) : null}
 
       {updatePersonMappingRequired && personField ? (
         <div className={drawerStyles.reviewTextField}>
-          <span>Pemetaan orang ke rekam resmi · wajib</span>
-          <small>
-            Tentukan apakah setiap orang pada kandidat adalah orang yang sudah
-            ada atau orang baru. Pemetaan ini menjaga ID dan hubungan anggota
-            pada coauthor lain ketika rekam diperbarui.
-          </small>
+          <span>{form.personMappingLabel}</span>
+          <small>{form.personMappingHint}</small>
           {personOptions.map((candidatePerson) => {
             const isMemberPerson =
               candidatePerson.id === selectedMemberPersonId;
@@ -1315,7 +1330,9 @@ export function AuditReviewDecisionSection({
               <label key={candidatePerson.id}>
                 <span>{candidatePerson.name}</span>
                 <select
-                  aria-label={`Pemetaan ${candidatePerson.name} ke rekam resmi`}
+                  aria-label={fill(form.personMappingAria, {
+                    name: candidatePerson.name,
+                  })}
                   onChange={(event) => {
                     setPersonMappingSelections((current) => ({
                       ...current,
@@ -1325,14 +1342,14 @@ export function AuditReviewDecisionSection({
                   }}
                   value={personMappingChoices[candidatePerson.id] ?? ""}
                 >
-                  <option value="">Pilih identitas tujuan</option>
+                  <option value="">{form.personMappingPlaceholder}</option>
                   <option value={newOfficialPersonValue}>
-                    Orang baru / tidak sama
+                    {form.personNewOption}
                   </option>
                   {availableTargets.map((targetPerson) => (
                     <option key={targetPerson.id} value={targetPerson.id}>
                       {targetPerson.name}
-                      {targetPerson.memberId ? " · terhubung anggota" : ""}
+                      {targetPerson.memberId ? form.personBoundSuffix : ""}
                     </option>
                   ))}
                 </select>
@@ -1340,10 +1357,7 @@ export function AuditReviewDecisionSection({
             );
           })}
           {!personMappingsUnique ? (
-            <small role="alert">
-              Satu orang resmi tidak boleh dipetakan ke lebih dari satu orang
-              pada kandidat.
-            </small>
+            <small role="alert">{form.personMappingDuplicateError}</small>
           ) : null}
         </div>
       ) : null}
@@ -1351,9 +1365,9 @@ export function AuditReviewDecisionSection({
       {decisionChoice === "merged" && memberPersonBindingRequired ? (
         compatibleMemberTargets.length > 0 ? (
           <div className={drawerStyles.reviewTextField}>
-            <span>Orang tujuan pada rekam resmi · wajib</span>
+            <span>{form.targetPersonLabel}</span>
             <select
-              aria-label="Orang tujuan pada rekam resmi"
+              aria-label={form.targetPersonAria}
               disabled={Boolean(existingBoundTarget)}
               onChange={(event) => {
                 setSelectedTargetPersonId(event.currentTarget.value);
@@ -1361,39 +1375,35 @@ export function AuditReviewDecisionSection({
               }}
               value={effectiveTargetPersonId ?? ""}
             >
-              <option value="">Pilih orang pada rekam resmi</option>
+              <option value="">{form.targetPersonPlaceholder}</option>
               {compatibleMemberTargets.map((person) => (
                 <option key={person.id} value={person.id}>
                   {person.name}
                   {person.memberId === record.memberId
-                    ? " · sudah terhubung"
+                    ? form.targetPersonBoundSuffix
                     : ""}
                 </option>
               ))}
             </select>
-            <small>
-              Hubungan anggota akan diterapkan ke ID orang yang dipilih pada
-              rekam tujuan, bukan melalui pencocokan teks nama.
-            </small>
+            <small>{form.targetPersonHint}</small>
           </div>
         ) : (
           <NexusWorkspaceNotice tone="danger">
-            Rekam resmi ini belum menyediakan daftar orang terstruktur yang
-            dapat dipilih. Kandidat tidak dapat dihubungkan dengan aman; pilih
-            data baru atau perbarui kontrak rekam tujuan terlebih dahulu.
+            {form.targetPersonUnavailableNotice}
           </NexusWorkspaceNotice>
         )
       ) : null}
 
       {record.promotionBlockedReason ? (
         <NexusWorkspaceNotice tone="danger">
-          {record.promotionBlockedReason} Kandidat dapat dikoreksi pada bagian
-          perbaikan atau dikembalikan kepada pengaju dengan Minta perbaikan.
+          {fill(form.promotionBlockedSuffix, {
+            reason: record.promotionBlockedReason,
+          })}
         </NexusWorkspaceNotice>
       ) : null}
 
       <fieldset className={drawerStyles.reviewDecisionChoices}>
-        <legend>Pilih hasil tinjauan</legend>
+        <legend>{form.choicesLegend}</legend>
         {record.candidateKind === "new_record" && selectedMatch ? (
           <label
             data-disabled={
@@ -1410,10 +1420,12 @@ export function AuditReviewDecisionSection({
             />
             <span className={drawerStyles.reviewRadio} />
             <span>
-              <strong>Hubungkan ke {auditRecordLabel(selectedMatch.id)}</strong>
-              <small>
-                Pilih jika bukti menunjukkan karya atau entitas yang sama.
-              </small>
+              <strong>
+                {fill(form.mergeTitle, {
+                  id: auditRecordLabel(selectedMatch.id),
+                })}
+              </strong>
+              <small>{form.mergeHint}</small>
             </span>
           </label>
         ) : null}
@@ -1438,13 +1450,13 @@ export function AuditReviewDecisionSection({
             />
             <span className={drawerStyles.reviewRadio} />
             <span>
-              <strong>Terima sebagai data baru</strong>
+              <strong>{form.approveNewTitle}</strong>
               <small>
                 {exactIdentifier
-                  ? "Tidak tersedia karena pengenal identik ditemukan."
+                  ? form.approveNewExactIdentifier
                   : matchingIsStale
-                    ? "Tunggu pencocokan versi terbaru selesai."
-                    : "Tetapkan kandidat sebagai rekam resmi baru."}
+                    ? form.approveNewStale
+                    : form.approveNewReady}
               </small>
             </span>
           </label>
@@ -1471,15 +1483,13 @@ export function AuditReviewDecisionSection({
             <span className={drawerStyles.reviewRadio} />
             <span>
               <strong>
-                Terapkan pembaruan ke{" "}
-                {selectedMatch
-                  ? auditRecordLabel(selectedMatch.id)
-                  : "rekam terpilih"}
+                {fill(form.updateTitle, {
+                  id: selectedMatch
+                    ? auditRecordLabel(selectedMatch.id)
+                    : form.selectedMatchFallback,
+                })}
               </strong>
-              <small>
-                Perbarui rekam tujuan dengan menyimpan nilai sebelumnya dan
-                jejak sumber.
-              </small>
+              <small>{form.updateHint}</small>
             </span>
           </label>
         ) : null}
@@ -1501,10 +1511,8 @@ export function AuditReviewDecisionSection({
             />
             <span className={drawerStyles.reviewRadio} />
             <span>
-              <strong>Setujui pelengkapan metadata</strong>
-              <small>
-                Terapkan nilai atau pengecualian pada rekam resmi tujuan.
-              </small>
+              <strong>{form.completionTitle}</strong>
+              <small>{form.completionHint}</small>
             </span>
           </label>
         ) : null}
@@ -1521,8 +1529,8 @@ export function AuditReviewDecisionSection({
           />
           <span className={drawerStyles.reviewRadio} />
           <span>
-            <strong>Minta perbaikan</strong>
-            <small>Kembalikan kandidat; data resmi tetap tidak berubah.</small>
+            <strong>{form.requestChangesTitle}</strong>
+            <small>{form.requestChangesHint}</small>
           </span>
         </label>
         <label
@@ -1540,16 +1548,16 @@ export function AuditReviewDecisionSection({
           <span>
             <strong>
               {record.candidateKind === "metadata_completion"
-                ? "Tolak usulan"
-                : "Tolak kandidat"}
+                ? form.rejectProposalTitle
+                : form.rejectCandidateTitle}
             </strong>
-            <small>Tutup pengajuan tanpa menerapkan nilainya.</small>
+            <small>{form.rejectHint}</small>
           </span>
         </label>
       </fieldset>
 
       <div className={drawerStyles.reviewDecisionImpact}>
-        <span>Akibat keputusan</span>
+        <span>{form.consequenceEyebrow}</span>
         <strong>{consequence.title}</strong>
         <p>{consequence.body}</p>
       </div>
@@ -1557,11 +1565,9 @@ export function AuditReviewDecisionSection({
       {decisionChoice === "changes_requested" ? (
         <fieldset className={drawerStyles.reviewFieldChoices}>
           <legend>
-            Bidang yang perlu diperbaiki <b>WAJIB</b>
+            {form.fieldsLegend} <b>{copy.correctionForm.requiredTag}</b>
           </legend>
-          <p>
-            Pilih bidang yang harus dilengkapi sebelum kandidat dikirim ulang.
-          </p>
+          <p>{form.fieldsHint}</p>
           <div>
             {record.fields.map((item) => (
               <label key={item.id}>
@@ -1579,19 +1585,24 @@ export function AuditReviewDecisionSection({
 
       <label className={drawerStyles.reviewTextField}>
         <span>
-          Alasan keputusan <b>WAJIB</b>
+          {form.noteLabel} <b>{copy.correctionForm.requiredTag}</b>
         </span>
         <textarea
-          maxLength={600}
+          maxLength={AUDIT_REVIEW_NOTE_MAX_LENGTH}
           onChange={(event) => {
             setNote(event.currentTarget.value);
             setShowConfirmation(false);
           }}
-          placeholder="Catat bukti yang diperiksa, perbedaan penting, dan alasan keputusan."
+          placeholder={form.notePlaceholder}
           rows={4}
           value={note}
         />
-        <small>{note.length} / 600 karakter</small>
+        <small>
+          {fill(form.noteCounter, {
+            count: note.length.toLocaleString(intl),
+            max: AUDIT_REVIEW_NOTE_MAX_LENGTH.toLocaleString(intl),
+          })}
+        </small>
       </label>
 
       {actionError ? (
@@ -1605,12 +1616,9 @@ export function AuditReviewDecisionSection({
       {showConfirmation && decisionChoice ? (
         <output className={drawerStyles.reviewConfirmation}>
           <div>
-            <span>Konfirmasi keputusan</span>
+            <span>{form.confirmEyebrow}</span>
             <strong>{consequence.title}</strong>
-            <p>
-              Keputusan, alasan, identitas reviewer, waktu, sumber, dan versi
-              kandidat akan dicatat pada riwayat tinjauan.
-            </p>
+            <p>{form.confirmBody}</p>
           </div>
           <div>
             <NexusWorkspaceButton
@@ -1618,7 +1626,7 @@ export function AuditReviewDecisionSection({
               onClick={() => setShowConfirmation(false)}
               type="button"
             >
-              Kembali periksa
+              {form.backButton}
             </NexusWorkspaceButton>
             <NexusWorkspaceButton
               className={drawerStyles.reviewPrimaryAction}
@@ -1627,15 +1635,13 @@ export function AuditReviewDecisionSection({
               tone="primary"
               type="button"
             >
-              {isSubmitting ? "Menyimpan keputusan…" : "Konfirmasi dan simpan"}
+              {isSubmitting ? form.savingButton : form.confirmSaveButton}
             </NexusWorkspaceButton>
           </div>
         </output>
       ) : (
         <div className={drawerStyles.reviewDecisionFooter}>
-          <p>
-            Pilihan belum mengubah data resmi sebelum keputusan dikonfirmasi.
-          </p>
+          <p>{form.footerNote}</p>
           <NexusWorkspaceButton
             className={drawerStyles.reviewPrimaryAction}
             disabled={!decisionReady}
@@ -1643,7 +1649,7 @@ export function AuditReviewDecisionSection({
             tone="primary"
             type="button"
           >
-            Periksa sebelum simpan
+            {form.reviewBeforeSaveButton}
           </NexusWorkspaceButton>
         </div>
       )}

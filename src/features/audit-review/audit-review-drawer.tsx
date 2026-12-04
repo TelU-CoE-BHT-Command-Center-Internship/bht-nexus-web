@@ -9,9 +9,12 @@ import {
   auditRecordLabel,
   auditSectionIndexes,
 } from "@/features/audit-review/audit-review-drawer-model";
+import { auditReviewText } from "@/features/audit-review/audit-review-text";
+import { useLocale } from "@/i18n/use-locale";
 
 export function NexusAuditReviewDrawer(props: AuditReviewDrawerProps) {
   const { matching, onClose, record, state } = props;
+  const copy = auditReviewText(useLocale()).drawer;
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(
     state.reviewTargetRecordId &&
       state.matches.some((match) => match.id === state.reviewTargetRecordId)
@@ -45,26 +48,32 @@ export function NexusAuditReviewDrawer(props: AuditReviewDrawerProps) {
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup rincian kandidat"
-      description="Periksa kandidat, rekam terkait, bukti, dan dampaknya sebelum menetapkan keputusan."
+      closeLabel={copy.closeLabel}
+      description={copy.description}
       eyebrow={`${auditRecordLabel(record.id)} · V${state.version}`}
       onClose={onClose}
       steps={[
-        { active: true, complete: true, label: "Kandidat", number: 1 },
+        {
+          active: true,
+          complete: true,
+          label: copy.steps.candidate,
+          number: 1,
+        },
         {
           active: state.status === "waiting",
           complete: state.status !== "waiting",
-          label: state.matches.length > 0 ? "Kecocokan" : "Bukti",
+          label:
+            state.matches.length > 0 ? copy.steps.match : copy.steps.evidence,
           number: 2,
         },
         {
           active: state.status !== "waiting",
           complete: state.status === "completed",
-          label: "Keputusan",
+          label: copy.steps.decision,
           number: 3,
         },
       ]}
-      title="Rincian kandidat"
+      title={copy.title}
     >
       <AuditCandidateDetails
         indexes={sectionIndexes}

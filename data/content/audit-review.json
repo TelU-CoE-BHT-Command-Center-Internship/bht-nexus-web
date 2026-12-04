@@ -1,0 +1,1094 @@
+{
+  "id": {
+    "page": {
+      "title": "Tinjauan Data",
+      "description": "Verifikasi kandidat lintas-domain sebelum menjadi data resmi dan masuk ke perhitungan evaluasi CoE.",
+      "updatedLabel": "Diperbarui {time}",
+      "missingRecord": {
+        "eyebrow": "Tinjauan tidak ditemukan",
+        "title": "Data tinjauan ini tidak tersedia",
+        "description": "Silakan kembali ke antrean dan pilih data yang ingin Anda tinjau.",
+        "backButton": "Kembali ke antrean"
+      },
+      "metrics": {
+        "waitingLabel": "Menunggu Tinjauan",
+        "fixLabel": "Perlu Perbaikan",
+        "completedLabel": "Selesai Ditinjau",
+        "unit": "data"
+      },
+      "queueIntro": {
+        "eyebrow": "Ruang kerja Audit KM",
+        "title": "Satu antrean untuk seluruh data CoE",
+        "description": "Jenis data mengubah bidang yang diperiksa, bukan alur keputusan reviewer.",
+        "notice": "Data resmi hanya berubah setelah kandidat diterima atau dihubungkan oleh reviewer."
+      },
+      "tabs": {
+        "allSources": "Semua sumber",
+        "ariaLabel": "Filter antrean berdasarkan sumber"
+      },
+      "filters": {
+        "searchLabel": "Cari data tinjauan",
+        "searchPlaceholder": "Cari judul, kode, orang, indikator, atau bukti",
+        "statusLabel": "Filter status tinjauan",
+        "allStatuses": "Semua status",
+        "categoryLabel": "Filter jenis data",
+        "allCategories": "Semua jenis data",
+        "periodLabel": "Filter periode evaluasi",
+        "allPeriods": "Semua periode",
+        "sortLabel": "Urutkan antrean",
+        "sortNewest": "Urutan: Terbaru",
+        "sortOldest": "Urutan: Terlama",
+        "sortTitle": "Urutan: Judul A–Z",
+        "pageSizeLabel": "Jumlah data per halaman",
+        "pageSizeOption": "{size} per halaman"
+      },
+      "resultMeta": {
+        "loading": "Memuat antrean tinjauan",
+        "updating": "Memperbarui hasil",
+        "foundCount": "{count} data ditemukan",
+        "resetFilters": "Atur ulang filter"
+      },
+      "detailError": {
+        "eyebrow": "Gagal memuat",
+        "title": "Rincian kandidat belum dapat dibuka",
+        "fallback": "Rincian kandidat belum dapat dimuat.",
+        "retryButton": "Coba lagi",
+        "closeButton": "Tutup"
+      },
+      "table": {
+        "title": "Antrean tinjauan",
+        "guidance": "Sinyal hanya membantu memusatkan perhatian. Reviewer tetap memeriksa identitas, periode, bukti, dan data pembanding.",
+        "summary": "{source}: {count} data sesuai filter",
+        "caption": "Daftar kandidat lintas-domain untuk ditinjau oleh Audit KM",
+        "columns": {
+          "primary": "Data / usulan",
+          "type": "Jenis",
+          "source": "Sumber",
+          "signal": "Sinyal",
+          "owner": "Pemilik",
+          "period": "Periode evaluasi",
+          "status": "Status",
+          "action": "Aksi"
+        },
+        "emptyFilteredTitle": "Tidak ada data yang cocok",
+        "emptyFilteredDescription": "Ubah kata kunci atau filter untuk melihat kandidat lainnya.",
+        "emptyTitle": "Belum ada kandidat untuk ditinjau",
+        "emptyDescription": "Kandidat dari pengumpulan, ekstraksi dokumen, atau pengajuan manual akan muncul di sini.",
+        "loadErrorTitle": "Antrean tinjauan belum dapat dimuat",
+        "loadErrorFallback": "Antrean tinjauan belum dapat dimuat."
+      },
+      "pagination": {
+        "navigationLabel": "Navigasi halaman antrean tinjauan",
+        "nextPage": "Halaman berikutnya",
+        "previousPage": "Halaman sebelumnya",
+        "pageLabel": "Halaman",
+        "rangePrefix": "Menampilkan",
+        "totalUnit": "data"
+      },
+      "signals": {
+        "decisionRecorded": "Keputusan tercatat",
+        "versionResubmitted": "Versi {version} dikirim ulang",
+        "changesWaitingVerification": "Perubahan menunggu verifikasi"
+      },
+      "actionLabels": {
+        "viewResults": "Lihat hasil",
+        "viewStatus": "Lihat status",
+        "review": "Tinjau"
+      },
+      "actionAria": "{action}: {title}",
+      "mobileLabels": {
+        "type": "Jenis",
+        "signal": "Sinyal",
+        "owner": "Pemilik",
+        "period": "Periode evaluasi"
+      },
+      "decisionErrors": {
+        "notAllowed": "Akun ini tidak dapat menetapkan keputusan untuk kandidat ini.",
+        "notApplicable": "Keputusan ini tidak dapat diterapkan pada kandidat ini.",
+        "cannotSubmitCorrection": "Akun ini tidak dapat mengirim perbaikan untuk kandidat ini."
+      },
+      "categories": {
+        "publication_conference": "Publikasi & konferensi",
+        "research_business": "Riset & bisnis",
+        "community_service": "Pengabdian masyarakat",
+        "innovation_ip": "HKI, paten & inovasi",
+        "academic_hr": "Akademik & SDM",
+        "activity_governance": "Kegiatan & tata kelola"
+      },
+      "sources": {
+        "document": "Dokumen",
+        "manual": "Manual",
+        "scholar": "Google Scholar",
+        "sinta": "SINTA"
+      },
+      "statuses": {
+        "completed": "Selesai ditinjau",
+        "needs_fix": "Perlu perbaikan",
+        "waiting": "Menunggu tinjauan"
+      }
+    },
+    "drawer": {
+      "title": "Rincian kandidat",
+      "description": "Periksa kandidat, rekam terkait, bukti, dan dampaknya sebelum menetapkan keputusan.",
+      "closeLabel": "Tutup rincian kandidat",
+      "steps": {
+        "candidate": "Kandidat",
+        "match": "Kecocokan",
+        "evidence": "Bukti",
+        "decision": "Keputusan"
+      },
+      "evaluationPeriodUnset": "Belum ditetapkan",
+      "consequences": {
+        "selectedFallback": "rekam terpilih",
+        "selectedOfficialFallback": "rekam resmi terpilih",
+        "targetOfficialFallback": "rekam resmi tujuan",
+        "mergedTitle": "Kandidat dihubungkan tanpa membuat duplikat",
+        "mergedBody": "Kandidat akan dihubungkan ke {target}. Sumber dan perbedaannya dipertahankan pada rekam resmi yang sama.",
+        "approvedUpdateTitle": "Rekam resmi diperbarui dengan jejak versi",
+        "approvedUpdateBody": "Perubahan yang diperiksa akan diterapkan ke {target}. Nilai sebelumnya, sumber, reviewer, waktu, dan versi tetap tercatat.",
+        "approvedCompletionTitle": "Pelengkapan metadata diterapkan",
+        "approvedCompletionBody": "Nilai atau pengecualian yang diajukan diterapkan pada {target}. Status kelengkapan dihitung ulang tanpa membuat rekam baru.",
+        "approvedNewTitle": "Kandidat menjadi data resmi baru",
+        "approvedNewBody": "Kandidat akan menjadi rekam resmi baru bersama bukti, hasil verifikasi indikator, reviewer, waktu, dan versinya.",
+        "changesRequestedTitle": "Perbaikan diminta sebelum data dipakai",
+        "changesRequestedBody": "Kandidat dikembalikan kepada pihak pengusul atau pengelola yang berwenang untuk memperbaiki bidang yang dipilih. Rekam resmi dan perhitungan evaluasi belum berubah.",
+        "rejectedTitle": "Kandidat tidak diterapkan",
+        "rejectedBody": "Kandidat ditutup tanpa mengubah data resmi. Alasan penolakan dan jejak pemeriksaan tetap tersimpan pada riwayat tinjauan.",
+        "noneTitle": "Akibat keputusan",
+        "noneBody": "Pilih satu keputusan untuk melihat akibatnya sebelum disimpan."
+      }
+    },
+    "detail": {
+      "overview": {
+        "typeLabel": "Jenis data",
+        "ownerLabel": "Pemilik data",
+        "periodLabel": "Periode evaluasi",
+        "categoryLabel": "Kelompok evaluasi",
+        "relatedParties": "Pihak terkait",
+        "candidatePartyRole": "Kandidat / pihak utama",
+        "dataOwnerRole": "Pemilik data"
+      },
+      "metadata": {
+        "title": "Metadata kandidat",
+        "metaAvailableCount": "{available} dari {total} bidang tersedia",
+        "description": "Bidang mengikuti jenis data dan kebutuhan evaluasinya. Ketiadaan rekam pembanding tidak menghilangkan kewajiban memeriksa metadata kandidat.",
+        "available": "Tersedia",
+        "unavailable": "Belum tersedia",
+        "unavailableFromCandidate": "Belum tersedia dari kandidat"
+      },
+      "assessment": {
+        "latestVersionLabel": "versi terbaru",
+        "staleEyebrow": "Pencocokan perlu diperbarui",
+        "staleTitle": "Skor lama tidak dipakai untuk memutuskan versi terbaru",
+        "staleBody": "Perubahan kandidat sudah tercatat. Hasil pencocokan perlu diperbarui sebelum data dihubungkan.",
+        "highestScoreLabel": "skor tertinggi",
+        "exactIdentifierTitle": "Pengenal yang sama ditemukan pada rekam resmi",
+        "exactIdentifierBody": "Periksa perbedaan metadata dan bukti sebelum menghubungkannya.",
+        "matchCompareTitle": "Kandidat memiliki rekam resmi yang perlu dibandingkan",
+        "matchCompareBody": "Skor adalah sinyal awal; keputusan tetap berdasarkan identitas, periode, bidang, dan bukti."
+      },
+      "matches": {
+        "title": "Rekam resmi terkait",
+        "metaLoading": "Mencocokkan dengan Data Resmi",
+        "metaError": "Pembanding belum dimuat",
+        "metaCount": "{count} rekam untuk diperiksa",
+        "metaEmpty": "Belum ada pembanding",
+        "loadingNotice": "Mencocokkan kandidat dengan Data Resmi berdasarkan DOI dan judul.",
+        "loadErrorFallback": "Pembanding Data Resmi belum dapat dimuat.",
+        "reloadButton": "Muat ulang pembanding",
+        "cardMeta": "{id} · {period} · rekam resmi",
+        "exactIdentifierHint": "Pengenal identik; beberapa metadata perlu diperiksa.",
+        "similarMetadataHint": "Kemiripan metadata perlu diverifikasi oleh pemeriksa.",
+        "sourcePlusBrand": "{source} + {brand}",
+        "recalculateLabel": "Perlu dihitung ulang",
+        "emptyNotice": "Belum ada rekam resmi pembanding. Bukti, periode, kepemilikan, dan indikator tetap wajib diverifikasi sebelum kandidat diterima sebagai data baru."
+      },
+      "comparison": {
+        "title": "Bandingkan setiap bidang",
+        "noTargetMeta": "Belum ada target terpilih",
+        "noTargetNotice": "Pilih satu rekam resmi pada bagian sebelumnya. Perbandingan bidang dan tindakan untuk menghubungkan data baru aktif setelah reviewer menentukan targetnya sendiri.",
+        "vsMeta": "Kandidat masuk vs {id}",
+        "summaryDifferent": "{count} bidang berbeda atau belum tersedia",
+        "summarySame": "{count} sama",
+        "incomingHeader": "Kandidat masuk",
+        "officialHeader": "Rekam resmi terpilih",
+        "statusMissing": "Belum tersedia",
+        "statusSame": "Sama",
+        "statusRecalculate": "Perlu dihitung ulang"
+      },
+      "revision": {
+        "title": "Jejak perubahan versi {version}",
+        "meta": "Sebelum dan sesudah",
+        "beforeLabel": "Sebelum",
+        "afterLabel": "Sesudah",
+        "clearedLabel": "Dikosongkan",
+        "evidenceBasisLabel": "Dasar perubahan",
+        "evidenceBasisEmpty": "Catatan dasar perubahan belum dicatat untuk versi ini."
+      },
+      "revisionBanner": {
+        "title": "Versi {version} dikirim ulang",
+        "body": "Perubahan kandidat menunggu verifikasi reviewer. Nilai resmi belum berubah sampai keputusan dikonfirmasi."
+      },
+      "sourceEvidence": {
+        "title": "Bukti, sumber, dan keterkaitan evaluasi",
+        "meta": "Bukti, indikator, dan waktu dapat diaudit",
+        "incomingTitle": "Kandidat masuk",
+        "receivedLabel": "Diterima",
+        "versionLabel": "Versi kandidat",
+        "submittedByLabel": "Diajukan oleh",
+        "officialTitle": "Rekam resmi",
+        "unavailableTag": "Belum tersedia",
+        "recordKeyLabel": "Kunci rekam",
+        "noRecordKey": "Belum ada",
+        "statusLabel": "Status",
+        "comparisonAvailable": "Pembanding tersedia",
+        "newDataLabel": "Data baru",
+        "officialSafeNote": "Rekam resmi tidak berubah sebelum keputusan disimpan.",
+        "noInternalMatchNote": "Belum ada rekam internal yang dapat dibandingkan.",
+        "evidenceHeading": "Bukti yang diperiksa",
+        "openEvidence": "Buka bukti",
+        "noEvidenceLink": "Belum ada tautan bukti",
+        "noEvidenceNotice": "Belum ada bukti yang dilampirkan pada kandidat ini.",
+        "reviewerAssignedRule": "Keterkaitan ditetapkan reviewer setelah memeriksa metadata dan bukti kandidat.",
+        "kpiChanged": "Indikator diubah reviewer",
+        "kpiConfirmed": "Saran dikonfirmasi reviewer",
+        "kpiSuggestedNeedsFix": "Saran sistem · perlu ditinjau ulang",
+        "kpiSuggestedWaiting": "Saran sistem · menunggu verifikasi reviewer",
+        "kpiEvaluationLink": "Keterkaitan evaluasi",
+        "kpiBasisLabel": "Dasar verifikasi:",
+        "kpiMinimumLabel": "Bukti minimum:",
+        "kpiRemovedNotice": "Reviewer menetapkan bahwa rekam ini tidak terkait indikator KM.",
+        "kpiUndeterminedNotice": "Reviewer belum dapat menentukan keterkaitan indikator KM dari bukti yang tersedia.",
+        "kpiDefaultNotice": "Belum dikaitkan dengan indikator evaluasi. Kandidat tetap dapat ditinjau tanpa menebak klasifikasi KM yang belum didukung bukti.",
+        "provenanceSummary": "Detail teknis asal data",
+        "provenanceJob": "Pekerjaan",
+        "provenanceAttempt": "Percobaan",
+        "provenanceParser": "Pengolah",
+        "provenanceRetrievedAt": "Diambil",
+        "provenanceSourceKey": "Kunci sumber",
+        "provenanceFingerprint": "Sidik respons",
+        "historySummary": "Riwayat dan jejak audit ({count})",
+        "selfReviewSuffix": " · persetujuan mandiri"
+      }
+    },
+    "decision": {
+      "noticeWaitingSecondReviewer": "Keputusan tersimpan. Kandidat masih menunggu keputusan pemeriksa lain.",
+      "correctionReadOnly": {
+        "meta": "Menunggu pihak berwenang",
+        "title": "Perbaikan telah diminta",
+        "statusLabel": "Status",
+        "statusValue": "Menunggu perbaikan",
+        "assigneeLabel": "Penerima",
+        "assigneeFallback": "Akan ditentukan berdasarkan hak akses sistem",
+        "fieldsHeading": "Bidang yang diminta",
+        "note": "Pemeriksa dapat melihat status dan riwayat permintaan, tetapi tidak mengubah kandidat atas nama pihak lain.",
+        "closeButton": "Tutup status perbaikan"
+      },
+      "correctionForm": {
+        "metaCount": "{count} bidang perbaikan",
+        "title": "Lengkapi perbaikan kandidat",
+        "selectResolutionAria": "Penyelesaian {label}",
+        "reasonPlaceholder": "Alasan {status}",
+        "selectFieldPlaceholder": "Pilih {label}",
+        "evidenceLabel": "Catatan bukti perbaikan",
+        "requiredTag": "WAJIB",
+        "evidencePlaceholder": "Jelaskan dokumen atau sumber yang menjadi dasar perubahan",
+        "closeButton": "Tutup tanpa mengirim",
+        "submittingButton": "Mengirim perbaikan…",
+        "resubmitButton": "Kirim ulang untuk ditinjau",
+        "errors": {
+          "unknownOption": "{label} tidak dikenal.",
+          "mustBeNumber": "{label} harus berupa angka.",
+          "minValue": "{label} minimal {min}.",
+          "invalidDate": "Gunakan tanggal yang valid untuk {label}.",
+          "invalidUrl": "Gunakan tautan lengkap yang diawali https://.",
+          "startAfterEnd": "Tanggal mulai tidak boleh lebih akhir dari tanggal selesai kontrak.",
+          "incompleteNewType": "Jenis baru memerlukan metadata yang belum lengkap. Pilih kembali jenisnya lalu lengkapi semua bidang yang ditampilkan."
+        }
+      },
+      "completed": {
+        "meta": "Keputusan final tercatat",
+        "title": "Hasil tinjauan",
+        "approvedCompletionNote": "Pelengkapan yang disetujui sudah tercermin pada Data Resmi dan tercatat bersama jejak tinjauannya.",
+        "appliedOfficialNote": "Keputusan sudah diterapkan pada Data Resmi bersama sumber, reviewer, waktu, dan jejak auditnya.",
+        "reviewerLabel": "Reviewer",
+        "selfReviewSuffix": " · persetujuan mandiri",
+        "decidedAtLabel": "Waktu keputusan",
+        "versionLabel": "Versi kandidat",
+        "targetRecordLabel": "Rekam tujuan",
+        "closeButton": "Tutup hasil tinjauan"
+      },
+      "blocked": {
+        "meta": "Menunggu pemeriksa lain",
+        "title": "Kandidat tidak dapat Anda putuskan",
+        "unknownSubmitter": "Identitas pengirim belum tersedia, sehingga keputusan ditutup untuk mencegah persetujuan yang tidak sah. Lengkapi identitas pengirim sebelum meninjau kandidat.",
+        "selfSubmitted": "Pengirim versi terbaru tidak dapat menyetujui kandidatnya sendiri. Kandidat tetap berada di antrean sampai diperiksa pengguna lain yang berwenang.",
+        "noAuthority": "Akun ini belum mempunyai kewenangan untuk menetapkan keputusan. Kandidat tetap berada di antrean sampai diperiksa pengguna yang berwenang.",
+        "closeButton": "Tutup rincian"
+      },
+      "decideForm": {
+        "meta": "Data resmi aman sampai keputusan dikonfirmasi",
+        "title": "Tetapkan keputusan",
+        "selfReviewNotice": "Kandidat ini Anda ajukan sendiri. Keputusan tetap dapat Anda tetapkan dan dicatat sebagai persetujuan mandiri pada riwayat tinjauan.",
+        "matchingLoadingNotice": "Menunggu hasil pencocokan dengan Data Resmi. Pilihan menerima aktif setelah pembanding tersedia.",
+        "matchingErrorNotice": "Pencocokan dengan Data Resmi belum dapat dimuat. Muat ulang pembanding sebelum menerima atau menghubungkan data.",
+        "matchingStaleNotice": "Pencocokan versi sebelumnya sudah kedaluwarsa setelah kandidat diperbaiki. Perbarui hasil pencocokan sebelum menerima, memperbarui, atau menghubungkan data.",
+        "kpiSectionLabel": "Keputusan keterkaitan indikator KM · wajib saat menerima",
+        "kpiSectionAria": "Keputusan keterkaitan indikator KM",
+        "kpiSelectPrompt": "Pilih hasil verifikasi indikator",
+        "kpiConfirmPrefix": "Konfirmasi saran {ids}",
+        "kpiChangeOption": "Ubah / tentukan indikator lain",
+        "kpiRemoveOption": "Tidak terkait indikator KM",
+        "kpiUndeterminedOption": "Belum dapat ditentukan",
+        "kpiAddAria": "Tambahkan indikator KM hasil verifikasi",
+        "kpiAddOption": "Tambahkan indikator KM",
+        "kpiGroupFromFamily": "Dihitung dari {family}",
+        "kpiGroupUnmonitored": "Indikator yang belum dipantau",
+        "kpiSelectedListAria": "Indikator KM hasil verifikasi",
+        "kpiRemoveAria": "Hapus {id} dari hasil verifikasi",
+        "kpiRemoveButton": "Hapus",
+        "kpiRequiredHint": "Tambahkan sedikitnya satu indikator, atau pilih “Tidak terkait” maupun “Belum dapat ditentukan”.",
+        "kpiSystemHint": "Saran sistem tidak pernah menjadi keputusan otomatis. Reviewer harus mengonfirmasi, mengubah, menghapus, atau menandainya belum dapat ditentukan. Satu kandidat boleh terkait dengan lebih dari satu indikator KM. Indikator yang dipantau hanya ditawarkan bila realisasinya dibentuk dari {family}.",
+        "sourceFamilyLabels": {
+          "academic": "Akademik",
+          "activities": "Kegiatan & Pengabdian",
+          "contracts": "Kontrak & Proposal",
+          "intellectual-property": "Kekayaan Intelektual",
+          "publications": "Publikasi"
+        },
+        "memberPersonLabel": "Orang yang mewakili anggota · wajib",
+        "memberPersonAria": "Orang pada kandidat yang mewakili anggota",
+        "memberPersonPlaceholder": "Pilih orang pada kandidat",
+        "memberPersonHint": "Pilihan ini menautkan ID anggota ke orang yang tepat. Sistem tidak menebak hubungan hanya dari kemiripan nama atau urutan penulis.",
+        "personMappingLabel": "Pemetaan orang ke rekam resmi · wajib",
+        "personMappingHint": "Tentukan apakah setiap orang pada kandidat adalah orang yang sudah ada atau orang baru. Pemetaan ini menjaga ID dan hubungan anggota pada coauthor lain ketika rekam diperbarui.",
+        "personMappingAria": "Pemetaan {name} ke rekam resmi",
+        "personMappingPlaceholder": "Pilih identitas tujuan",
+        "personNewOption": "Orang baru / tidak sama",
+        "personBoundSuffix": " · terhubung anggota",
+        "personMappingDuplicateError": "Satu orang resmi tidak boleh dipetakan ke lebih dari satu orang pada kandidat.",
+        "targetPersonLabel": "Orang tujuan pada rekam resmi · wajib",
+        "targetPersonAria": "Orang tujuan pada rekam resmi",
+        "targetPersonPlaceholder": "Pilih orang pada rekam resmi",
+        "targetPersonBoundSuffix": " · sudah terhubung",
+        "targetPersonHint": "Hubungan anggota akan diterapkan ke ID orang yang dipilih pada rekam tujuan, bukan melalui pencocokan teks nama.",
+        "targetPersonUnavailableNotice": "Rekam resmi ini belum menyediakan daftar orang terstruktur yang dapat dipilih. Kandidat tidak dapat dihubungkan dengan aman; pilih data baru atau perbarui kontrak rekam tujuan terlebih dahulu.",
+        "promotionBlockedSuffix": "{reason} Kandidat dapat dikoreksi pada bagian perbaikan atau dikembalikan kepada pengaju dengan Minta perbaikan.",
+        "choicesLegend": "Pilih hasil tinjauan",
+        "mergeTitle": "Hubungkan ke {id}",
+        "mergeHint": "Pilih jika bukti menunjukkan karya atau entitas yang sama.",
+        "selectedMatchFallback": "rekam terpilih",
+        "approveNewTitle": "Terima sebagai data baru",
+        "approveNewExactIdentifier": "Tidak tersedia karena pengenal identik ditemukan.",
+        "approveNewStale": "Tunggu pencocokan versi terbaru selesai.",
+        "approveNewReady": "Tetapkan kandidat sebagai rekam resmi baru.",
+        "updateTitle": "Terapkan pembaruan ke {id}",
+        "updateHint": "Perbarui rekam tujuan dengan menyimpan nilai sebelumnya dan jejak sumber.",
+        "completionTitle": "Setujui pelengkapan metadata",
+        "completionHint": "Terapkan nilai atau pengecualian pada rekam resmi tujuan.",
+        "requestChangesTitle": "Minta perbaikan",
+        "requestChangesHint": "Kembalikan kandidat; data resmi tetap tidak berubah.",
+        "rejectProposalTitle": "Tolak usulan",
+        "rejectCandidateTitle": "Tolak kandidat",
+        "rejectHint": "Tutup pengajuan tanpa menerapkan nilainya.",
+        "consequenceEyebrow": "Akibat keputusan",
+        "fieldsLegend": "Bidang yang perlu diperbaiki",
+        "fieldsHint": "Pilih bidang yang harus dilengkapi sebelum kandidat dikirim ulang.",
+        "noteLabel": "Alasan keputusan",
+        "notePlaceholder": "Catat bukti yang diperiksa, perbedaan penting, dan alasan keputusan.",
+        "noteCounter": "{count} / {max} karakter",
+        "confirmEyebrow": "Konfirmasi keputusan",
+        "confirmBody": "Keputusan, alasan, identitas reviewer, waktu, sumber, dan versi kandidat akan dicatat pada riwayat tinjauan.",
+        "backButton": "Kembali periksa",
+        "savingButton": "Menyimpan keputusan…",
+        "confirmSaveButton": "Konfirmasi dan simpan",
+        "footerNote": "Pilihan belum mengubah data resmi sebelum keputusan dikonfirmasi.",
+        "reviewBeforeSaveButton": "Periksa sebelum simpan"
+      }
+    },
+    "server": {
+      "sourceLabels": {
+        "document": "Dokumen",
+        "manual": "Manual",
+        "scholar": "Google Scholar",
+        "sinta": "SINTA"
+      },
+      "sourceSubmitters": {
+        "document": "Ekstraksi dokumen",
+        "manual": "Pengajuan manual",
+        "scholar": "Pengumpulan Google Scholar",
+        "sinta": "Pengumpulan SINTA"
+      },
+      "statusLabels": {
+        "completed": "Selesai ditinjau",
+        "needs_fix": "Perlu perbaikan",
+        "waiting": "Menunggu tinjauan"
+      },
+      "decisionLabels": {
+        "approve": "Disetujui",
+        "reject": "Ditolak",
+        "request_revision": "Perbaikan diminta"
+      },
+      "categoryLabels": {
+        "academic_hr": "Akademik & SDM",
+        "activity_governance": "Kegiatan & tata kelola",
+        "community_service": "Pengabdian masyarakat",
+        "innovation_ip": "HKI, paten & inovasi",
+        "publication_conference": "Publikasi & konferensi",
+        "research_business": "Riset & bisnis"
+      },
+      "workTypeLabels": {
+        "book": "Buku",
+        "book_chapter": "Buku / bab buku",
+        "community_service": "Pengabdian masyarakat",
+        "conference_paper": "Makalah konferensi",
+        "contract": "Kontrak",
+        "intellectual_property": "HKI",
+        "journal_article": "Artikel jurnal",
+        "patent": "Paten",
+        "research": "Riset"
+      },
+      "publicationFields": {
+        "title": "Judul",
+        "authors": "Penulis",
+        "venue": "Jurnal / prosiding",
+        "year": "Tahun terbit",
+        "doi": "DOI",
+        "quartile": "Kuartil",
+        "evidence_url": "Tautan bukti",
+        "evaluation_period": "Periode evaluasi",
+        "note": "Catatan pengaju"
+      },
+      "activityFields": {
+        "title": "Judul kegiatan",
+        "authors": "Pihak terkait",
+        "year": "Tahun",
+        "evidence_url": "Tautan bukti",
+        "evaluation_period": "Periode evaluasi",
+        "note": "Catatan pengaju"
+      },
+      "quartileReported": "{quartile} (dilaporkan SINTA)",
+      "quartileNoQ": "Tanpa kuartil (dilaporkan SINTA)",
+      "kpiUnresolvedJournalHint": "Sistem belum dapat menyarankan KM karena sumber tidak menyebut kuartil maupun status akreditasi jurnal. Periksa jurnalnya, lalu pilih KM-12 untuk jurnal nasional terakreditasi SINTA, KM-14 untuk jurnal internasional Q1–Q2, atau KM-13 untuk Q3–Q4.",
+      "targetTypePublication": "Publikasi",
+      "targetTypeActivity": "Kegiatan",
+      "evidenceLabels": {
+        "submitted": "Tautan bukti pengaju",
+        "official": "Halaman resmi karya",
+        "pdf": "Berkas PDF karya",
+        "source": "Halaman sumber",
+        "doi": "DOI"
+      },
+      "signals": {
+        "notLoadedPrimary": "Rincian belum dimuat",
+        "notLoadedSecondary": "Sinyal tampil setelah rincian terbaca",
+        "duplicatePrimary": "Kemungkinan duplikat",
+        "duplicateSecondary": "Kandidat serupa sudah ada di antrean",
+        "doiPrimary": "DOI tercatat",
+        "noEvidencePrimary": "Bukti belum dilampirkan",
+        "noEvidenceSecondary": "Periksa sumber sebelum memutuskan",
+        "evidenceRecordedPrimary": "Tautan bukti tercatat",
+        "evidenceRecordedSecondary": "Periksa isi bukti sebelum memutuskan"
+      },
+      "comparisonLabels": {
+        "missing": "Belum tersedia",
+        "same": "Sama",
+        "different": "Berbeda",
+        "title": "Judul",
+        "doi": "DOI",
+        "notRecorded": "Belum tercatat"
+      },
+      "verdicts": {
+        "doiIdentical": "DOI identik",
+        "titleIdentical": "Judul identik"
+      },
+      "promotionNotes": {
+        "reflectedBelow": "Keputusan tercatat dan kandidat sudah tercermin pada rekam resmi di bawah.",
+        "recordedOfficial": "Keputusan tercatat pada riwayat tinjauan. Rekam resmi yang terbentuk dapat diperiksa pada halaman Data Resmi.",
+        "blockedMetadata": "Keputusan tercatat, tetapi Data Resmi belum terbentuk karena metadata kandidat belum memenuhi syarat promosi.",
+        "createdOfficial": "Kandidat menjadi rekam resmi baru pada Data Resmi.",
+        "linkedExisting": "Kandidat ditautkan ke rekam resmi yang sudah ada tanpa membuat duplikat."
+      },
+      "kmDefaultRule": "Diturunkan sistem dari jenis rekam dan metadata kandidat; pemeriksa dapat mengubahnya.",
+      "untitledCandidate": "Kandidat tanpa judul",
+      "loadingDetailsTitle": "Memuat rincian kandidat",
+      "ownerNotRecorded": "Belum tercatat",
+      "submittedHistoryLabel": "Kandidat masuk ke antrean",
+      "versionSavedHistoryLabel": "Kandidat versi {version} disimpan",
+      "authorsEtAl": "{first} dkk.",
+      "periodFromYear": "{year} (mengikuti tahun {kind})",
+      "periodKindPublish": "terbit",
+      "periodKindActivity": "kegiatan",
+      "fixNoReason": "Perbaikan diminta tanpa catatan.",
+      "promotionIncompleteReason": "Kandidat belum lengkap untuk menjadi rekam resmi.",
+      "loadingDetailsSubtitle": "Rincian kandidat sedang dimuat",
+      "revisionFieldsNote": "{note}\n\nBidang yang perlu diperbaiki: {fields}.",
+      "errors": {
+        "selfSubmittedDecision": "Kandidat ini berasal dari pekerjaan yang Anda ajukan sendiri. Keputusan perlu ditetapkan pemeriksa lain yang berwenang.",
+        "selfSubmittedCorrection": "Kandidat ini berasal dari pekerjaan yang Anda ajukan sendiri. Perbaikan perlu dilakukan pengelola data lain yang berwenang.",
+        "duplicateDecision": "Anda sudah memberikan keputusan untuk kandidat ini. Keputusan berikutnya perlu ditetapkan pemeriksa lain yang berwenang.",
+        "doiMismatch": "DOI kandidat berbeda dengan DOI rekam tujuan, sehingga keduanya bukan karya yang sama. Pilih rekam lain, terima sebagai rekam baru, atau minta perbaikan DOI.",
+        "sameTitleDifferentDoi": "Sudah ada publikasi resmi berjudul dan bertahun sama dengan DOI berbeda. Periksa DOI kandidat lalu minta perbaikan, atau tautkan ke rekam yang benar.",
+        "targetMissing": "Rekam tujuan sudah tidak ada pada Data Resmi. Perbarui pencocokan lalu pilih rekam lain.",
+        "statusChanged": "Status kandidat sudah berubah sejak rincian dibuka. Rincian dimuat ulang dengan keadaan terbaru.",
+        "saveDecisionFailed": "Keputusan belum dapat disimpan. Coba lagi.",
+        "saveCorrectionFailed": "Perbaikan belum dapat disimpan. Coba lagi.",
+        "detailLoadFailed": "Rincian kandidat belum dapat dimuat.",
+        "queueLoadFailed": "Antrean tinjauan belum dapat dimuat.",
+        "comparisonLoadFailed": "Pembanding Data Resmi belum dapat dimuat."
+      },
+      "otherAccountLabel": "Akun lain · {id}",
+      "correctionErrors": {
+        "detailNotReady": "Rincian kandidat belum dimuat. Coba lagi.",
+        "noFieldChanged": "Belum ada bidang yang berubah.",
+        "evidenceReasonRequired": "Tuliskan catatan bukti yang menjadi dasar perbaikan."
+      }
+    }
+  },
+  "en": {
+    "page": {
+      "title": "Data Review",
+      "description": "Verify cross-domain candidates before they become official data and count toward CoE evaluations.",
+      "updatedLabel": "Updated {time}",
+      "missingRecord": {
+        "eyebrow": "Review not found",
+        "title": "This review item is not available",
+        "description": "Return to the queue and choose a candidate you want to review.",
+        "backButton": "Back to queue"
+      },
+      "metrics": {
+        "waitingLabel": "Awaiting Review",
+        "fixLabel": "Needs Revision",
+        "completedLabel": "Completed",
+        "unit": "items"
+      },
+      "queueIntro": {
+        "eyebrow": "KM Audit Workspace",
+        "title": "One queue for all CoE data",
+        "description": "Data type changes which fields are checked, not the reviewer decision workflow.",
+        "notice": "Official data only changes after a candidate is accepted or linked by a reviewer."
+      },
+      "tabs": {
+        "allSources": "All sources",
+        "ariaLabel": "Filter queue by source"
+      },
+      "filters": {
+        "searchLabel": "Search review items",
+        "searchPlaceholder": "Search title, ID, person, indicator, or evidence",
+        "statusLabel": "Filter review status",
+        "allStatuses": "All statuses",
+        "categoryLabel": "Filter data category",
+        "allCategories": "All data categories",
+        "periodLabel": "Filter evaluation period",
+        "allPeriods": "All periods",
+        "sortLabel": "Sort queue",
+        "sortNewest": "Sort: Newest",
+        "sortOldest": "Sort: Oldest",
+        "sortTitle": "Sort: Title A–Z",
+        "pageSizeLabel": "Items per page",
+        "pageSizeOption": "{size} per page"
+      },
+      "resultMeta": {
+        "loading": "Loading review queue",
+        "updating": "Updating results",
+        "foundCount": "{count} items found",
+        "resetFilters": "Reset filters"
+      },
+      "detailError": {
+        "eyebrow": "Failed to load",
+        "title": "Candidate details could not be opened",
+        "fallback": "Candidate details could not be loaded.",
+        "retryButton": "Try again",
+        "closeButton": "Close"
+      },
+      "table": {
+        "title": "Review queue",
+        "guidance": "Signals only help focus attention. Reviewers still verify identity, period, evidence, and comparison records.",
+        "summary": "{source}: {count} matching items",
+        "caption": "Cross-domain candidate list for KM Audit review",
+        "columns": {
+          "primary": "Item / proposal",
+          "type": "Type",
+          "source": "Source",
+          "signal": "Signal",
+          "owner": "Owner",
+          "period": "Evaluation period",
+          "status": "Status",
+          "action": "Action"
+        },
+        "emptyFilteredTitle": "No matching items",
+        "emptyFilteredDescription": "Change the keyword or filters to see other candidates.",
+        "emptyTitle": "No candidates to review yet",
+        "emptyDescription": "Candidates from collection jobs, document extraction, or manual submission will appear here.",
+        "loadErrorTitle": "The review queue could not be loaded",
+        "loadErrorFallback": "The review queue could not be loaded."
+      },
+      "pagination": {
+        "navigationLabel": "Review queue page navigation",
+        "nextPage": "Next page",
+        "previousPage": "Previous page",
+        "pageLabel": "Page",
+        "rangePrefix": "Showing",
+        "totalUnit": "items"
+      },
+      "signals": {
+        "decisionRecorded": "Decision recorded",
+        "versionResubmitted": "Version {version} resubmitted",
+        "changesWaitingVerification": "Changes awaiting verification"
+      },
+      "actionLabels": {
+        "viewResults": "View result",
+        "viewStatus": "View status",
+        "review": "Review"
+      },
+      "actionAria": "{action}: {title}",
+      "mobileLabels": {
+        "type": "Type",
+        "signal": "Signal",
+        "owner": "Owner",
+        "period": "Evaluation period"
+      },
+      "decisionErrors": {
+        "notAllowed": "This account cannot record a decision for this candidate.",
+        "notApplicable": "This decision cannot be applied to this candidate.",
+        "cannotSubmitCorrection": "This account cannot submit revisions for this candidate."
+      },
+      "categories": {
+        "publication_conference": "Publications & conferences",
+        "research_business": "Research & business",
+        "community_service": "Community service",
+        "innovation_ip": "IP, patents & innovation",
+        "academic_hr": "Academic & HR",
+        "activity_governance": "Activities & governance"
+      },
+      "sources": {
+        "document": "Document",
+        "manual": "Manual",
+        "scholar": "Google Scholar",
+        "sinta": "SINTA"
+      },
+      "statuses": {
+        "completed": "Completed",
+        "needs_fix": "Needs revision",
+        "waiting": "Awaiting review"
+      }
+    },
+    "drawer": {
+      "title": "Candidate details",
+      "description": "Inspect the candidate, related records, evidence, and impact before recording a decision.",
+      "closeLabel": "Close candidate details",
+      "steps": {
+        "candidate": "Candidate",
+        "match": "Match",
+        "evidence": "Evidence",
+        "decision": "Decision"
+      },
+      "evaluationPeriodUnset": "Not set",
+      "consequences": {
+        "selectedFallback": "selected record",
+        "selectedOfficialFallback": "selected official record",
+        "targetOfficialFallback": "target official record",
+        "mergedTitle": "Candidate linked without creating duplicates",
+        "mergedBody": "The candidate will be linked to {target}. Sources and differences are preserved on the same official record.",
+        "approvedUpdateTitle": "Official record updated with version history",
+        "approvedUpdateBody": "Verified changes will be applied to {target}. Previous values, sources, reviewer, timestamp, and version stay recorded.",
+        "approvedCompletionTitle": "Metadata completion applied",
+        "approvedCompletionBody": "Submitted values or exemptions are applied to {target}. Completeness is recalculated without creating a new record.",
+        "approvedNewTitle": "Candidate becomes a new official record",
+        "approvedNewBody": "The candidate will become a new official record with its evidence, indicator verification, reviewer, timestamp, and version.",
+        "changesRequestedTitle": "Revision requested before use",
+        "changesRequestedBody": "The candidate is returned to the submitter or an authorized manager to revise the selected fields. Official records and evaluations remain unchanged.",
+        "rejectedTitle": "Candidate not applied",
+        "rejectedBody": "The candidate is closed without changing official data. Rejection reasons and review history remain recorded.",
+        "noneTitle": "Decision impact",
+        "noneBody": "Select a decision to see its impact before saving."
+      }
+    },
+    "detail": {
+      "overview": {
+        "typeLabel": "Data type",
+        "ownerLabel": "Data owner",
+        "periodLabel": "Evaluation period",
+        "categoryLabel": "Evaluation category",
+        "relatedParties": "Related parties",
+        "candidatePartyRole": "Candidate / primary party",
+        "dataOwnerRole": "Data owner"
+      },
+      "metadata": {
+        "title": "Candidate metadata",
+        "metaAvailableCount": "{available} of {total} fields available",
+        "description": "Fields follow the data type and evaluation requirements. Having no comparison record does not remove the requirement to verify metadata.",
+        "available": "Available",
+        "unavailable": "Not available",
+        "unavailableFromCandidate": "Not provided by candidate"
+      },
+      "assessment": {
+        "latestVersionLabel": "latest version",
+        "staleEyebrow": "Matching needs refresh",
+        "staleTitle": "Old scores are not used for the latest version",
+        "staleBody": "Candidate edits were recorded. Matching must refresh before linking records.",
+        "highestScoreLabel": "top score",
+        "exactIdentifierTitle": "Matching identifier found on an official record",
+        "exactIdentifierBody": "Check metadata differences and evidence before linking.",
+        "matchCompareTitle": "Candidate has official records to compare",
+        "matchCompareBody": "Scores are an initial signal; decisions still rest on identity, period, fields, and evidence."
+      },
+      "matches": {
+        "title": "Related official records",
+        "metaLoading": "Matching against Official Data",
+        "metaError": "Comparison unavailable",
+        "metaCount": "{count} records to inspect",
+        "metaEmpty": "No matches yet",
+        "loadingNotice": "Matching candidate against Official Data by DOI and title.",
+        "loadErrorFallback": "Official Data comparison could not be loaded.",
+        "reloadButton": "Reload comparison",
+        "cardMeta": "{id} · {period} · official record",
+        "exactIdentifierHint": "Identical identifier; check remaining metadata.",
+        "similarMetadataHint": "Metadata similarity must be verified by a reviewer.",
+        "sourcePlusBrand": "{source} + {brand}",
+        "recalculateLabel": "Needs recalculation",
+        "emptyNotice": "No matching official records found yet. Evidence, period, ownership, and indicators must still be verified before accepting as new data."
+      },
+      "comparison": {
+        "title": "Compare each field",
+        "noTargetMeta": "No target selected",
+        "noTargetNotice": "Select one official record above. Field comparison and linking actions unlock once a reviewer chooses the target.",
+        "vsMeta": "Incoming candidate vs {id}",
+        "summaryDifferent": "{count} fields differ or are missing",
+        "summarySame": "{count} match",
+        "incomingHeader": "Incoming candidate",
+        "officialHeader": "Selected official record",
+        "statusMissing": "Not available",
+        "statusSame": "Match",
+        "statusRecalculate": "Needs recalculation"
+      },
+      "revision": {
+        "title": "Change history for version {version}",
+        "meta": "Before and after",
+        "beforeLabel": "Before",
+        "afterLabel": "After",
+        "clearedLabel": "Cleared",
+        "evidenceBasisLabel": "Basis of change",
+        "evidenceBasisEmpty": "No basis note was recorded for this version."
+      },
+      "revisionBanner": {
+        "title": "Version {version} resubmitted",
+        "body": "Candidate edits are awaiting reviewer verification. Official values remain unchanged until a decision is confirmed."
+      },
+      "sourceEvidence": {
+        "title": "Evidence, source, and evaluation links",
+        "meta": "Auditable evidence, indicators, and timestamps",
+        "incomingTitle": "Incoming candidate",
+        "receivedLabel": "Received",
+        "versionLabel": "Candidate version",
+        "submittedByLabel": "Submitted by",
+        "officialTitle": "Official record",
+        "unavailableTag": "Not available",
+        "recordKeyLabel": "Record key",
+        "noRecordKey": "None",
+        "statusLabel": "Status",
+        "comparisonAvailable": "Comparison available",
+        "newDataLabel": "New record",
+        "officialSafeNote": "Official records stay unchanged until a decision is saved.",
+        "noInternalMatchNote": "No internal record available to compare.",
+        "evidenceHeading": "Inspected evidence",
+        "openEvidence": "Open evidence",
+        "noEvidenceLink": "No evidence link yet",
+        "noEvidenceNotice": "No evidence attached to this candidate yet.",
+        "reviewerAssignedRule": "Link set by reviewer after inspecting candidate metadata and evidence.",
+        "kpiChanged": "Indicator set by reviewer",
+        "kpiConfirmed": "Suggestion confirmed by reviewer",
+        "kpiSuggestedNeedsFix": "System suggestion · needs re-review",
+        "kpiSuggestedWaiting": "System suggestion · awaiting reviewer verification",
+        "kpiEvaluationLink": "Evaluation link",
+        "kpiBasisLabel": "Verification basis:",
+        "kpiMinimumLabel": "Minimum evidence:",
+        "kpiRemovedNotice": "Reviewer confirmed this record is not linked to a KM indicator.",
+        "kpiUndeterminedNotice": "Reviewer cannot determine a KM indicator link from the available evidence yet.",
+        "kpiDefaultNotice": "Not yet linked to an evaluation indicator. Candidates can still be reviewed without guessing unsupported KM categories.",
+        "provenanceSummary": "Technical provenance details",
+        "provenanceJob": "Job",
+        "provenanceAttempt": "Attempt",
+        "provenanceParser": "Parser",
+        "provenanceRetrievedAt": "Retrieved",
+        "provenanceSourceKey": "Source key",
+        "provenanceFingerprint": "Response fingerprint",
+        "historySummary": "History and audit trail ({count})",
+        "selfReviewSuffix": " · self-approval"
+      }
+    },
+    "decision": {
+      "noticeWaitingSecondReviewer": "Decision saved. Candidate is still awaiting another reviewer's decision.",
+      "correctionReadOnly": {
+        "meta": "Awaiting authorized party",
+        "title": "Revisions have been requested",
+        "statusLabel": "Status",
+        "statusValue": "Awaiting revision",
+        "assigneeLabel": "Assignee",
+        "assigneeFallback": "Assigned based on system permissions",
+        "fieldsHeading": "Requested fields",
+        "note": "Reviewers can view status and request history, but cannot modify candidates on another user's behalf.",
+        "closeButton": "Close revision status"
+      },
+      "correctionForm": {
+        "metaCount": "{count} revision fields",
+        "title": "Complete candidate revisions",
+        "selectResolutionAria": "Resolution for {label}",
+        "reasonPlaceholder": "Reason for {status}",
+        "selectFieldPlaceholder": "Select {label}",
+        "evidenceLabel": "Revision evidence note",
+        "requiredTag": "REQUIRED",
+        "evidencePlaceholder": "Describe the document or source supporting this change",
+        "closeButton": "Close without submitting",
+        "submittingButton": "Submitting revision…",
+        "resubmitButton": "Resubmit for review",
+        "errors": {
+          "unknownOption": "Unknown value for {label}.",
+          "mustBeNumber": "{label} must be a number.",
+          "minValue": "{label} must be at least {min}.",
+          "invalidDate": "Use a valid date for {label}.",
+          "invalidUrl": "Use a full web link starting with https://.",
+          "startAfterEnd": "Start date cannot be later than contract end date.",
+          "incompleteNewType": "The new type requires incomplete metadata. Re-select the type and complete all displayed fields."
+        }
+      },
+      "completed": {
+        "meta": "Final decision recorded",
+        "title": "Review result",
+        "approvedCompletionNote": "Approved metadata completions are reflected in Official Data and recorded with the review trail.",
+        "appliedOfficialNote": "The decision has been applied to Official Data with its source, reviewer, timestamp, and audit trail.",
+        "reviewerLabel": "Reviewer",
+        "selfReviewSuffix": " · self-approval",
+        "decidedAtLabel": "Decision time",
+        "versionLabel": "Candidate version",
+        "targetRecordLabel": "Target record",
+        "closeButton": "Close review result"
+      },
+      "blocked": {
+        "meta": "Awaiting another reviewer",
+        "title": "You cannot decide this candidate",
+        "unknownSubmitter": "Submitter identity is unavailable, so decisions are disabled to prevent unauthorized approval. Record the submitter identity before reviewing.",
+        "selfSubmitted": "The submitter of the latest version cannot approve their own candidate. It remains in the queue for another authorized reviewer.",
+        "noAuthority": "This account does not have permission to record a decision. The candidate remains in the queue for an authorized reviewer.",
+        "closeButton": "Close details"
+      },
+      "decideForm": {
+        "meta": "Official data stays safe until the decision is confirmed",
+        "title": "Record decision",
+        "selfReviewNotice": "You submitted this candidate yourself. You may still decide it and it will be recorded as self-approval in the audit trail.",
+        "matchingLoadingNotice": "Waiting for Official Data matching results. Acceptance options unlock once comparison is ready.",
+        "matchingErrorNotice": "Official Data matching could not be loaded. Reload comparison before accepting or linking data.",
+        "matchingStaleNotice": "Previous matching is stale after candidate edits. Refresh matching before accepting, updating, or linking data.",
+        "kpiSectionLabel": "KM indicator decision · required when accepting",
+        "kpiSectionAria": "KM indicator decision",
+        "kpiSelectPrompt": "Choose indicator verification result",
+        "kpiConfirmPrefix": "Confirm suggestion {ids}",
+        "kpiChangeOption": "Change / select other indicators",
+        "kpiRemoveOption": "Not related to any KM indicator",
+        "kpiUndeterminedOption": "Cannot be determined yet",
+        "kpiAddAria": "Add verified KM indicator",
+        "kpiAddOption": "Add KM indicator",
+        "kpiGroupFromFamily": "Measured from {family}",
+        "kpiGroupUnmonitored": "Indicators not yet monitored",
+        "kpiSelectedListAria": "Verified KM indicators",
+        "kpiRemoveAria": "Remove {id} from verification result",
+        "kpiRemoveButton": "Remove",
+        "kpiRequiredHint": "Add at least one indicator, or choose “Not related” or “Cannot be determined yet”.",
+        "kpiSystemHint": "System suggestions never apply automatically. Reviewers must confirm, change, remove, or mark them undetermined. A candidate may link to multiple KM indicators. Monitored indicators are only offered when realized in {family}.",
+        "sourceFamilyLabels": {
+          "academic": "Academic",
+          "activities": "Activities & Outreach",
+          "contracts": "Contracts & Proposals",
+          "intellectual-property": "Intellectual Property",
+          "publications": "Publications"
+        },
+        "memberPersonLabel": "Person representing member · required",
+        "memberPersonAria": "Person on candidate representing the member",
+        "memberPersonPlaceholder": "Choose person on candidate",
+        "memberPersonHint": "This binds the member ID to the exact person. The system never guesses from name similarity or author order.",
+        "personMappingLabel": "Map people to official record · required",
+        "personMappingHint": "Specify whether each person on the candidate matches an existing person or is a new person. This keeps coauthor member bindings accurate when updating records.",
+        "personMappingAria": "Mapping for {name} on official record",
+        "personMappingPlaceholder": "Choose target identity",
+        "personNewOption": "New / different person",
+        "personBoundSuffix": " · linked to member",
+        "personMappingDuplicateError": "One official person cannot be mapped to more than one candidate person.",
+        "targetPersonLabel": "Target person on official record · required",
+        "targetPersonAria": "Target person on official record",
+        "targetPersonPlaceholder": "Choose person on official record",
+        "targetPersonBoundSuffix": " · already linked",
+        "targetPersonHint": "The member link applies to the chosen person ID on the target record rather than matching names by text.",
+        "targetPersonUnavailableNotice": "This official record does not yet list structured people to select from. Candidates cannot be safely linked; choose new record or update the target record first.",
+        "promotionBlockedSuffix": "{reason} Fix the candidate fields below or return it with Request revision.",
+        "choicesLegend": "Choose review decision",
+        "mergeTitle": "Link to {id}",
+        "mergeHint": "Choose when evidence shows the same work or entity.",
+        "selectedMatchFallback": "selected record",
+        "approveNewTitle": "Accept as new data",
+        "approveNewExactIdentifier": "Unavailable because a matching identifier was found.",
+        "approveNewStale": "Wait for the latest version matching to finish.",
+        "approveNewReady": "Accept the candidate as a new official record.",
+        "updateTitle": "Apply update to {id}",
+        "updateHint": "Update the target record while keeping prior values and provenance.",
+        "completionTitle": "Approve metadata completion",
+        "completionHint": "Apply submitted values or exemptions to the target official record.",
+        "requestChangesTitle": "Request revision",
+        "requestChangesHint": "Return the candidate; official data stays unchanged.",
+        "rejectProposalTitle": "Reject proposal",
+        "rejectCandidateTitle": "Reject candidate",
+        "rejectHint": "Close the submission without applying its values.",
+        "consequenceEyebrow": "Decision impact",
+        "fieldsLegend": "Fields needing revision",
+        "fieldsHint": "Select the fields to be updated before the candidate can be resubmitted.",
+        "noteLabel": "Decision reason",
+        "notePlaceholder": "Record inspected evidence, key differences, and decision rationale.",
+        "noteCounter": "{count} / {max} characters",
+        "confirmEyebrow": "Confirm decision",
+        "confirmBody": "The decision, reason, reviewer identity, timestamp, source, and candidate version will be recorded in the audit trail.",
+        "backButton": "Go back",
+        "savingButton": "Saving decision…",
+        "confirmSaveButton": "Confirm and save",
+        "footerNote": "No changes reach official data until the decision is confirmed.",
+        "reviewBeforeSaveButton": "Review before saving"
+      }
+    },
+    "server": {
+      "sourceLabels": {
+        "document": "Document",
+        "manual": "Manual",
+        "scholar": "Google Scholar",
+        "sinta": "SINTA"
+      },
+      "sourceSubmitters": {
+        "document": "Document extraction",
+        "manual": "Manual submission",
+        "scholar": "Google Scholar collection",
+        "sinta": "SINTA collection"
+      },
+      "statusLabels": {
+        "completed": "Completed",
+        "needs_fix": "Needs revision",
+        "waiting": "Awaiting review"
+      },
+      "decisionLabels": {
+        "approve": "Approved",
+        "reject": "Rejected",
+        "request_revision": "Revision requested"
+      },
+      "categoryLabels": {
+        "academic_hr": "Academic & HR",
+        "activity_governance": "Activities & governance",
+        "community_service": "Community service",
+        "innovation_ip": "IP, patents & innovation",
+        "publication_conference": "Publications & conferences",
+        "research_business": "Research & business"
+      },
+      "workTypeLabels": {
+        "book": "Book",
+        "book_chapter": "Book / book chapter",
+        "community_service": "Community service",
+        "conference_paper": "Conference paper",
+        "contract": "Contract",
+        "intellectual_property": "Intellectual property",
+        "journal_article": "Journal article",
+        "patent": "Patent",
+        "research": "Research"
+      },
+      "publicationFields": {
+        "title": "Title",
+        "authors": "Authors",
+        "venue": "Journal / proceedings",
+        "year": "Publication year",
+        "doi": "DOI",
+        "quartile": "Quartile",
+        "evidence_url": "Evidence link",
+        "evaluation_period": "Evaluation period",
+        "note": "Submitter note"
+      },
+      "activityFields": {
+        "title": "Activity title",
+        "authors": "Related parties",
+        "year": "Year",
+        "evidence_url": "Evidence link",
+        "evaluation_period": "Evaluation period",
+        "note": "Submitter note"
+      },
+      "quartileReported": "{quartile} (reported by SINTA)",
+      "quartileNoQ": "No quartile (reported by SINTA)",
+      "kpiUnresolvedJournalHint": "The system cannot suggest a KM indicator because the source does not state quartile or journal accreditation. Check the journal, then choose KM-12 for SINTA-accredited national journals, KM-14 for international Q1–Q2, or KM-13 for Q3–Q4.",
+      "targetTypePublication": "Publication",
+      "targetTypeActivity": "Activity",
+      "evidenceLabels": {
+        "submitted": "Submitter evidence link",
+        "official": "Official work page",
+        "pdf": "Work PDF file",
+        "source": "Source page",
+        "doi": "DOI"
+      },
+      "signals": {
+        "notLoadedPrimary": "Details not loaded",
+        "notLoadedSecondary": "Signals appear once details are read",
+        "duplicatePrimary": "Possible duplicate",
+        "duplicateSecondary": "A similar candidate is already in the queue",
+        "doiPrimary": "DOI recorded",
+        "noEvidencePrimary": "No evidence attached",
+        "noEvidenceSecondary": "Verify sources before deciding",
+        "evidenceRecordedPrimary": "Evidence link recorded",
+        "evidenceRecordedSecondary": "Verify evidence content before deciding"
+      },
+      "comparisonLabels": {
+        "missing": "Not available",
+        "same": "Match",
+        "different": "Different",
+        "title": "Title",
+        "doi": "DOI",
+        "notRecorded": "Not recorded"
+      },
+      "verdicts": {
+        "doiIdentical": "Identical DOI",
+        "titleIdentical": "Identical title"
+      },
+      "promotionNotes": {
+        "reflectedBelow": "Decision recorded and the candidate is now reflected in the official record below.",
+        "recordedOfficial": "Decision recorded in review history. Official records can be inspected on the Official Data pages.",
+        "blockedMetadata": "Decision recorded, but Official Data was not updated because candidate metadata does not yet meet promotion rules.",
+        "createdOfficial": "Candidate became a new official record in Official Data.",
+        "linkedExisting": "Candidate was linked to an existing official record without creating duplicates."
+      },
+      "kmDefaultRule": "Derived from record type and candidate metadata; reviewers may adjust it.",
+      "untitledCandidate": "Untitled candidate",
+      "loadingDetailsTitle": "Loading candidate details",
+      "ownerNotRecorded": "Not recorded",
+      "submittedHistoryLabel": "Candidate added to queue",
+      "versionSavedHistoryLabel": "Candidate version {version} saved",
+      "authorsEtAl": "{first} et al.",
+      "periodFromYear": "{year} (from {kind} year)",
+      "periodKindPublish": "publication",
+      "periodKindActivity": "activity",
+      "fixNoReason": "Revision requested without note.",
+      "promotionIncompleteReason": "Candidate is not yet complete enough to become an official record.",
+      "loadingDetailsSubtitle": "Loading candidate details",
+      "revisionFieldsNote": "{note}\n\nFields to revise: {fields}.",
+      "errors": {
+        "selfSubmittedDecision": "This candidate came from a job you submitted yourself. Another authorized reviewer must decide it.",
+        "selfSubmittedCorrection": "This candidate came from a job you submitted yourself. Another authorized data manager must submit revisions.",
+        "duplicateDecision": "You have already recorded a decision for this candidate. Another authorized reviewer must make the next decision.",
+        "doiMismatch": "The candidate DOI differs from the target record DOI, so they are not the same work. Choose another target, accept as new, or request a DOI revision.",
+        "sameTitleDifferentDoi": "An official publication with the same title and year already exists under a different DOI. Check the candidate DOI, request revision, or link to the right record.",
+        "targetMissing": "Target record no longer exists in Official Data. Refresh matching and choose another record.",
+        "statusChanged": "Candidate status changed since details opened. Refreshed with the latest state.",
+        "saveDecisionFailed": "Decision could not be saved. Try again.",
+        "saveCorrectionFailed": "Revisions could not be saved. Try again.",
+        "detailLoadFailed": "Candidate details could not be loaded.",
+        "queueLoadFailed": "Review queue could not be loaded.",
+        "comparisonLoadFailed": "Official Data comparison could not be loaded."
+      },
+      "otherAccountLabel": "Other account · {id}",
+      "correctionErrors": {
+        "detailNotReady": "Candidate details not loaded yet. Try again.",
+        "noFieldChanged": "No fields have been changed yet.",
+        "evidenceReasonRequired": "Write an evidence note explaining the basis for this revision."
+      }
+    }
+  }
+}

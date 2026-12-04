@@ -40,6 +40,8 @@ export const NEXUS_ENGLISH_READY: readonly string[] = [
   "documents",
   "ask-documents",
   "extraction",
+  "reviews",
+  "candidates",
   "publications",
   "intellectual-property",
   "contracts",

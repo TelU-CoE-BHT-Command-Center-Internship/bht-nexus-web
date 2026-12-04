@@ -133,6 +133,10 @@
       "description": "Penyusunan broadcast email untuk anggota CoE BHT beserta tampilan emailnya.",
       "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka Broadcast / Newsletter. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
       "noAccessTitle": "Broadcast / Newsletter tidak tersedia untuk akun Anda"
+    },
+    "reviews": {
+      "title": "Tinjauan Data",
+      "description": "Tinjau kandidat data sebelum menjadi data resmi BHT Nexus."
     }
   },
   "en": {
@@ -269,6 +273,10 @@
       "description": "Compose email broadcasts for CoE BHT members with an email preview.",
       "noAccessDescription": "Your account does not have permission to open Broadcast / Newsletter. Return to the workspace or contact an administrator if you need access.",
       "noAccessTitle": "Broadcast / Newsletter is not available for your account"
+    },
+    "reviews": {
+      "title": "Data Review",
+      "description": "Review candidate data before it becomes official CoE BHT data in BHT Nexus."
     }
   }
 }

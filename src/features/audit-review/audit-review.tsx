@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  AUDIT_REVIEW_DEFAULT_PAGE_SIZE,
+  AUDIT_REVIEW_PAGE_SIZES,
+} from "@configs/limits";
 import dynamic from "next/dynamic";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
@@ -55,7 +59,12 @@ import {
   auditEffectiveSubtitle,
   auditEffectiveTitle,
   auditEvaluationPeriodLabel,
+  auditStatusLabel,
 } from "@/features/audit-review/audit-review-drawer-model";
+import {
+  type AuditReviewText,
+  auditReviewText,
+} from "@/features/audit-review/audit-review-text";
 import {
   revisionReason,
   serverDecisionFor,
@@ -67,6 +76,10 @@ import {
   initialAuditRuntimeState,
   useNexusReviewSession,
 } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 const NexusAuditReviewDrawer = dynamic(() =>
   import("@/features/audit-review/audit-review-drawer").then(
@@ -74,73 +87,20 @@ const NexusAuditReviewDrawer = dynamic(() =>
   ),
 );
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Data / usulan", primary: true },
-  { id: "type", label: "Jenis" },
-  { id: "source", label: "Sumber" },
-  { id: "signal", label: "Sinyal" },
-  { id: "owner", label: "Pemilik" },
-  { id: "period", label: "Periode evaluasi" },
-  { id: "status", label: "Status" },
-  { id: "action", label: "Aksi" },
-];
-
-const categoryOptions = [
-  { label: "Semua jenis data", value: "all" },
-  { label: "Publikasi & konferensi", value: "publication_conference" },
-  { label: "Riset & bisnis", value: "research_business" },
-  { label: "Pengabdian masyarakat", value: "community_service" },
-  { label: "HKI, paten & inovasi", value: "innovation_ip" },
-  { label: "Akademik & SDM", value: "academic_hr" },
-  { label: "Kegiatan & tata kelola", value: "activity_governance" },
-] as const;
-
-const statusConfig: NexusSelectConfig = {
-  defaultValue: "all",
-  id: "status",
-  label: "Filter status tinjauan",
-  options: [
-    { label: "Semua status", value: "all" },
-    { label: "Menunggu tinjauan", tone: "waiting", value: "waiting" },
-    { label: "Perlu perbaikan", tone: "needs-fix", value: "needs_fix" },
-    { label: "Selesai ditinjau", tone: "completed", value: "completed" },
-  ],
-};
-
-const sortConfig: NexusSelectConfig = {
-  defaultValue: "newest",
-  id: "sort",
-  label: "Urutkan antrean",
-  options: [
-    { label: "Urutan: Terbaru", value: "newest" },
-    { label: "Urutan: Terlama", value: "oldest" },
-    { label: "Urutan: Judul A–Z", value: "title" },
-  ],
-};
-
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "5",
-  id: "page-size",
-  label: "Jumlah data per halaman",
-  options: [
-    { label: "5 per halaman", value: "5" },
-    { label: "10 per halaman", value: "10" },
-    { label: "20 per halaman", value: "20" },
-  ],
-};
-
-const sourceLabels: Record<AuditReviewSource, string> = {
-  document: "Dokumen",
-  manual: "Manual",
-  scholar: "Google Scholar",
-  sinta: "SINTA",
-};
-
 const sourceOrder: AuditReviewSource[] = [
   "sinta",
   "scholar",
   "document",
   "manual",
+];
+
+const categoryIds: readonly AuditReviewCategory[] = [
+  "publication_conference",
+  "research_business",
+  "community_service",
+  "innovation_ip",
+  "academic_hr",
+  "activity_governance",
 ];
 
 function ReviewIcon({ name }: { name: "completed" | "fix" | "waiting" }) {
@@ -165,12 +125,6 @@ function ReviewIcon({ name }: { name: "completed" | "fix" | "waiting" }) {
   );
 }
 
-function statusLabel(status: AuditReviewStatus) {
-  if (status === "completed") return "Selesai ditinjau";
-  if (status === "needs_fix") return "Perlu perbaikan";
-  return "Menunggu tinjauan";
-}
-
 function statusTone(status: AuditReviewStatus) {
   if (status === "completed") return "success" as const;
   if (status === "needs_fix") return "danger" as const;
@@ -184,10 +138,13 @@ function sourceTone(source: AuditReviewSource) {
   return "neutral" as const;
 }
 
-function actionLabel(status: AuditReviewStatus) {
-  if (status === "completed") return "Lihat hasil";
-  if (status === "needs_fix") return "Lihat status";
-  return "Tinjau";
+function actionLabel(
+  status: AuditReviewStatus,
+  labels: AuditReviewText["page"]["actionLabels"],
+) {
+  if (status === "completed") return labels.viewResults;
+  if (status === "needs_fix") return labels.viewStatus;
+  return labels.review;
 }
 
 function searchableText(record: AuditReviewRecord, state: AuditRuntimeState) {
@@ -212,7 +169,7 @@ function searchableText(record: AuditReviewRecord, state: AuditRuntimeState) {
     ...record.evidence.flatMap((item) => [item.label, item.reference]),
   ]
     .join(" ")
-    .toLocaleLowerCase("id-ID");
+    .toLowerCase();
 }
 
 export function NexusAuditReview({
@@ -220,6 +177,82 @@ export function NexusAuditReview({
 }: {
   initialRecordId?: string;
 }) {
+  const locale = useLocale();
+  const intl = INTL_LOCALE[locale];
+  const text = auditReviewText(locale);
+  const copy = text.page;
+  const unsetPeriod = text.drawer.evaluationPeriodUnset;
+
+  const columns = useMemo<readonly NexusWorkspaceRecordColumn[]>(
+    () => [
+      { id: "primary", label: copy.table.columns.primary, primary: true },
+      { id: "type", label: copy.table.columns.type },
+      { id: "source", label: copy.table.columns.source },
+      { id: "signal", label: copy.table.columns.signal },
+      { id: "owner", label: copy.table.columns.owner },
+      { id: "period", label: copy.table.columns.period },
+      { id: "status", label: copy.table.columns.status },
+      { id: "action", label: copy.table.columns.action },
+    ],
+    [copy.table.columns],
+  );
+
+  const statusConfig = useMemo<NexusSelectConfig>(
+    () => ({
+      defaultValue: "all",
+      id: "status",
+      label: copy.filters.statusLabel,
+      options: [
+        { label: copy.filters.allStatuses, value: "all" },
+        { label: copy.statuses.waiting, tone: "waiting", value: "waiting" },
+        {
+          label: copy.statuses.needs_fix,
+          tone: "needs-fix",
+          value: "needs_fix",
+        },
+        {
+          label: copy.statuses.completed,
+          tone: "completed",
+          value: "completed",
+        },
+      ],
+    }),
+    [copy.filters.allStatuses, copy.filters.statusLabel, copy.statuses],
+  );
+
+  const sortConfig = useMemo<NexusSelectConfig>(
+    () => ({
+      defaultValue: "newest",
+      id: "sort",
+      label: copy.filters.sortLabel,
+      options: [
+        { label: copy.filters.sortNewest, value: "newest" },
+        { label: copy.filters.sortOldest, value: "oldest" },
+        { label: copy.filters.sortTitle, value: "title" },
+      ],
+    }),
+    [copy.filters],
+  );
+
+  const pageSizeConfig = useMemo<NexusSelectConfig>(() => {
+    const [firstSize, ...restSizes] = AUDIT_REVIEW_PAGE_SIZES;
+    return {
+      defaultValue: AUDIT_REVIEW_DEFAULT_PAGE_SIZE,
+      id: "page-size",
+      label: copy.filters.pageSizeLabel,
+      options: [
+        {
+          label: fill(copy.filters.pageSizeOption, { size: firstSize }),
+          value: firstSize,
+        },
+        ...restSizes.map((size) => ({
+          label: fill(copy.filters.pageSizeOption, { size }),
+          value: size,
+        })),
+      ],
+    };
+  }, [copy.filters.pageSizeLabel, copy.filters.pageSizeOption]);
+
   const reviewSession = useNexusReviewSession();
   const queue = useNexusReviewQueue(reviewSession.actor);
   const { ensureDetails, loadComparison } = queue;
@@ -236,7 +269,9 @@ export function NexusAuditReview({
   const [query, setQuery] = useState("");
   const [openFilterId, setOpenFilterId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSizeValue, setPageSizeValue] = useState("5");
+  const [pageSizeValue, setPageSizeValue] = useState(
+    AUDIT_REVIEW_DEFAULT_PAGE_SIZE,
+  );
   // `undefined` means the user has not chosen; a direct link is opened after the queue has loaded.
   const [chosenId, setChosenId] = useState<string | null>();
   const deferredQuery = useDeferredValue(query);
@@ -263,7 +298,7 @@ export function NexusAuditReview({
 
   const sourceTabs = useMemo(
     () => [
-      { count: records.length, id: "all", label: "Semua sumber" },
+      { count: records.length, id: "all", label: copy.tabs.allSources },
       ...sourceOrder
         .filter((sourceId) =>
           records.some((record) => record.source === sourceId),
@@ -271,48 +306,66 @@ export function NexusAuditReview({
         .map((sourceId) => ({
           count: records.filter((record) => record.source === sourceId).length,
           id: sourceId,
-          label: sourceLabels[sourceId],
+          label: copy.sources[sourceId],
         })),
     ],
-    [records],
+    [copy.sources, copy.tabs.allSources, records],
   );
 
   const categoryConfig = useMemo<NexusSelectConfig>(() => {
     const visibleOptions: [NexusSelectOption, ...NexusSelectOption[]] = [
-      categoryOptions[0],
-      ...categoryOptions
-        .slice(1)
-        .filter((option) =>
-          records.some((record) => record.category === option.value),
-        ),
+      { label: copy.filters.allCategories, value: "all" },
+      ...categoryIds
+        .filter((categoryId) =>
+          records.some((record) => record.category === categoryId),
+        )
+        .map((categoryId) => ({
+          label: copy.categories[categoryId],
+          value: categoryId,
+        })),
     ];
 
     return {
       defaultValue: "all",
       id: "category",
-      label: "Filter jenis data",
+      label: copy.filters.categoryLabel,
       options: visibleOptions,
     };
-  }, [records]);
+  }, [
+    copy.categories,
+    copy.filters.allCategories,
+    copy.filters.categoryLabel,
+    records,
+  ]);
 
   const periodConfig = useMemo<NexusSelectConfig>(() => {
     const periods = Array.from(
-      new Set(records.map(auditEvaluationPeriodLabel)),
-    ).sort((first, second) => second.localeCompare(first, "id-ID"));
+      new Set(
+        records.map((record) =>
+          auditEvaluationPeriodLabel(record, unsetPeriod),
+        ),
+      ),
+    ).sort((first, second) => second.localeCompare(first, intl));
 
     return {
       defaultValue: "all",
       id: "period",
-      label: "Filter periode evaluasi",
+      label: copy.filters.periodLabel,
       options: [
-        { label: "Semua periode", value: "all" },
+        { label: copy.filters.allPeriods, value: "all" },
         ...periods.map((value) => ({ label: value, value })),
       ],
     };
-  }, [records]);
+  }, [
+    copy.filters.allPeriods,
+    copy.filters.periodLabel,
+    intl,
+    records,
+    unsetPeriod,
+  ]);
 
   const filtered = useMemo(() => {
-    const needle = deferredQuery.trim().toLocaleLowerCase("id-ID");
+    const needle = deferredQuery.trim().toLowerCase();
     const next = records.filter((record) => {
       const recordState =
         runtime[record.id] ?? initialAuditRuntimeState(record);
@@ -321,7 +374,8 @@ export function NexusAuditReview({
         (source === "all" || record.source === source) &&
         (status === "all" || effectiveStatus === status) &&
         (category === "all" || record.category === category) &&
-        (period === "all" || auditEvaluationPeriodLabel(record) === period) &&
+        (period === "all" ||
+          auditEvaluationPeriodLabel(record, unsetPeriod) === period) &&
         (needle.length === 0 ||
           searchableText(record, recordState).includes(needle))
       );
@@ -337,13 +391,24 @@ export function NexusAuditReview({
               b,
               runtime[b.id] ?? initialAuditRuntimeState(b),
             ),
-            "id-ID",
+            intl,
           )
         : sort === "oldest"
           ? compareTimestamps(a.discoveredAt, b.discoveredAt)
           : compareTimestamps(a.discoveredAt, b.discoveredAt, "descending"),
     );
-  }, [category, deferredQuery, period, records, runtime, sort, source, status]);
+  }, [
+    category,
+    deferredQuery,
+    intl,
+    period,
+    records,
+    runtime,
+    sort,
+    source,
+    status,
+    unsetPeriod,
+  ]);
 
   const pageSize = Number(pageSizeValue);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -405,14 +470,14 @@ export function NexusAuditReview({
           ? recordCapabilities.canReject
           : recordCapabilities.canApprove;
     if (!decisionIsAllowed) {
-      return "Akun ini tidak dapat menetapkan keputusan untuk kandidat ini.";
+      return copy.decisionErrors.notAllowed;
     }
     const decision = serverDecisionFor(
       kind,
       currentState.matches.find((match) => match.id === targetRecordId),
     );
     if (!decision) {
-      return "Keputusan ini tidak dapat diterapkan pada kandidat ini.";
+      return copy.decisionErrors.notApplicable;
     }
     const fieldLabels = record.fields
       .filter((field) => fieldIds.includes(field.id))
@@ -430,7 +495,9 @@ export function NexusAuditReview({
             }
           : undefined,
       reason:
-        kind === "changes_requested" ? revisionReason(note, fieldLabels) : note,
+        kind === "changes_requested"
+          ? revisionReason(note, fieldLabels, text.server.revisionFieldsNote)
+          : note,
     });
     if (!error) setCurrentPage(1);
     return error;
@@ -445,7 +512,7 @@ export function NexusAuditReview({
       !serverReviewCapabilities(reviewSession.capabilities, stateFor(record))
         .canSubmitCorrection
     ) {
-      return "Akun ini tidak dapat mengirim perbaikan untuk kandidat ini.";
+      return copy.decisionErrors.cannotSubmitCorrection;
     }
     const error = await queue.correct(record, values, evidenceNote);
     if (!error) setCurrentPage(1);
@@ -461,40 +528,48 @@ export function NexusAuditReview({
     );
     const visibleActionLabel =
       effectiveStatus === "waiting" && !recordCapabilities.canReview
-        ? "Lihat status"
-        : actionLabel(effectiveStatus);
+        ? copy.actionLabels.viewStatus
+        : actionLabel(effectiveStatus, copy.actionLabels);
     const effectiveTitle = auditEffectiveTitle(record, effectiveState);
     const signal =
       effectiveStatus === "completed" && effectiveState.decision
         ? {
-            primary: "Keputusan tercatat",
+            primary: copy.signals.decisionRecorded,
             secondary: effectiveState.decision.label,
             tone: "neutral" as const,
           }
         : effectiveState.correction && effectiveStatus === "waiting"
           ? {
-              primary: `Versi ${effectiveState.version} dikirim ulang`,
-              secondary: "Perubahan menunggu verifikasi",
+              primary: fill(copy.signals.versionResubmitted, {
+                version: effectiveState.version.toLocaleString(intl),
+              }),
+              secondary: copy.signals.changesWaitingVerification,
               tone: "info" as const,
             }
           : record.signal;
     const open = () => setChosenId(record.id);
+    const actionAria = fill(copy.actionAria, {
+      action: visibleActionLabel,
+      title: effectiveTitle,
+    });
     const action = (
       <NexusWorkspaceTableAction
         key={`${record.id}-action`}
-        label={`${visibleActionLabel}: ${effectiveTitle}`}
+        label={actionAria}
         onClick={open}
       >
         {visibleActionLabel}
       </NexusWorkspaceTableAction>
     );
+    const periodLabel = auditEvaluationPeriodLabel(record, unsetPeriod);
+    const statusText = auditStatusLabel(effectiveStatus, copy.statuses);
 
     return {
       id: record.id,
       cells: {
         action,
         owner: record.owner,
-        period: auditEvaluationPeriodLabel(record),
+        period: periodLabel,
         primary: (
           <NexusWorkspaceTablePrimary
             onClick={open}
@@ -516,7 +591,7 @@ export function NexusAuditReview({
         ),
         status: (
           <NexusWorkspaceTableBadge tone={statusTone(effectiveStatus)}>
-            {statusLabel(effectiveStatus)}
+            {statusText}
           </NexusWorkspaceTableBadge>
         ),
         type: record.typeLabel,
@@ -524,10 +599,7 @@ export function NexusAuditReview({
       mobile: (
         <NexusWorkspaceMobileCard
           action={
-            <NexusWorkspaceMobileAction
-              label={`${visibleActionLabel}: ${effectiveTitle}`}
-              onClick={open}
-            >
+            <NexusWorkspaceMobileAction label={actionAria} onClick={open}>
               {visibleActionLabel}
             </NexusWorkspaceMobileAction>
           }
@@ -537,27 +609,27 @@ export function NexusAuditReview({
                 {record.sourceLabel}
               </NexusWorkspaceTableBadge>
               <NexusWorkspaceTableBadge tone={statusTone(effectiveStatus)}>
-                {statusLabel(effectiveStatus)}
+                {statusText}
               </NexusWorkspaceTableBadge>
             </>
           }
           meta={
             <dl>
               <div>
-                <dt>Jenis</dt>
+                <dt>{copy.mobileLabels.type}</dt>
                 <dd>{record.typeLabel}</dd>
               </div>
               <div>
-                <dt>Sinyal</dt>
+                <dt>{copy.mobileLabels.signal}</dt>
                 <dd>{signal.primary}</dd>
               </div>
               <div>
-                <dt>Pemilik</dt>
+                <dt>{copy.mobileLabels.owner}</dt>
                 <dd>{record.owner}</dd>
               </div>
               <div>
-                <dt>Periode evaluasi</dt>
-                <dd>{auditEvaluationPeriodLabel(record)}</dd>
+                <dt>{copy.mobileLabels.period}</dt>
+                <dd>{periodLabel}</dd>
               </div>
             </dl>
           }
@@ -574,20 +646,23 @@ export function NexusAuditReview({
   if (requestedRecordIsMissing) {
     return (
       <NexusWorkspacePage
-        description="Verifikasi kandidat lintas-domain sebelum menjadi data resmi dan masuk ke perhitungan evaluasi CoE."
+        description={copy.description}
         descriptionId="audit-review-description"
-        title="Tinjauan Data"
+        title={copy.title}
         titleId="audit-review-title"
       >
         <NexusWorkspaceState
           actions={
-            <NexusWorkspaceLinkButton href="/nexus/tinjauan" tone="primary">
-              Kembali ke antrean
+            <NexusWorkspaceLinkButton
+              href={workspaceHref(locale, "reviews")}
+              tone="primary"
+            >
+              {copy.missingRecord.backButton}
             </NexusWorkspaceLinkButton>
           }
-          description="Silakan kembali ke antrean dan pilih data yang ingin Anda tinjau."
-          eyebrow="Tinjauan tidak ditemukan"
-          title="Data tinjauan ini tidak tersedia"
+          description={copy.missingRecord.description}
+          eyebrow={copy.missingRecord.eyebrow}
+          title={copy.missingRecord.title}
         />
       </NexusWorkspacePage>
     );
@@ -595,41 +670,43 @@ export function NexusAuditReview({
 
   return (
     <NexusWorkspacePage
-      description="Verifikasi kandidat lintas-domain sebelum menjadi data resmi dan masuk ke perhitungan evaluasi CoE."
+      description={copy.description}
       descriptionId="audit-review-description"
       meta={
         queue.loadedAt
-          ? `Diperbarui ${formatAuditTimestamp(queue.loadedAt)}`
+          ? fill(copy.updatedLabel, {
+              time: formatAuditTimestamp(queue.loadedAt, locale),
+            })
           : undefined
       }
-      title="Tinjauan Data"
+      title={copy.title}
       titleId="audit-review-title"
     >
       <NexusWorkspaceMetrics
-        locale="id"
+        locale={locale}
         metrics={[
           {
             icon: <ReviewIcon name="waiting" />,
             id: "waiting",
-            label: "Menunggu Tinjauan",
+            label: copy.metrics.waitingLabel,
             tone: "waiting",
-            unit: "data",
+            unit: copy.metrics.unit,
             value: isQueueLoading ? null : counts.waiting,
           },
           {
             icon: <ReviewIcon name="fix" />,
             id: "fix",
-            label: "Perlu Perbaikan",
+            label: copy.metrics.fixLabel,
             tone: "needs-fix",
-            unit: "data",
+            unit: copy.metrics.unit,
             value: isQueueLoading ? null : counts.needsFix,
           },
           {
             icon: <ReviewIcon name="completed" />,
             id: "completed",
-            label: "Selesai Ditinjau",
+            label: copy.metrics.completedLabel,
             tone: "completed",
-            unit: "data",
+            unit: copy.metrics.unit,
             value: isQueueLoading ? null : counts.completed,
           },
         ]}
@@ -639,22 +716,20 @@ export function NexusAuditReview({
       <section aria-labelledby="audit-queue-title" className={styles.queue}>
         <div className={styles.queueIntro}>
           <div>
-            <span className={styles.queueEyebrow}>Ruang kerja Audit KM</span>
-            <h3 id="audit-queue-title">Satu antrean untuk seluruh data CoE</h3>
+            <span className={styles.queueEyebrow}>
+              {copy.queueIntro.eyebrow}
+            </span>
+            <h3 id="audit-queue-title">{copy.queueIntro.title}</h3>
             <p className={styles.queueDescription}>
-              Jenis data mengubah bidang yang diperiksa, bukan alur keputusan
-              reviewer.
+              {copy.queueIntro.description}
             </p>
           </div>
-          <NexusWorkspaceNotice>
-            Data resmi hanya berubah setelah kandidat diterima atau dihubungkan
-            oleh reviewer.
-          </NexusWorkspaceNotice>
+          <NexusWorkspaceNotice>{copy.queueIntro.notice}</NexusWorkspaceNotice>
         </div>
 
         <NexusWorkspaceTabs
           activeId={source}
-          label="Filter antrean berdasarkan sumber"
+          label={copy.tabs.ariaLabel}
           onActiveChange={(value) => {
             setSource(value as AuditReviewSource | "all");
             setCurrentPage(1);
@@ -665,13 +740,13 @@ export function NexusAuditReview({
 
         <NexusWorkspaceToolbar id="audit-source-panel" role="tabpanel">
           <NexusWorkspaceSearch
-            label="Cari data tinjauan"
+            label={copy.filters.searchLabel}
             name="audit-review-search"
             onValueChange={(value) => {
               setQuery(value);
               setCurrentPage(1);
             }}
-            placeholder="Cari judul, kode, orang, indikator, atau bukti"
+            placeholder={copy.filters.searchPlaceholder}
             value={query}
           />
           {[
@@ -707,14 +782,16 @@ export function NexusAuditReview({
           <div aria-live="polite" className={styles.resultMeta}>
             <p className={styles.resultMetaCopy}>
               {isQueueLoading
-                ? "Memuat antrean tinjauan"
+                ? copy.resultMeta.loading
                 : query !== deferredQuery
-                  ? "Memperbarui hasil"
-                  : `${filtered.length} data ditemukan`}
+                  ? copy.resultMeta.updating
+                  : fill(copy.resultMeta.foundCount, {
+                      count: filtered.length.toLocaleString(intl),
+                    })}
             </p>
             {hasActiveFilters ? (
               <button onClick={resetFilters} type="button">
-                Atur ulang filter
+                {copy.resultMeta.resetFilters}
               </button>
             ) : null}
           </div>
@@ -728,86 +805,90 @@ export function NexusAuditReview({
                   onClick={() => openId && ensureDetails([openId])}
                   type="button"
                 >
-                  Coba lagi
+                  {copy.detailError.retryButton}
                 </NexusWorkspaceButton>
                 <NexusWorkspaceButton
                   onClick={() => setChosenId(null)}
                   type="button"
                 >
-                  Tutup
+                  {copy.detailError.closeButton}
                 </NexusWorkspaceButton>
               </>
             }
             description={
-              selectedDetail.errorMessage ??
-              "Rincian kandidat belum dapat dimuat."
+              selectedDetail.errorMessage ?? copy.detailError.fallback
             }
-            eyebrow="Gagal memuat"
-            title="Rincian kandidat belum dapat dibuka"
+            eyebrow={copy.detailError.eyebrow}
+            title={copy.detailError.title}
             tone="danger"
           />
         ) : null}
 
         <NexusWorkspaceTableSection
-          guidance="Sinyal hanya membantu memusatkan perhatian. Reviewer tetap memeriksa identitas, periode, bukti, dan data pembanding."
+          guidance={copy.table.guidance}
           summary={
             queue.state === "error"
               ? undefined
-              : `${sourceTabs.find((tab) => tab.id === source)?.label ?? "Semua sumber"}: ${filtered.length} data sesuai filter`
+              : fill(copy.table.summary, {
+                  count: filtered.length.toLocaleString(intl),
+                  source:
+                    sourceTabs.find((tab) => tab.id === source)?.label ??
+                    copy.tabs.allSources,
+                })
           }
-          title="Antrean tinjauan"
+          title={copy.table.title}
           titleId="audit-review-queue-table-title"
         >
           <NexusWorkspaceRecordTable
-            locale="id"
-            caption="Daftar kandidat lintas-domain untuk ditinjau oleh Audit KM"
+            caption={copy.table.caption}
             columns={columns}
             empty={
               hasActiveFilters ? (
                 <NexusWorkspaceEmptyState
-                  locale="id"
-                  description="Ubah kata kunci atau filter untuk melihat kandidat lainnya."
+                  description={copy.table.emptyFilteredDescription}
+                  locale={locale}
                   onResetFilters={resetFilters}
-                  title="Tidak ada data yang cocok"
+                  title={copy.table.emptyFilteredTitle}
                 />
               ) : (
                 <NexusWorkspaceEmptyState
-                  locale="id"
-                  description="Kandidat dari pengumpulan, ekstraksi dokumen, atau pengajuan manual akan muncul di sini."
-                  title="Belum ada kandidat untuk ditinjau"
+                  description={copy.table.emptyDescription}
+                  locale={locale}
+                  title={copy.table.emptyTitle}
                 />
               )
             }
             error={
               queue.state === "error" ? (
                 <NexusWorkspaceLoadError
-                  locale="id"
                   description={
-                    queue.errorMessage ?? "Antrean tinjauan belum dapat dimuat."
+                    queue.errorMessage ?? copy.table.loadErrorFallback
                   }
+                  locale={locale}
                   onRetry={queue.retry}
-                  title="Antrean tinjauan belum dapat dimuat"
+                  title={copy.table.loadErrorTitle}
                 />
               ) : undefined
             }
             isLoading={isQueueLoading || query !== deferredQuery}
+            locale={locale}
             pagination={
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filtered.length}
-                navigationLabel="Navigasi halaman antrean tinjauan"
-                nextPageLabel="Halaman berikutnya"
+                navigationLabel={copy.pagination.navigationLabel}
+                nextPageLabel={copy.pagination.nextPage}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel="Halaman"
+                pageLabel={copy.pagination.pageLabel}
                 pageSizeConfig={pageSizeConfig}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel="Halaman sebelumnya"
-                rangePrefix="Menampilkan"
-                totalUnit="data"
+                previousPageLabel={copy.pagination.previousPage}
+                rangePrefix={copy.pagination.rangePrefix}
+                totalUnit={copy.pagination.totalUnit}
               />
             }
             rows={rows}
@@ -817,11 +898,11 @@ export function NexusAuditReview({
 
       {selected && selectedState && selectedDetail?.state === "ready" ? (
         <NexusAuditReviewDrawer
-          key={`${selected.id}-${selectedState.status}-${selectedState.version}-${selectedState.decision?.kind ?? "open"}`}
           capabilities={serverReviewCapabilities(
             reviewSession.capabilities,
             selectedState,
           )}
+          key={`${selected.id}-${selectedState.status}-${selectedState.version}-${selectedState.decision?.kind ?? "open"}`}
           matching={{
             errorMessage: selectedComparison?.errorMessage,
             onRetry: () => loadComparison(selected.id, true),

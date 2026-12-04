@@ -1,3 +1,6 @@
+"use client";
+
+import { NEXUS_BRAND } from "@configs/navigation";
 import { kmIndicator } from "@data/content/nexus-km-indicators";
 import {
   NexusWorkspaceButton,
@@ -28,7 +31,14 @@ import {
   auditStatusTone,
   type ReviewSectionIndexes,
 } from "@/features/audit-review/audit-review-drawer-model";
+import {
+  type AuditReviewText,
+  auditReviewText,
+} from "@/features/audit-review/audit-review-text";
 import { auditMatchingIsCurrent } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 
 type AuditCandidateDetailsProps = {
   indexes: ReviewSectionIndexes;
@@ -134,7 +144,11 @@ function EvidenceIcon() {
 function CandidateOverview({
   record,
   state,
-}: Pick<AuditCandidateDetailsProps, "record" | "state">) {
+  text,
+}: Pick<AuditCandidateDetailsProps, "record" | "state"> & {
+  text: AuditReviewText;
+}) {
+  const copy = text.detail.overview;
   return (
     <section
       aria-labelledby="audit-candidate-overview-title"
@@ -146,7 +160,7 @@ function CandidateOverview({
             {record.sourceLabel}
           </NexusWorkspaceTableBadge>
           <NexusWorkspaceTableBadge tone={auditStatusTone(state.status)}>
-            {auditStatusLabel(state.status)}
+            {auditStatusLabel(state.status, text.page.statuses)}
           </NexusWorkspaceTableBadge>
         </div>
         <time dateTime={record.discoveredAt}>{record.discoveredAtLabel}</time>
@@ -158,31 +172,36 @@ function CandidateOverview({
 
       <dl className={drawerStyles.reviewOverviewMeta}>
         <div>
-          <dt>Jenis data</dt>
+          <dt>{copy.typeLabel}</dt>
           <dd>{record.typeLabel}</dd>
         </div>
         <div>
-          <dt>Pemilik data</dt>
+          <dt>{copy.ownerLabel}</dt>
           <dd>{record.owner}</dd>
         </div>
         <div>
-          <dt>Periode evaluasi</dt>
-          <dd>{auditEvaluationPeriodLabel(record)}</dd>
+          <dt>{copy.periodLabel}</dt>
+          <dd>
+            {auditEvaluationPeriodLabel(
+              record,
+              text.drawer.evaluationPeriodUnset,
+            )}
+          </dd>
         </div>
         <div>
-          <dt>Kelompok evaluasi</dt>
+          <dt>{copy.categoryLabel}</dt>
           <dd>{record.categoryLabel}</dd>
         </div>
       </dl>
 
       <div className={drawerStyles.reviewPeople}>
-        <strong>Pihak terkait</strong>
+        <strong>{copy.relatedParties}</strong>
         <ul>
           <ReviewPerson
-            descriptor="Kandidat / pihak utama"
+            descriptor={copy.candidatePartyRole}
             name={record.primaryPerson}
           />
-          <ReviewPerson descriptor="Pemilik data" name={record.owner} />
+          <ReviewPerson descriptor={copy.dataOwnerRole} name={record.owner} />
         </ul>
       </div>
     </section>
@@ -191,9 +210,16 @@ function CandidateOverview({
 
 function MetadataSection({
   indexes,
+  locale,
   record,
   state,
-}: AuditCandidateDetailsProps) {
+  text,
+}: AuditCandidateDetailsProps & {
+  locale: Locale;
+  text: AuditReviewText;
+}) {
+  const copy = text.detail.metadata;
+  const intl = INTL_LOCALE[locale];
   const fields = record.fields.map((item) => ({
     ...item,
     value: auditDisplayValue(record, state, item.id),
@@ -211,13 +237,13 @@ function MetadataSection({
       <AuditReviewSectionHeading
         id="audit-candidate-metadata-title"
         index={indexes.metadata}
-        meta={`${availableCount} dari ${fields.length} bidang tersedia`}
-        title="Metadata kandidat"
+        meta={fill(copy.metaAvailableCount, {
+          available: availableCount.toLocaleString(intl),
+          total: fields.length.toLocaleString(intl),
+        })}
+        title={copy.title}
       />
-      <p className={drawerStyles.reviewExplanation}>
-        Bidang mengikuti jenis data dan kebutuhan evaluasinya. Ketiadaan rekam
-        pembanding tidak menghilangkan kewajiban memeriksa metadata kandidat.
-      </p>
+      <p className={drawerStyles.reviewExplanation}>{copy.description}</p>
       <dl className={drawerStyles.reviewMetadataGrid}>
         {metadataLayout.map(({ field: item, isWide }) => {
           const isAvailable =
@@ -231,10 +257,10 @@ function MetadataSection({
             >
               <dt>
                 <span>{item.label}</span>
-                <em>{isAvailable ? "Tersedia" : "Belum tersedia"}</em>
+                <em>{isAvailable ? copy.available : copy.unavailable}</em>
               </dt>
               <dd>
-                {isAvailable ? item.value : "Belum tersedia dari kandidat"}
+                {isAvailable ? item.value : copy.unavailableFromCandidate}
               </dd>
             </div>
           );
@@ -244,7 +270,11 @@ function MetadataSection({
   );
 }
 
-function MatchAssessment({ state }: Pick<AuditCandidateDetailsProps, "state">) {
+function MatchAssessment({
+  state,
+  text,
+}: Pick<AuditCandidateDetailsProps, "state"> & { text: AuditReviewText }) {
+  const copy = text.detail.assessment;
   const leadingMatch = state.matches.toSorted(
     (first, second) => second.score - first.score,
   )[0];
@@ -254,15 +284,12 @@ function MatchAssessment({ state }: Pick<AuditCandidateDetailsProps, "state">) {
       <section className={drawerStyles.reviewAssessment} data-tone="possible">
         <div>
           <strong>V{state.version}</strong>
-          <span>versi terbaru</span>
+          <span>{copy.latestVersionLabel}</span>
         </div>
         <div>
-          <span>Pencocokan perlu diperbarui</span>
-          <h3>Skor lama tidak dipakai untuk memutuskan versi terbaru</h3>
-          <p>
-            Perubahan kandidat sudah tercatat. Hasil pencocokan perlu diperbarui
-            sebelum data dihubungkan.
-          </p>
+          <span>{copy.staleEyebrow}</span>
+          <h3>{copy.staleTitle}</h3>
+          <p>{copy.staleBody}</p>
         </div>
       </section>
     );
@@ -276,19 +303,15 @@ function MatchAssessment({ state }: Pick<AuditCandidateDetailsProps, "state">) {
     >
       <div>
         <strong>{leadingMatch.score}%</strong>
-        <span>skor tertinggi</span>
+        <span>{copy.highestScoreLabel}</span>
       </div>
       <div>
         <span>{leadingMatch.verdictLabel}</span>
         <h3>
-          {exactIdentifier
-            ? "Pengenal yang sama ditemukan pada rekam resmi"
-            : "Kandidat memiliki rekam resmi yang perlu dibandingkan"}
+          {exactIdentifier ? copy.exactIdentifierTitle : copy.matchCompareTitle}
         </h3>
         <p>
-          {exactIdentifier
-            ? "Periksa perbedaan metadata dan bukti sebelum menghubungkannya."
-            : "Skor adalah sinyal awal; keputusan tetap berdasarkan identitas, periode, bidang, dan bukti."}
+          {exactIdentifier ? copy.exactIdentifierBody : copy.matchCompareBody}
         </p>
       </div>
     </section>
@@ -297,11 +320,13 @@ function MatchAssessment({ state }: Pick<AuditCandidateDetailsProps, "state">) {
 
 function OfficialMatchSection({
   indexes,
+  locale,
   matching,
   onSelectMatch,
   record,
   selectedMatch,
   state,
+  text,
 }: Pick<
   AuditCandidateDetailsProps,
   | "indexes"
@@ -310,7 +335,12 @@ function OfficialMatchSection({
   | "record"
   | "selectedMatch"
   | "state"
->) {
+> & {
+  locale: Locale;
+  text: AuditReviewText;
+}) {
+  const copy = text.detail.matches;
+  const intl = INTL_LOCALE[locale];
   return (
     <section
       aria-labelledby="audit-official-match-title"
@@ -321,28 +351,27 @@ function OfficialMatchSection({
         index={indexes.match}
         meta={
           matching?.state === "loading"
-            ? "Mencocokkan dengan Data Resmi"
+            ? copy.metaLoading
             : matching?.state === "error"
-              ? "Pembanding belum dimuat"
+              ? copy.metaError
               : state.matches.length > 0
-                ? `${state.matches.length} rekam untuk diperiksa`
-                : "Belum ada pembanding"
+                ? fill(copy.metaCount, {
+                    count: state.matches.length.toLocaleString(intl),
+                  })
+                : copy.metaEmpty
         }
-        title="Rekam resmi terkait"
+        title={copy.title}
       />
       {matching?.state === "loading" ? (
-        <NexusWorkspaceNotice>
-          Mencocokkan kandidat dengan Data Resmi berdasarkan DOI dan judul.
-        </NexusWorkspaceNotice>
+        <NexusWorkspaceNotice>{copy.loadingNotice}</NexusWorkspaceNotice>
       ) : matching?.state === "error" ? (
         <div className={drawerStyles.reviewMatchError}>
           <NexusWorkspaceNotice tone="danger">
-            {matching.errorMessage ??
-              "Pembanding Data Resmi belum dapat dimuat."}
+            {matching.errorMessage ?? copy.loadErrorFallback}
           </NexusWorkspaceNotice>
           {matching.onRetry ? (
             <NexusWorkspaceButton onClick={matching.onRetry} type="button">
-              Muat ulang pembanding
+              {copy.reloadButton}
             </NexusWorkspaceButton>
           ) : null}
         </div>
@@ -371,15 +400,25 @@ function OfficialMatchSection({
                 <span className={drawerStyles.reviewMatchCopy}>
                   <strong>{match.title}</strong>
                   <small>
-                    {auditRecordLabel(match.id)} ·{" "}
-                    {auditEvaluationPeriodLabel(record)} · rekam resmi
+                    {fill(copy.cardMeta, {
+                      id: auditRecordLabel(match.id),
+                      period: auditEvaluationPeriodLabel(
+                        record,
+                        text.drawer.evaluationPeriodUnset,
+                      ),
+                    })}
                   </small>
                   <em>
                     {exactIdentifier
-                      ? "Pengenal identik; beberapa metadata perlu diperiksa."
-                      : "Kemiripan metadata perlu diverifikasi oleh pemeriksa."}
+                      ? copy.exactIdentifierHint
+                      : copy.similarMetadataHint}
                   </em>
-                  <b>{record.sourceLabel} + BHT Nexus</b>
+                  <b>
+                    {fill(copy.sourcePlusBrand, {
+                      brand: NEXUS_BRAND.name,
+                      source: record.sourceLabel,
+                    })}
+                  </b>
                 </span>
                 <span className={drawerStyles.reviewMatchScore}>
                   <strong>
@@ -388,7 +427,7 @@ function OfficialMatchSection({
                   <small>
                     {auditMatchingIsCurrent(state)
                       ? match.verdictLabel
-                      : "Perlu dihitung ulang"}
+                      : copy.recalculateLabel}
                   </small>
                 </span>
               </label>
@@ -396,11 +435,7 @@ function OfficialMatchSection({
           })}
         </div>
       ) : (
-        <NexusWorkspaceNotice>
-          Belum ada rekam resmi pembanding. Bukti, periode, kepemilikan, dan
-          indikator tetap wajib diverifikasi sebelum kandidat diterima sebagai
-          data baru.
-        </NexusWorkspaceNotice>
+        <NexusWorkspaceNotice>{copy.emptyNotice}</NexusWorkspaceNotice>
       )}
     </section>
   );
@@ -408,10 +443,17 @@ function OfficialMatchSection({
 
 function ComparisonSection({
   indexes,
+  locale,
   record,
   selectedMatch,
   state,
-}: AuditCandidateDetailsProps) {
+  text,
+}: AuditCandidateDetailsProps & {
+  locale: Locale;
+  text: AuditReviewText;
+}) {
+  const copy = text.detail.comparison;
+  const intl = INTL_LOCALE[locale];
   if (!selectedMatch) {
     if (state.matches.length < 2) return null;
 
@@ -423,23 +465,17 @@ function ComparisonSection({
         <AuditReviewSectionHeading
           id="audit-comparison-title"
           index={indexes.comparison}
-          meta="Belum ada target terpilih"
-          title="Bandingkan setiap bidang"
+          meta={copy.noTargetMeta}
+          title={copy.title}
         />
-        <NexusWorkspaceNotice>
-          Pilih satu rekam resmi pada bagian sebelumnya. Perbandingan bidang dan
-          tindakan untuk menghubungkan data baru aktif setelah reviewer
-          menentukan targetnya sendiri.
-        </NexusWorkspaceNotice>
+        <NexusWorkspaceNotice>{copy.noTargetNotice}</NexusWorkspaceNotice>
       </section>
     );
   }
   const comparisons = selectedMatch.comparisons.map((comparison) => {
     const currentValue = auditCurrentValue(record, state, comparison.fieldId);
-    const normalizedCurrent = currentValue.trim().toLocaleLowerCase("id-ID");
-    const normalizedOfficial = comparison.officialValue
-      .trim()
-      .toLocaleLowerCase("id-ID");
+    const normalizedCurrent = currentValue.trim().toLowerCase();
+    const normalizedOfficial = comparison.officialValue.trim().toLowerCase();
     const changed =
       state.correction?.fieldIds.includes(comparison.fieldId) ?? false;
 
@@ -448,7 +484,7 @@ function ComparisonSection({
         ...comparison,
         candidateValue: currentValue,
         status: "missing" as const,
-        statusLabel: "Belum tersedia",
+        statusLabel: copy.statusMissing,
       };
     }
     if (normalizedCurrent === normalizedOfficial) {
@@ -456,7 +492,7 @@ function ComparisonSection({
         ...comparison,
         candidateValue: currentValue,
         status: "same" as const,
-        statusLabel: "Sama",
+        statusLabel: copy.statusSame,
       };
     }
     if (changed) {
@@ -464,7 +500,7 @@ function ComparisonSection({
         ...comparison,
         candidateValue: currentValue,
         status: "different" as const,
-        statusLabel: "Perlu dihitung ulang",
+        statusLabel: copy.statusRecalculate,
       };
     }
     return { ...comparison, candidateValue: currentValue };
@@ -482,12 +518,18 @@ function ComparisonSection({
       <AuditReviewSectionHeading
         id="audit-comparison-title"
         index={indexes.comparison}
-        meta={`Kandidat masuk vs ${auditRecordLabel(selectedMatch.id)}`}
-        title="Bandingkan setiap bidang"
+        meta={fill(copy.vsMeta, { id: auditRecordLabel(selectedMatch.id) })}
+        title={copy.title}
       />
       <div className={drawerStyles.reviewComparisonSummary}>
-        <strong>{differentCount} bidang berbeda atau belum tersedia</strong>
-        <span>{sameCount} sama</span>
+        <strong>
+          {fill(copy.summaryDifferent, {
+            count: differentCount.toLocaleString(intl),
+          })}
+        </strong>
+        <span>
+          {fill(copy.summarySame, { count: sameCount.toLocaleString(intl) })}
+        </span>
       </div>
       <div className={drawerStyles.reviewComparisonList}>
         {comparisons.map((comparison) => {
@@ -501,11 +543,11 @@ function ComparisonSection({
               </header>
               <div>
                 <div>
-                  <span>Kandidat masuk</span>
-                  <p>{comparison.candidateValue || "Belum tersedia"}</p>
+                  <span>{copy.incomingHeader}</span>
+                  <p>{comparison.candidateValue || copy.statusMissing}</p>
                 </div>
                 <div>
-                  <span>Rekam resmi terpilih</span>
+                  <span>{copy.officialHeader}</span>
                   <p>{comparison.officialValue}</p>
                 </div>
               </div>
@@ -518,10 +560,17 @@ function ComparisonSection({
 }
 
 function RevisionSection({
+  locale,
   record,
   state,
-}: Pick<AuditCandidateDetailsProps, "record" | "state">) {
+  text,
+}: Pick<AuditCandidateDetailsProps, "record" | "state"> & {
+  locale: Locale;
+  text: AuditReviewText;
+}) {
   if (!state.correction) return null;
+  const copy = text.detail.revision;
+  const intl = INTL_LOCALE[locale];
 
   return (
     <section
@@ -531,8 +580,10 @@ function RevisionSection({
       <AuditReviewSectionHeading
         id="audit-revision-title"
         index="↺"
-        meta="Sebelum dan sesudah"
-        title={`Jejak perubahan versi ${state.correction.version}`}
+        meta={copy.meta}
+        title={fill(copy.title, {
+          version: state.correction.version.toLocaleString(intl),
+        })}
       />
       <div className={drawerStyles.reviewDiffList}>
         {state.correction.fieldIds.map((fieldId) => {
@@ -545,20 +596,22 @@ function RevisionSection({
             <article key={fieldId}>
               <strong>{item.label}</strong>
               <div>
-                <span>Sebelum</span>
-                <p>{state.correction?.before[fieldId] || "Belum tersedia"}</p>
+                <span>{copy.beforeLabel}</span>
+                <p>
+                  {state.correction?.before[fieldId] ||
+                    text.detail.comparison.statusMissing}
+                </p>
               </div>
               <div>
-                <span>Sesudah</span>
-                <p>{state.correction?.after[fieldId] || "Dikosongkan"}</p>
+                <span>{copy.afterLabel}</span>
+                <p>{state.correction?.after[fieldId] || copy.clearedLabel}</p>
               </div>
             </article>
           );
         })}
         <p className={drawerStyles.reviewDiffNote}>
-          <strong>Dasar perubahan</strong>
-          {state.correction.evidenceNote ||
-            "Catatan dasar perubahan belum dicatat untuk versi ini."}
+          <strong>{copy.evidenceBasisLabel}</strong>
+          {state.correction.evidenceNote || copy.evidenceBasisEmpty}
         </p>
       </div>
     </section>
@@ -567,18 +620,24 @@ function RevisionSection({
 
 function SourceEvidenceSection({
   indexes,
+  locale,
   record,
   selectedMatch,
   state,
-}: AuditCandidateDetailsProps) {
+  text,
+}: AuditCandidateDetailsProps & {
+  locale: Locale;
+  text: AuditReviewText;
+}) {
+  const copy = text.detail.sourceEvidence;
+  const intl = INTL_LOCALE[locale];
   const kpiResolution = state.decision?.kpiResolution;
   const displayedKpiLinks =
     kpiResolution?.status === "changed" || kpiResolution?.status === "confirmed"
       ? kpiResolution.indicatorIds.map((indicatorId) => ({
           evidenceRule:
             record.kpiLinks.find((link) => link.indicator.id === indicatorId)
-              ?.evidenceRule ??
-            "Keterkaitan ditetapkan reviewer setelah memeriksa metadata dan bukti kandidat.",
+              ?.evidenceRule ?? copy.reviewerAssignedRule,
           indicator: kmIndicator(indicatorId),
         }))
       : kpiResolution?.status === "removed" ||
@@ -593,26 +652,26 @@ function SourceEvidenceSection({
       <AuditReviewSectionHeading
         id="audit-source-title"
         index={indexes.source}
-        meta="Bukti, indikator, dan waktu dapat diaudit"
-        title="Bukti, sumber, dan keterkaitan evaluasi"
+        meta={copy.meta}
+        title={copy.title}
       />
       <div className={drawerStyles.reviewSourceColumns}>
         <article>
           <header>
-            <strong>Kandidat masuk</strong>
+            <strong>{copy.incomingTitle}</strong>
             <span>{record.sourceLabel}</span>
           </header>
           <dl>
             <div>
-              <dt>Diterima</dt>
+              <dt>{copy.receivedLabel}</dt>
               <dd>{record.discoveredAtLabel}</dd>
             </div>
             <div>
-              <dt>Versi kandidat</dt>
+              <dt>{copy.versionLabel}</dt>
               <dd>V{state.version}</dd>
             </div>
             <div>
-              <dt>Diajukan oleh</dt>
+              <dt>{copy.submittedByLabel}</dt>
               <dd>{state.latestSubmittedBy}</dd>
             </div>
           </dl>
@@ -622,33 +681,35 @@ function SourceEvidenceSection({
         </article>
         <article>
           <header>
-            <strong>Rekam resmi</strong>
-            <span>{selectedMatch ? "BHT Nexus" : "Belum tersedia"}</span>
+            <strong>{copy.officialTitle}</strong>
+            <span>
+              {selectedMatch ? NEXUS_BRAND.name : copy.unavailableTag}
+            </span>
           </header>
           <dl>
             <div>
-              <dt>Kunci rekam</dt>
+              <dt>{copy.recordKeyLabel}</dt>
               <dd>
                 {selectedMatch
                   ? auditRecordLabel(selectedMatch.id)
-                  : "Belum ada"}
+                  : copy.noRecordKey}
               </dd>
             </div>
             <div>
-              <dt>Status</dt>
-              <dd>{selectedMatch ? "Pembanding tersedia" : "Data baru"}</dd>
+              <dt>{copy.statusLabel}</dt>
+              <dd>
+                {selectedMatch ? copy.comparisonAvailable : copy.newDataLabel}
+              </dd>
             </div>
           </dl>
           <p>
-            {selectedMatch
-              ? "Rekam resmi tidak berubah sebelum keputusan disimpan."
-              : "Belum ada rekam internal yang dapat dibandingkan."}
+            {selectedMatch ? copy.officialSafeNote : copy.noInternalMatchNote}
           </p>
         </article>
       </div>
 
       <div className={drawerStyles.reviewEvidenceBlock}>
-        <strong>Bukti yang diperiksa</strong>
+        <strong>{copy.evidenceHeading}</strong>
         {record.evidence.length > 0 ? (
           <ul>
             {record.evidence.map((item) => (
@@ -667,20 +728,18 @@ function SourceEvidenceSection({
                 </div>
                 {item.href ? (
                   <a href={item.href} rel="noreferrer" target="_blank">
-                    Buka bukti
+                    {copy.openEvidence}
                   </a>
                 ) : (
                   <span className={drawerStyles.reviewEvidenceUnavailable}>
-                    Belum ada tautan bukti
+                    {copy.noEvidenceLink}
                   </span>
                 )}
               </li>
             ))}
           </ul>
         ) : (
-          <NexusWorkspaceNotice>
-            Belum ada bukti yang dilampirkan pada kandidat ini.
-          </NexusWorkspaceNotice>
+          <NexusWorkspaceNotice>{copy.noEvidenceNotice}</NexusWorkspaceNotice>
         )}
       </div>
 
@@ -694,21 +753,21 @@ function SourceEvidenceSection({
               <span>
                 {record.kpiLinksSuggested
                   ? kpiResolution?.status === "changed"
-                    ? "Indikator diubah reviewer"
+                    ? copy.kpiChanged
                     : kpiResolution?.status === "confirmed"
-                      ? "Saran dikonfirmasi reviewer"
+                      ? copy.kpiConfirmed
                       : state.status === "needs_fix"
-                        ? "Saran sistem · perlu ditinjau ulang"
-                        : "Saran sistem · menunggu verifikasi reviewer"
-                  : "Keterkaitan evaluasi"}{" "}
+                        ? copy.kpiSuggestedNeedsFix
+                        : copy.kpiSuggestedWaiting
+                  : copy.kpiEvaluationLink}{" "}
                 · {link.indicator.id} ·{link.indicator.category}
               </span>
               <strong>{link.indicator.label}</strong>
               <p>
                 <b>
                   {record.kpiLinksSuggested
-                    ? "Dasar verifikasi:"
-                    : "Bukti minimum:"}
+                    ? copy.kpiBasisLabel
+                    : copy.kpiMinimumLabel}
                 </b>{" "}
                 {link.evidenceRule}
               </p>
@@ -717,47 +776,50 @@ function SourceEvidenceSection({
         ) : (
           <NexusWorkspaceNotice>
             {kpiResolution?.status === "removed"
-              ? "Reviewer menetapkan bahwa rekam ini tidak terkait indikator KM."
+              ? copy.kpiRemovedNotice
               : kpiResolution?.status === "undetermined"
-                ? "Reviewer belum dapat menentukan keterkaitan indikator KM dari bukti yang tersedia."
-                : (record.kpiUnresolvedHint ??
-                  "Belum dikaitkan dengan indikator evaluasi. Kandidat tetap dapat ditinjau tanpa menebak klasifikasi KM yang belum didukung bukti.")}
+                ? copy.kpiUndeterminedNotice
+                : (record.kpiUnresolvedHint ?? copy.kpiDefaultNotice)}
           </NexusWorkspaceNotice>
         )}
       </div>
 
       <details className={drawerStyles.reviewProvenance}>
-        <summary>Detail teknis asal data</summary>
+        <summary>{copy.provenanceSummary}</summary>
         <dl>
           <div>
-            <dt>Pekerjaan</dt>
-            <dd>{record.provenance.jobId ?? "Belum tersedia"}</dd>
+            <dt>{copy.provenanceJob}</dt>
+            <dd>{record.provenance.jobId ?? copy.unavailableTag}</dd>
           </div>
           <div>
-            <dt>Percobaan</dt>
-            <dd>{record.provenance.attempt ?? "Belum tersedia"}</dd>
+            <dt>{copy.provenanceAttempt}</dt>
+            <dd>{record.provenance.attempt ?? copy.unavailableTag}</dd>
           </div>
           <div>
-            <dt>Pengolah</dt>
-            <dd>{record.provenance.parser ?? "Belum tersedia"}</dd>
+            <dt>{copy.provenanceParser}</dt>
+            <dd>{record.provenance.parser ?? copy.unavailableTag}</dd>
           </div>
           <div>
-            <dt>Diambil</dt>
-            <dd>{record.provenance.retrievedAt ?? "Belum tersedia"}</dd>
+            <dt>{copy.provenanceRetrievedAt}</dt>
+            <dd>{record.provenance.retrievedAt ?? copy.unavailableTag}</dd>
           </div>
           <div>
-            <dt>Kunci sumber</dt>
-            <dd>{record.provenance.sourceKey ?? "Belum tersedia"}</dd>
+            <dt>{copy.provenanceSourceKey}</dt>
+            <dd>{record.provenance.sourceKey ?? copy.unavailableTag}</dd>
           </div>
           <div>
-            <dt>Sidik respons</dt>
-            <dd>{record.provenance.fingerprint ?? "Belum tersedia"}</dd>
+            <dt>{copy.provenanceFingerprint}</dt>
+            <dd>{record.provenance.fingerprint ?? copy.unavailableTag}</dd>
           </div>
         </dl>
       </details>
 
       <details className={drawerStyles.reviewHistory}>
-        <summary>Riwayat dan jejak audit ({state.history.length})</summary>
+        <summary>
+          {fill(copy.historySummary, {
+            count: state.history.length.toLocaleString(intl),
+          })}
+        </summary>
         <ol>
           {state.history.map((entry) => (
             <li key={entry.id}>
@@ -765,8 +827,9 @@ function SourceEvidenceSection({
               <div>
                 <strong>{entry.label}</strong>
                 <span>
-                  {entry.actor} · {formatAuditTimestamp(entry.occurredAt)}
-                  {entry.selfReview ? " · persetujuan mandiri" : ""}
+                  {entry.actor} ·{" "}
+                  {formatAuditTimestamp(entry.occurredAt, locale)}
+                  {entry.selfReview ? copy.selfReviewSuffix : ""}
                 </span>
                 {entry.note ? <p>{entry.note}</p> : null}
                 {entry.changes?.length ? (
@@ -803,51 +866,70 @@ export function AuditCandidateDetails({
   selectedMatch,
   state,
 }: AuditCandidateDetailsProps) {
+  const locale = useLocale();
+  const text = auditReviewText(locale);
+  const intl = INTL_LOCALE[locale];
+  const banner = text.detail.revisionBanner;
+
   return (
     <>
-      <CandidateOverview record={record} state={state} />
+      <CandidateOverview record={record} state={state} text={text} />
       {state.correction && state.status !== "completed" ? (
         <section className={drawerStyles.reviewRevisionBanner}>
           <span aria-hidden="true">✓</span>
           <div>
-            <strong>Versi {state.correction.version} dikirim ulang</strong>
-            <p>
-              Perubahan kandidat menunggu verifikasi reviewer. Nilai resmi belum
-              berubah sampai keputusan dikonfirmasi.
-            </p>
+            <strong>
+              {fill(banner.title, {
+                version: state.correction.version.toLocaleString(intl),
+              })}
+            </strong>
+            <p>{banner.body}</p>
           </div>
         </section>
       ) : null}
       <MetadataSection
         indexes={indexes}
+        locale={locale}
         onSelectMatch={onSelectMatch}
         record={record}
         selectedMatch={selectedMatch}
         state={state}
+        text={text}
       />
-      <MatchAssessment state={state} />
+      <MatchAssessment state={state} text={text} />
       <OfficialMatchSection
         indexes={indexes}
+        locale={locale}
         matching={matching}
         onSelectMatch={onSelectMatch}
         record={record}
         selectedMatch={selectedMatch}
         state={state}
+        text={text}
       />
       <ComparisonSection
         indexes={indexes}
+        locale={locale}
         onSelectMatch={onSelectMatch}
         record={record}
         selectedMatch={selectedMatch}
         state={state}
+        text={text}
       />
-      <RevisionSection record={record} state={state} />
+      <RevisionSection
+        locale={locale}
+        record={record}
+        state={state}
+        text={text}
+      />
       <SourceEvidenceSection
         indexes={indexes}
+        locale={locale}
         onSelectMatch={onSelectMatch}
         record={record}
         selectedMatch={selectedMatch}
         state={state}
+        text={text}
       />
     </>
   );

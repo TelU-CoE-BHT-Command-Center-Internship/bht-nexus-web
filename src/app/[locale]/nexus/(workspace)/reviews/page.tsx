@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
 import { NexusAuditReview } from "@/features/audit-review/audit-review";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Tinjauan Data",
-  description: "Tinjau kandidat data sebelum menjadi data resmi BHT Nexus.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/reviews">): Promise<Metadata> {
+  return pageMetadata(params, "reviews");
+}
 
 export default async function NexusReviewPage({
   searchParams,
-}: {
-  searchParams: Promise<{ record?: string | string[] }>;
-}) {
+}: PageProps<"/[locale]/nexus/reviews">) {
   const requestedRecord = (await searchParams).record;
   const initialRecordId = Array.isArray(requestedRecord)
     ? requestedRecord[0]

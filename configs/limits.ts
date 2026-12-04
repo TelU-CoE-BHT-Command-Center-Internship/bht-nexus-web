@@ -5,6 +5,15 @@ export const ADMINISTRATION_PAGE_SIZE = 6;
 // In minutes
 export const AUDIT_DEFAULT_WINDOW = "60";
 
+export const AUDIT_REVIEW_DETAIL_CONCURRENCY = 4;
+export const AUDIT_REVIEW_DEFAULT_PAGE_SIZE = "5";
+export const AUDIT_REVIEW_PAGE_SIZES = ["5", "10", "20"] as const;
+
+// In characters
+export const AUDIT_REVIEW_REASON_MIN_LENGTH = 8;
+export const AUDIT_REVIEW_REASON_MAX_LENGTH = 320;
+export const AUDIT_REVIEW_NOTE_MAX_LENGTH = 600;
+
 // In bytes
 export const BROADCAST_IMAGE_MAX_BYTES = 1024 * 1024;
 

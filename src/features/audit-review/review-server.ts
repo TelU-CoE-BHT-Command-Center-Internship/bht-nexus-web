@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  AUDIT_REVIEW_DETAIL_CONCURRENCY,
+  EARLIEST_RECORD_YEAR,
+} from "@configs/limits";
 import { nexusKmIndicators } from "@data/content/nexus-km-indicators";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
@@ -18,15 +22,21 @@ import type {
   AuditReviewHistory,
   AuditReviewRecord,
   AuditReviewSignal,
-  AuditReviewSource,
   AuditReviewStatus,
 } from "@/features/audit-review/audit-review-content";
+import {
+  type AuditReviewText,
+  auditReviewText,
+} from "@/features/audit-review/audit-review-text";
 import {
   type ManualSubmissionDomain,
   manualSubmissionDefinitions,
   manualSubtype,
 } from "@/features/manual-submission/manual-submission-model";
-import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
+import {
+  type ManualSubmissionText,
+  manualSubmissionText,
+} from "@/features/manual-submission/manual-submission-text";
 import {
   type AuditCorrection,
   type AuditRuntimeState,
@@ -35,6 +45,9 @@ import {
   type NexusReviewActor,
   type NexusReviewCapabilities,
 } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
   ApiRequestError,
   apiErrorKind,
@@ -77,32 +90,12 @@ type ComparisonEntry = {
   state: LoadState;
 };
 
-/**
- * The case list already carries candidate content, so queue rows read no detail. Detail is read
- * only when a case is opened.
- */
-const DETAIL_CONCURRENCY = 4;
-
 const reviewStatuses: readonly ReviewCaseStatus[] = [
   "pending",
   "needs_revision",
   "approved",
   "rejected",
 ];
-
-const sourceLabels: Record<AuditReviewSource, string> = {
-  document: "Dokumen",
-  manual: "Manual",
-  scholar: "Google Scholar",
-  sinta: "SINTA",
-};
-
-const sourceSubmitters: Record<AuditReviewSource, string> = {
-  document: "Ekstraksi dokumen",
-  manual: "Pengajuan manual",
-  scholar: "Pengumpulan Google Scholar",
-  sinta: "Pengumpulan SINTA",
-};
 
 const statusFromServer: Record<ReviewCaseStatus, AuditReviewStatus> = {
   approved: "completed",
@@ -111,109 +104,90 @@ const statusFromServer: Record<ReviewCaseStatus, AuditReviewStatus> = {
   rejected: "completed",
 };
 
-const statusLabels: Record<AuditReviewStatus, string> = {
-  completed: "Selesai ditinjau",
-  needs_fix: "Perlu perbaikan",
-  waiting: "Menunggu tinjauan",
-};
-
 const decisionKinds: Record<ReviewDecisionKind, AuditDecisionKind> = {
   approve: "approved_new",
   reject: "rejected",
   request_revision: "changes_requested",
 };
 
-const decisionLabels: Record<ReviewDecisionKind, string> = {
-  approve: "Disetujui",
-  reject: "Ditolak",
-  request_revision: "Perbaikan diminta",
-};
-
-const categoryLabels: Record<AuditReviewCategory, string> = {
-  academic_hr: "Akademik & SDM",
-  activity_governance: "Kegiatan & tata kelola",
-  community_service: "Pengabdian masyarakat",
-  innovation_ip: "HKI, paten & inovasi",
-  publication_conference: "Publikasi & konferensi",
-  research_business: "Riset & bisnis",
-};
-
-const workTypeLabels: Record<string, string> = {
-  book: "Buku",
-  book_chapter: "Buku / bab buku",
-  community_service: "Pengabdian masyarakat",
-  conference_paper: "Makalah konferensi",
-  contract: "Kontrak",
-  intellectual_property: "HKI",
-  journal_article: "Artikel jurnal",
-  patent: "Paten",
-  research: "Riset",
-};
-
 type FieldSpec = Pick<AuditReviewField, "id" | "input" | "label">;
 
-const publicationFields: readonly FieldSpec[] = [
-  { id: "title", input: { required: true, type: "text" }, label: "Judul" },
-  {
-    id: "authors",
-    input: { required: false, type: "textarea" },
-    label: "Penulis",
-  },
-  {
-    id: "venue",
-    input: { required: false, type: "text" },
-    label: "Jurnal / prosiding",
-  },
-  {
-    id: "year",
-    input: { min: "1900", required: true, type: "number" },
-    label: "Tahun terbit",
-  },
-  { id: "doi", input: { required: false, type: "text" }, label: "DOI" },
-  { id: "quartile", label: "Kuartil" },
-  {
-    id: "evidence_url",
-    input: { required: false, type: "url" },
-    label: "Tautan bukti",
-  },
-  {
-    id: "evaluation_period",
-    input: { required: false, type: "text" },
-    label: "Periode evaluasi",
-  },
-  { id: "note", label: "Catatan pengaju" },
-];
+const earliestYearString = String(EARLIEST_RECORD_YEAR);
 
-const activityFields: readonly FieldSpec[] = [
-  {
-    id: "title",
-    input: { required: true, type: "text" },
-    label: "Judul kegiatan",
-  },
-  {
-    id: "authors",
-    input: { required: false, type: "textarea" },
-    label: "Pihak terkait",
-  },
-  {
-    id: "year",
-    input: { min: "1900", required: true, type: "number" },
-    label: "Tahun",
-  },
-  {
-    id: "evidence_url",
-    input: { required: false, type: "url" },
-    label: "Tautan bukti",
-  },
-  {
-    id: "evaluation_period",
-    input: { required: false, type: "text" },
-    label: "Periode evaluasi",
-  },
-  { id: "note", label: "Catatan pengaju" },
-];
+function publicationFieldsOf(
+  labels: AuditReviewText["server"]["publicationFields"],
+): readonly FieldSpec[] {
+  return [
+    {
+      id: "title",
+      input: { required: true, type: "text" },
+      label: labels.title,
+    },
+    {
+      id: "authors",
+      input: { required: false, type: "textarea" },
+      label: labels.authors,
+    },
+    {
+      id: "venue",
+      input: { required: false, type: "text" },
+      label: labels.venue,
+    },
+    {
+      id: "year",
+      input: { min: earliestYearString, required: true, type: "number" },
+      label: labels.year,
+    },
+    { id: "doi", input: { required: false, type: "text" }, label: labels.doi },
+    { id: "quartile", label: labels.quartile },
+    {
+      id: "evidence_url",
+      input: { required: false, type: "url" },
+      label: labels.evidence_url,
+    },
+    {
+      id: "evaluation_period",
+      input: { required: false, type: "text" },
+      label: labels.evaluation_period,
+    },
+    { id: "note", label: labels.note },
+  ];
+}
 
-function text(value: unknown): string {
+function activityFieldsOf(
+  labels: AuditReviewText["server"]["activityFields"],
+): readonly FieldSpec[] {
+  return [
+    {
+      id: "title",
+      input: { required: true, type: "text" },
+      label: labels.title,
+    },
+    {
+      id: "authors",
+      input: { required: false, type: "textarea" },
+      label: labels.authors,
+    },
+    {
+      id: "year",
+      input: { min: earliestYearString, required: true, type: "number" },
+      label: labels.year,
+    },
+    {
+      id: "evidence_url",
+      input: { required: false, type: "url" },
+      label: labels.evidence_url,
+    },
+    {
+      id: "evaluation_period",
+      input: { required: false, type: "text" },
+      label: labels.evaluation_period,
+    },
+    { id: "note", label: labels.note },
+  ];
+}
+
+function readText(value: unknown): string {
   if (typeof value === "string") return value.trim();
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   if (Array.isArray(value)) {
@@ -228,7 +202,7 @@ function text(value: unknown): string {
 
 /** Only web addresses may become links; other values are shown as text. */
 function webUrl(value: unknown): string | undefined {
-  const candidate = text(value);
+  const candidate = readText(value);
   if (!candidate) return undefined;
   try {
     const url = new URL(candidate);
@@ -241,7 +215,7 @@ function webUrl(value: unknown): string | undefined {
 }
 
 function people(value: unknown) {
-  return text(value)
+  return readText(value)
     .split(";")
     .map((item) => item.trim())
     .filter(Boolean);
@@ -251,12 +225,14 @@ function people(value: unknown) {
  * Candidate quartile: the Scimago table first, else the SINTA chip on the Scopus list with its
  * source named. "no-Q" means SINTA says the venue has no quartile.
  */
-function quartileOf(payload: Payload) {
-  const quartile = text(payload.quartile);
+function quartileOf(payload: Payload, copy: AuditReviewText["server"]) {
+  const quartile = readText(payload.quartile);
   if (quartile) return quartile;
-  const reported = text(payload.sinta_reported_quartile);
-  if (/^Q[1-4]$/.test(reported)) return `${reported} (dilaporkan SINTA)`;
-  if (reported === "no-Q") return "Tanpa kuartil (dilaporkan SINTA)";
+  const reported = readText(payload.sinta_reported_quartile);
+  if (/^Q[1-4]$/.test(reported)) {
+    return fill(copy.quartileReported, { quartile: reported });
+  }
+  if (reported === "no-Q") return copy.quartileNoQ;
   return "";
 }
 
@@ -266,9 +242,9 @@ function quartileOf(payload: Payload) {
  */
 function evidenceUrlOf(payload: Payload) {
   return (
-    text(payload.evidence_url) ||
-    text(payload.official_url) ||
-    text(payload.landing_url)
+    readText(payload.evidence_url) ||
+    readText(payload.official_url) ||
+    readText(payload.landing_url)
   );
 }
 
@@ -289,14 +265,18 @@ function kpiUnresolvedHintOf(
   target: string,
   payload: Payload,
   systemKmIndicators: readonly string[] | null | undefined,
+  copy: AuditReviewText["server"],
 ) {
   if (target !== "publication" || (systemKmIndicators?.length ?? 0) > 0) {
     return undefined;
   }
-  if (text(payload.work_type) !== "journal_article" || quartileOf(payload)) {
+  if (
+    readText(payload.work_type) !== "journal_article" ||
+    quartileOf(payload, copy)
+  ) {
     return undefined;
   }
-  return "Sistem belum dapat menyarankan KM karena sumber tidak menyebut kuartil maupun status akreditasi jurnal. Periksa jurnalnya, lalu pilih KM-12 untuk jurnal nasional terakreditasi SINTA, KM-14 untuk jurnal internasional Q1–Q2, atau KM-13 untuk Q3–Q4.";
+  return copy.kpiUnresolvedJournalHint;
 }
 
 /**
@@ -307,7 +287,7 @@ function sourceOf(summary: ReviewCaseRecord, payload?: Payload) {
   if (summary.candidateType === "rag_extraction_candidate") {
     return "document" as const;
   }
-  const source = text(payload?.source).toLowerCase();
+  const source = readText(payload?.source).toLowerCase();
   if (source === "manual") return "manual" as const;
   if (source === "google_scholar" || source === "scholar") {
     return "scholar" as const;
@@ -319,16 +299,18 @@ function sourceOf(summary: ReviewCaseRecord, payload?: Payload) {
  * Record types of manual submissions, shared by the submission form and the queue so names and
  * labels match what the submitter filled.
  */
-function manualRecordType(payload?: Payload) {
-  const manualText = manualSubmissionText("id");
+function manualRecordType(
+  payload: Payload | undefined,
+  manualText: ManualSubmissionText,
+) {
   const definitions = manualSubmissionDefinitions(manualText);
-  const domain = text(payload?.domain);
+  const domain = readText(payload?.domain);
   if (!Object.hasOwn(definitions, domain)) return undefined;
   const definition = definitions[domain as ManualSubmissionDomain];
   const subtype = manualSubtype(
     manualText,
     domain as ManualSubmissionDomain,
-    text(payload?.record_type ?? payload?.work_type),
+    readText(payload?.record_type ?? payload?.work_type),
   );
   return subtype ? { definition, subtype } : undefined;
 }
@@ -346,11 +328,12 @@ const manualFieldAliases: Record<string, string> = {
 function manualDetailFields(
   payload: Payload,
   shownFieldIds: ReadonlySet<string>,
+  manualText: ManualSubmissionText,
 ): AuditReviewField[] {
-  const manual = manualRecordType(payload);
+  const manual = manualRecordType(payload, manualText);
   if (!manual) return [];
   return manual.subtype.fields.flatMap((field) => {
-    const value = text(payload[field.key]);
+    const value = readText(payload[field.key]);
     if (
       !value ||
       shownFieldIds.has(field.key) ||
@@ -371,19 +354,26 @@ function manualDetailFields(
 }
 
 /** Pihak utama pengajuan manual, mengikuti isian utama jenis rekamnya. */
-function manualPrimaryPerson(payload: Payload) {
-  const manual = manualRecordType(payload);
+function manualPrimaryPerson(
+  payload: Payload,
+  manualText: ManualSubmissionText,
+) {
+  const manual = manualRecordType(payload, manualText);
   const key =
     manual?.subtype.primaryFieldKey ?? manual?.definition.primaryFieldKey;
   return key && key !== "title" ? people(payload[key])[0] : undefined;
 }
 
-function categoryOf(target: string, payload?: Payload): AuditReviewCategory {
-  const manual = manualRecordType(payload);
+function categoryOf(
+  target: string,
+  manualText: ManualSubmissionText,
+  payload?: Payload,
+): AuditReviewCategory {
+  const manual = manualRecordType(payload, manualText);
   if (manual) return manual.subtype.category ?? manual.definition.category;
   if (target === "publication") return "publication_conference";
-  const domain = text(payload?.domain);
-  const workType = text(payload?.work_type ?? payload?.record_type);
+  const domain = readText(payload?.domain);
+  const workType = readText(payload?.work_type ?? payload?.record_type);
   if (domain === "academic") return "academic_hr";
   if (
     domain === "intellectual-property" ||
@@ -397,68 +387,81 @@ function categoryOf(target: string, payload?: Payload): AuditReviewCategory {
   return "activity_governance";
 }
 
-function typeLabelOf(target: string, payload?: Payload) {
-  const workType = text(payload?.record_type ?? payload?.work_type);
+function typeLabelOf(
+  target: string,
+  payload: Payload | undefined,
+  copy: AuditReviewText["server"],
+  manualText: ManualSubmissionText,
+) {
+  const workType = readText(payload?.record_type ?? payload?.work_type);
+  const fallback =
+    workType && workType in copy.workTypeLabels
+      ? copy.workTypeLabels[workType as keyof typeof copy.workTypeLabels]
+      : undefined;
   return (
-    manualRecordType(payload)?.subtype.typeLabel ??
-    workTypeLabels[workType] ??
-    (target === "publication" ? "Publikasi" : "Kegiatan")
+    manualRecordType(payload, manualText)?.subtype.typeLabel ??
+    fallback ??
+    (target === "publication"
+      ? copy.targetTypePublication
+      : copy.targetTypeActivity)
   );
 }
 
 function evidenceOf(
   payload: Payload,
   sourceLabel: string,
+  labels: AuditReviewText["server"]["evidenceLabels"],
 ): AuditReviewEvidence[] {
   const evidence: AuditReviewEvidence[] = [];
-  const evidenceUrl = text(payload.evidence_url);
+  const evidenceUrl = readText(payload.evidence_url);
   if (evidenceUrl) {
     evidence.push({
       href: webUrl(evidenceUrl),
       id: "evidence-url",
-      label: "Tautan bukti pengaju",
+      label: labels.submitted,
       reference: evidenceUrl,
       sourceLabel,
     });
   }
-  const officialUrl = text(payload.official_url) || text(payload.landing_url);
+  const officialUrl =
+    readText(payload.official_url) || readText(payload.landing_url);
   if (officialUrl && officialUrl !== evidenceUrl) {
     evidence.push({
       href: webUrl(officialUrl),
       id: "official-url",
-      label: "Halaman resmi karya",
+      label: labels.official,
       reference: officialUrl,
       sourceLabel,
     });
   }
-  const pdfUrl = text(payload.pdf_url);
+  const pdfUrl = readText(payload.pdf_url);
   if (pdfUrl) {
     evidence.push({
       href: webUrl(pdfUrl),
       id: "pdf-url",
-      label: "Berkas PDF karya",
+      label: labels.pdf,
       reference: pdfUrl,
       sourceLabel,
     });
   }
-  const sourceUrl = text(payload.source_url);
+  const sourceUrl = readText(payload.source_url);
   if (sourceUrl) {
     evidence.push({
       href: webUrl(sourceUrl),
       id: "source-url",
-      label: "Halaman sumber",
+      label: labels.source,
       reference: sourceUrl,
       sourceLabel,
     });
   }
-  const doi = text(payload.doi);
+  const doi = readText(payload.doi);
   if (doi) {
     evidence.push({
       href: webUrl(
         `https://doi.org/${doi.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")}`,
       ),
       id: "doi",
-      label: "DOI",
+      label: labels.doi,
       reference: doi,
       sourceLabel,
     });
@@ -470,33 +473,34 @@ function signalOf(
   detail: ReviewCaseDetail | undefined,
   payload: Payload | undefined,
   evidence: readonly AuditReviewEvidence[],
+  signals: AuditReviewText["server"]["signals"],
 ): AuditReviewSignal {
   if (!payload) {
     return {
-      primary: "Rincian belum dimuat",
-      secondary: "Sinyal tampil setelah rincian terbaca",
+      primary: signals.notLoadedPrimary,
+      secondary: signals.notLoadedSecondary,
       tone: "neutral",
     };
   }
   if (detail?.duplicateOfPublicId) {
     return {
-      primary: "Kemungkinan duplikat",
-      secondary: "Kandidat serupa sudah ada di antrean",
+      primary: signals.duplicatePrimary,
+      secondary: signals.duplicateSecondary,
       tone: "danger",
     };
   }
-  const doi = text(payload.doi);
-  if (doi) return { primary: "DOI tercatat", secondary: doi, tone: "info" };
+  const doi = readText(payload.doi);
+  if (doi) return { primary: signals.doiPrimary, secondary: doi, tone: "info" };
   if (evidence.length === 0) {
     return {
-      primary: "Bukti belum dilampirkan",
-      secondary: "Periksa sumber sebelum memutuskan",
+      primary: signals.noEvidencePrimary,
+      secondary: signals.noEvidenceSecondary,
       tone: "waiting",
     };
   }
   return {
-    primary: "Tautan bukti tercatat",
-    secondary: "Periksa isi bukti sebelum memutuskan",
+    primary: signals.evidenceRecordedPrimary,
+    secondary: signals.evidenceRecordedSecondary,
     tone: "neutral",
   };
 }
@@ -516,14 +520,14 @@ function correctionOf(detail: ReviewCaseDetail): AuditCorrection | undefined {
   );
   return {
     after: Object.fromEntries(
-      fieldIds.map((fieldId) => [fieldId, text(detail.payload[fieldId])]),
+      fieldIds.map((fieldId) => [fieldId, readText(detail.payload[fieldId])]),
     ),
     before: Object.fromEntries(
       fieldIds.map((fieldId) => {
         const firstEdit = edits.find((edit) =>
           edit.changedFields.includes(fieldId),
         );
-        return [fieldId, text(firstEdit?.previousValueJson[fieldId])];
+        return [fieldId, readText(firstEdit?.previousValueJson[fieldId])];
       }),
     ),
     evidenceNote: edits.at(-1)?.reason ?? "",
@@ -534,18 +538,27 @@ function correctionOf(detail: ReviewCaseDetail): AuditCorrection | undefined {
 
 function matchesOf(
   comparison: ReviewComparison | undefined,
+  copy: AuditReviewText["server"],
 ): AuditOfficialMatch[] {
   if (!comparison) return [];
   const candidateTitle = comparison.candidate.title.trim();
   const candidateDoi = comparison.candidate.identifier?.trim() ?? "";
   const compare = (candidateValue: string, officialValue: string) => {
     if (!candidateValue) {
-      return { status: "missing" as const, statusLabel: "Belum tersedia" };
+      return {
+        status: "missing" as const,
+        statusLabel: copy.comparisonLabels.missing,
+      };
     }
-    return candidateValue.toLocaleLowerCase("id-ID") ===
-      officialValue.toLocaleLowerCase("id-ID")
-      ? { status: "same" as const, statusLabel: "Sama" }
-      : { status: "different" as const, statusLabel: "Berbeda" };
+    return candidateValue.toLowerCase() === officialValue.toLowerCase()
+      ? {
+          status: "same" as const,
+          statusLabel: copy.comparisonLabels.same,
+        }
+      : {
+          status: "different" as const,
+          statusLabel: copy.comparisonLabels.different,
+        };
   };
 
   return comparison.matches.map((match) => {
@@ -556,15 +569,15 @@ function matchesOf(
         {
           candidateValue: candidateTitle,
           fieldId: "title",
-          label: "Judul",
+          label: copy.comparisonLabels.title,
           officialValue: match.title,
           ...compare(candidateTitle, match.title),
         },
         {
           candidateValue: candidateDoi,
           fieldId: "doi",
-          label: "DOI",
-          officialValue: officialDoi || "Belum tercatat",
+          label: copy.comparisonLabels.doi,
+          officialValue: officialDoi || copy.comparisonLabels.notRecorded,
           ...compare(candidateDoi, officialDoi),
         },
       ],
@@ -574,7 +587,9 @@ function matchesOf(
       verdict: sameIdentifier
         ? ("same_identifier" as const)
         : ("strong" as const),
-      verdictLabel: sameIdentifier ? "DOI identik" : "Judul identik",
+      verdictLabel: sameIdentifier
+        ? copy.verdicts.doiIdentical
+        : copy.verdicts.titleIdentical,
     };
   });
 }
@@ -582,37 +597,37 @@ function matchesOf(
 type RecordContext = {
   actorLabel: (publicId: string) => string;
   comparison?: ReviewComparison;
+  locale: Locale;
+  manualText: ManualSubmissionText;
   promotion?: ReviewPromotionResult;
+  text: AuditReviewText;
 };
 
 function promotionNote(
   promotion: ReviewPromotionResult | undefined,
   targetEntityPublicId: string | null | undefined,
+  notes: AuditReviewText["server"]["promotionNotes"],
 ) {
   if (promotion === undefined) {
-    return targetEntityPublicId
-      ? "Keputusan tercatat dan kandidat sudah tercermin pada rekam resmi di bawah."
-      : "Keputusan tercatat pada riwayat tinjauan. Rekam resmi yang terbentuk dapat diperiksa pada halaman Data Resmi.";
+    return targetEntityPublicId ? notes.reflectedBelow : notes.recordedOfficial;
   }
   if (promotion === null) {
-    return "Keputusan tercatat, tetapi Data Resmi belum terbentuk karena metadata kandidat belum memenuhi syarat promosi.";
+    return notes.blockedMetadata;
   }
-  return promotion.created
-    ? "Kandidat menjadi rekam resmi baru pada Data Resmi."
-    : "Kandidat ditautkan ke rekam resmi yang sudah ada tanpa membuat duplikat.";
+  return promotion.created ? notes.createdOfficial : notes.linkedExisting;
 }
 
 /** A server KM indicator suggestion becomes a KM link the KM dictionary knows. */
 function kmLinksOf(
   codes: readonly string[] | null | undefined,
+  defaultRule: string,
 ): AuditKpiLink[] {
   return (codes ?? []).flatMap((code) => {
     const indicator = nexusKmIndicators.find((item) => item.id === code);
     return indicator
       ? [
           {
-            evidenceRule:
-              "Diturunkan sistem dari jenis rekam dan metadata kandidat; pemeriksa dapat mengubahnya.",
+            evidenceRule: defaultRule,
             indicator,
           },
         ]
@@ -624,6 +639,7 @@ function kmLinksOf(
 function kpiResolutionOf(
   resolution: ReviewKmResolution | null | undefined,
   systemLinks: readonly AuditKpiLink[],
+  defaultRule: string,
 ): AuditKpiResolution | undefined {
   if (!resolution) return undefined;
   return {
@@ -631,7 +647,9 @@ function kpiResolutionOf(
       resolution.status === "confirmed"
         ? systemLinks.map((link) => link.indicator.id)
         : resolution.status === "changed"
-          ? kmLinksOf(resolution.indicators).map((link) => link.indicator.id)
+          ? kmLinksOf(resolution.indicators, defaultRule).map(
+              (link) => link.indicator.id,
+            )
           : [],
     status: resolution.status,
   };
@@ -642,44 +660,49 @@ export function reviewRecordFromServer(
   detail: ReviewCaseDetail | undefined,
   context: RecordContext,
 ): AuditReviewRecord {
+  const copy = context.text.server;
+  const intl = INTL_LOCALE[context.locale];
   const knownPayload = detail?.payload ?? summary.payload;
   const payload = knownPayload ?? {};
   const target = summary.targetEntityType;
   const source = sourceOf(summary, knownPayload);
-  const sourceLabel = sourceLabels[source];
-  const category = categoryOf(target, knownPayload);
+  const sourceLabel = copy.sourceLabels[source];
+  const category = categoryOf(target, context.manualText, knownPayload);
   const specs = (
-    target === "publication" ? publicationFields : activityFields
+    target === "publication"
+      ? publicationFieldsOf(copy.publicationFields)
+      : activityFieldsOf(copy.activityFields)
   ).filter((spec) => source === "manual" || !manualOnlyFieldIds.has(spec.id));
   const sharedFields: AuditReviewField[] = specs.map((spec) => ({
     ...spec,
     value:
       spec.id === "title"
-        ? text(payload.title ?? payload.name)
+        ? readText(payload.title ?? payload.name)
         : spec.id === "quartile"
-          ? quartileOf(payload)
+          ? quartileOf(payload, copy)
           : spec.id === "evidence_url"
             ? evidenceUrlOf(payload)
-            : text(payload[spec.id]),
+            : readText(payload[spec.id]),
   }));
   const fields = [
     ...sharedFields,
     ...manualDetailFields(
       payload,
       new Set(sharedFields.map((field) => field.id)),
+      context.manualText,
     ),
   ];
   const status = statusFromServer[detail?.status ?? summary.status];
   const title =
     fields.find((field) => field.id === "title")?.value ||
-    (knownPayload ? "Kandidat tanpa judul" : "Memuat rincian kandidat");
+    (knownPayload ? copy.untitledCandidate : copy.loadingDetailsTitle);
   const authors = people(payload.authors);
   const owner =
-    text(payload.owner_name) ||
+    readText(payload.owner_name) ||
     authors[0] ||
-    manualPrimaryPerson(payload) ||
-    "Belum tercatat";
-  const evidence = evidenceOf(payload, sourceLabel);
+    manualPrimaryPerson(payload, context.manualText) ||
+    copy.ownerNotRecorded;
+  const evidence = evidenceOf(payload, sourceLabel, copy.evidenceLabels);
   const edits = sortedByTime(detail?.edits ?? [], (edit) => edit.editedAt);
   const decisions = sortedByTime(
     detail?.decisions ?? [],
@@ -692,10 +715,10 @@ export function reviewRecordFromServer(
   const history: AuditReviewHistory[] = sortedByTime(
     [
       {
-        actor: sourceSubmitters[source],
+        actor: copy.sourceSubmitters[source],
         id: `${summary.publicId}-submitted`,
         kind: "submitted" as const,
-        label: "Kandidat masuk ke antrean",
+        label: copy.submittedHistoryLabel,
         occurredAt: summary.createdAt,
         version: 1,
       },
@@ -703,13 +726,15 @@ export function reviewRecordFromServer(
         actor: context.actorLabel(edit.editedByPublicId),
         actorId: edit.editedByPublicId,
         changes: edit.changedFields.map((fieldId) => ({
-          after: text(edit.nextValueJson[fieldId]),
-          before: text(edit.previousValueJson[fieldId]),
+          after: readText(edit.nextValueJson[fieldId]),
+          before: readText(edit.previousValueJson[fieldId]),
           fieldId,
         })),
         id: edit.publicId,
         kind: "correction_submitted" as const,
-        label: `Kandidat versi ${index + 2} disimpan`,
+        label: fill(copy.versionSavedHistoryLabel, {
+          version: (index + 2).toLocaleString(intl),
+        }),
         note: edit.reason ?? undefined,
         occurredAt: edit.editedAt,
         version: index + 2,
@@ -720,7 +745,7 @@ export function reviewRecordFromServer(
         decisionKind: decisionKinds[decision.decision],
         id: decision.publicId,
         kind: "decision" as const,
-        label: decisionLabels[decision.decision],
+        label: copy.decisionLabels[decision.decision],
         note: decision.reason ?? undefined,
         occurredAt: decision.decidedAt,
         version: versionAt(decision.decidedAt),
@@ -736,20 +761,28 @@ export function reviewRecordFromServer(
             (detail?.status === "rejected" ? "reject" : "approve"),
         )
       : undefined;
-  const systemKmLinks = kmLinksOf(detail?.promotion?.systemKmIndicators);
+  const systemKmLinks = kmLinksOf(
+    detail?.promotion?.systemKmIndicators,
+    copy.kmDefaultRule,
+  );
   const decision: AuditReviewDecision | undefined = finalDecision
     ? {
         actor: context.actorLabel(finalDecision.decidedByPublicId),
         actorId: finalDecision.decidedByPublicId,
         appliedNote:
           finalDecision.decision === "approve"
-            ? promotionNote(context.promotion, detail?.targetEntityPublicId)
+            ? promotionNote(
+                context.promotion,
+                detail?.targetEntityPublicId,
+                copy.promotionNotes,
+              )
             : undefined,
         kind: decisionKinds[finalDecision.decision],
-        label: decisionLabels[finalDecision.decision],
+        label: copy.decisionLabels[finalDecision.decision],
         kpiResolution: kpiResolutionOf(
           finalDecision.kmResolution,
           systemKmLinks,
+          copy.kmDefaultRule,
         ),
         note: finalDecision.reason ?? "",
         occurredAt: finalDecision.decidedAt,
@@ -765,9 +798,11 @@ export function reviewRecordFromServer(
       : undefined;
   const version = edits.length + 1;
   const subtitle = [
-    authors.length > 1 ? `${authors[0]} dkk.` : authors[0],
-    text(payload.venue),
-    text(payload.year),
+    authors.length > 1
+      ? fill(copy.authorsEtAl, { first: authors[0] })
+      : authors[0],
+    readText(payload.venue),
+    readText(payload.year),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -775,14 +810,20 @@ export function reviewRecordFromServer(
   return {
     candidateKind: "new_record",
     category,
-    categoryLabel: categoryLabels[category],
+    categoryLabel: copy.categoryLabels[category],
     decision,
     discoveredAt: summary.createdAt,
-    discoveredAtLabel: formatAuditTimestamp(summary.createdAt),
+    discoveredAtLabel: formatAuditTimestamp(summary.createdAt, context.locale),
     evaluationPeriodLabel:
-      text(payload.evaluation_period) ||
-      (source !== "manual" && text(payload.year)
-        ? `${text(payload.year)} (mengikuti tahun ${target === "publication" ? "terbit" : "kegiatan"})`
+      readText(payload.evaluation_period) ||
+      (source !== "manual" && readText(payload.year)
+        ? fill(copy.periodFromYear, {
+            kind:
+              target === "publication"
+                ? copy.periodKindPublish
+                : copy.periodKindActivity,
+            year: readText(payload.year),
+          })
         : undefined),
     evidence,
     fields,
@@ -791,7 +832,7 @@ export function reviewRecordFromServer(
           fieldIds: fields
             .filter((field) => field.input)
             .map((field) => field.id),
-          reason: revisionRequest.reason ?? "Perbaikan diminta tanpa catatan.",
+          reason: revisionRequest.reason ?? copy.fixNoReason,
         }
       : undefined,
     history,
@@ -803,33 +844,35 @@ export function reviewRecordFromServer(
           target,
           payload,
           detail.promotion?.systemKmIndicators,
+          copy,
         )
       : undefined,
-    matches: matchesOf(context.comparison),
+    matches: matchesOf(context.comparison, copy),
     matchingStatus: context.comparison ? "current" : "pending",
     matchingVersion: version,
     owner,
     primaryPerson: owner,
     promotionBlockedReason:
       detail?.promotion?.promotable === false
-        ? (detail.promotion.reason ??
-          "Kandidat belum lengkap untuk menjadi rekam resmi.")
+        ? (detail.promotion.reason ?? copy.promotionIncompleteReason)
         : undefined,
     provenance: {
       sourceKey:
-        text(payload.external_id) || text(payload.receipt_number) || undefined,
+        readText(payload.external_id) ||
+        readText(payload.receipt_number) ||
+        undefined,
     },
-    signal: signalOf(detail, knownPayload, evidence),
+    signal: signalOf(detail, knownPayload, evidence, copy.signals),
     source,
     sourceLabel,
     status,
-    statusLabel: statusLabels[status],
-    submittedBy: sourceSubmitters[source],
+    statusLabel: copy.statusLabels[status],
+    submittedBy: copy.sourceSubmitters[source],
     subtitle: knownPayload
       ? subtitle || sourceLabel
-      : "Rincian kandidat sedang dimuat",
+      : copy.loadingDetailsSubtitle,
     title,
-    typeLabel: typeLabelOf(target, knownPayload),
+    typeLabel: typeLabelOf(target, knownPayload, copy, context.manualText),
     version,
   };
 }
@@ -893,9 +936,13 @@ export function serverDecisionFor(
 }
 
 /** Reason of a correction request and the fields the reviewer chose. */
-export function revisionReason(note: string, fieldLabels: readonly string[]) {
+export function revisionReason(
+  note: string,
+  fieldLabels: readonly string[],
+  template: string,
+) {
   return fieldLabels.length > 0
-    ? `${note}\n\nBidang yang perlu diperbaiki: ${fieldLabels.join(", ")}.`
+    ? fill(template, { fields: fieldLabels.join(", "), note })
     : note;
 }
 
@@ -927,45 +974,56 @@ export function candidateFieldChanges(
   return changes;
 }
 
-function reviewActionError(error: unknown, action: "correction" | "decision") {
+function reviewActionError(
+  error: unknown,
+  action: "correction" | "decision",
+  errors: AuditReviewText["server"]["errors"],
+  locale: Locale,
+) {
   if (error instanceof ApiRequestError) {
     if (error.status === 403 && /milik sendiri/i.test(error.message)) {
       return action === "decision"
-        ? "Kandidat ini berasal dari pekerjaan yang Anda ajukan sendiri. Keputusan perlu ditetapkan pemeriksa lain yang berwenang."
-        : "Kandidat ini berasal dari pekerjaan yang Anda ajukan sendiri. Perbaikan perlu dilakukan pengelola data lain yang berwenang.";
+        ? errors.selfSubmittedDecision
+        : errors.selfSubmittedCorrection;
     }
     if (
       error.status === 409 &&
       /sudah memberikan keputusan/i.test(error.message)
     ) {
-      return "Anda sudah memberikan keputusan untuk kandidat ini. Keputusan berikutnya perlu ditetapkan pemeriksa lain yang berwenang.";
+      return errors.duplicateDecision;
     }
     if (error.status === 409 && /DOI kandidat berbeda/i.test(error.message)) {
-      return "DOI kandidat berbeda dengan DOI rekam tujuan, sehingga keduanya bukan karya yang sama. Pilih rekam lain, terima sebagai rekam baru, atau minta perbaikan DOI.";
+      return errors.doiMismatch;
     }
     if (
       error.status === 409 &&
       /judul dan tahun yang sama/i.test(error.message)
     ) {
-      return "Sudah ada publikasi resmi berjudul dan bertahun sama dengan DOI berbeda. Periksa DOI kandidat lalu minta perbaikan, atau tautkan ke rekam yang benar.";
+      return errors.sameTitleDifferentDoi;
     }
     if (error.status === 404 && /rekam publikasi tujuan/i.test(error.message)) {
-      return "Rekam tujuan sudah tidak ada pada Data Resmi. Perbarui pencocokan lalu pilih rekam lain.";
+      return errors.targetMissing;
     }
     if (error.status === 409 || error.status === 404) {
-      return "Status kandidat sudah berubah sejak rincian dibuka. Rincian dimuat ulang dengan keadaan terbaru.";
+      return errors.statusChanged;
     }
   }
   return apiErrorMessage(
     error,
     action === "decision"
-      ? "Keputusan belum dapat disimpan. Coba lagi."
-      : "Perbaikan belum dapat disimpan. Coba lagi.",
+      ? errors.saveDecisionFailed
+      : errors.saveCorrectionFailed,
+    locale,
   );
 }
 
 /** Review queue from the server, including detail, comparison and actions. */
 export function useNexusReviewQueue(viewer: NexusReviewActor) {
+  const locale = useLocale();
+  const auditText = auditReviewText(locale);
+  const manualText = manualSubmissionText(locale);
+  const { errors, correctionErrors } = auditText.server;
+
   const [summaries, setSummaries] = useState<ReviewCaseRecord[]>([]);
   const [queueState, setQueueState] = useState<LoadState>("loading");
   const [queueError, setQueueError] = useState<string>();
@@ -1016,7 +1074,8 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
                 ...current[id],
                 errorMessage: apiErrorMessage(
                   error,
-                  "Rincian kandidat belum dapat dimuat.",
+                  errors.detailLoadFailed,
+                  locale,
                 ),
                 state: "error",
               },
@@ -1026,12 +1085,12 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
       };
       await Promise.all(
         Array.from(
-          { length: Math.min(DETAIL_CONCURRENCY, pending.length) },
+          { length: Math.min(AUDIT_REVIEW_DETAIL_CONCURRENCY, pending.length) },
           worker,
         ),
       );
     },
-    [],
+    [errors.detailLoadFailed, locale],
   );
 
   const load = useCallback(() => {
@@ -1058,12 +1117,10 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
       })
       .catch((error: unknown) => {
         if (current !== generation.current) return;
-        setQueueError(
-          apiErrorMessage(error, "Antrean tinjauan belum dapat dimuat."),
-        );
+        setQueueError(apiErrorMessage(error, errors.queueLoadFailed, locale));
         setQueueState("error");
       });
-  }, []);
+  }, [errors.queueLoadFailed, locale]);
 
   useLoadEffect(load);
 
@@ -1074,37 +1131,41 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
     [loadDetails],
   );
 
-  const loadComparison = useCallback((id: string, force = false) => {
-    if (!force && requestedComparisons.current.has(id)) return;
-    requestedComparisons.current.add(id);
-    const forGeneration = generation.current;
-    setComparisons((current) => ({
-      ...current,
-      [id]: { ...current[id], state: "loading" },
-    }));
-    getReviewComparison(id)
-      .then((comparison) => {
-        if (forGeneration !== generation.current) return;
-        setComparisons((current) => ({
-          ...current,
-          [id]: { comparison, state: "ready" },
-        }));
-      })
-      .catch((error: unknown) => {
-        if (forGeneration !== generation.current) return;
-        requestedComparisons.current.delete(id);
-        setComparisons((current) => ({
-          ...current,
-          [id]: {
-            errorMessage: apiErrorMessage(
-              error,
-              "Pembanding Data Resmi belum dapat dimuat.",
-            ),
-            state: "error",
-          },
-        }));
-      });
-  }, []);
+  const loadComparison = useCallback(
+    (id: string, force = false) => {
+      if (!force && requestedComparisons.current.has(id)) return;
+      requestedComparisons.current.add(id);
+      const forGeneration = generation.current;
+      setComparisons((current) => ({
+        ...current,
+        [id]: { ...current[id], state: "loading" },
+      }));
+      getReviewComparison(id)
+        .then((comparison) => {
+          if (forGeneration !== generation.current) return;
+          setComparisons((current) => ({
+            ...current,
+            [id]: { comparison, state: "ready" },
+          }));
+        })
+        .catch((error: unknown) => {
+          if (forGeneration !== generation.current) return;
+          requestedComparisons.current.delete(id);
+          setComparisons((current) => ({
+            ...current,
+            [id]: {
+              errorMessage: apiErrorMessage(
+                error,
+                errors.comparisonLoadFailed,
+                locale,
+              ),
+              state: "error",
+            },
+          }));
+        });
+    },
+    [errors.comparisonLoadFailed, locale],
+  );
 
   const applyDetail = useCallback((id: string, detail: ReviewCaseDetail) => {
     setDetails((current) => ({ ...current, [id]: { detail, state: "ready" } }));
@@ -1153,18 +1214,25 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
         if (kind === "conflict" || kind === "not-found") {
           await refreshCase(id);
         }
-        return reviewActionError(error, "decision");
+        return reviewActionError(error, "decision", errors, locale);
       }
     },
-    [refreshCase],
+    [errors, locale, refreshCase],
   );
 
   const actorLabel = useCallback(
     (publicId: string) =>
       publicId === viewer.id
         ? `${viewer.name} · ${viewer.roleLabel}`
-        : `Akun lain · ${publicId.slice(0, 8)}`,
-    [viewer.id, viewer.name, viewer.roleLabel],
+        : fill(auditText.server.otherAccountLabel, {
+            id: publicId.slice(0, 8),
+          }),
+    [
+      auditText.server.otherAccountLabel,
+      viewer.id,
+      viewer.name,
+      viewer.roleLabel,
+    ],
   );
 
   const records = useMemo(
@@ -1173,12 +1241,24 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
         reviewRecordFromServer(summary, details[summary.publicId]?.detail, {
           actorLabel,
           comparison: comparisons[summary.publicId]?.comparison,
+          locale,
+          manualText,
           promotion: Object.hasOwn(promotions, summary.publicId)
             ? promotions[summary.publicId]
             : undefined,
+          text: auditText,
         }),
       ),
-    [actorLabel, comparisons, details, promotions, summaries],
+    [
+      actorLabel,
+      auditText,
+      comparisons,
+      details,
+      locale,
+      manualText,
+      promotions,
+      summaries,
+    ],
   );
 
   const runtime = useMemo(
@@ -1199,14 +1279,13 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
       evidenceNote: string,
     ): Promise<string | undefined> => {
       const detail = details[record.id]?.detail;
-      if (!detail) return "Rincian kandidat belum dimuat. Coba lagi.";
+      if (!detail) return correctionErrors.detailNotReady;
       const changes = candidateFieldChanges(detail.payload, record, values);
       if (Object.keys(changes).length === 0) {
-        return "Belum ada bidang yang berubah.";
+        return correctionErrors.noFieldChanged;
       }
       const reason = evidenceNote.trim();
-      if (!reason)
-        return "Tuliskan catatan bukti yang menjadi dasar perbaikan.";
+      if (!reason) return correctionErrors.evidenceReasonRequired;
       try {
         applyDetail(
           record.id,
@@ -1219,10 +1298,20 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
         if (kind === "conflict" || kind === "not-found") {
           await refreshCase(record.id);
         }
-        return reviewActionError(error, "correction");
+        return reviewActionError(error, "correction", errors, locale);
       }
     },
-    [applyDetail, details, loadComparison, refreshCase],
+    [
+      applyDetail,
+      correctionErrors.detailNotReady,
+      correctionErrors.evidenceReasonRequired,
+      correctionErrors.noFieldChanged,
+      details,
+      errors,
+      loadComparison,
+      locale,
+      refreshCase,
+    ],
   );
 
   return {
