@@ -1,6 +1,6 @@
 # BHT-Nexus web
 
-Web interface of BHT-Nexus, the workspace of the Center of Excellence Biomedical & Healthcare Technology, Telkom University. Live at https://coe-bht-nexus.vercel.app. The interface is in Indonesian.
+Web interface of BHT-Nexus, the workspace of the Center of Excellence Biomedical & Healthcare Technology, Telkom University. Live at https://coe-bht-nexus.vercel.app. The interface defaults to Indonesian (`id` at `/nexus/...`) with an English mode (`en` at `/en/nexus/...`).
 
 Login, sessions, permissions and data live in [`bht-nexus-server`](https://github.com/TelU-CoE-BHT-Command-Center-Internship/bht-nexus-server). This repository only calls its API and keeps no token in the browser (the session is an HTTP-only cookie from the server). Pages whose server service is not ready use preview data, listed in `docs/preview-data.md`.
 
@@ -14,7 +14,7 @@ cp .env.example .env.local
 npm run dev -- --port 3001
 ```
 
-Port 3001 because the local server usually holds 3000. `npm run backend` starts the server from `../nexus-server-run` (or the folder in `NEXUS_SERVER_PATH`).
+Port 3001 because the local server usually holds 3000. Run the backend separately via `bht_nexus-backend` or `bht_nexus-deployment`.
 
 To keep the packages out of this folder, run in Podman instead: `podman compose -f compose.dev.yaml up` starts the web on port 3001, and the checks command is in `compose.dev.yaml`. `node_modules` and `.next` then live in Podman volumes.
 
