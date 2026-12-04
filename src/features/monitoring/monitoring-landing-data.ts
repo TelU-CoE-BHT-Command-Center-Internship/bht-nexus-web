@@ -12,25 +12,30 @@ import {
   buildDomainView,
   type MonitoringDomainView,
 } from "@/features/monitoring/monitoring-view";
+import type { Locale } from "@/i18n/locales";
 
 /**
  * One data preparation for the KM Monitoring frame. The Summary and every domain overview use the
  * same function so cards, charts, tables and updates read from one calculation.
  */
-export function getNexusMonitoringLandingData(input: NexusMonitoringInput) {
+export function getNexusMonitoringLandingData(
+  input: NexusMonitoringInput,
+  locale: Locale,
+) {
   const records = input.records.filter(
-    (record) => resolveRecordPeriod(record, input.period).state === "in-period",
+    (record) =>
+      resolveRecordPeriod(record, input.period, locale).state === "in-period",
   );
   const periodInput = { ...input, records };
   const domainViews = Object.fromEntries(
     nexusMonitoredCategories.map((category) => [
       category,
-      buildDomainView(category, periodInput),
+      buildDomainView(category, periodInput, locale),
     ]),
   ) as Record<NexusKmIndicatorCategory, MonitoringDomainView | undefined>;
 
   const domainStatuses = nexusMonitoredCategories.map((category) => {
-    const summary = summarizeCategory(category, periodInput);
+    const summary = summarizeCategory(category, periodInput, locale);
     return {
       category,
       notComputable: summary.notComputable,
@@ -49,9 +54,9 @@ export function getNexusMonitoringLandingData(input: NexusMonitoringInput) {
   );
 
   return {
-    categories: getNexusMonitoringCategories(records),
+    categories: getNexusMonitoringCategories(records, locale),
     domainViews,
-    indicatorProgress: nexusMonitoringIndicatorProgress(periodInput),
+    indicatorProgress: nexusMonitoringIndicatorProgress(periodInput, locale),
     targetSummary: {
       domains: domainStatuses.map(({ category, notReached, reached }) => ({
         category,

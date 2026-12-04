@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  MONITORING_INDICATOR_DEFAULT_PAGE_SIZE,
+  MONITORING_INDICATOR_PAGE_SIZES,
+} from "@configs/limits";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
@@ -20,7 +24,7 @@ import type { NexusSelectConfig } from "@/components/workspace/workspace-select"
 import styles from "@/features/monitoring/monitoring.module.css";
 import { MonitoringQuarterChart } from "@/features/monitoring/monitoring-charts";
 import { MonitoringComposition } from "@/features/monitoring/monitoring-composition";
-import { NEXUS_MONITORING_HREF } from "@/features/monitoring/monitoring-evaluation";
+import { monitoringHref } from "@/features/monitoring/monitoring-evaluation";
 import { nexusMonitoringPeriodHref } from "@/features/monitoring/monitoring-period";
 import type { NexusEvaluationQuarter } from "@/features/monitoring/monitoring-quarter";
 import { MonitoringRecordDetail } from "@/features/monitoring/monitoring-record-detail";
@@ -33,6 +37,10 @@ import {
   MonitoringMetricCard,
   MonitoringUnavailable,
 } from "@/features/monitoring/monitoring-ui";
+import {
+  type MonitoringUiText,
+  monitoringUiText,
+} from "@/features/monitoring/monitoring-ui-text";
 import type {
   MonitoringIndicatorView,
   MonitoringRecordView,
@@ -42,22 +50,14 @@ import type {
   OfficialRecordCorrectionValues,
 } from "@/features/official-records/official-record-corrections";
 import { officialRecordsText } from "@/features/official-records/official-records-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 
 /** Filter marker meaning all quarters, not one of them. */
-const ALL_QUARTERS = "semua";
+const ALL_QUARTERS = "all";
 
 type QuarterFilter = NexusEvaluationQuarter | typeof ALL_QUARTERS;
-
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "10",
-  id: "monitoring-indicator-page-size",
-  label: "Jumlah rekam per halaman",
-  options: [
-    { label: "10 per halaman", value: "10" },
-    { label: "20 per halaman", value: "20" },
-    { label: "50 per halaman", value: "50" },
-  ],
-};
 
 function ArrowRightIcon() {
   return (
@@ -75,26 +75,44 @@ function ArrowLeftIcon() {
   );
 }
 
-function lowerFirst(value: string) {
-  return value.charAt(0).toLocaleLowerCase("id-ID") + value.slice(1);
+function lowerFirst(value: string, locale: Locale) {
+  return (
+    value.charAt(0).toLocaleLowerCase(INTL_LOCALE[locale]) + value.slice(1)
+  );
 }
 
 /**
  * Achievement sentence fully determined by numbers. No pace judgement such as "on track" because
  * the KM 2026 workbook sets no such rule.
  */
-function progressSentence(view: MonitoringIndicatorView) {
+function progressSentence(view: MonitoringIndicatorView, ui: MonitoringUiText) {
   const { difference, progressPercent, realization, target } = view;
   if (realization === null || target === null || difference === null) return "";
 
-  const share = `${progressPercent}% dari target`;
+  const share = fill(ui.indicator.progressShare, {
+    percent: progressPercent ?? 0,
+  });
   if (difference > 0) {
-    return `Realisasi ${realization} melampaui target ${target} sebanyak ${difference} rekam (${share}).`;
+    return fill(ui.indicator.progressExceeded, {
+      difference,
+      realization,
+      share,
+      target,
+    });
   }
   if (difference === 0) {
-    return `Realisasi ${realization} tepat memenuhi target ${target} (${share}).`;
+    return fill(ui.indicator.progressExact, {
+      realization,
+      share,
+      target,
+    });
   }
-  return `Realisasi ${realization} masih kurang ${Math.abs(difference)} rekam dari target ${target} (${share}).`;
+  return fill(ui.indicator.progressShort, {
+    gap: Math.abs(difference),
+    realization,
+    share,
+    target,
+  });
 }
 
 export function NexusMonitoringIndicator({
@@ -115,6 +133,23 @@ export function NexusMonitoringIndicator({
   periodLabel: string;
   view: MonitoringIndicatorView;
 }) {
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
+  const [firstPageSize, ...otherPageSizes] = MONITORING_INDICATOR_PAGE_SIZES;
+  const pageSizeOption = (size: string) => ({
+    label: fill(ui.common.perPageOption, { size }),
+    value: size,
+  });
+  const pageSizeConfig: NexusSelectConfig = {
+    defaultValue: MONITORING_INDICATOR_DEFAULT_PAGE_SIZE,
+    id: "monitoring-indicator-page-size",
+    label: ui.indicator.pagination.pageSizeLabel,
+    options: [
+      pageSizeOption(firstPageSize),
+      ...otherPageSizes.map(pageSizeOption),
+    ],
+  };
+
   const [quarterFilter, setQuarterFilter] =
     useState<QuarterFilter>(ALL_QUARTERS);
   const [currentPage, setCurrentPage] = useState(1);
@@ -148,6 +183,7 @@ export function NexusMonitoringIndicator({
   );
 
   const businessDateColumn = view.businessDateLabel;
+  const lowerBusinessDate = lowerFirst(businessDateColumn, locale);
   /*
    * The readiness panel only appears when there is something to explain. When all linked records
    * are already counted, the metric card already states the relation and an extra panel would
@@ -163,7 +199,7 @@ export function NexusMonitoringIndicator({
   const quarterFilters: readonly { id: QuarterFilter; label: string }[] =
     quarterly.available
       ? [
-          { id: ALL_QUARTERS, label: "Semua" },
+          { id: ALL_QUARTERS, label: ui.common.allFilter },
           ...quarterly.points.map((point) => ({
             id: point.id as QuarterFilter,
             label: point.label,
@@ -180,33 +216,36 @@ export function NexusMonitoringIndicator({
     <>
       <div className={styles.indicatorTrail}>
         <NexusWorkspaceBreadcrumb
-          locale="id"
+          locale={locale}
           current={view.id}
           trail={[
             {
               href: nexusMonitoringPeriodHref(
-                NEXUS_MONITORING_HREF,
+                monitoringHref(locale),
                 view.period,
               ),
-              label: "Monitoring KM",
+              label: ui.common.monitoringTitle,
             },
-            { href: view.domainHref, label: view.category },
+            { href: view.domainHref, label: view.categoryLabel },
           ]}
         />
         <nav
-          aria-label="Indikator lain pada domain ini"
+          aria-label={ui.indicator.domainNavAria}
           className={styles.indicatorNav}
         >
           {view.previous ? (
             <Link
               className={styles.indicatorNavLink}
-              aria-label={`Indikator sebelumnya: ${view.previous.id} · ${view.previous.label}`}
+              aria-label={fill(ui.indicator.previousAria, {
+                id: view.previous.id,
+                label: view.previous.label,
+              })}
               href={view.previous.href}
               prefetch={false}
             >
               <ArrowLeftIcon />
               <span>
-                <small>Sebelumnya</small>
+                <small>{ui.indicator.previousLabel}</small>
                 {view.previous.id}
               </span>
             </Link>
@@ -214,13 +253,16 @@ export function NexusMonitoringIndicator({
           {view.next ? (
             <Link
               className={styles.indicatorNavLink}
-              aria-label={`Indikator berikutnya: ${view.next.id} · ${view.next.label}`}
+              aria-label={fill(ui.indicator.nextAria, {
+                id: view.next.id,
+                label: view.next.label,
+              })}
               data-align="end"
               href={view.next.href}
               prefetch={false}
             >
               <span>
-                <small>Berikutnya</small>
+                <small>{ui.indicator.nextLabel}</small>
                 {view.next.id}
               </span>
               <ArrowRightIcon />
@@ -233,42 +275,49 @@ export function NexusMonitoringIndicator({
         <MonitoringMetricCard
           detail={
             view.targetVersion > 0
-              ? `Periode ${view.period} · versi target ${view.targetVersion}`
-              : `Periode ${view.period} · target belum ditetapkan`
+              ? fill(ui.indicator.metrics.targetDetailVersioned, {
+                  period: view.period,
+                  version: view.targetVersion,
+                })
+              : fill(ui.indicator.metrics.targetDetailUnset, {
+                  period: view.period,
+                })
           }
-          fallback={view.targetLiteral ?? "Belum tersedia"}
+          fallback={view.targetLiteral ?? ui.common.notAvailable}
           icon="target"
-          label="Target tahunan"
+          label={ui.indicator.metrics.annualTarget}
           tone="blue"
           value={view.target}
           variant="summary"
         />
         <MonitoringMetricCard
-          detail={`Dari ${view.counting.linked} rekam resmi yang tertaut`}
-          fallback="Belum dapat dihitung"
+          detail={fill(ui.indicator.metrics.realizationDetail, {
+            count: view.counting.linked,
+          })}
+          fallback={ui.common.notComputable}
           icon="database"
-          label="Realisasi"
+          label={ui.indicator.metrics.realization}
           tone="green"
-          unit="rekam"
+          unit={ui.common.recordUnit}
           value={view.realization}
           variant="summary"
         />
         <MonitoringMetricCard
-          detail="Realisasi − target tahunan"
-          fallback="Belum dapat dihitung"
+          detail={ui.indicator.metrics.differenceDetail}
+          fallback={ui.common.notComputable}
           icon="chart"
-          label="Selisih target"
+          label={ui.indicator.metrics.difference}
           signDisplay="exceptZero"
           tone="gold"
-          unit="rekam"
+          unit={ui.common.recordUnit}
           value={view.difference}
           variant="summary"
         />
         <MonitoringMetricCard
           detail={view.statusLabel}
-          fallback="Belum dapat dihitung"
+          fallback={ui.common.notComputable}
           icon="chart"
-          label="Capaian target"
+          label={ui.indicator.metrics.progress}
           tone="violet"
           unit="%"
           value={view.progressPercent}
@@ -279,20 +328,35 @@ export function NexusMonitoringIndicator({
       <div className={styles.indicatorAnalyticsGrid}>
         <MonitoringCard
           actions={
-            <span className={styles.summaryChartUnit}>Jumlah rekam</span>
+            <span className={styles.summaryChartUnit}>
+              {ui.indicator.quarterly.unitHeader}
+            </span>
           }
-          description={`Rekam resmi yang dihitung sebagai realisasi, dikelompokkan menurut ${lowerFirst(businessDateColumn)} pada ${periodLabel}; rekam tanpa tanggal memakai triwulan yang dilaporkan.`}
+          description={fill(ui.indicator.quarterly.description, {
+            dateField: lowerBusinessDate,
+            period: periodLabel,
+          })}
           fill
           headingId="monitoring-indicator-quarters"
-          title="Realisasi per Triwulan"
+          title={ui.indicator.quarterly.title}
         >
           {quarterly.available ? (
             <>
               <MonitoringChartFrame
                 fluid
-                label={`Grafik batang sebaran ${view.realization ?? 0} rekam resmi yang dihitung sebagai realisasi ${view.id} pada empat triwulan ${periodLabel}. ${quarterly.points
-                  .map((point) => `${point.label} ${point.value} rekam`)
-                  .join(", ")}.`}
+                label={fill(ui.indicator.quarterly.chartAria, {
+                  breakdown: quarterly.points
+                    .map((point) =>
+                      fill(ui.common.labelRecordCount, {
+                        count: point.value,
+                        label: point.label,
+                      }),
+                    )
+                    .join(", "),
+                  count: view.realization ?? 0,
+                  id: view.id,
+                  period: periodLabel,
+                })}
               >
                 <MonitoringQuarterChart
                   columns={quarterly.points.map((point) => ({
@@ -301,7 +365,7 @@ export function NexusMonitoringIndicator({
                     value: point.value,
                   }))}
                   height={180}
-                  unitLabel="rekam"
+                  unitLabel={ui.common.recordUnit}
                 />
               </MonitoringChartFrame>
               <dl className={styles.indicatorQuarterGrid}>
@@ -312,21 +376,29 @@ export function NexusMonitoringIndicator({
                       <span>{point.rangeLabel}</span>
                     </dt>
                     <dd>
-                      {point.value} <small>rekam</small>
+                      {point.value} <small>{ui.common.recordUnit}</small>
                     </dd>
                   </div>
                 ))}
               </dl>
               {quarterly.undated > 0 ? (
                 <MonitoringChartSummary>
-                  {`${quarterly.undated} rekam yang dihitung belum terpetakan ke triwulan karena ${lowerFirst(businessDateColumn)} maupun triwulan dilaporkannya belum tercatat. Rekam tersebut tetap masuk realisasi tahunan${canCorrectRecords ? "; lengkapi melalui Koreksi data pada rincian rekam" : ""}.`}
+                  {canCorrectRecords
+                    ? fill(ui.indicator.quarterly.undatedCanCorrect, {
+                        count: quarterly.undated,
+                        dateField: lowerBusinessDate,
+                      })
+                    : fill(ui.indicator.quarterly.undatedReadOnly, {
+                        count: quarterly.undated,
+                        dateField: lowerBusinessDate,
+                      })}
                 </MonitoringChartSummary>
               ) : null}
             </>
           ) : (
             <MonitoringUnavailable
               description={quarterly.reason}
-              title="Sebaran triwulan belum dapat dibentuk"
+              title={ui.indicator.quarterly.unavailableTitle}
             />
           )}
         </MonitoringCard>
@@ -334,7 +406,7 @@ export function NexusMonitoringIndicator({
         <MonitoringCard
           fill
           headingId="monitoring-indicator-calculation"
-          title="Dasar Perhitungan"
+          title={ui.indicator.calculation.title}
         >
           <MonitoringBadge tone={view.statusTone}>
             {view.statusLabel}
@@ -342,18 +414,22 @@ export function NexusMonitoringIndicator({
           <p className={styles.indicatorCalculation}>{view.calculation}</p>
           <dl className={styles.ruleList}>
             <div className={styles.ruleItem}>
-              <dt>Satuan indikator</dt>
-              <dd>{view.unit ?? "Belum ditetapkan"}</dd>
+              <dt>{ui.indicator.calculation.unitLabel}</dt>
+              <dd>{view.unit ?? ui.common.notSet}</dd>
             </div>
             <div className={styles.ruleItem}>
-              <dt>Dasar triwulan</dt>
-              <dd>{`${businessDateColumn}, atau triwulan dilaporkan`}</dd>
+              <dt>{ui.indicator.calculation.quarterBasisLabel}</dt>
+              <dd>
+                {fill(ui.indicator.calculation.quarterBasisValue, {
+                  dateField: businessDateColumn,
+                })}
+              </dd>
             </div>
           </dl>
           <p className={styles.ruleSource}>
-            {progressSentence(view) ||
+            {progressSentence(view, ui) ||
               view.unavailableReason ||
-              "Target yang dapat dibandingkan sebagai satu angka belum tersedia."}
+              ui.indicator.calculation.noComparableTarget}
           </p>
         </MonitoringCard>
       </div>
@@ -362,14 +438,18 @@ export function NexusMonitoringIndicator({
         <div className={styles.indicatorInsightGrid}>
           {showCountingPanel ? (
             <MonitoringCard
-              description={`Rekam resmi yang tertaut ke ${view.id} tidak seluruhnya membentuk realisasinya. Alasan tiap rekam tercantum pada daftar di bawah.`}
+              description={fill(ui.indicator.counting.description, {
+                id: view.id,
+              })}
               fill
               headingId="monitoring-indicator-counting"
-              title="Kesiapan Perhitungan"
+              title={ui.indicator.counting.title}
             >
               <MonitoringDistributionList
                 items={view.counting.items}
-                valueLabel={(item) => `${item.value} rekam`}
+                valueLabel={(item) =>
+                  fill(ui.common.recordCount, { count: item.value })
+                }
               />
               <MonitoringChartSummary>
                 {view.counting.summary}
@@ -386,12 +466,21 @@ export function NexusMonitoringIndicator({
             >
               <MonitoringComposition
                 centerLabel={view.analytics.centerLabel}
-                chartLabel={`Cincin komposisi ${view.analytics.population} ${view.analytics.unitLabel} yang dihitung sebagai realisasi ${view.id}. ${view.analytics.slices
-                  .map(
-                    (slice) =>
-                      `${slice.label} ${slice.value} ${view.analytics?.unitLabel ?? "rekam"}`,
-                  )
-                  .join(", ")}.`}
+                chartLabel={fill(ui.indicator.analyticsChartAria, {
+                  breakdown: view.analytics.slices
+                    .map((slice) =>
+                      fill(ui.common.labelUnitCount, {
+                        count: slice.value,
+                        label: slice.label,
+                        unitLabel:
+                          view.analytics?.unitLabel ?? ui.common.recordUnit,
+                      }),
+                    )
+                    .join(", "),
+                  id: view.id,
+                  population: view.analytics.population,
+                  unitLabel: view.analytics.unitLabel,
+                })}
                 items={view.analytics.slices}
                 unitLabel={view.analytics.unitLabel}
                 variant="centered"
@@ -405,25 +494,30 @@ export function NexusMonitoringIndicator({
         <MonitoringCard
           actions={
             <NexusWorkspaceLinkButton href={view.houseHref} tone="secondary">
-              {`Buka ${view.houseLabel}`}
+              {fill(ui.common.openTarget, { label: view.houseLabel })}
             </NexusWorkspaceLinkButton>
           }
-          description={`Rekam resmi yang tertaut ke ${view.id} pada ${periodLabel}, termasuk rekam yang belum membentuk realisasinya. Buka judul rekam untuk memeriksa alasan, eviden, dan asal datanya.`}
+          description={fill(ui.indicator.records.description, {
+            id: view.id,
+            period: periodLabel,
+          })}
           headingId="monitoring-indicator-records"
           inlineHeader={false}
-          title="Data Pembentuk Realisasi"
+          title={ui.indicator.records.title}
         >
           {view.records.length === 0 ? (
             <MonitoringUnavailable
-              description={`Belum ada rekam resmi yang dikaitkan dengan ${view.id}. Rekam akan muncul di sini setelah lolos Tinjauan dan tertaut ke indikator ini.`}
-              title="Belum ada rekam tertaut"
+              description={fill(ui.indicator.records.emptyDescription, {
+                id: view.id,
+              })}
+              title={ui.indicator.records.emptyTitle}
             />
           ) : (
             <>
               {quarterFilters.length > 0 ? (
                 <fieldset className={styles.segment}>
                   <legend className={styles.visuallyHidden}>
-                    Saring rekam menurut triwulan
+                    {ui.indicator.records.quarterFilterLegend}
                   </legend>
                   {quarterFilters.map((filter) => (
                     <button
@@ -440,42 +534,67 @@ export function NexusMonitoringIndicator({
               ) : null}
               <div className={styles.indicatorRecordsTable}>
                 <NexusWorkspaceRecordTable
-                  locale="id"
-                  caption={`Rekam resmi pembentuk realisasi ${view.id} pada ${periodLabel}`}
+                  locale={locale}
+                  caption={fill(ui.indicator.records.tableCaption, {
+                    id: view.id,
+                    period: periodLabel,
+                  })}
                   columns={[
-                    { id: "record", label: "Rekam resmi", primary: true },
-                    { id: "counting", label: "Perhitungan" },
+                    {
+                      id: "record",
+                      label: ui.indicator.records.columns.record,
+                      primary: true,
+                    },
+                    {
+                      id: "counting",
+                      label: ui.indicator.records.columns.counting,
+                    },
                     { id: "date", label: businessDateColumn },
-                    { id: "evidence", label: "Eviden" },
-                    { id: "quality", label: "Kelengkapan" },
-                    { id: "action", label: "Aksi" },
+                    {
+                      id: "evidence",
+                      label: ui.indicator.records.columns.evidence,
+                    },
+                    {
+                      id: "quality",
+                      label: ui.indicator.records.columns.quality,
+                    },
+                    {
+                      id: "action",
+                      label: ui.indicator.records.columns.action,
+                    },
                   ]}
                   empty={
                     <NexusWorkspaceEmptyState
-                      locale="id"
-                      description={`Tidak ada rekam pembentuk ${view.id} pada triwulan tersebut.`}
+                      locale={locale}
+                      description={fill(
+                        ui.indicator.records.filteredEmptyDescription,
+                        { id: view.id },
+                      )}
                       onResetFilters={() => changeQuarterFilter(ALL_QUARTERS)}
-                      title="Tidak ada rekam pada triwulan ini"
+                      title={ui.indicator.records.filteredEmptyTitle}
                     />
                   }
                   pagination={
-                    filteredRecords.length > 10 ? (
+                    filteredRecords.length >
+                    Number(MONITORING_INDICATOR_DEFAULT_PAGE_SIZE) ? (
                       <NexusTablePagination
                         currentPage={safePage}
                         itemCount={filteredRecords.length}
-                        navigationLabel="Navigasi rekam pembentuk realisasi"
-                        nextPageLabel="Halaman berikutnya"
+                        navigationLabel={
+                          ui.indicator.pagination.navigationLabel
+                        }
+                        nextPageLabel={ui.common.nextPage}
                         onPageChange={setCurrentPage}
                         onPageSizeChange={(value) => {
                           setPageSizeValue(value);
                           setCurrentPage(1);
                         }}
-                        pageLabel="Halaman"
+                        pageLabel={ui.common.pageLabel}
                         pageSizeConfig={pageSizeConfig}
                         pageSizeValue={pageSizeValue}
-                        previousPageLabel="Halaman sebelumnya"
-                        rangePrefix="Menampilkan"
-                        totalUnit="rekam"
+                        previousPageLabel={ui.common.previousPage}
+                        rangePrefix={ui.common.rangePrefix}
+                        totalUnit={ui.common.recordUnit}
                       />
                     ) : null
                   }
@@ -483,7 +602,7 @@ export function NexusMonitoringIndicator({
                     const dateCell = record.businessDateLabel ? (
                       <span
                         className={styles.indicatorRecordDate}
-                        key={`${record.publicId}-tanggal`}
+                        key={`${record.publicId}-date`}
                       >
                         <strong>{record.businessDateLabel}</strong>
                         <small>{record.quarterLabel}</small>
@@ -491,14 +610,14 @@ export function NexusMonitoringIndicator({
                     ) : (
                       <span
                         className={styles.summaryUpdatePlain}
-                        key={`${record.publicId}-tanggal`}
+                        key={`${record.publicId}-date`}
                       >
-                        Belum tercatat
+                        {ui.common.notRecorded}
                       </span>
                     );
                     const evidenceBadge = (
                       <NexusWorkspaceTableBadge
-                        key={`${record.publicId}-eviden`}
+                        key={`${record.publicId}-evidence`}
                         tone={record.evidenceTone}
                       >
                         {record.evidenceLabel}
@@ -509,15 +628,17 @@ export function NexusMonitoringIndicator({
                       cells: {
                         action: (
                           <NexusWorkspaceTableAction
-                            label={`Lihat rincian rekam: ${record.title}`}
+                            label={fill(ui.indicator.records.viewDetailAria, {
+                              title: record.title,
+                            })}
                             onClick={() => setSelectedRecordId(record.publicId)}
                           >
-                            Rincian
+                            {ui.indicator.records.detailButton}
                           </NexusWorkspaceTableAction>
                         ),
                         counting: (
                           <NexusWorkspaceTableBadge
-                            key={`${record.publicId}-perhitungan`}
+                            key={`${record.publicId}-counting`}
                             tone={record.counting.tone}
                           >
                             {record.counting.label}
@@ -533,7 +654,11 @@ export function NexusMonitoringIndicator({
                                 : "waiting"
                             }
                           >
-                            {officialRecordsText("id").quality[record.quality]}
+                            {
+                              officialRecordsText(locale).quality[
+                                record.quality
+                              ]
+                            }
                           </NexusWorkspaceTableBadge>
                         ),
                         record: (
@@ -549,12 +674,14 @@ export function NexusMonitoringIndicator({
                         <NexusWorkspaceMobileCard
                           action={
                             <NexusWorkspaceTableAction
-                              label={`Lihat rincian rekam: ${record.title}`}
+                              label={fill(ui.indicator.records.viewDetailAria, {
+                                title: record.title,
+                              })}
                               onClick={() =>
                                 setSelectedRecordId(record.publicId)
                               }
                             >
-                              Rincian
+                              {ui.indicator.records.detailButton}
                             </NexusWorkspaceTableAction>
                           }
                           eyebrow={
@@ -576,18 +703,18 @@ export function NexusMonitoringIndicator({
                                 <dd>
                                   {record.businessDateLabel
                                     ? `${record.businessDateLabel} · ${record.quarterLabel}`
-                                    : "Belum tercatat"}
+                                    : ui.common.notRecorded}
                                 </dd>
                               </div>
                               <div>
-                                <dt>Eviden</dt>
+                                <dt>{ui.indicator.records.columns.evidence}</dt>
                                 <dd>{record.evidenceLabel}</dd>
                               </div>
                               <div>
-                                <dt>Kelengkapan</dt>
+                                <dt>{ui.indicator.records.columns.quality}</dt>
                                 <dd>
                                   {
-                                    officialRecordsText("id").quality[
+                                    officialRecordsText(locale).quality[
                                       record.quality
                                     ]
                                   }
@@ -595,7 +722,7 @@ export function NexusMonitoringIndicator({
                               </div>
                               {record.counting.reason ? (
                                 <div>
-                                  <dt>Alasan</dt>
+                                  <dt>{ui.indicator.records.reasonLabel}</dt>
                                   <dd>{record.counting.reason}</dd>
                                 </div>
                               ) : null}
@@ -614,8 +741,19 @@ export function NexusMonitoringIndicator({
               </div>
               <MonitoringChartSummary>
                 {quarterFilter === ALL_QUARTERS
-                  ? `Daftar ini memuat ${filteredRecords.length} rekam tertaut; ${countedVisible} di antaranya dihitung sebagai realisasi ${view.id} pada ${periodLabel}.`
-                  : `Saringan triwulan hanya mempersempit daftar ini: ${filteredRecords.length} rekam tertaut, ${countedVisible} di antaranya dihitung. Realisasi ${view.id} pada ${periodLabel} tetap ${view.realization} rekam untuk satu tahun penuh.`}
+                  ? fill(ui.indicator.records.summaryAll, {
+                      counted: countedVisible,
+                      id: view.id,
+                      period: periodLabel,
+                      total: filteredRecords.length,
+                    })
+                  : fill(ui.indicator.records.summaryFiltered, {
+                      counted: countedVisible,
+                      id: view.id,
+                      period: periodLabel,
+                      realization: view.realization ?? 0,
+                      total: filteredRecords.length,
+                    })}
               </MonitoringChartSummary>
             </>
           )}
@@ -624,53 +762,52 @@ export function NexusMonitoringIndicator({
 
       <details className={styles.indicatorReferences}>
         <summary>
-          Definisi indikator{" "}
-          <span>Ketentuan pengukuran dan persyaratan eviden</span>
+          {ui.indicator.rules.summaryTitle}{" "}
+          <span>{ui.indicator.rules.summarySubtitle}</span>
         </summary>
         <div>
           <MonitoringCard
-            description="Definisi yang digunakan untuk pengukuran indikator pada periode evaluasi ini."
+            description={ui.indicator.rules.cardDescription}
             headingId="monitoring-indicator-rule"
-            title="Aturan Pengukuran"
+            title={ui.indicator.rules.cardTitle}
           >
             <dl className={styles.ruleList}>
               <div className={styles.ruleItem}>
-                <dt>Satuan</dt>
-                <dd>{view.unit ?? "Belum ditetapkan"}</dd>
+                <dt>{ui.indicator.rules.unitLabel}</dt>
+                <dd>{view.unit ?? ui.common.notSet}</dd>
               </div>
               <div className={styles.ruleItem}>
-                <dt>Definisi</dt>
+                <dt>{ui.indicator.rules.definitionLabel}</dt>
                 <dd>{view.definition}</dd>
               </div>
               <div className={styles.ruleItem}>
-                <dt>Tujuan</dt>
+                <dt>{ui.indicator.rules.purposeLabel}</dt>
                 <dd>{view.purpose}</dd>
               </div>
               <div className={styles.ruleItem}>
-                <dt>Cara perhitungan</dt>
+                <dt>{ui.indicator.rules.calculationLabel}</dt>
                 <dd>{view.calculation}</dd>
               </div>
               <div className={styles.ruleItem}>
-                <dt>Dasar triwulan</dt>
-                <dd>{`${businessDateColumn} pada rekam resmi. Bila tanggal belum tercatat, dipakai triwulan yang dilaporkan pengaju atau auditor; tanggal selalu lebih menentukan.`}</dd>
+                <dt>{ui.indicator.rules.quarterBasisLabel}</dt>
+                <dd>
+                  {fill(ui.indicator.rules.quarterBasisDetail, {
+                    dateField: businessDateColumn,
+                  })}
+                </dd>
               </div>
               <div className={styles.ruleItem}>
-                <dt>Eviden</dt>
+                <dt>{ui.indicator.rules.evidenceLabel}</dt>
                 <dd>
                   {view.evidenceValue ??
-                    "Belum ada persyaratan eviden khusus yang tercatat pada definisi indikator ini."}
+                    ui.indicator.rules.noEvidenceRequirement}
                 </dd>
               </div>
             </dl>
           </MonitoringCard>
         </div>
       </details>
-      <p className={styles.indicatorMethodNote}>
-        Realisasi berasal dari rekam resmi tertaut yang memenuhi ketentuan
-        indikator pada periode ini; rekam tertaut lain tetap tercantum beserta
-        alasannya. Kandidat yang masih menunggu Tinjauan belum dihitung.
-        Saringan triwulan hanya mengubah daftar, bukan angka tahunan.
-      </p>
+      <p className={styles.indicatorMethodNote}>{ui.indicator.methodNote}</p>
       {selectedRecord ? (
         <MonitoringRecordDetail
           businessDateLabel={businessDateColumn}

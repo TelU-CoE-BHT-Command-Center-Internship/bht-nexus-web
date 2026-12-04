@@ -1,6 +1,8 @@
 "use client";
 
 import { NexusWorkspaceError } from "@/components/workspace/workspace-error";
+import { pageText } from "@/i18n/page-text";
+import { useLocale } from "@/i18n/use-locale";
 
 export default function NexusMonitoringErrorBoundary({
   error,
@@ -9,14 +11,15 @@ export default function NexusMonitoringErrorBoundary({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const { common, monitoring } = pageText(useLocale());
   return (
     <NexusWorkspaceError
-      description="Pemantauan KM tidak dapat dimuat saat ini. Data resmi tidak berubah. Coba muat kembali bagian ini."
+      description={monitoring.errorDescription}
       errorReference={error.digest}
-      referenceLabel="Referensi kendala"
+      referenceLabel={common.referenceLabel}
       retry={retry}
-      retryLabel="Coba lagi"
-      title="Terjadi kendala saat memuat pemantauan KM"
+      retryLabel={monitoring.errorRetry}
+      title={monitoring.errorTitle}
     />
   );
 }

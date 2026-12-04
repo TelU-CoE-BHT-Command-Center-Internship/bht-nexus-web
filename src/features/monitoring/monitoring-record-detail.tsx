@@ -12,6 +12,10 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { displayRecordId } from "@/components/workspace/workspace-format";
 import styles from "@/features/monitoring/monitoring.module.css";
+import {
+  type MonitoringDrawersText,
+  monitoringDrawersText,
+} from "@/features/monitoring/monitoring-drawers-text";
 import { MonitoringRecordCorrection } from "@/features/monitoring/monitoring-record-correction";
 import { MonitoringIcon } from "@/features/monitoring/monitoring-ui";
 import type { MonitoringRecordView } from "@/features/monitoring/monitoring-view";
@@ -27,6 +31,9 @@ import {
   useNexusRecordTrail,
 } from "@/features/official-records/record-trail";
 import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 function ArrowIcon() {
   return (
@@ -74,14 +81,17 @@ function DetailField({
  * State of a record's evidence. The sentence says what the official record really knows, without
  * promising a link that does not exist.
  */
-function evidenceExplanation(record: MonitoringRecordView) {
+function evidenceExplanation(
+  record: MonitoringRecordView,
+  text: MonitoringDrawersText["recordDetail"],
+) {
   if (record.evidenceUrl) {
-    return "Eviden rekam ini dapat dibuka langsung dari sumber publik yang tercatat pada rekam resmi.";
+    return text.evidencePublic;
   }
   if (record.evidenceTone === "waiting") {
-    return "Eviden rekam ini belum tercatat. Lengkapi melalui rumah Data Resmi agar realisasi indikator dapat ditelusuri sampai buktinya.";
+    return text.evidenceWaiting;
   }
-  return "Eviden rekam ini tersimpan internal, sehingga tidak tersedia tautan publik yang dapat dibuka dari sini.";
+  return text.evidenceInternal;
 }
 
 /**
@@ -110,6 +120,9 @@ export function MonitoringRecordDetail({
   }) => Promise<string | undefined>;
   record: MonitoringRecordView;
 }) {
+  const locale = useLocale();
+  const { recordDetail: text } = monitoringDrawersText(locale);
+  const officialText = officialRecordsText(locale);
   const [correctionCount, setCorrectionCount] = useState(0);
   const trail = useNexusRecordTrail(
     nexusRecordTrailHouse(record.houseHref),
@@ -141,11 +154,11 @@ export function MonitoringRecordDetail({
     return (
       <>
         <NexusWorkspaceDrawer
-          closeLabel="Tutup koreksi rekam"
-          description="Perbaiki bidang yang menentukan apakah dan kapan rekam ini dihitung. Koreksi langsung berlaku dan tercatat pada riwayat rekam."
+          closeLabel={text.closeCorrectionLabel}
+          description={text.correctionDescription}
           eyebrow={`${displayRecordId(record.publicId)} · ${indicatorId}`}
           onClose={() => requestLeave("close")}
-          title="Koreksi data rekam"
+          title={text.correctionTitle}
         >
           <MonitoringRecordCorrection
             onCancel={() => requestLeave("read")}
@@ -156,9 +169,7 @@ export function MonitoringRecordDetail({
               setCorrectionCount((count) => count + 1);
               setCorrectionDirty(false);
               setMode("read");
-              setSavedNotice(
-                "Koreksi tersimpan pada rekam resmi dan tercatat pada Riwayat koreksi. Angka indikator dihitung ulang dari data terbaru.",
-              );
+              setSavedNotice(text.correctionSavedNotice);
               return undefined;
             }}
             record={record}
@@ -166,9 +177,9 @@ export function MonitoringRecordDetail({
         </NexusWorkspaceDrawer>
         {discardTarget ? (
           <NexusWorkspaceConfirmDialog
-            cancelLabel="Lanjutkan mengoreksi"
-            confirmLabel="Buang koreksi"
-            description="Isian koreksi yang belum disimpan akan dihapus."
+            cancelLabel={text.discardCorrectionCancel}
+            confirmLabel={text.discardCorrectionConfirm}
+            description={text.discardCorrectionDescription}
             onCancel={() => setDiscardTarget(null)}
             onConfirm={() => {
               const target = discardTarget;
@@ -177,7 +188,7 @@ export function MonitoringRecordDetail({
               if (target === "close") onClose();
               else setMode("read");
             }}
-            title="Buang koreksi rekam?"
+            title={text.discardCorrectionTitle}
             tone="warning"
           />
         ) : null}
@@ -187,11 +198,11 @@ export function MonitoringRecordDetail({
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup rincian rekam"
-      description="Telusuri kaitan rekam dengan indikator, eviden, asal data, dan keputusan tinjauannya."
+      closeLabel={text.closeLabel}
+      description={text.description}
       eyebrow={`${displayRecordId(record.publicId)} · ${indicatorId}`}
       onClose={onClose}
-      title="Rekam pembentuk realisasi"
+      title={text.title}
     >
       {savedNotice ? (
         <NexusWorkspaceNotice tone="success">
@@ -206,30 +217,30 @@ export function MonitoringRecordDetail({
           <div>
             <span className={badgeStyles.officialBadge}>
               <MonitoringIcon name="check" />
-              Data resmi
+              {text.officialBadge}
             </span>
             <span
               className={badgeStyles.qualityBadge}
               data-quality={record.quality}
             >
-              {officialRecordsText("id").quality[record.quality]}
+              {officialText.quality[record.quality]}
             </span>
           </div>
-          <time>Diperbarui {record.updatedAt}</time>
+          <time>{fill(text.updatedAt, { time: record.updatedAt })}</time>
         </div>
         <h3 id="monitoring-record-overview-title">{record.title}</h3>
         <p>{record.subtitle}</p>
 
         <dl className={detail.metaGrid}>
-          <MetaItem label="Indikator KM" value={indicatorId} />
-          <MetaItem label="Rumah data" value={record.houseLabel} />
+          <MetaItem label={text.kmIndicatorLabel} value={indicatorId} />
+          <MetaItem label={text.dataHomeLabel} value={record.houseLabel} />
           <MetaItem
             label={businessDateLabel}
-            value={record.businessDateLabel ?? "Belum tercatat"}
+            value={record.businessDateLabel ?? text.notRecorded}
           />
           <MetaItem
-            label="Triwulan"
-            value={record.quarterLabel ?? "Belum terpetakan"}
+            label={text.quarterLabel}
+            value={record.quarterLabel ?? text.notMapped}
           />
         </dl>
 
@@ -243,12 +254,9 @@ export function MonitoringRecordDetail({
               tone="primary"
               type="button"
             >
-              Koreksi data
+              {text.correctButton}
             </NexusWorkspaceButton>
-            <span>
-              Perbaiki tanggal, triwulan, kaitan KM, atau bidang penentu lain.
-              Koreksi langsung berlaku dan tercatat pada riwayat rekam.
-            </span>
+            <span>{text.correctHint}</span>
           </div>
         ) : null}
       </section>
@@ -257,12 +265,8 @@ export function MonitoringRecordDetail({
         <aside className={detail.completenessNotice}>
           <MonitoringIcon name="alert" />
           <div>
-            <strong>Metadata rekam masih perlu dilengkapi</strong>
-            <p>
-              Sebagian bidang rekam ini belum selesai diperiksa pada rumah Data
-              Resmi. Kelengkapan metadata dinilai terpisah dari ketentuan
-              perhitungan indikator, sehingga keduanya dapat berbeda.
-            </p>
+            <strong>{text.incompleteTitle}</strong>
+            <p>{text.incompleteDescription}</p>
           </div>
         </aside>
       )}
@@ -274,16 +278,16 @@ export function MonitoringRecordDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>01</span>
-            <h3 id="monitoring-record-metadata-title">Metadata rekam</h3>
+            <h3 id="monitoring-record-metadata-title">{text.metadataTitle}</h3>
           </div>
-          <p>Bidang penting menurut {record.houseLabel}</p>
+          <p>{fill(text.metadataSubtitle, { house: record.houseLabel })}</p>
         </div>
 
-        <dl aria-label="Metadata rekam" className={detail.metadataDetails}>
-          <DetailField label="ID rekam" value={record.publicId} />
+        <dl aria-label={text.metadataTitle} className={detail.metadataDetails}>
+          <DetailField label={text.recordIdLabel} value={record.publicId} />
           <DetailField
-            label="Kelengkapan"
-            value={officialRecordsText("id").quality[record.quality]}
+            label={text.completenessLabel}
+            value={officialText.quality[record.quality]}
           />
           {record.metadata.map((field) => (
             <DetailField
@@ -303,23 +307,20 @@ export function MonitoringRecordDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>02</span>
-            <h3 id="monitoring-record-link-title">Kaitan dengan indikator</h3>
+            <h3 id="monitoring-record-link-title">{text.linkTitle}</h3>
           </div>
-          <p>Kaitan rekam dan keadaan perhitungannya</p>
+          <p>{text.linkSubtitle}</p>
         </div>
 
         <p className={detail.explanation}>{record.linkNote}</p>
 
-        <dl
-          aria-label="Kaitan rekam dengan indikator"
-          className={detail.metadataDetails}
-        >
+        <dl aria-label={text.linkAriaLabel} className={detail.metadataDetails}>
           <DetailField
-            label="Perhitungan realisasi"
+            label={text.countingLabel}
             value={record.counting.label}
           />
           <DetailField
-            label="Dasar triwulan"
+            label={text.quarterBasisLabel}
             value={
               record.quarterBasis === "tanggal"
                 ? `${businessDateLabel} ${record.businessDateLabel} · ${record.quarterLabel}`
@@ -327,15 +328,17 @@ export function MonitoringRecordDetail({
                   ? `${record.quarterLabel}${record.reportedQuarterSource ? ` (${record.reportedQuarterSource})` : ""}`
                   : record.businessDateLabel
                     ? `${businessDateLabel} ${record.businessDateLabel} · ${record.quarterLabel}`
-                    : "Tanggal maupun triwulan dilaporkan belum tercatat, sehingga rekam tidak masuk triwulan mana pun"
+                    : text.quarterBasisEmpty
             }
           />
           {record.counting.reason ? (
             <DetailField
-              label="Alasan"
+              label={text.reasonLabel}
               value={
                 canCorrect && record.counting.state !== "counted"
-                  ? `${record.counting.reason} Bila datanya keliru, gunakan Koreksi data.`
+                  ? fill(text.countingReasonWithCorrectHint, {
+                      reason: record.counting.reason,
+                    })
                   : record.counting.reason
               }
               wide
@@ -348,7 +351,7 @@ export function MonitoringRecordDetail({
           href={record.houseHref}
           prefetch={false}
         >
-          Buka {record.houseLabel} <ArrowIcon />
+          {fill(text.openHouse, { house: record.houseLabel })} <ArrowIcon />
         </Link>
       </section>
 
@@ -359,21 +362,29 @@ export function MonitoringRecordDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>03</span>
-            <h3 id="monitoring-record-evidence-title">Eviden</h3>
+            <h3 id="monitoring-record-evidence-title">{text.evidenceTitle}</h3>
           </div>
-          <p>Bukti pendukung rekam resmi</p>
+          <p>{text.evidenceSubtitle}</p>
         </div>
 
-        <p className={detail.explanation}>{evidenceExplanation(record)}</p>
+        <p className={detail.explanation}>
+          {evidenceExplanation(record, text)}
+        </p>
 
-        <dl aria-label="Eviden rekam" className={detail.metadataDetails}>
+        <dl
+          aria-label={text.evidenceAriaLabel}
+          className={detail.metadataDetails}
+        >
           <DetailField
-            label="Status eviden"
+            label={text.evidenceStatusLabel}
             value={record.evidenceLabel}
             wide={!record.evidenceNote}
           />
           {record.evidenceNote ? (
-            <DetailField label="Catatan eviden" value={record.evidenceNote} />
+            <DetailField
+              label={text.evidenceNoteLabel}
+              value={record.evidenceNote}
+            />
           ) : null}
         </dl>
 
@@ -384,7 +395,7 @@ export function MonitoringRecordDetail({
             rel="noreferrer"
             target="_blank"
           >
-            Buka eviden di sumbernya <ExternalIcon />
+            {text.openEvidenceSource} <ExternalIcon />
           </a>
         ) : null}
       </section>
@@ -396,16 +407,19 @@ export function MonitoringRecordDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>04</span>
-            <h3 id="monitoring-record-sources-title">Sumber dan jejak data</h3>
+            <h3 id="monitoring-record-sources-title">{text.sourcesTitle}</h3>
           </div>
-          <p>Asal-usul rekam tetap dapat diaudit</p>
+          <p>{text.sourcesSubtitle}</p>
         </div>
 
         {provenance.length === 0 ? (
-          <dl aria-label="Asal data rekam" className={detail.metadataDetails}>
+          <dl
+            aria-label={text.sourcesAriaLabel}
+            className={detail.metadataDetails}
+          >
             <DetailField
-              label="Asal data"
-              value={nexusRecordTrailSourcesMessage(trail, "id")}
+              label={text.dataOriginLabel}
+              value={nexusRecordTrailSourcesMessage(trail, locale)}
               wide
             />
           </dl>
@@ -423,17 +437,17 @@ export function MonitoringRecordDetail({
                   <div>
                     <strong>{source.source}</strong>
                     <span className={badgeStyles.sourceBadge}>
-                      Sumber pembentuk
+                      {text.formingSourceBadge}
                     </span>
                   </div>
                 </header>
                 <dl>
                   <div>
-                    <dt>Lokasi sumber</dt>
+                    <dt>{text.sourceLocationLabel}</dt>
                     <dd>{source.identifier}</dd>
                   </div>
                   <div>
-                    <dt>Diambil</dt>
+                    <dt>{text.capturedAtLabel}</dt>
                     <dd>{source.capturedAt}</dd>
                   </div>
                 </dl>
@@ -453,9 +467,9 @@ export function MonitoringRecordDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>05</span>
-            <h3 id="monitoring-record-review-title">Keputusan tinjauan</h3>
+            <h3 id="monitoring-record-review-title">{text.reviewTitle}</h3>
           </div>
-          <p>Riwayat keputusan tersimpan</p>
+          <p>{text.reviewSubtitle}</p>
         </div>
 
         {review ? (
@@ -473,16 +487,16 @@ export function MonitoringRecordDetail({
           </div>
         ) : (
           <p className={detail.explanation}>
-            {nexusRecordTrailReviewMessage(trail, "id")}
+            {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
 
         <Link
           className={detail.reviewLink}
-          href="/nexus/tinjauan"
+          href={workspaceHref(locale, "reviews")}
           prefetch={false}
         >
-          Buka antrean Tinjauan <ArrowIcon />
+          {text.openReviews} <ArrowIcon />
         </Link>
       </section>
 

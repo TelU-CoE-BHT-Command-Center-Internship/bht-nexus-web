@@ -1,5 +1,6 @@
 "use client";
 
+import { MONITORING_DOMAIN_DRAG_THRESHOLD_PX } from "@configs/limits";
 import type { ComponentProps } from "react";
 import {
   type CSSProperties,
@@ -31,7 +32,7 @@ import {
   nexusMonitoringDomains,
 } from "@/features/monitoring/monitoring-domains";
 import {
-  NEXUS_MONITORING_HREF,
+  monitoringHref,
   nexusCategoryIsMonitored,
   nexusDomainHref,
 } from "@/features/monitoring/monitoring-evaluation";
@@ -50,7 +51,11 @@ import {
   MonitoringIcon,
   MonitoringMetricCard,
 } from "@/features/monitoring/monitoring-ui";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import { NexusMonitoringUnderConstruction } from "@/features/monitoring/monitoring-under-construction";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
   dashboardExportErrorMessage,
   downloadDashboardExport,
@@ -64,12 +69,13 @@ function replaceMonitoringUrl(
   domain: NexusMonitoringDomainId,
   domains: readonly NexusMonitoringDomain[],
   periodId: string,
+  locale: Locale,
 ) {
   const category = domains.find((item) => item.id === domain)?.category;
   const path =
     domain === NEXUS_ALL_DOMAINS || !category
-      ? NEXUS_MONITORING_HREF
-      : nexusDomainHref(category);
+      ? monitoringHref(locale)
+      : nexusDomainHref(category, locale);
   window.history.replaceState(
     window.history.state,
     "",
@@ -98,8 +104,6 @@ function adjacentDomainIndex(
 }
 
 const DOMAIN_PANEL_ID = "monitoring-domain-panel";
-
-const DRAG_THRESHOLD_PX = 4;
 
 /**
  * Drag control of the domain row. The row has no scroll bar, so scrolling is built into the card:
@@ -188,7 +192,7 @@ function useDomainScroller() {
 
     const distance = event.clientX - dragRef.current.startX;
     if (!dragRef.current.moved) {
-      if (Math.abs(distance) <= DRAG_THRESHOLD_PX) return;
+      if (Math.abs(distance) <= MONITORING_DOMAIN_DRAG_THRESHOLD_PX) return;
       /*
        * The pointer is only captured after the cursor really moved. Capturing it on press moves the
        * click event from the chip to the row, so a plain click would never select a domain.
@@ -244,6 +248,8 @@ function NexusMonitoringLandingContent({
   /** Period from the `?periode=` address; empty means the default period. */
   requestedPeriodId?: string;
 }) {
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
   const { divisionPublicId } = useNexusClusterScope();
   const [periodId, setPeriodId] = useState(requestedPeriodId);
   const [domainId, setDomainId] =
@@ -257,20 +263,23 @@ function NexusMonitoringLandingContent({
   const { input, isKnownPeriod, period, periodOptions } =
     useNexusMonitoringData(periodId);
   const { categories, domainViews, indicatorProgress, targetSummary, updates } =
-    useMemo(() => getNexusMonitoringLandingData(input), [input]);
+    useMemo(
+      () => getNexusMonitoringLandingData(input, locale),
+      [input, locale],
+    );
 
   const domains = useMemo(
-    () => nexusMonitoringDomains(categories),
-    [categories],
+    () => nexusMonitoringDomains(categories, locale),
+    [categories, locale],
   );
   const selectDomain = (nextDomain: NexusMonitoringDomainId) => {
     setDomainId(nextDomain);
-    replaceMonitoringUrl(nextDomain, domains, periodId);
+    replaceMonitoringUrl(nextDomain, domains, periodId, locale);
   };
   const selectPeriod = (nextPeriod: string) => {
     setPeriodId(nextPeriod);
     setNotice(null);
-    replaceMonitoringUrl(domainId, domains, nextPeriod);
+    replaceMonitoringUrl(domainId, domains, nextPeriod, locale);
   };
   const activeDomain =
     domains.find((domain) => domain.id === domainId) ?? domains[0];
@@ -297,9 +306,10 @@ function NexusMonitoringLandingContent({
     [categories],
   );
   const connectedShare = summary.indicators
-    ? `${((summary.connectedIndicators / summary.indicators) * 100)
-        .toFixed(1)
-        .replace(".", ",")}%`
+    ? `${new Intl.NumberFormat(INTL_LOCALE[locale], {
+        maximumFractionDigits: 1,
+        minimumFractionDigits: 1,
+      }).format((summary.connectedIndicators / summary.indicators) * 100)}%`
     : "0%";
   const activeDomainIndex = domains.findIndex(
     (domain) => domain.id === activeDomain.id,
@@ -312,7 +322,7 @@ function NexusMonitoringLandingContent({
       clusterScope
       actions={
         <NexusMonitoringHeaderActions
-          manageLabel="Kelola target"
+          manageLabel={ui.landing.manageTargets}
           onDownload={
             isKnownPeriod && capabilities.canExport
               ? async (format) => {
@@ -341,11 +351,11 @@ function NexusMonitoringLandingContent({
       }
       description={
         activeDomain.id === NEXUS_ALL_DOMAINS
-          ? "Gambaran umum capaian KM di seluruh domain."
-          : `Gambaran umum capaian KM kategori ${activeDomain.label}.`
+          ? ui.landing.descriptionAll
+          : fill(ui.landing.descriptionDomain, { domain: activeDomain.label })
       }
       descriptionId="monitoring-summary-description"
-      title="Ringkasan"
+      title={ui.landing.title}
       titleId="monitoring-summary-title"
     >
       {exportError ? (
@@ -361,7 +371,7 @@ function NexusMonitoringLandingContent({
         data-at-start={edges.atStart}
       >
         <div
-          aria-label="Pilih domain KM"
+          aria-label={ui.landing.domainPickerAria}
           className={styles.domainRow}
           data-dragging={isDragging}
           ref={rowRef}
@@ -427,16 +437,22 @@ function NexusMonitoringLandingContent({
               onClick={() => selectPeriod(NEXUS_DEFAULT_MONITORING_PERIOD_ID)}
               type="button"
             >
-              Buka periode {NEXUS_DEFAULT_MONITORING_PERIOD_ID}
+              {fill(ui.unregisteredPeriod.openButton, {
+                period: NEXUS_DEFAULT_MONITORING_PERIOD_ID,
+              })}
             </NexusWorkspaceButton>
           }
           description={
             capabilities.canManageTargets
-              ? `Periode ${periodId} belum didaftarkan pada Monitoring KM. Tambahkan periodenya melalui Kelola target, atau buka periode yang sudah terdaftar.`
-              : `Periode ${periodId} belum didaftarkan pada Monitoring KM. Pilih periode yang sudah terdaftar.`
+              ? fill(ui.unregisteredPeriod.landingDescriptionManager, {
+                  period: periodId,
+                })
+              : fill(ui.unregisteredPeriod.landingDescriptionViewer, {
+                  period: periodId,
+                })
           }
-          eyebrow="Periode belum terdaftar"
-          title={`Periode ${periodId} belum tersedia`}
+          eyebrow={ui.unregisteredPeriod.eyebrow}
+          title={fill(ui.unregisteredPeriod.title, { period: periodId })}
         />
       )}
 
@@ -452,38 +468,48 @@ function NexusMonitoringLandingContent({
           <>
             <div className={styles.summaryMetricGrid}>
               <MonitoringMetricCard
-                detail={`${categories.length} domain · ${period.label}`}
+                detail={fill(ui.landing.metrics.indicatorsDetail, {
+                  count: categories.length,
+                  period: period.label,
+                })}
                 icon="chart"
-                label="Indikator KM"
+                label={ui.landing.metrics.indicatorsLabel}
                 tone="blue"
-                unit="indikator"
+                unit={ui.common.indicatorUnit}
                 value={summary.indicators}
                 variant="summary"
               />
               <MonitoringMetricCard
-                detail={`${connectedShare} cakupan indikator`}
+                detail={fill(ui.landing.metrics.connectedDetail, {
+                  share: connectedShare,
+                })}
                 icon="database"
-                label="Terhubung ke data resmi"
+                label={ui.landing.metrics.connectedLabel}
                 tone="green"
-                unit={`dari ${summary.indicators}`}
+                unit={fill(ui.common.ofCount, { count: summary.indicators })}
                 value={summary.connectedIndicators}
                 variant="summary"
               />
               <MonitoringMetricCard
-                detail={`${categories.length - summary.domainsWithSources} domain belum memiliki sumber`}
+                detail={fill(ui.landing.metrics.domainsWithSourcesDetail, {
+                  count: categories.length - summary.domainsWithSources,
+                })}
                 icon="globe"
-                label="Domain memiliki sumber"
+                label={ui.landing.metrics.domainsWithSourcesLabel}
                 tone="gold"
-                unit={`dari ${categories.length}`}
+                unit={fill(ui.common.ofCount, { count: categories.length })}
                 value={summary.domainsWithSources}
                 variant="summary"
               />
               <MonitoringMetricCard
-                detail={`${sourceHouseCount} rumah data · ${period.label}`}
+                detail={fill(ui.landing.metrics.recordsDetail, {
+                  count: sourceHouseCount,
+                  period: period.label,
+                })}
                 icon="document"
-                label="Rekam resmi terkait"
+                label={ui.landing.metrics.recordsLabel}
                 tone="violet"
-                unit="rekam"
+                unit={ui.common.recordUnit}
                 value={updates.length}
                 variant="summary"
               />

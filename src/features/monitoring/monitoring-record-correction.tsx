@@ -1,6 +1,10 @@
 "use client";
 
 import {
+  MONITORING_CORRECTION_MIN_YEAR,
+  MONITORING_PERIOD_MAX_YEAR,
+} from "@configs/limits";
+import {
   kmIndicator,
   type NexusKmIndicatorId,
 } from "@data/content/nexus-km-indicators";
@@ -13,6 +17,8 @@ import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-f
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import styles from "@/features/monitoring/monitoring.module.css";
+import { kmIndicatorLabel } from "@/features/monitoring/monitoring-core-text";
+import { monitoringDrawersText } from "@/features/monitoring/monitoring-drawers-text";
 import { nexusEvaluations } from "@/features/monitoring/monitoring-evaluation";
 import { nexusQuarterLabels } from "@/features/monitoring/monitoring-quarter";
 import type { MonitoringRecordView } from "@/features/monitoring/monitoring-view";
@@ -23,6 +29,8 @@ import {
   officialRecordCorrectionLabels,
 } from "@/features/official-records/official-record-corrections";
 import { publicationsText } from "@/features/publications/publications-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 const publicationTypes = [
   "journal_article",
@@ -68,10 +76,10 @@ function initialDraft(record: MonitoringRecordView): CorrectionDraft {
   };
 }
 
-function quarterText(value: string) {
+function quarterText(value: string, notMapped: string) {
   return value
     ? nexusQuarterLabels[Number(value) as OfficialRecordQuarter]
-    : "Belum dipetakan";
+    : notMapped;
 }
 
 function sameIds(
@@ -103,6 +111,9 @@ export function MonitoringRecordCorrection({
   }) => Promise<string | undefined>;
   record: MonitoringRecordView;
 }) {
+  const locale = useLocale();
+  const { recordCorrection: text } = monitoringDrawersText(locale);
+  const correctionLabels = officialRecordCorrectionLabels(locale);
   const { correction } = record;
   const supportsYear =
     correction.family === "publications" ||
@@ -141,10 +152,10 @@ export function MonitoringRecordCorrection({
     if (before === after) return;
     values[field] = value;
     changes.push({
-      after: after || "Dikosongkan",
-      before: before || "Belum tercatat",
+      after: after || text.cleared,
+      before: before || text.notRecorded,
       field,
-      label: officialRecordCorrectionLabels("id")[field],
+      label: correctionLabels[field],
     });
   }
 
@@ -166,8 +177,8 @@ export function MonitoringRecordCorrection({
   }
   track(
     "reportedQuarter",
-    quarterText(start.reportedQuarter),
-    quarterText(draft.reportedQuarter),
+    quarterText(start.reportedQuarter, text.notMapped),
+    quarterText(draft.reportedQuarter, text.notMapped),
     draft.reportedQuarter
       ? (Number(draft.reportedQuarter) as OfficialRecordQuarter)
       : null,
@@ -205,10 +216,10 @@ export function MonitoringRecordCorrection({
   if (!sameIds(start.kmIds, draft.kmIds)) {
     values.kmIds = [...draft.kmIds];
     changes.push({
-      after: draft.kmIds.join(", ") || "Tidak terkait indikator",
-      before: start.kmIds.join(", ") || "Tidak terkait indikator",
+      after: draft.kmIds.join(", ") || text.noIndicatorLink,
+      before: start.kmIds.join(", ") || text.noIndicatorLink,
       field: "kmIds",
-      label: officialRecordCorrectionLabels("id").kmIds,
+      label: correctionLabels.kmIds,
     });
   }
 
@@ -216,46 +227,46 @@ export function MonitoringRecordCorrection({
   const yearError =
     supportsYear &&
     draft.year.trim() &&
-    (!Number.isInteger(yearNumber) || yearNumber < 2000 || yearNumber > 2100)
-      ? "Isi tahun dengan empat angka."
+    (!Number.isInteger(yearNumber) ||
+      yearNumber < MONITORING_CORRECTION_MIN_YEAR ||
+      yearNumber > MONITORING_PERIOD_MAX_YEAR)
+      ? text.yearFormatError
       : "";
   const dateYearConflict =
     supportsYear &&
     draft.businessDate &&
     draft.year.trim() &&
     Number(draft.businessDate.slice(0, 4)) !== yearNumber
-      ? "Tahun pada tanggal berbeda dengan tahun rekam. Samakan keduanya."
+      ? text.dateYearConflict
       : "";
   const clearedFields = [
     correction.businessDateField && start.businessDate && !draft.businessDate
       ? correction.businessDateField
       : "",
-    supportsYear && start.year && !draft.year.trim() ? "Tahun" : "",
+    supportsYear && start.year && !draft.year.trim() ? text.yearLabel : "",
     correction.family === "intellectual-property" &&
     start.registrationNumber &&
     !draft.registrationNumber.trim()
-      ? "Nomor pencatatan"
+      ? text.registrationNumberLabel
       : "",
     correction.family === "intellectual-property" &&
     start.protection &&
     start.protection !== "unclassified" &&
     draft.protection === "unclassified"
-      ? "Bentuk perlindungan"
+      ? text.protectionLabel
       : "",
     correction.family === "publications" &&
     draft.publicationType === "journal_article" &&
     start.quartile &&
     !draft.quartile
-      ? "Kuartil jurnal"
+      ? text.quartileLabel
       : "",
   ].filter(Boolean);
   const clearError =
     clearedFields.length > 0
-      ? `${clearedFields.join(", ")} tidak dapat dikosongkan lewat koreksi. Isi nilai yang benar.`
+      ? fill(text.clearError, { fields: clearedFields.join(", ") })
       : "";
-  const reasonError = draft.reason.trim()
-    ? ""
-    : "Tuliskan alasan koreksi supaya tercatat pada riwayat.";
+  const reasonError = draft.reason.trim() ? "" : text.reasonRequired;
   const isDirty = changes.length > 0 || draft.reason.trim() !== "";
 
   useEffect(() => {
@@ -263,11 +274,10 @@ export function MonitoringRecordCorrection({
   }, [isDirty, onDirtyChange]);
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang dan keluar",
-    description:
-      "Koreksi rekam yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.",
+    confirmLabel: text.unsavedConfirm,
+    description: text.unsavedDescription,
     isDirty,
-    title: "Buang koreksi rekam?",
+    title: text.unsavedTitle,
   });
 
   function update<K extends keyof CorrectionDraft>(
@@ -304,19 +314,14 @@ export function MonitoringRecordCorrection({
   return (
     <form className={styles.targetForm} noValidate onSubmit={submit}>
       <NexusWorkspaceNotice>
-        Koreksi langsung mengubah rekam resmi ini pada {record.houseLabel} dan
-        menghitung ulang seluruh indikator yang tertaut. Pengoreksi, alasan, dan
-        nilai barunya tercatat pada Riwayat koreksi.
+        {fill(text.notice, { house: record.houseLabel })}
       </NexusWorkspaceNotice>
 
       {correction.businessDateField ? (
         <NexusWorkspaceFormField
-          locale="id"
+          locale={locale}
           error={submitted ? dateYearConflict || undefined : undefined}
-          hint={
-            correction.businessDateNote ??
-            "Tanggal ini menentukan triwulan rekam."
-          }
+          hint={correction.businessDateNote ?? text.businessDateDefaultHint}
           id="monitoring-correction-date"
           label={correction.businessDateField}
           name="businessDate"
@@ -331,12 +336,12 @@ export function MonitoringRecordCorrection({
 
       {supportsYear ? (
         <NexusWorkspaceFormField
-          locale="id"
+          locale={locale}
           error={submitted ? yearError || undefined : undefined}
-          hint="Tahun menentukan apakah rekam termasuk periode evaluasi."
+          hint={text.yearHint}
           id="monitoring-correction-year"
-          label="Tahun"
-          min="2000"
+          label={text.yearLabel}
+          min={String(MONITORING_CORRECTION_MIN_YEAR)}
           name="year"
           onChange={(event) => update("year", event.currentTarget.value)}
           type="number"
@@ -345,20 +350,20 @@ export function MonitoringRecordCorrection({
       ) : null}
 
       <NexusWorkspaceFormField
-        locale="id"
+        locale={locale}
         hint={
           correction.businessDateField
-            ? "Dipakai hanya bila tanggal belum tercatat."
-            : "Triwulan realisasi menurut laporan."
+            ? text.quarterHintWithDate
+            : text.quarterHintOnly
         }
         id="monitoring-correction-quarter"
-        label="Triwulan dilaporkan"
+        label={text.reportedQuarterLabel}
         name="reportedQuarter"
         onChange={(event) =>
           update("reportedQuarter", event.currentTarget.value)
         }
         options={[
-          { label: "Belum dipetakan", value: "" },
+          { label: text.notMapped, value: "" },
           ...([1, 2, 3, 4] as const).map((quarter) => ({
             label: nexusQuarterLabels[quarter],
             value: String(quarter),
@@ -371,15 +376,15 @@ export function MonitoringRecordCorrection({
       {correction.family === "publications" ? (
         <>
           <NexusWorkspaceFormField
-            locale="id"
+            locale={locale}
             id="monitoring-correction-type"
-            label="Bentuk karya"
+            label={text.publicationTypeLabel}
             name="publicationType"
             onChange={(event) =>
               update("publicationType", event.currentTarget.value)
             }
             options={publicationTypes.map((type) => ({
-              label: publicationsText("id").types[type],
+              label: publicationsText(locale).types[type],
               value: type,
             }))}
             type="select"
@@ -387,16 +392,16 @@ export function MonitoringRecordCorrection({
           />
           {draft.publicationType === "journal_article" ? (
             <NexusWorkspaceFormField
-              locale="id"
-              hint="Kuartil jurnal menurut SCImago/Scopus. Kosongkan bila belum diperiksa."
+              locale={locale}
+              hint={text.quartileHint}
               id="monitoring-correction-quartile"
-              label="Kuartil jurnal"
+              label={text.quartileLabel}
               name="quartile"
               onChange={(event) =>
                 update("quartile", event.currentTarget.value)
               }
               options={[
-                { label: "Belum tercatat", value: "" },
+                { label: text.notRecorded, value: "" },
                 ...["Q1", "Q2", "Q3", "Q4"].map((quartile) => ({
                   label: quartile,
                   value: quartile,
@@ -412,25 +417,25 @@ export function MonitoringRecordCorrection({
       {correction.family === "intellectual-property" ? (
         <>
           <NexusWorkspaceFormField
-            locale="id"
+            locale={locale}
             id="monitoring-correction-protection"
-            label="Bentuk perlindungan"
+            label={text.protectionLabel}
             name="protection"
             onChange={(event) =>
               update("protection", event.currentTarget.value)
             }
             options={protections.map((protection) => ({
-              label: intellectualPropertyText("id").protections[protection],
+              label: intellectualPropertyText(locale).protections[protection],
               value: protection,
             }))}
             type="select"
             value={draft.protection}
           />
           <NexusWorkspaceFormField
-            locale="id"
-            hint="HKI dihitung setelah memperoleh nomor pencatatan."
+            locale={locale}
+            hint={text.registrationNumberHint}
             id="monitoring-correction-registration"
-            label="Nomor pencatatan"
+            label={text.registrationNumberLabel}
             name="registrationNumber"
             onChange={(event) =>
               update("registrationNumber", event.currentTarget.value)
@@ -442,7 +447,7 @@ export function MonitoringRecordCorrection({
       ) : null}
 
       <fieldset className={styles.correctionCheckboxes}>
-        <legend>Kaitan indikator KM</legend>
+        <legend>{text.kmLinksLegend}</legend>
         {kmOptions.map((indicator) => (
           <label className={styles.correctionCheckbox} key={indicator.id}>
             <input
@@ -459,18 +464,19 @@ export function MonitoringRecordCorrection({
               type="checkbox"
             />
             <span>
-              <strong>{indicator.id}</strong> {indicator.label}
+              <strong>{indicator.id}</strong>{" "}
+              {kmIndicatorLabel(indicator.id, locale)}
             </span>
           </label>
         ))}
       </fieldset>
 
       <NexusWorkspaceFormField
-        locale="id"
+        locale={locale}
         error={submitted ? reasonError || undefined : undefined}
-        hint="Contoh: tanggal terbit diperiksa ulang pada laman penerbit."
+        hint={text.reasonHint}
         id="monitoring-correction-reason"
-        label="Alasan koreksi"
+        label={text.reasonLabel}
         name="reason"
         onChange={(event) => update("reason", event.currentTarget.value)}
         required
@@ -488,9 +494,7 @@ export function MonitoringRecordCorrection({
       ) : null}
 
       {submitted && changes.length === 0 ? (
-        <NexusWorkspaceNotice>
-          Belum ada bidang yang berbeda dari nilai rekam saat ini.
-        </NexusWorkspaceNotice>
+        <NexusWorkspaceNotice>{text.noChangesNotice}</NexusWorkspaceNotice>
       ) : null}
 
       <footer className={styles.formFooter}>
@@ -499,10 +503,10 @@ export function MonitoringRecordCorrection({
           onClick={onCancel}
           type="button"
         >
-          Batal
+          {text.cancel}
         </NexusWorkspaceButton>
         <NexusWorkspaceButton disabled={isSending} tone="primary" type="submit">
-          {isSending ? "Menyimpan koreksi..." : "Simpan koreksi"}
+          {isSending ? text.saving : text.submit}
         </NexusWorkspaceButton>
       </footer>
     </form>

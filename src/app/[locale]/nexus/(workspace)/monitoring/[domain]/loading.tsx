@@ -1,5 +1,10 @@
-import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
+"use client";
 
-export default function NexusMonitoringRisetLoading() {
-  return <NexusWorkspaceLoading label="Memuat pemantauan indikator Riset…" />;
+import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
+import { pageText } from "@/i18n/page-text";
+import { useLocale } from "@/i18n/use-locale";
+
+export default function NexusMonitoringDomainLoading() {
+  const { monitoring } = pageText(useLocale());
+  return <NexusWorkspaceLoading label={monitoring.domainLoading} />;
 }

@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  MONITORING_UPDATES_DEFAULT_PAGE_SIZE,
+  MONITORING_UPDATES_PAGE_SIZES,
+} from "@configs/limits";
 import { type CSSProperties, useState } from "react";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
 import { NexusWorkspaceEmptyState } from "@/components/workspace/workspace-elements";
@@ -12,6 +16,7 @@ import {
 } from "@/components/workspace/workspace-records";
 import type { NexusSelectConfig } from "@/components/workspace/workspace-select";
 import styles from "@/features/monitoring/monitoring.module.css";
+import { kmCategoryLabel } from "@/features/monitoring/monitoring-core-text";
 import {
   type NexusMonitoringDomainId,
   nexusMonitoringDomainIdentity,
@@ -20,18 +25,11 @@ import {
   MonitoringCard,
   MonitoringIcon,
 } from "@/features/monitoring/monitoring-ui";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import type { NexusMonitoringUpdate } from "@/features/monitoring/monitoring-updates";
-
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "5",
-  id: "monitoring-update-page-size",
-  label: "Jumlah pembaruan per halaman",
-  options: [
-    { label: "5 per halaman", value: "5" },
-    { label: "10 per halaman", value: "10" },
-    { label: "20 per halaman", value: "20" },
-  ],
-};
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 
 function joinedLabels(labels: readonly string[], fallback: string) {
   return labels.length > 0 ? labels.join(", ") : fallback;
@@ -39,13 +37,15 @@ function joinedLabels(labels: readonly string[], fallback: string) {
 
 function DomainCell({
   domains,
+  emptyLabel,
+  locale,
 }: {
   domains: NexusMonitoringUpdate["domains"];
+  emptyLabel: string;
+  locale: Locale;
 }) {
   if (domains.length === 0) {
-    return (
-      <span className={styles.summaryUpdatePlain}>Belum terkait domain</span>
-    );
+    return <span className={styles.summaryUpdatePlain}>{emptyLabel}</span>;
   }
 
   return (
@@ -53,6 +53,7 @@ function DomainCell({
       {domains.map((domain) => {
         const identity = nexusMonitoringDomainIdentity(
           domain as NexusMonitoringDomainId,
+          locale,
         );
         return (
           <span
@@ -63,7 +64,7 @@ function DomainCell({
             <span aria-hidden="true">
               <MonitoringIcon name={identity.icon} />
             </span>
-            {domain}
+            {kmCategoryLabel(domain, locale)}
           </span>
         );
       })}
@@ -72,10 +73,10 @@ function DomainCell({
 }
 
 export function NexusMonitoringRecentUpdates({
-  description = "Data Resmi terakhir yang terkait indikator KM.",
-  emptyDescription = "Pembaruan akan muncul setelah Data Resmi dikaitkan dengan indikator KM.",
+  description,
+  emptyDescription,
   headingId = "monitoring-summary-recent-updates",
-  title = "Pembaruan Data Terbaru",
+  title,
   updates,
 }: {
   description?: string;
@@ -84,6 +85,28 @@ export function NexusMonitoringRecentUpdates({
   title?: string;
   updates: readonly NexusMonitoringUpdate[];
 }) {
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
+  const [firstPageSize, ...otherPageSizes] = MONITORING_UPDATES_PAGE_SIZES;
+  const pageSizeOption = (size: string) => ({
+    label: fill(ui.common.perPageOption, { size }),
+    value: size,
+  });
+  const pageSizeConfig: NexusSelectConfig = {
+    defaultValue: MONITORING_UPDATES_DEFAULT_PAGE_SIZE,
+    id: "monitoring-update-page-size",
+    label: ui.recentUpdates.pagination.pageSizeLabel,
+    options: [
+      pageSizeOption(firstPageSize),
+      ...otherPageSizes.map(pageSizeOption),
+    ],
+  };
+  const resolvedDescription =
+    description ?? ui.recentUpdates.defaultDescription;
+  const resolvedEmptyDescription =
+    emptyDescription ?? ui.recentUpdates.defaultEmptyDescription;
+  const resolvedTitle = title ?? ui.recentUpdates.defaultTitle;
+
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSizeValue, setPageSizeValue] = useState(
     pageSizeConfig.defaultValue,
@@ -99,52 +122,59 @@ export function NexusMonitoringRecentUpdates({
   return (
     <div className={styles.summaryUpdates}>
       <MonitoringCard
-        description={description}
+        description={resolvedDescription}
         headingId={headingId}
-        title={title}
+        title={resolvedTitle}
       >
         <div className={styles.summaryUpdatesTable}>
           <NexusWorkspaceRecordTable
-            locale="id"
-            caption="Pembaruan Data Resmi terbaru yang terkait dengan indikator KM"
+            locale={locale}
+            caption={ui.recentUpdates.tableCaption}
             columns={[
-              { id: "updated", label: "Waktu" },
-              { id: "record", label: "Data resmi", primary: true },
-              { id: "domain", label: "Domain" },
-              { id: "indicator", label: "Indikator KM" },
-              { id: "source", label: "Sumber data" },
+              { id: "updated", label: ui.recentUpdates.columns.updated },
+              {
+                id: "record",
+                label: ui.recentUpdates.columns.record,
+                primary: true,
+              },
+              { id: "domain", label: ui.recentUpdates.columns.domain },
+              { id: "indicator", label: ui.recentUpdates.columns.indicator },
+              { id: "source", label: ui.recentUpdates.columns.source },
             ]}
             empty={
               <NexusWorkspaceEmptyState
-                locale="id"
-                description={emptyDescription}
-                title="Belum ada pembaruan terkait indikator"
+                locale={locale}
+                description={resolvedEmptyDescription}
+                title={ui.recentUpdates.emptyTitle}
               />
             }
             pagination={
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={updates.length}
-                navigationLabel="Navigasi pembaruan Data Resmi"
-                nextPageLabel="Halaman berikutnya"
+                navigationLabel={ui.recentUpdates.pagination.navigationLabel}
+                nextPageLabel={ui.common.nextPage}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel="Halaman"
+                pageLabel={ui.common.pageLabel}
                 pageSizeConfig={pageSizeConfig}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel="Halaman sebelumnya"
-                rangePrefix="Menampilkan"
-                totalUnit="pembaruan"
+                previousPageLabel={ui.common.previousPage}
+                rangePrefix={ui.common.rangePrefix}
+                totalUnit={ui.recentUpdates.pagination.totalUnit}
               />
             }
             rows={visibleUpdates.map((update) => {
               const indicatorLabel = joinedLabels(
                 update.indicatorIds,
-                "Belum terkait indikator",
+                ui.recentUpdates.noIndicator,
               );
+              const recordCode = fill(ui.recentUpdates.recordCode, {
+                code: displayRecordId(update.id),
+              });
               const sourceBadge = (
                 <NexusWorkspaceTableBadge
                   key={`${update.id}-source`}
@@ -156,7 +186,13 @@ export function NexusMonitoringRecentUpdates({
 
               return {
                 cells: {
-                  domain: <DomainCell domains={update.domains} />,
+                  domain: (
+                    <DomainCell
+                      domains={update.domains}
+                      emptyLabel={ui.recentUpdates.noDomain}
+                      locale={locale}
+                    />
+                  ),
                   indicator: (
                     <span className={styles.summaryUpdateIndicators}>
                       {indicatorLabel}
@@ -164,7 +200,7 @@ export function NexusMonitoringRecentUpdates({
                   ),
                   record: (
                     <NexusWorkspaceTablePrimary
-                      subtitle={`Kode ${displayRecordId(update.id)}`}
+                      subtitle={recordCode}
                       title={update.title}
                     />
                   ),
@@ -190,22 +226,24 @@ export function NexusMonitoringRecentUpdates({
                     meta={
                       <dl>
                         <div>
-                          <dt>Domain</dt>
+                          <dt>{ui.recentUpdates.columns.domain}</dt>
                           <dd>
-                            <DomainCell domains={update.domains} />
+                            <DomainCell
+                              domains={update.domains}
+                              emptyLabel={ui.recentUpdates.noDomain}
+                              locale={locale}
+                            />
                           </dd>
                         </div>
                         <div>
-                          <dt>Indikator</dt>
+                          <dt>{ui.recentUpdates.mobileIndicatorLabel}</dt>
                           <dd>{indicatorLabel}</dd>
                         </div>
                       </dl>
                     }
                     title={update.title}
                   >
-                    <p className={styles.summaryUpdateId}>
-                      Kode {displayRecordId(update.id)}
-                    </p>
+                    <p className={styles.summaryUpdateId}>{recordCode}</p>
                   </NexusWorkspaceMobileCard>
                 ),
               };

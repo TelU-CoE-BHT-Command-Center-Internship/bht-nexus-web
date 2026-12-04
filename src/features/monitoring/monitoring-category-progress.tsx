@@ -7,6 +7,7 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import styles from "@/features/monitoring/monitoring.module.css";
+import { kmCategoryLabel } from "@/features/monitoring/monitoring-core-text";
 import type { NexusMonitoringDomain } from "@/features/monitoring/monitoring-domains";
 import type { NexusMonitoringIndicatorProgress } from "@/features/monitoring/monitoring-indicator-progress";
 import {
@@ -14,15 +15,11 @@ import {
   type MonitoringProgressPoint,
 } from "@/features/monitoring/monitoring-progress-chart";
 import { MonitoringCard } from "@/features/monitoring/monitoring-ui";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 const DEFAULT_CATEGORY: NexusKmIndicatorCategory = "Riset";
-
-function domainOption(domain: NexusMonitoringDomain) {
-  return {
-    label: `${domain.chartLabel} · ${domain.indicators} indikator`,
-    value: domain.id,
-  };
-}
 
 function progressPoint(
   indicator: NexusMonitoringIndicatorProgress,
@@ -44,18 +41,35 @@ export function NexusMonitoringCategoryProgress({
   domains: readonly NexusMonitoringDomain[];
   indicators: readonly NexusMonitoringIndicatorProgress[];
 }) {
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
   const [category, setCategory] =
     useState<NexusKmIndicatorCategory>(DEFAULT_CATEGORY);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const domainOption = (domain: NexusMonitoringDomain) => ({
+    label: fill(ui.categoryProgress.optionLabel, {
+      count: domain.indicators,
+      domain: domain.chartLabel,
+    }),
+    value: domain.id,
+  });
   const categoryDomains = domains.filter((domain) => Boolean(domain.category));
   const [firstDomain, ...otherDomains] = categoryDomains;
   const selectConfig: NexusSelectConfig = {
     defaultValue: DEFAULT_CATEGORY,
     id: "monitoring-progress-category",
-    label: "Pilih kategori indikator",
+    label: ui.categoryProgress.selectLabel,
     options: firstDomain
       ? [domainOption(firstDomain), ...otherDomains.map(domainOption)]
-      : [{ label: "Riset · 10 indikator", value: DEFAULT_CATEGORY }],
+      : [
+          {
+            label: fill(ui.categoryProgress.optionLabel, {
+              count: 10,
+              domain: kmCategoryLabel(DEFAULT_CATEGORY, locale),
+            }),
+            value: DEFAULT_CATEGORY,
+          },
+        ],
   };
   const activeDomain =
     categoryDomains.find((domain) => domain.category === category) ??
@@ -63,7 +77,8 @@ export function NexusMonitoringCategoryProgress({
   const visibleIndicators = indicators.filter(
     (indicator) => indicator.category === activeDomain?.category,
   );
-  const categoryLabel = activeDomain?.label ?? category;
+  const categoryLabel =
+    activeDomain?.label ?? kmCategoryLabel(category, locale);
 
   return (
     <div className={styles.categoryProgress}>
@@ -83,12 +98,17 @@ export function NexusMonitoringCategoryProgress({
             />
           </div>
         }
-        description={`Capaian setiap indikator dalam kategori ${categoryLabel}.`}
+        description={fill(ui.categoryProgress.description, {
+          category: categoryLabel,
+        })}
         headingId="monitoring-category-progress-title"
-        title="Capaian Indikator per Kategori"
+        title={ui.categoryProgress.title}
       >
         <MonitoringProgressChart
-          label={`Capaian ${visibleIndicators.length} indikator kategori ${categoryLabel}`}
+          label={fill(ui.categoryProgress.chartAria, {
+            category: categoryLabel,
+            count: visibleIndicators.length,
+          })}
           points={visibleIndicators.map(progressPoint)}
           scopeKey={category}
         />

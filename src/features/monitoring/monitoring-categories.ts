@@ -2,11 +2,14 @@ import {
   type NexusKmIndicatorCategory,
   nexusKmIndicators,
 } from "@data/content/nexus-km-indicators";
+import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
 import {
   nexusCategoryIsMonitored,
   nexusDomainHref,
 } from "@/features/monitoring/monitoring-evaluation";
 import type { NexusMonitoringRecord } from "@/features/monitoring/monitoring-sources";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 /**
  * Monitoring state of a KM category. A category not monitored yet is never shown as 0% achievement:
@@ -33,25 +36,23 @@ export type NexusMonitoringCategory = {
   stateLabel: string;
 };
 
-const stateLabels: Record<NexusCategoryMonitoringState, string> = {
-  monitored: "Pemantauan tersedia",
-  "sources-connected": "Sumber realisasi terhubung",
-  "sources-none": "Sumber realisasi belum terhubung",
-  "sources-partial": "Sumber realisasi sebagian terhubung",
-};
-
 function categoryDetail(
   state: NexusCategoryMonitoringState,
   connected: number,
   indicators: number,
+  locale: Locale,
 ) {
+  const { categoryDetails } = monitoringCoreText(locale);
   if (state === "monitored") {
-    return `Capaian ${indicators} indikator dihitung dari data resmi pembentuknya.`;
+    return fill(categoryDetails.monitored, { indicators });
   }
   if (state === "sources-none") {
-    return "Belum ada rekam resmi yang dikaitkan dengan indikator kategori ini, sehingga capaiannya belum dapat dihitung.";
+    return categoryDetails["sources-none"];
   }
-  return `${connected} dari ${indicators} indikator sudah memiliki rekam resmi berkait. Target dan capaiannya disiapkan menyusul.`;
+  return fill(categoryDetails["sources-partial-or-connected"], {
+    connected,
+    indicators,
+  });
 }
 
 /**
@@ -61,7 +62,9 @@ function categoryDetail(
  */
 export function getNexusMonitoringCategories(
   records: readonly NexusMonitoringRecord[],
+  locale: Locale,
 ): readonly NexusMonitoringCategory[] {
+  const { categoryStates } = monitoringCoreText(locale);
   const categories = new Map<
     NexusKmIndicatorCategory,
     {
@@ -112,13 +115,19 @@ export function getNexusMonitoringCategories(
       return {
         category,
         connectedIndicators,
-        detail: categoryDetail(state, connectedIndicators, bucket.indicators),
-        href: state === "monitored" ? nexusDomainHref(category) : undefined,
+        detail: categoryDetail(
+          state,
+          connectedIndicators,
+          bucket.indicators,
+          locale,
+        ),
+        href:
+          state === "monitored" ? nexusDomainHref(category, locale) : undefined,
         indicators: bucket.indicators,
         order: bucket.order,
         records: bucket.records.size,
         state,
-        stateLabel: stateLabels[state],
+        stateLabel: categoryStates[state],
       };
     })
     .sort((first, second) => first.order - second.order);

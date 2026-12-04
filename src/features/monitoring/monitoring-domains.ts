@@ -1,9 +1,20 @@
+import {
+  MONITORING_ALL_DOMAINS,
+  MONITORING_DOMAIN_META,
+} from "@data/content/monitoring-workbook";
 import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import type { NexusWorkspaceIconName } from "@/components/workspace/workspace-icons";
 import type { NexusMonitoringCategory } from "@/features/monitoring/monitoring-categories";
+import {
+  kmCategoryChartLabel,
+  kmCategoryLabel,
+  monitoringCoreText,
+} from "@/features/monitoring/monitoring-core-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 /** Marker of the combined domain; not a KM category and never counted twice. */
-export const NEXUS_ALL_DOMAINS = "semua";
+export const NEXUS_ALL_DOMAINS = MONITORING_ALL_DOMAINS;
 
 export type NexusMonitoringDomainId =
   | typeof NEXUS_ALL_DOMAINS
@@ -19,52 +30,19 @@ export type NexusMonitoringDomainIdentity = {
   icon: NexusWorkspaceIconName;
 };
 
-const domainIdentities: Record<
-  NexusMonitoringDomainId,
-  NexusMonitoringDomainIdentity
-> = {
-  [NEXUS_ALL_DOMAINS]: {
-    accent: "#315ca8",
-    chartLabel: "Semua",
-    icon: "globe",
-  },
-  Riset: { accent: "#5c4fd0", chartLabel: "Riset", icon: "flask" },
-  Finansial: {
-    accent: "#087443",
-    chartLabel: "Finansial",
-    icon: "money",
-  },
-  Bisnis: { accent: "#b06b00", chartLabel: "Bisnis", icon: "briefcase" },
-  "Pengabdian Masyarakat": {
-    accent: "#d7193f",
-    chartLabel: "Pengabdian",
-    icon: "heart",
-  },
-  Akademik: {
-    accent: "#0e7490",
-    chartLabel: "Akademik",
-    icon: "graduation",
-  },
-  Inovasi: { accent: "#b8317f", chartLabel: "Inovasi", icon: "bulb" },
-  "Organisasi CoE": {
-    accent: "#08285c",
-    chartLabel: "Organisasi",
-    icon: "building",
-  },
-  "Pengembangan dan Performansi Sumber Daya": {
-    accent: "#475467",
-    chartLabel: "SDM",
-    icon: "people",
-  },
-  Proposal: {
-    accent: "#4d7c0f",
-    chartLabel: "Proposal",
-    icon: "document",
-  },
-};
-
-export function nexusMonitoringDomainIdentity(id: NexusMonitoringDomainId) {
-  return domainIdentities[id];
+export function nexusMonitoringDomainIdentity(
+  id: NexusMonitoringDomainId,
+  locale: Locale,
+): NexusMonitoringDomainIdentity {
+  const meta = MONITORING_DOMAIN_META[id];
+  return {
+    accent: meta.accent,
+    chartLabel:
+      id === NEXUS_ALL_DOMAINS
+        ? monitoringCoreText(locale).allDomainsChartLabel
+        : kmCategoryChartLabel(id, locale),
+    icon: meta.icon,
+  };
 }
 
 export type NexusMonitoringDomain = {
@@ -87,7 +65,9 @@ export type NexusMonitoringDomain = {
  */
 export function nexusMonitoringDomains(
   categories: readonly NexusMonitoringCategory[],
+  locale: Locale,
 ): readonly NexusMonitoringDomain[] {
+  const text = monitoringCoreText(locale);
   const indicators = categories.reduce(
     (total, category) => total + category.indicators,
     0,
@@ -99,20 +79,20 @@ export function nexusMonitoringDomains(
 
   return [
     {
-      ...domainIdentities[NEXUS_ALL_DOMAINS],
+      ...nexusMonitoringDomainIdentity(NEXUS_ALL_DOMAINS, locale),
       id: NEXUS_ALL_DOMAINS,
       indicators,
-      label: "Semua Domain",
-      meta: `${indicators} indikator`,
+      label: text.allDomainsLabel,
+      meta: fill(text.domainMeta, { count: indicators }),
       records,
     },
     ...categories.map((category) => ({
-      ...domainIdentities[category.category],
+      ...nexusMonitoringDomainIdentity(category.category, locale),
       category: category.category,
       id: category.category,
       indicators: category.indicators,
-      label: category.category,
-      meta: `${category.indicators} indikator`,
+      label: kmCategoryLabel(category.category, locale),
+      meta: fill(text.domainMeta, { count: category.indicators }),
       records: category.records,
     })),
   ];

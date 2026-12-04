@@ -10,11 +10,13 @@ import {
   useState,
 } from "react";
 import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
+import { monitoringDrawersText } from "@/features/monitoring/monitoring-drawers-text";
 import type {
   NexusIndicatorTargetVersion,
   NexusMonitoringPeriodRecord,
 } from "@/features/monitoring/monitoring-targets";
 import { nexusCurrentTargetVersion } from "@/features/monitoring/monitoring-targets";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   createKpiPeriod,
@@ -54,6 +56,7 @@ export function NexusMonitoringSessionProvider({
   children: ReactNode;
   canReadTargets: boolean;
 }) {
+  const { session: text } = monitoringDrawersText(useLocale());
   const { divisionPublicId } = useNexusClusterScope();
   const [data, setData] = useState<NexusTargetState>({
     periods: [],
@@ -77,12 +80,10 @@ export function NexusMonitoringSessionProvider({
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(
-          apiErrorMessage(error, "Periode dan target belum dapat dimuat."),
-        );
+        setErrorMessage(apiErrorMessage(error, text.loadError));
         setState("error");
       });
-  }, [canReadTargets, divisionPublicId]);
+  }, [canReadTargets, divisionPublicId, text.loadError]);
   useLoadEffect(load);
   const saveTargets = useCallback<NexusMonitoringSessionValue["saveTargets"]>(
     async ({ changes, periodId, reason }) => {
@@ -119,15 +120,14 @@ export function NexusMonitoringSessionProvider({
         ...(copyFromPeriodId ? { copyFromYear: Number(copyFromPeriodId) } : {}),
       });
       const period = response.periods.find((item) => item.year === year);
-      if (!period)
-        throw new Error("Periode baru belum tersedia pada respons server.");
+      if (!period) throw new Error(text.missingPeriodError);
       ++latestRequest.current;
       setData(response);
       setState("ready");
       setErrorMessage(undefined);
       return period;
     },
-    [divisionPublicId],
+    [divisionPublicId, text.missingPeriodError],
   );
   const value = useMemo(
     () => ({

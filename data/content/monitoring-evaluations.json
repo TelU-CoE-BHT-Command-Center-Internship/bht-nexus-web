@@ -1,0 +1,364 @@
+{
+  "id": {
+    "workbookActor": "Workbook KM 2026",
+    "defaultUnit": "Jumlah",
+    "customUnit": "Jumlah/Milyar Rupiah",
+    "evidenceReference": "Workbook KM 2026 · List KM kolom Eviden",
+    "workbookRowTemplate": "Workbook KM 2026 · Evaluasi 2026 baris {row}",
+    "previousPeriodLabel": "2025",
+    "unavailableReasons": {
+      "KM-30": "Indikator ini bernilai kapasitas magang, bukan jumlah peserta. Rekam peserta magang menjadi bukti operasional dan tidak dijumlahkan menjadi kapasitas."
+    },
+    "indicators": {
+      "KM-9": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah undangan menjadi pembicara pada konferensi internasional selama periode evaluasi.",
+        "definition": "Jumlah undangan menjadi pembicara pada konferensi internasional, baik invited speaker maupun keynote speaker.",
+        "purpose": "Mengukur academic excellence pusat unggulan."
+      },
+      "KM-10": {
+        "businessDateLabel": "Tanggal kunjungan",
+        "calculation": "Jumlah kolaborasi lembaga internasional dengan CoE terkait riset dan akademik, termasuk kunjungan.",
+        "definition": "Jumlah kunjungan lembaga internasional ke CoE.",
+        "purpose": "Mengukur academic excellence pusat unggulan."
+      },
+      "KM-11": {
+        "businessDateLabel": "Tanggal terbit",
+        "calculation": "Jumlah makalah konferensi internasional terindeks yang sekurang-kurangnya sudah masuk tahap penelaahan di penerbit.",
+        "definition": "Jumlah makalah konferensi internasional terindeks.",
+        "purpose": "Mengukur academic excellence pusat unggulan."
+      },
+      "KM-12": {
+        "businessDateLabel": "Tanggal terbit",
+        "calculation": "Jumlah publikasi pada jurnal nasional terakreditasi Sinta 1 sampai Sinta 4 yang sekurang-kurangnya sudah masuk tahap penelaahan di penerbit.",
+        "definition": "Jumlah publikasi pada jurnal nasional terakreditasi Sinta 1 sampai Sinta 4.",
+        "purpose": "Mengukur academic excellence pusat unggulan."
+      },
+      "KM-13": {
+        "businessDateLabel": "Tanggal terbit",
+        "calculation": "Jumlah publikasi jurnal internasional bereputasi selain Q1/Q2 yang sekurang-kurangnya sudah masuk tahap penelaahan di penerbit.",
+        "definition": "Jumlah jurnal internasional bereputasi selain Q1/Q2, termasuk book chapter.",
+        "purpose": "Mengukur academic excellence pusat unggulan."
+      },
+      "KM-14": {
+        "businessDateLabel": "Tanggal terbit",
+        "calculation": "Jumlah publikasi jurnal internasional bereputasi setara Q1 atau Q2 yang sekurang-kurangnya sudah masuk tahap penelaahan di penerbit.",
+        "definition": "Jumlah jurnal internasional bereputasi setara Q1 atau Q2.",
+        "purpose": "Mengukur academic excellence pusat unggulan."
+      },
+      "KM-15": {
+        "businessDateLabel": "Tanggal pengajuan",
+        "calculation": "Jumlah realisasi pengajuan HKI pada tahun berjalan sampai pendaftaran ke Kemenkumham melalui klinik HKI Telkom University, dihitung setelah memperoleh nomor registrasi.",
+        "definition": "Pengajuan HKI yang diakui Kemenkumham dan diperoleh pada tahun berjalan.",
+        "purpose": "Mengukur upaya dan kemampuan lembaga melindungi hak kekayaan intelektual dosen."
+      },
+      "KM-16": {
+        "businessDateLabel": "Tanggal pengajuan",
+        "calculation": "Jumlah realisasi pengajuan paten pada tahun berjalan sampai pendaftaran ke Kemenkumham melalui klinik HKI Telkom University, dihitung setelah memperoleh nomor registrasi.",
+        "definition": "Pengajuan paten pada tahun berjalan, minimal sudah submit.",
+        "purpose": "Mengukur upaya dan kemampuan lembaga melindungi hak kekayaan intelektual dosen."
+      },
+      "KM-17": {
+        "businessDateLabel": "Tanggal mulai kontrak",
+        "calculation": "Jumlah realisasi pengajuan kontrak riset pada tingkat nasional.",
+        "definition": "Pengajuan kontrak riset pada tingkat nasional.",
+        "purpose": "Mengukur kemampuan lembaga menghasilkan kontrak riset tingkat nasional."
+      },
+      "KM-18": {
+        "businessDateLabel": "Tanggal mulai kontrak",
+        "calculation": "Jumlah realisasi pengajuan kontrak riset pada tingkat internasional.",
+        "definition": "Pengajuan kontrak riset pada tingkat internasional.",
+        "purpose": "Mengukur kemampuan lembaga menghasilkan kontrak riset tingkat internasional."
+      },
+      "KM-19": {
+        "businessDateLabel": "Tanggal mulai kontrak",
+        "calculation": "Jumlah realisasi pengajuan kontrak bisnis untuk komersialisasi produk bersama industri.",
+        "definition": "Pengajuan kontrak bisnis untuk komersialisasi produk.",
+        "purpose": "Mengukur kemampuan lembaga menghasilkan kontrak bisnis untuk komersialisasi produk bersama industri."
+      },
+      "KM-20": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah keterlibatan dalam unit bisnis yang melayani jasa sesuai kompetensi CoE.",
+        "definition": "Keterlibatan dalam unit bisnis seperti LSP atau start-up yang melayani jasa sesuai kompetensi CoE.",
+        "purpose": "Mengukur kemampuan lembaga mengembangkan unit bisnis yang melayani jasa sesuai kompetensi CoE."
+      },
+      "KM-21": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah UMKM atau komunitas binaan sesuai kompetensi CoE.",
+        "definition": "UMKM atau komunitas yang dibina CoE.",
+        "purpose": "Mengukur kemampuan lembaga membina UMKM atau komunitas sesuai bidang kompetensi CoE."
+      },
+      "KM-22": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah seminar atau konferensi internasional yang meningkat kualitasnya atas peran CoE.",
+        "definition": "Seminar atau konferensi internasional yang meningkat kualitas dan internasionalisasinya.",
+        "purpose": "Mengukur kemampuan lembaga meningkatkan dan menginternasionalisasi seminar atau konferensi internasional."
+      },
+      "KM-23": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah kontrak non-riset yang diperoleh CoE pada tahun berjalan.",
+        "definition": "Kontrak non-riset berupa pelatihan, jasa konsultansi, industri, komunitas, pemerintah, dan sejenisnya.",
+        "purpose": "Mengukur kemampuan lembaga menghasilkan kontrak non-riset."
+      },
+      "KM-24": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah pengabdian masyarakat yang terlaksana di CoE.",
+        "definition": "Pengabdian masyarakat berbentuk kolaborasi, CSR, dan sejenisnya yang terlaksana di CoE.",
+        "purpose": "Mengukur kemampuan lembaga melaksanakan pengabdian masyarakat."
+      },
+      "KM-25": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah proposal pengabdian masyarakat DRTPM yang diajukan CoE pada tahun berjalan.",
+        "definition": "Proposal pengabdian masyarakat DRTPM yang diajukan CoE.",
+        "purpose": "Mengukur kemampuan lembaga mengajukan proposal pengabdian masyarakat DRTPM."
+      },
+      "KM-26": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah proposal pengabdian masyarakat yang berkaitan dengan SDGs.",
+        "definition": "Proposal pengabdian masyarakat yang berkaitan dengan Sustainable Development Goals.",
+        "purpose": "Mengukur kemampuan lembaga mengajukan proposal pengabdian masyarakat yang berkaitan dengan SDGs."
+      },
+      "KM-27": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah jurnal ilmiah yang dikelola dan meningkat akreditasi atau internasionalisasinya.",
+        "definition": "Jurnal ilmiah yang dikelola CoE dan meningkat akreditasi atau internasionalisasinya.",
+        "purpose": "Mengukur kemampuan lembaga mengelola dan meningkatkan akreditasi jurnal ilmiah."
+      },
+      "KM-28": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah bimbingan doktor berbasis riset di CoE setelah tiga tahun.",
+        "definition": "Bimbingan doktor dengan topik yang berasal dari riset CoE.",
+        "purpose": "Mengukur academic excellence pusat unggulan dalam membimbing mahasiswa doktor dengan topik riset CoE."
+      },
+      "KM-29": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah bimbingan magister berbasis riset di CoE setelah tiga tahun.",
+        "definition": "Bimbingan magister dengan topik yang berasal dari riset CoE.",
+        "purpose": "Mengukur academic excellence pusat unggulan dalam membimbing mahasiswa magister dengan topik riset CoE."
+      },
+      "KM-30": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah kapasitas magang mahasiswa yang tersedia di CoE.",
+        "definition": "Kapasitas atau daya tampung magang mahasiswa di CoE.",
+        "purpose": "Mengukur kemampuan CoE menyediakan kapasitas magang bagi mahasiswa."
+      },
+      "KM-31": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah mahasiswa D3, S1, atau S2 yang melaksanakan riset tugas akhir dengan pembimbing anggota CoE.",
+        "definition": "Kegiatan riset tugas akhir jenjang D3, S1, atau S2.",
+        "purpose": "Mengukur kemampuan CoE membimbing riset tugas akhir jenjang D3, S1, dan S2."
+      },
+      "KM-32": {
+        "businessDateLabel": "Tanggal kegiatan",
+        "calculation": "Jumlah ide atau inovasi untuk kompetisi mahasiswa.",
+        "definition": "Ide dan inovasi yang disiapkan untuk mendukung kompetisi mahasiswa.",
+        "purpose": "Mengukur kemampuan lembaga mendukung kompetisi mahasiswa."
+      },
+      "KM-33": {
+        "businessDateLabel": "Tanggal terbit",
+        "calculation": "Jumlah buku yang dihasilkan pada tahun berjalan.",
+        "definition": "Buku ajar, monograf, referensi, dan sejenisnya yang dihasilkan CoE.",
+        "purpose": "Mengukur kemampuan lembaga menghasilkan buku."
+      },
+      "KM-37": {
+        "businessDateLabel": "Tanggal pengajuan",
+        "calculation": "Jumlah submit proposal riset pada tingkat nasional oleh dosen anggota CoE.",
+        "definition": "Proposal riset yang diajukan pada hibah riset tingkat nasional.",
+        "purpose": "Mengukur upaya lembaga menginisiasi kontrak riset pada tingkat nasional."
+      },
+      "KM-38": {
+        "businessDateLabel": "Tanggal pengajuan",
+        "calculation": "Jumlah submit proposal riset pada tingkat internasional oleh dosen anggota CoE.",
+        "definition": "Proposal riset yang diajukan pada hibah riset tingkat internasional.",
+        "purpose": "Mengukur upaya lembaga menginisiasi kontrak riset pada tingkat internasional."
+      },
+      "KM-39": {
+        "businessDateLabel": "Tanggal pengajuan",
+        "calculation": "Jumlah submit proposal non-riset oleh dosen anggota CoE, termasuk pelatihan, transfer teknologi, jasa konsultasi, dan pengabdian masyarakat.",
+        "definition": "Proposal non-riset berupa pelatihan, transfer teknologi, jasa konsultasi, bentuk hilirisasi keahlian lain, serta pengabdian masyarakat CSR dan DRPM.",
+        "purpose": "Mengukur upaya lembaga menginisiasi kontrak non-riset."
+      }
+    }
+  },
+  "en": {
+    "workbookActor": "KM 2026 Workbook",
+    "defaultUnit": "Count",
+    "customUnit": "Count / Billion IDR",
+    "evidenceReference": "KM 2026 Workbook · List KM Evidence column",
+    "workbookRowTemplate": "KM 2026 Workbook · 2026 Evaluation row {row}",
+    "previousPeriodLabel": "2025",
+    "unavailableReasons": {
+      "KM-30": "This indicator measures internship capacity, not the number of participants. Intern records serve as operational evidence and are not summed as capacity."
+    },
+    "indicators": {
+      "KM-9": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of invitations to speak at international conferences during the evaluation period.",
+        "definition": "Number of invitations to speak at international conferences, as an invited speaker or keynote speaker.",
+        "purpose": "Measures the academic excellence of the centre of excellence."
+      },
+      "KM-10": {
+        "businessDateLabel": "Visit date",
+        "calculation": "Number of collaborations between international institutions and the CoE in research and academics, including visits.",
+        "definition": "Number of visits by international institutions to the CoE.",
+        "purpose": "Measures the academic excellence of the centre of excellence."
+      },
+      "KM-11": {
+        "businessDateLabel": "Publication date",
+        "calculation": "Number of indexed international conference papers that have at least entered publisher review.",
+        "definition": "Number of indexed international conference papers.",
+        "purpose": "Measures the academic excellence of the centre of excellence."
+      },
+      "KM-12": {
+        "businessDateLabel": "Publication date",
+        "calculation": "Number of publications in Sinta 1 to Sinta 4 accredited national journals that have at least entered publisher review.",
+        "definition": "Number of publications in Sinta 1 to Sinta 4 accredited national journals.",
+        "purpose": "Measures the academic excellence of the centre of excellence."
+      },
+      "KM-13": {
+        "businessDateLabel": "Publication date",
+        "calculation": "Number of publications in reputable international journals other than Q1/Q2 that have at least entered publisher review.",
+        "definition": "Number of reputable international journals other than Q1/Q2, including book chapters.",
+        "purpose": "Measures the academic excellence of the centre of excellence."
+      },
+      "KM-14": {
+        "businessDateLabel": "Publication date",
+        "calculation": "Number of publications in reputable international journals equivalent to Q1 or Q2 that have at least entered publisher review.",
+        "definition": "Number of reputable international journals equivalent to Q1 or Q2.",
+        "purpose": "Measures the academic excellence of the centre of excellence."
+      },
+      "KM-15": {
+        "businessDateLabel": "Submission date",
+        "calculation": "Number of IP filings in the current year up to registration with the Ministry of Law via the Telkom University IP clinic, counted once a registration number is obtained.",
+        "definition": "IP filings recognised by the Ministry of Law and obtained in the current year.",
+        "purpose": "Measures the institution's effort and capability to protect lecturers' intellectual property."
+      },
+      "KM-16": {
+        "businessDateLabel": "Submission date",
+        "calculation": "Number of patent filings in the current year up to registration with the Ministry of Law via the Telkom University IP clinic, counted once a registration number is obtained.",
+        "definition": "Patent filings in the current year, at least submitted.",
+        "purpose": "Measures the institution's effort and capability to protect lecturers' intellectual property."
+      },
+      "KM-17": {
+        "businessDateLabel": "Contract start date",
+        "calculation": "Number of realised national-level research contract submissions.",
+        "definition": "National-level research contract submissions.",
+        "purpose": "Measures the institution's capability to secure national-level research contracts."
+      },
+      "KM-18": {
+        "businessDateLabel": "Contract start date",
+        "calculation": "Number of realised international-level research contract submissions.",
+        "definition": "International-level research contract submissions.",
+        "purpose": "Measures the institution's capability to secure international-level research contracts."
+      },
+      "KM-19": {
+        "businessDateLabel": "Contract start date",
+        "calculation": "Number of realised business contract submissions for product commercialisation with industry.",
+        "definition": "Business contract submissions for product commercialisation.",
+        "purpose": "Measures the institution's capability to secure business contracts for product commercialisation with industry."
+      },
+      "KM-20": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of engagements in business units providing services aligned with CoE competencies.",
+        "definition": "Engagement in business units such as LSPs or start-ups providing services aligned with CoE competencies.",
+        "purpose": "Measures the institution's capability to develop business units providing services aligned with CoE competencies."
+      },
+      "KM-21": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of MSMEs or communities mentored in line with CoE competencies.",
+        "definition": "MSMEs or communities mentored by the CoE.",
+        "purpose": "Measures the institution's capability to mentor MSMEs or communities aligned with CoE competencies."
+      },
+      "KM-22": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of international seminars or conferences whose quality improved through the CoE's role.",
+        "definition": "International seminars or conferences with improved quality and internationalisation.",
+        "purpose": "Measures the institution's capability to improve and internationalise international seminars or conferences."
+      },
+      "KM-23": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of non-research contracts obtained by the CoE in the current year.",
+        "definition": "Non-research contracts such as training, consultancy services, industry, community, government and similar engagements.",
+        "purpose": "Measures the institution's capability to generate non-research contracts."
+      },
+      "KM-24": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of community service activities carried out at the CoE.",
+        "definition": "Community service in the form of collaborations, CSR and similar initiatives carried out at the CoE.",
+        "purpose": "Measures the institution's capability to carry out community service."
+      },
+      "KM-25": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of DRTPM community service proposals submitted by the CoE in the current year.",
+        "definition": "DRTPM community service proposals submitted by the CoE.",
+        "purpose": "Measures the institution's capability to submit DRTPM community service proposals."
+      },
+      "KM-26": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of community service proposals related to the SDGs.",
+        "definition": "Community service proposals related to the Sustainable Development Goals.",
+        "purpose": "Measures the institution's capability to submit community service proposals related to the SDGs."
+      },
+      "KM-27": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of scientific journals managed whose accreditation or internationalisation improved.",
+        "definition": "Scientific journals managed by the CoE with improved accreditation or internationalisation.",
+        "purpose": "Measures the institution's capability to manage and improve scientific journal accreditation."
+      },
+      "KM-28": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of research-based doctoral supervisions at the CoE after three years.",
+        "definition": "Doctoral supervisions with topics originating from CoE research.",
+        "purpose": "Measures the centre of excellence's academic excellence in supervising doctoral students on CoE research topics."
+      },
+      "KM-29": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of research-based master's supervisions at the CoE after three years.",
+        "definition": "Master's supervisions with topics originating from CoE research.",
+        "purpose": "Measures the centre of excellence's academic excellence in supervising master's students on CoE research topics."
+      },
+      "KM-30": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Student internship capacity available at the CoE.",
+        "definition": "Student internship capacity or slots at the CoE.",
+        "purpose": "Measures the CoE's capability to provide internship capacity for students."
+      },
+      "KM-31": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of D3, undergraduate or master's students conducting final-project research supervised by CoE members.",
+        "definition": "Final-project research activities at D3, undergraduate or master's level.",
+        "purpose": "Measures the CoE's capability to supervise final-project research at D3, undergraduate and master's levels."
+      },
+      "KM-32": {
+        "businessDateLabel": "Activity date",
+        "calculation": "Number of ideas or innovations for student competitions.",
+        "definition": "Ideas and innovations prepared to support student competitions.",
+        "purpose": "Measures the institution's capability to support student competitions."
+      },
+      "KM-33": {
+        "businessDateLabel": "Publication date",
+        "calculation": "Number of books produced in the current year.",
+        "definition": "Textbooks, monographs, reference books and similar works produced by the CoE.",
+        "purpose": "Measures the institution's capability to produce books."
+      },
+      "KM-37": {
+        "businessDateLabel": "Submission date",
+        "calculation": "Number of national-level research proposals submitted by CoE member lecturers.",
+        "definition": "Research proposals submitted to national-level research grants.",
+        "purpose": "Measures the institution's effort to initiate national-level research contracts."
+      },
+      "KM-38": {
+        "businessDateLabel": "Submission date",
+        "calculation": "Number of international-level research proposals submitted by CoE member lecturers.",
+        "definition": "Research proposals submitted to international-level research grants.",
+        "purpose": "Measures the institution's effort to initiate international-level research contracts."
+      },
+      "KM-39": {
+        "businessDateLabel": "Submission date",
+        "calculation": "Number of non-research proposals submitted by CoE member lecturers, including training, technology transfer, consultancy services and community service.",
+        "definition": "Non-research proposals such as training, technology transfer, consultancy services, other expertise downstreaming, as well as CSR and DRPM community service.",
+        "purpose": "Measures the institution's effort to initiate non-research contracts."
+      }
+    }
+  }
+}

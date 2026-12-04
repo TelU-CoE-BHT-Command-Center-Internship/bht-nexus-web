@@ -1,6 +1,10 @@
 import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
+import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
 import type { NexusMonitoringRecord } from "@/features/monitoring/monitoring-sources";
+import { publicationsText } from "@/features/publications/publications-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 /**
  * Whether an official record meets the counting condition of one indicator. A KM link says the
@@ -15,11 +19,12 @@ export type NexusMonitoringEligibility =
 
 export type NexusEligibilityState = NexusMonitoringEligibility["state"];
 
-export const nexusEligibilityLabels: Record<NexusEligibilityState, string> = {
-  eligible: "Dihitung",
-  ineligible: "Belum dihitung",
-  undetermined: "Perlu verifikasi",
-};
+export function nexusEligibilityLabel(
+  state: NexusEligibilityState,
+  locale: Locale,
+): string {
+  return monitoringCoreText(locale).eligibilityLabels[state];
+}
 
 const eligible: NexusMonitoringEligibility = { state: "eligible" };
 
@@ -31,38 +36,37 @@ function undetermined(reason: string): NexusMonitoringEligibility {
   return { reason, state: "undetermined" };
 }
 
-const WRONG_HOUSE =
-  "Rekam ini berasal dari rumah data yang berbeda dari sumber realisasi indikator, sehingga syaratnya belum dapat diperiksa.";
-
-const UNCLASSIFIED_WORK =
-  "Bentuk karya rekam ini belum diklasifikasikan, sehingga kesesuaiannya dengan ketentuan indikator belum dapat dipastikan. Lengkapi bentuk karyanya pada rumah Data Resmi.";
-
-const NO_REGISTRATION_NUMBER =
-  "Nomor pencatatan belum tercatat, sedangkan indikator ini dihitung setelah pengajuan memperoleh nomor registrasi. Lengkapi nomor pencatatannya pada rumah Data Resmi.";
-
 type EligibilityRule = (
   record: NexusMonitoringRecord,
+  locale: Locale,
 ) => NexusMonitoringEligibility;
 
 /** Work form condition for indicators that require one form. */
 function requirePublicationType(
   expected: "book" | "conference_paper" | "journal_article",
-  mismatch: (actual: string) => string,
+  mismatch: (actual: string, locale: Locale) => string,
 ): EligibilityRule {
-  return (record) => {
-    if (record.family !== "publications") return undetermined(WRONG_HOUSE);
+  return (record, locale) => {
+    const { eligibilityReasons } = monitoringCoreText(locale);
+    if (record.family !== "publications") {
+      return undetermined(eligibilityReasons.wrongHouse);
+    }
 
     const { type } = record.publication;
     if (type === expected) return eligible;
-    if (type === "unclassified") return undetermined(UNCLASSIFIED_WORK);
+    if (type === "unclassified") {
+      return undetermined(eligibilityReasons.unclassifiedWork);
+    }
 
-    return ineligible(mismatch(type));
+    return ineligible(mismatch(publicationsText(locale).types[type], locale));
   };
 }
 
 const REPUTABLE_QUARTILES = ["Q1", "Q2"] as const;
 
-function isReputableQuartile(value: string | undefined) {
+function isReputableQuartile(
+  value: string | undefined,
+): value is (typeof REPUTABLE_QUARTILES)[number] {
   return (
     value !== undefined &&
     REPUTABLE_QUARTILES.includes(value as (typeof REPUTABLE_QUARTILES)[number])
@@ -75,24 +79,27 @@ function isReputableQuartile(value: string | undefined) {
  * source value is never raised to a canonical quartile; it only holds back records that are clearly
  * Q1 or Q2.
  */
-const outsideTopQuartiles: EligibilityRule = (record) => {
-  if (record.family !== "publications") return undetermined(WRONG_HOUSE);
+const outsideTopQuartiles: EligibilityRule = (record, locale) => {
+  const { eligibilityReasons } = monitoringCoreText(locale);
+  if (record.family !== "publications") {
+    return undetermined(eligibilityReasons.wrongHouse);
+  }
 
   const { quartile, sourceReportedQuartile } = record.publication;
   if (isReputableQuartile(quartile)) {
     return ineligible(
-      `Kuartil jurnalnya ${quartile}, sedangkan indikator ini menghitung jurnal bereputasi selain Q1 dan Q2.`,
+      fill(eligibilityReasons.km13QuartileIneligible, { quartile }),
     );
   }
   if (isReputableQuartile(sourceReportedQuartile)) {
     return ineligible(
-      `Sumber mencatat level jurnalnya ${sourceReportedQuartile}, sedangkan indikator ini menghitung jurnal bereputasi selain Q1 dan Q2.`,
+      fill(eligibilityReasons.km13SourceLevelIneligible, {
+        sourceReportedQuartile,
+      }),
     );
   }
   if (quartile === undefined && sourceReportedQuartile === undefined) {
-    return undetermined(
-      "Level jurnal rekam ini belum tercatat, sehingga posisinya terhadap Q1 dan Q2 belum dapat dipastikan. Lengkapi kuartil jurnalnya pada rumah Data Resmi.",
-    );
+    return undetermined(eligibilityReasons.km13QuartileMissing);
   }
 
   return eligible;
@@ -103,63 +110,70 @@ const outsideTopQuartiles: EligibilityRule = (record) => {
  * is positive, so only the canonical quartile can prove it; a journal level only recorded in the
  * source is not enough and leaves the record to be verified.
  */
-const withinTopQuartiles: EligibilityRule = (record) => {
-  if (record.family !== "publications") return undetermined(WRONG_HOUSE);
+const withinTopQuartiles: EligibilityRule = (record, locale) => {
+  const { eligibilityReasons } = monitoringCoreText(locale);
+  if (record.family !== "publications") {
+    return undetermined(eligibilityReasons.wrongHouse);
+  }
 
   const { quartile, quartileApplies, sourceReportedQuartile } =
     record.publication;
   if (isReputableQuartile(quartile)) return eligible;
   if (quartile !== undefined) {
     return ineligible(
-      `Kuartil jurnalnya ${quartile}, sedangkan indikator ini menghitung jurnal bereputasi setara Q1 atau Q2.`,
+      fill(eligibilityReasons.km14QuartileIneligible, { quartile }),
     );
   }
   if (!quartileApplies) {
     return undetermined(
       sourceReportedQuartile === undefined
-        ? "Bentuk karyanya bukan artikel jurnal, sehingga kuartil jurnal belum dapat ditetapkan untuk rekam ini."
-        : `Sumber mencatat level jurnal ${sourceReportedQuartile}, tetapi bentuk karyanya bukan artikel jurnal sehingga nilai itu belum menjadi kuartil jurnal yang terverifikasi.`,
+        ? eligibilityReasons.km14NotJournalArticle
+        : fill(eligibilityReasons.km14NotJournalArticleWithSource, {
+            sourceReportedQuartile,
+          }),
     );
   }
 
-  return undetermined(
-    "Kuartil jurnal rekam ini belum tercatat, sehingga kesetaraannya dengan Q1 atau Q2 belum dapat dipastikan. Lengkapi kuartil jurnalnya pada rumah Data Resmi.",
-  );
+  return undetermined(eligibilityReasons.km14QuartileMissing);
 };
 
 /** KM-15: IPR submissions count once they have a registration number. */
-const registeredIntellectualProperty: EligibilityRule = (record) => {
+const registeredIntellectualProperty: EligibilityRule = (record, locale) => {
+  const { eligibilityReasons } = monitoringCoreText(locale);
   if (record.family !== "intellectual-property") {
-    return undetermined(WRONG_HOUSE);
+    return undetermined(eligibilityReasons.wrongHouse);
   }
 
   return record.intellectualProperty.registrationNumber
     ? eligible
-    : undetermined(NO_REGISTRATION_NUMBER);
+    : undetermined(eligibilityReasons.noRegistrationNumber);
 };
 
 /**
  * KM-16: patent submissions, counted once they have a registration number. The registration rule is
  * the same as KM-15, but the protection form must be a patent, so the two rules are not identical.
  */
-const registeredPatent: EligibilityRule = (record) => {
+const registeredPatent: EligibilityRule = (record, locale) => {
+  const { eligibilityReasons } = monitoringCoreText(locale);
   if (record.family !== "intellectual-property") {
-    return undetermined(WRONG_HOUSE);
+    return undetermined(eligibilityReasons.wrongHouse);
   }
 
   const { protection, registrationNumber } = record.intellectualProperty;
   if (protection === "unclassified") {
-    return undetermined(
-      "Bentuk perlindungan rekam ini belum diklasifikasikan, sehingga belum dapat dipastikan sebagai paten. Lengkapi bentuk perlindungannya pada rumah Data Resmi.",
-    );
+    return undetermined(eligibilityReasons.km16UnclassifiedProtection);
   }
   if (protection !== "patent") {
     return ineligible(
-      `Bentuk perlindungannya ${intellectualPropertyText("id").protections[protection]}, sedangkan indikator ini menghitung pengajuan paten.`,
+      fill(eligibilityReasons.km16WrongProtection, {
+        protection: intellectualPropertyText(locale).protections[protection],
+      }),
     );
   }
 
-  return registrationNumber ? eligible : undetermined(NO_REGISTRATION_NUMBER);
+  return registrationNumber
+    ? eligible
+    : undetermined(eligibilityReasons.noRegistrationNumber);
 };
 
 /**
@@ -168,24 +182,24 @@ const registeredPatent: EligibilityRule = (record) => {
  * academic level come from the worksheet the row sits in.
  */
 const eligibilityRules: Partial<Record<NexusKmIndicatorId, EligibilityRule>> = {
-  "KM-11": requirePublicationType(
-    "conference_paper",
-    (actual) =>
-      `Bentuk karyanya ${actual}, sedangkan indikator ini menghitung makalah konferensi internasional terindeks.`,
+  "KM-11": requirePublicationType("conference_paper", (actual, locale) =>
+    fill(monitoringCoreText(locale).eligibilityReasons.km11WrongType, {
+      actual,
+    }),
   ),
-  "KM-12": requirePublicationType(
-    "journal_article",
-    (actual) =>
-      `Bentuk karyanya ${actual}, sedangkan indikator ini menghitung publikasi pada jurnal nasional terakreditasi.`,
+  "KM-12": requirePublicationType("journal_article", (actual, locale) =>
+    fill(monitoringCoreText(locale).eligibilityReasons.km12WrongType, {
+      actual,
+    }),
   ),
   "KM-13": outsideTopQuartiles,
   "KM-14": withinTopQuartiles,
   "KM-15": registeredIntellectualProperty,
   "KM-16": registeredPatent,
-  "KM-33": requirePublicationType(
-    "book",
-    (actual) =>
-      `Bentuk karyanya ${actual}, sedangkan indikator ini menghitung buku, book chapter, monograf, dan referensi.`,
+  "KM-33": requirePublicationType("book", (actual, locale) =>
+    fill(monitoringCoreText(locale).eligibilityReasons.km33WrongType, {
+      actual,
+    }),
   ),
 };
 
@@ -199,6 +213,7 @@ export function nexusIndicatorHasEligibilityRule(
 export function resolveRecordEligibility(
   indicatorId: NexusKmIndicatorId,
   record: NexusMonitoringRecord,
+  locale: Locale,
 ): NexusMonitoringEligibility {
-  return eligibilityRules[indicatorId]?.(record) ?? eligible;
+  return eligibilityRules[indicatorId]?.(record, locale) ?? eligible;
 }

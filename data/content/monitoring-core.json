@@ -1,0 +1,374 @@
+{
+  "id": {
+    "allDomainsLabel": "Semua Domain",
+    "allDomainsChartLabel": "Semua",
+    "domainMeta": "{count} indikator",
+    "categories": {
+      "Akademik": "Akademik",
+      "Bisnis": "Bisnis",
+      "Finansial": "Finansial",
+      "Inovasi": "Inovasi",
+      "Organisasi CoE": "Organisasi CoE",
+      "Pengabdian Masyarakat": "Pengabdian Masyarakat",
+      "Pengembangan dan Performansi Sumber Daya": "Pengembangan dan Performansi Sumber Daya",
+      "Proposal": "Proposal",
+      "Riset": "Riset"
+    },
+    "categoryChartLabels": {
+      "Akademik": "Akademik",
+      "Bisnis": "Bisnis",
+      "Finansial": "Finansial",
+      "Inovasi": "Inovasi",
+      "Organisasi CoE": "Organisasi",
+      "Pengabdian Masyarakat": "Pengabdian",
+      "Pengembangan dan Performansi Sumber Daya": "SDM",
+      "Proposal": "Proposal",
+      "Riset": "Riset"
+    },
+    "sourceHouses": {
+      "academic": "Akademik",
+      "activities": "Kegiatan & Pengabdian",
+      "contracts": "Kontrak & Proposal",
+      "intellectual-property": "Kekayaan Intelektual",
+      "publications": "Publikasi"
+    },
+    "periodLabel": "Tahun {year}",
+    "periodRangeLabel": "Januari–Desember",
+    "quarterRanges": {
+      "1": "Januari–Maret",
+      "2": "April–Juni",
+      "3": "Juli–September",
+      "4": "Oktober–Desember"
+    },
+    "targetVersionReference": "Target versi {version} · {actorName}",
+    "targetNotSetForPeriod": "Target periode {periodId} belum ditetapkan",
+    "targetNotSet": "Belum ditetapkan",
+    "categoryStates": {
+      "monitored": "Pemantauan tersedia",
+      "sources-connected": "Sumber realisasi terhubung",
+      "sources-none": "Sumber realisasi belum terhubung",
+      "sources-partial": "Sumber realisasi sebagian terhubung"
+    },
+    "categoryDetails": {
+      "monitored": "Capaian {indicators} indikator dihitung dari data resmi pembentuknya.",
+      "sources-none": "Belum ada rekam resmi yang dikaitkan dengan indikator kategori ini, sehingga capaiannya belum dapat dihitung.",
+      "sources-partial-or-connected": "{connected} dari {indicators} indikator sudah memiliki rekam resmi berkait. Target dan capaiannya disiapkan menyusul."
+    },
+    "periodMembership": {
+      "outOfPeriodDate": "{field} rekam ini jatuh pada {year}, di luar periode evaluasi {period}.",
+      "outOfPeriodSourceYear": "Sumber mencatat rekam ini pada tahun {sourceYear}, di luar periode evaluasi {period}.",
+      "outOfPeriodEvaluationPeriod": "Rekam ini tercatat pada periode evaluasi {evaluationPeriod}."
+    },
+    "evidenceStates": {
+      "internal": "Tersimpan internal",
+      "public": "Tautan tersedia",
+      "unrecorded": "Belum tercatat"
+    },
+    "publisherUrlAvailable": "Tautan penerbit tersedia",
+    "dateFields": {
+      "publishedOn": "Tanggal terbit",
+      "submittedOn": "Tanggal pengajuan",
+      "eventDate": "Tanggal kegiatan",
+      "contractStart": "Tanggal mulai kontrak"
+    },
+    "dateMissingReasons": {
+      "publicationYearOnly": "Worksheet asal rekam ini tidak memuat kolom tanggal terbit, baru tahun terbitnya.",
+      "publicationMissing": "Sumber belum mencatat tahun maupun tanggal terbit.",
+      "activitySubmittedMissing": "Sumber belum mencatat tanggal pengajuan proposalnya.",
+      "activityEventMissing": "Sumber belum mencatat tanggal pelaksanaannya.",
+      "ipFiledMissing": "Sumber belum mencatat tanggal pengajuannya.",
+      "contractProposalMissing": "Sumber belum mencatat tanggal pengajuan proposalnya.",
+      "contractStartMissing": "Sumber belum mencatat tanggal mulai kontraknya.",
+      "academicYearOnly": "Sumber baru mencatat tahun kegiatan, belum tanggalnya.",
+      "academicMissing": "Sumber belum mencatat tahun maupun tanggal kegiatan."
+    },
+    "eligibilityLabels": {
+      "eligible": "Dihitung",
+      "ineligible": "Belum dihitung",
+      "undetermined": "Perlu verifikasi"
+    },
+    "eligibilityReasons": {
+      "wrongHouse": "Rekam ini berasal dari rumah data yang berbeda dari sumber realisasi indikator, sehingga syaratnya belum dapat diperiksa.",
+      "unclassifiedWork": "Bentuk karya rekam ini belum diklasifikasikan, sehingga kesesuaiannya dengan ketentuan indikator belum dapat dipastikan. Lengkapi bentuk karyanya pada rumah Data Resmi.",
+      "noRegistrationNumber": "Nomor pencatatan belum tercatat, sedangkan indikator ini dihitung setelah pengajuan memperoleh nomor registrasi. Lengkapi nomor pencatatannya pada rumah Data Resmi.",
+      "km13QuartileIneligible": "Kuartil jurnalnya {quartile}, sedangkan indikator ini menghitung jurnal bereputasi selain Q1 dan Q2.",
+      "km13SourceLevelIneligible": "Sumber mencatat level jurnalnya {sourceReportedQuartile}, sedangkan indikator ini menghitung jurnal bereputasi selain Q1 dan Q2.",
+      "km13QuartileMissing": "Level jurnal rekam ini belum tercatat, sehingga posisinya terhadap Q1 dan Q2 belum dapat dipastikan. Lengkapi kuartil jurnalnya pada rumah Data Resmi.",
+      "km14QuartileIneligible": "Kuartil jurnalnya {quartile}, sedangkan indikator ini menghitung jurnal bereputasi setara Q1 atau Q2.",
+      "km14NotJournalArticle": "Bentuk karyanya bukan artikel jurnal, sehingga kuartil jurnal belum dapat ditetapkan untuk rekam ini.",
+      "km14NotJournalArticleWithSource": "Sumber mencatat level jurnal {sourceReportedQuartile}, tetapi bentuk karyanya bukan artikel jurnal sehingga nilai itu belum menjadi kuartil jurnal yang terverifikasi.",
+      "km14QuartileMissing": "Kuartil jurnal rekam ini belum tercatat, sehingga kesetaraannya dengan Q1 atau Q2 belum dapat dipastikan. Lengkapi kuartil jurnalnya pada rumah Data Resmi.",
+      "km16UnclassifiedProtection": "Bentuk perlindungan rekam ini belum diklasifikasikan, sehingga belum dapat dipastikan sebagai paten. Lengkapi bentuk perlindungannya pada rumah Data Resmi.",
+      "km16WrongProtection": "Bentuk perlindungannya {protection}, sedangkan indikator ini menghitung pengajuan paten.",
+      "km11WrongType": "Bentuk karyanya {actual}, sedangkan indikator ini menghitung makalah konferensi internasional terindeks.",
+      "km12WrongType": "Bentuk karyanya {actual}, sedangkan indikator ini menghitung publikasi pada jurnal nasional terakreditasi.",
+      "km33WrongType": "Bentuk karyanya {actual}, sedangkan indikator ini menghitung buku, book chapter, monograf, dan referensi."
+    },
+    "indicatorStatusLabels": {
+      "belum-ada-realisasi": "Belum ada realisasi",
+      "belum-dapat-dihitung": "Belum dapat dihitung",
+      "belum-tercapai": "Belum tercapai",
+      "target-belum-tersedia": "Target belum tersedia",
+      "tercapai": "Tercapai"
+    },
+    "countingLabels": {
+      "counted": "Dihitung",
+      "needs-verification": "Perlu verifikasi",
+      "not-counted": "Belum dihitung"
+    },
+    "measurement": {
+      "quarterBreakdownUnavailable": "{reason} Triwulan dilaporkan juga belum tercatat.",
+      "quarterBreakdownNoRecords": "Belum ada rekam resmi yang membentuk realisasi indikator ini.",
+      "sourceNotConnected": "Sumber realisasi indikator ini belum terhubung."
+    },
+    "view": {
+      "computabilityWithoutTarget": "Target evaluasi belum ditetapkan untuk {ids}, sehingga capaiannya belum dapat dihitung.",
+      "computabilityLiteralTarget": "Target {id} tercatat sebagai {literal} yang menggabungkan jumlah dan nilai rupiah, sehingga tidak dibandingkan sebagai satu angka. Tetapkan target angka melalui Kelola target bila indikator ini hendak dihitung.",
+      "computabilityUnavailable": "{id}: {reason}",
+      "indicatorRangeEmpty": "Belum ada indikator",
+      "indicatorRangeTemplate": "{first} sampai {last}",
+      "breakdownUnclassified": "Belum terklasifikasi",
+      "breakdownDetailTemplate": "{percent}% dari {population} {unitLabel}",
+      "recordFormsTitle": "Bentuk Rekam Pembentuk",
+      "recordFormsDescription": "Bentuk rekam resmi yang membentuk realisasi indikator {category} pada periode berjalan, menurut kosakata rumah data asalnya.",
+      "recordUnitLabel": "rekam",
+      "countingDetails": {
+        "counted": "Memenuhi ketentuan indikator pada periode ini",
+        "needs-verification": "Bidang penentu belum tercatat, sehingga ketentuannya belum dapat diperiksa",
+        "not-counted": "Di luar periode evaluasi atau belum memenuhi ketentuan indikator"
+      },
+      "countingSummaryEmpty": "Belum ada rekam resmi yang tertaut ke indikator domain ini pada periode berjalan.",
+      "countingSummaryTemplate": "{counted} dari {linked} rekam tertaut membentuk realisasi. Sisanya tetap tercantum pada rincian indikatornya beserta alasannya.",
+      "fieldNotRecorded": "Belum tercatat",
+      "businessDateMonthNote": "Sumber mencatat {label}; hari belum tercatat.",
+      "linkNoteFallback": "Kaitan indikator tercatat pada rekam resmi.",
+      "quarterReportedTemplate": "{quarter} · dilaporkan",
+      "quarterOutOfPeriod": "Di luar tahun evaluasi",
+      "quarterUnmapped": "Belum terpetakan",
+      "km14BreakdownTitle": "Kuartil Jurnal yang Dihitung",
+      "km14BreakdownDescription": "Kuartil jurnal rekam resmi yang membentuk realisasi indikator ini. Kuartil adalah pemeringkatan reputasi jurnal, bukan triwulan evaluasi.",
+      "km13BreakdownTitle": "Bentuk Karya yang Dihitung",
+      "km13BreakdownDescription": "Bentuk karya rekam resmi yang membentuk realisasi indikator ini. Definisinya mencakup jurnal bereputasi selain Q1/Q2 beserta book chapter, sehingga bentuk karyanya memang beragam.",
+      "indicatorBreakdownSliceDetail": "{value} rekam · {percent}%",
+      "fields": {
+        "authors": "Penulis",
+        "venue": "Nama jurnal / prosiding",
+        "publicationType": "Jenis publikasi",
+        "publicationYear": "Tahun terbit",
+        "journalQuartile": "Kuartil jurnal",
+        "doi": "DOI",
+        "citations": "Sitasi",
+        "citationsWithProvider": "Sitasi ({provider})",
+        "activityType": "Jenis kegiatan",
+        "group": "Kelompok",
+        "primaryParty": "Pihak utama",
+        "ownerUnit": "Unit pemilik",
+        "recordStatus": "Status rekam",
+        "organizer": "Penyelenggara",
+        "location": "Lokasi",
+        "funding": "Pendanaan",
+        "referenceNumber": "Nomor referensi",
+        "protectionType": "Jenis perlindungan",
+        "creators": "Pencipta",
+        "registrationNumber": "Nomor pencatatan",
+        "registry": "Lembaga pencatatan",
+        "year": "Tahun",
+        "kind": "Jenis",
+        "scheme": "Skema",
+        "funder": "Pemberi dana",
+        "contractPeriod": "Periode kontrak",
+        "activity": "Kegiatan",
+        "mentors": "Pembimbing",
+        "participantCode": "Kode peserta",
+        "programStudy": "Program studi",
+        "duration": "Durasi"
+      }
+    }
+  },
+  "en": {
+    "allDomainsLabel": "All Domains",
+    "allDomainsChartLabel": "All",
+    "domainMeta": "{count} indicators",
+    "categories": {
+      "Akademik": "Academic",
+      "Bisnis": "Business",
+      "Finansial": "Financial",
+      "Inovasi": "Innovation",
+      "Organisasi CoE": "CoE Organisation",
+      "Pengabdian Masyarakat": "Community Service",
+      "Pengembangan dan Performansi Sumber Daya": "Resource Development & Performance",
+      "Proposal": "Proposals",
+      "Riset": "Research"
+    },
+    "categoryChartLabels": {
+      "Akademik": "Academic",
+      "Bisnis": "Business",
+      "Finansial": "Financial",
+      "Inovasi": "Innovation",
+      "Organisasi CoE": "Organisation",
+      "Pengabdian Masyarakat": "Outreach",
+      "Pengembangan dan Performansi Sumber Daya": "HR",
+      "Proposal": "Proposals",
+      "Riset": "Research"
+    },
+    "sourceHouses": {
+      "academic": "Academic",
+      "activities": "Activities & Outreach",
+      "contracts": "Contracts & Proposals",
+      "intellectual-property": "Intellectual Property",
+      "publications": "Publications"
+    },
+    "periodLabel": "Year {year}",
+    "periodRangeLabel": "January–December",
+    "quarterRanges": {
+      "1": "January–March",
+      "2": "April–June",
+      "3": "July–September",
+      "4": "October–December"
+    },
+    "targetVersionReference": "Target version {version} · {actorName}",
+    "targetNotSetForPeriod": "Target for period {periodId} is not set yet",
+    "targetNotSet": "Not set",
+    "categoryStates": {
+      "monitored": "Monitoring available",
+      "sources-connected": "Achievement sources connected",
+      "sources-none": "Achievement sources not connected",
+      "sources-partial": "Achievement sources partially connected"
+    },
+    "categoryDetails": {
+      "monitored": "The achievement of {indicators} indicators is computed from their forming official records.",
+      "sources-none": "No official records are linked to indicators in this category yet, so achievement cannot be computed.",
+      "sources-partial-or-connected": "{connected} of {indicators} indicators already have linked official records. Targets and achievements will follow."
+    },
+    "periodMembership": {
+      "outOfPeriodDate": "This record's {field} falls in {year}, outside evaluation period {period}.",
+      "outOfPeriodSourceYear": "The source recorded this record in {sourceYear}, outside evaluation period {period}.",
+      "outOfPeriodEvaluationPeriod": "This record is logged under evaluation period {evaluationPeriod}."
+    },
+    "evidenceStates": {
+      "internal": "Stored internally",
+      "public": "Link available",
+      "unrecorded": "Not recorded"
+    },
+    "publisherUrlAvailable": "Publisher link available",
+    "dateFields": {
+      "publishedOn": "Publication date",
+      "submittedOn": "Submission date",
+      "eventDate": "Activity date",
+      "contractStart": "Contract start date"
+    },
+    "dateMissingReasons": {
+      "publicationYearOnly": "The source worksheet for this record does not include a publication date column, only the publication year.",
+      "publicationMissing": "The source has not recorded a publication year or date yet.",
+      "activitySubmittedMissing": "The source has not recorded the proposal submission date yet.",
+      "activityEventMissing": "The source has not recorded the event date yet.",
+      "ipFiledMissing": "The source has not recorded the filing date yet.",
+      "contractProposalMissing": "The source has not recorded the proposal submission date yet.",
+      "contractStartMissing": "The source has not recorded the contract start date yet.",
+      "academicYearOnly": "The source only recorded the activity year, not the date yet.",
+      "academicMissing": "The source has not recorded the activity year or date yet."
+    },
+    "eligibilityLabels": {
+      "eligible": "Counted",
+      "ineligible": "Not counted",
+      "undetermined": "Needs verification"
+    },
+    "eligibilityReasons": {
+      "wrongHouse": "This record comes from a different data home than the indicator's achievement source, so its requirement cannot be checked yet.",
+      "unclassifiedWork": "This record's type of work is unclassified, so its fit with the indicator rule cannot be confirmed yet. Complete the work type in the Official Data home.",
+      "noRegistrationNumber": "The registration number is not recorded yet, whereas this indicator counts once the filing receives a registration number. Complete the registration number in the Official Data home.",
+      "km13QuartileIneligible": "Its journal quartile is {quartile}, whereas this indicator counts reputable journals other than Q1 and Q2.",
+      "km13SourceLevelIneligible": "The source records its journal level as {sourceReportedQuartile}, whereas this indicator counts reputable journals other than Q1 and Q2.",
+      "km13QuartileMissing": "This record's journal level is not recorded yet, so its standing against Q1 and Q2 cannot be confirmed. Complete the journal quartile in the Official Data home.",
+      "km14QuartileIneligible": "Its journal quartile is {quartile}, whereas this indicator counts reputable journals equivalent to Q1 or Q2.",
+      "km14NotJournalArticle": "Its type of work is not a journal article, so a journal quartile cannot be assigned to this record yet.",
+      "km14NotJournalArticleWithSource": "The source records journal level {sourceReportedQuartile}, but the type of work is not a journal article, so that value is not yet a verified journal quartile.",
+      "km14QuartileMissing": "This record's journal quartile is not recorded yet, so equivalence to Q1 or Q2 cannot be confirmed. Complete the journal quartile in the Official Data home.",
+      "km16UnclassifiedProtection": "This record's protection type is unclassified, so it cannot be confirmed as a patent yet. Complete the protection type in the Official Data home.",
+      "km16WrongProtection": "Its protection type is {protection}, whereas this indicator counts patent filings.",
+      "km11WrongType": "Its work type is {actual}, whereas this indicator counts indexed international conference papers.",
+      "km12WrongType": "Its work type is {actual}, whereas this indicator counts publications in accredited national journals.",
+      "km33WrongType": "Its work type is {actual}, whereas this indicator counts books, book chapters, monographs and references."
+    },
+    "indicatorStatusLabels": {
+      "belum-ada-realisasi": "No achievement yet",
+      "belum-dapat-dihitung": "Not computable yet",
+      "belum-tercapai": "Not reached yet",
+      "target-belum-tersedia": "Target not available yet",
+      "tercapai": "Reached"
+    },
+    "countingLabels": {
+      "counted": "Counted",
+      "needs-verification": "Needs verification",
+      "not-counted": "Not counted"
+    },
+    "measurement": {
+      "quarterBreakdownUnavailable": "{reason} Reported quarter is not recorded either.",
+      "quarterBreakdownNoRecords": "No official records form this indicator's achievement yet.",
+      "sourceNotConnected": "The achievement source for this indicator is not connected yet."
+    },
+    "view": {
+      "computabilityWithoutTarget": "Evaluation targets are not set yet for {ids}, so their achievement cannot be computed.",
+      "computabilityLiteralTarget": "The target for {id} is recorded as {literal}, which combines a count and an IDR value, so it is not compared as a single number. Set a numeric target via Manage targets if this indicator should be computed.",
+      "computabilityUnavailable": "{id}: {reason}",
+      "indicatorRangeEmpty": "No indicators yet",
+      "indicatorRangeTemplate": "{first} to {last}",
+      "breakdownUnclassified": "Unclassified",
+      "breakdownDetailTemplate": "{percent}% of {population} {unitLabel}",
+      "recordFormsTitle": "Forming Record Types",
+      "recordFormsDescription": "Official record types forming the achievement of {category} indicators in the current period, using each source data home's vocabulary.",
+      "recordUnitLabel": "records",
+      "countingDetails": {
+        "counted": "Meets the indicator requirements in this period",
+        "needs-verification": "Deciding field is not recorded yet, so its requirements cannot be checked",
+        "not-counted": "Outside the evaluation period or does not meet the indicator requirements"
+      },
+      "countingSummaryEmpty": "No official records are linked to this domain's indicators in the current period yet.",
+      "countingSummaryTemplate": "{counted} of {linked} linked records form the achievement. The rest remain listed in the indicator details with their reasons.",
+      "fieldNotRecorded": "Not recorded",
+      "businessDateMonthNote": "The source recorded {label}; the day is not recorded yet.",
+      "linkNoteFallback": "The indicator link is recorded on the official record.",
+      "quarterReportedTemplate": "{quarter} · reported",
+      "quarterOutOfPeriod": "Outside evaluation year",
+      "quarterUnmapped": "Not mapped yet",
+      "km14BreakdownTitle": "Counted Journal Quartiles",
+      "km14BreakdownDescription": "Journal quartiles of the official records forming this indicator's achievement. Quartiles rank journal reputation, not evaluation quarters.",
+      "km13BreakdownTitle": "Counted Work Types",
+      "km13BreakdownDescription": "Work types of the official records forming this indicator's achievement. The definition covers reputable journals other than Q1/Q2 as well as book chapters, so the work types naturally vary.",
+      "indicatorBreakdownSliceDetail": "{value} records · {percent}%",
+      "fields": {
+        "authors": "Authors",
+        "venue": "Journal / proceedings name",
+        "publicationType": "Publication type",
+        "publicationYear": "Publication year",
+        "journalQuartile": "Journal quartile",
+        "doi": "DOI",
+        "citations": "Citations",
+        "citationsWithProvider": "Citations ({provider})",
+        "activityType": "Activity type",
+        "group": "Group",
+        "primaryParty": "Primary party",
+        "ownerUnit": "Owner unit",
+        "recordStatus": "Record status",
+        "organizer": "Organiser",
+        "location": "Location",
+        "funding": "Funding",
+        "referenceNumber": "Reference number",
+        "protectionType": "Protection type",
+        "creators": "Creators",
+        "registrationNumber": "Registration number",
+        "registry": "Registry",
+        "year": "Year",
+        "kind": "Type",
+        "scheme": "Scheme",
+        "funder": "Funder",
+        "contractPeriod": "Contract period",
+        "activity": "Activity",
+        "mentors": "Supervisors",
+        "participantCode": "Participant code",
+        "programStudy": "Study programme",
+        "duration": "Duration"
+      }
+    }
+  }
+}

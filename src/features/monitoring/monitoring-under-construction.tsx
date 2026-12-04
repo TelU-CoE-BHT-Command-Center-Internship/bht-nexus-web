@@ -1,6 +1,7 @@
+"use client";
+
 import constructionImage from "@data/assets/stock/monitoring-under-construction.webp";
 import { COE_BHT_LINKS } from "@data/content/coe-bht";
-import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import {
@@ -9,14 +10,19 @@ import {
 } from "@/components/workspace/workspace-elements";
 import styles from "@/features/monitoring/monitoring.module.css";
 import type { NexusMonitoringDomain } from "@/features/monitoring/monitoring-domains";
+import { nexusDomainSlug } from "@/features/monitoring/monitoring-evaluation";
 import { MonitoringIcon } from "@/features/monitoring/monitoring-ui";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
-const sourceHrefs: Partial<Record<NexusKmIndicatorCategory, string>> = {
-  Akademik: "/nexus/akademik",
-  Bisnis: "/nexus/kontrak-proposal",
-  Inovasi: "/nexus/kekayaan-intelektual",
-  "Pengabdian Masyarakat": "/nexus/kegiatan",
-  Proposal: "/nexus/kontrak-proposal",
+const sourceRoutes: Record<string, string> = {
+  akademik: "academic",
+  bisnis: "contracts",
+  inovasi: "intellectual-property",
+  "pengabdian-masyarakat": "activities",
+  proposal: "contracts",
 };
 
 /**
@@ -26,12 +32,14 @@ const sourceHrefs: Partial<Record<NexusKmIndicatorCategory, string>> = {
 function MonitoringConstructionState({
   actions,
   description,
+  eyebrow,
   note,
   title,
   titleId,
 }: {
   actions: ReactNode;
   description: string;
+  eyebrow: string;
   note?: ReactNode;
   title: string;
   titleId: string;
@@ -48,9 +56,7 @@ function MonitoringConstructionState({
         />
       </div>
       <div className={styles.constructionCopy}>
-        <span className={styles.constructionEyebrow}>
-          Halaman sedang disiapkan
-        </span>
+        <span className={styles.constructionEyebrow}>{eyebrow}</span>
         <h3 id={titleId}>{title}</h3>
         <p>{description}</p>
       </div>
@@ -69,7 +75,14 @@ export function NexusMonitoringUnderConstruction({
   onBack: () => void;
   periodLabel: string;
 }) {
-  const sourceHref = domain.category ? sourceHrefs[domain.category] : undefined;
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
+  const sourceRoute = domain.category
+    ? sourceRoutes[nexusDomainSlug(domain.category)]
+    : undefined;
+  const sourceHref = sourceRoute
+    ? workspaceHref(locale, sourceRoute)
+    : undefined;
   const hasRecords = domain.records > 0;
 
   return (
@@ -77,22 +90,27 @@ export function NexusMonitoringUnderConstruction({
       actions={
         <>
           <NexusWorkspaceButton onClick={onBack} tone="primary" type="button">
-            Kembali ke Ringkasan
+            {ui.underConstruction.backButton}
           </NexusWorkspaceButton>
           {sourceHref ? (
             <NexusWorkspaceLinkButton href={sourceHref} tone="secondary">
-              Lihat Data Resmi
+              {ui.underConstruction.viewOfficialData}
             </NexusWorkspaceLinkButton>
           ) : null}
           <NexusWorkspaceLinkButton
-            href={`${COE_BHT_LINKS.email}?subject=Monitoring%20KM%20BHT%20Nexus`}
+            href={`${COE_BHT_LINKS.email}?subject=${encodeURIComponent(ui.underConstruction.emailSubject)}`}
             tone="secondary"
           >
-            Hubungi pengelola
+            {ui.underConstruction.contactManager}
           </NexusWorkspaceLinkButton>
         </>
       }
-      description={`Kami sedang menyiapkan pemantauan ${domain.indicators} indikator ${domain.label} untuk ${periodLabel}.`}
+      description={fill(ui.underConstruction.description, {
+        count: domain.indicators,
+        domain: domain.label,
+        period: periodLabel,
+      })}
+      eyebrow={ui.underConstruction.eyebrow}
       note={
         <>
           <span aria-hidden="true">
@@ -101,16 +119,18 @@ export function NexusMonitoringUnderConstruction({
           <p>
             <strong>
               {hasRecords
-                ? `${domain.records} rekam resmi sudah terkait.`
-                : "Sumber realisasi belum tersedia."}
+                ? fill(ui.underConstruction.hasRecordsLead, {
+                    count: domain.records,
+                  })
+                : ui.underConstruction.noRecordsLead}
             </strong>{" "}
             {hasRecords
-              ? "Data tetap dapat dibuka melalui rumah Data Resmi terkait."
-              : "Pemantauan akan terisi setelah sumber resminya terhubung."}
+              ? ui.underConstruction.hasRecordsNote
+              : ui.underConstruction.noRecordsNote}
           </p>
         </>
       }
-      title={`Monitoring ${domain.label} sedang dibangun`}
+      title={fill(ui.underConstruction.title, { domain: domain.label })}
       titleId="monitoring-construction-title"
     />
   );

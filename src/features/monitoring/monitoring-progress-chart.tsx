@@ -2,6 +2,12 @@
 
 import { type CSSProperties, useState } from "react";
 import styles from "@/features/monitoring/monitoring.module.css";
+import {
+  type MonitoringUiText,
+  monitoringUiText,
+} from "@/features/monitoring/monitoring-ui-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 /**
  * One indicator achievement point. The shape is neutral on purpose so the all-domain Summary and
@@ -23,27 +29,16 @@ export type MonitoringProgressStatus =
   | "reached"
   | "unavailable";
 
-const statusLabels: Record<MonitoringProgressStatus, string> = {
-  "not-reached": "Belum tercapai",
-  reached: "Tercapai",
-  unavailable: "Belum dihitung",
-};
-
 type ProgressLegendTone = "reached" | "remaining" | "reported" | "unavailable";
 
-const legendItems: readonly {
-  label: string;
-  tone: ProgressLegendTone;
-}[] = [
-  { label: "Tercapai", tone: "reached" },
-  { label: "Realisasi", tone: "reported" },
-  { label: "Sisa target", tone: "remaining" },
-  { label: "Belum dihitung", tone: "unavailable" },
+const PROGRESS_LEGEND_TONES: readonly ProgressLegendTone[] = [
+  "reached",
+  "reported",
+  "remaining",
+  "unavailable",
 ];
 
-const initialVisibleTones = new Set<ProgressLegendTone>(
-  legendItems.map((item) => item.tone),
-);
+const initialVisibleTones = new Set<ProgressLegendTone>(PROGRESS_LEGEND_TONES);
 
 function chartDensity(count: number) {
   if (count >= 8) return "dense";
@@ -63,11 +58,19 @@ function progressSegments(point: MonitoringProgressPoint) {
   return { remaining: 100 - reported, reported, unavailable: 0 };
 }
 
-function progressDescription(point: MonitoringProgressPoint) {
+function progressDescription(
+  point: MonitoringProgressPoint,
+  ui: MonitoringUiText,
+) {
   if (point.status === "unavailable") {
-    return `${point.id}: capaian belum dapat dihitung.`;
+    return fill(ui.progressChart.ariaUnavailable, { id: point.id });
   }
-  return `${point.id}: realisasi ${point.realization ?? 0} dari target ${point.target ?? "belum tersedia"}; ${point.progressPercent ?? 0}% dari target.`;
+  return fill(ui.progressChart.ariaValue, {
+    id: point.id,
+    percent: point.progressPercent ?? 0,
+    realization: point.realization ?? 0,
+    target: point.target ?? ui.common.notAvailableLower,
+  });
 }
 
 /**
@@ -84,6 +87,21 @@ export function MonitoringProgressChart({
   /** Marker of the active data set so the row animation replays when it changes. */
   scopeKey: string;
 }) {
+  const ui = monitoringUiText(useLocale());
+  const statusLabels: Record<MonitoringProgressStatus, string> = {
+    "not-reached": ui.progressChart.status.notReached,
+    reached: ui.progressChart.status.reached,
+    unavailable: ui.progressChart.status.unavailable,
+  };
+  const legendItems: readonly {
+    label: string;
+    tone: ProgressLegendTone;
+  }[] = [
+    { label: ui.progressChart.legend.reached, tone: "reached" },
+    { label: ui.progressChart.legend.reported, tone: "reported" },
+    { label: ui.progressChart.legend.remaining, tone: "remaining" },
+    { label: ui.progressChart.legend.unavailable, tone: "unavailable" },
+  ];
   const [visibleTones, setVisibleTones] = useState(
     () => new Set(initialVisibleTones),
   );
@@ -117,7 +135,7 @@ export function MonitoringProgressChart({
               >
                 <span className={styles.categoryProgressLabel}>{point.id}</span>
                 <span
-                  aria-label={`Capaian ${point.id}`}
+                  aria-label={fill(ui.progressChart.rowAria, { id: point.id })}
                   aria-valuemax={100}
                   aria-valuemin={0}
                   aria-valuenow={
@@ -125,7 +143,7 @@ export function MonitoringProgressChart({
                       ? undefined
                       : Math.min(point.progressPercent ?? 0, 100)
                   }
-                  aria-valuetext={progressDescription(point)}
+                  aria-valuetext={progressDescription(point, ui)}
                   className={styles.categoryProgressTrack}
                   role="progressbar"
                 >
@@ -188,7 +206,7 @@ export function MonitoringProgressChart({
       </div>
       <fieldset className={styles.categoryProgressLegend}>
         <legend className={styles.visuallyHidden}>
-          Atur segmen capaian yang ditampilkan
+          {ui.progressChart.legendAria}
         </legend>
         {legendItems.map((item) => (
           <button

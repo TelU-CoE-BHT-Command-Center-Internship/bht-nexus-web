@@ -1,4 +1,8 @@
 import {
+  MONITORING_MONTH_ABBREVIATIONS,
+  MONITORING_MONTH_NAMES,
+} from "@data/content/monitoring-workbook";
+import {
   type NexusKmIndicatorCategory,
   nexusKmIndicators,
 } from "@data/content/nexus-km-indicators";
@@ -19,44 +23,25 @@ const indicatorById = new Map(
 );
 
 const monthNumbers: Record<string, number> = {
-  agu: 7,
-  agustus: 7,
-  apr: 3,
-  april: 3,
-  des: 11,
-  desember: 11,
-  feb: 1,
-  februari: 1,
-  jan: 0,
-  januari: 0,
-  jul: 6,
-  juli: 6,
-  jun: 5,
-  juni: 5,
-  mar: 2,
-  maret: 2,
-  mei: 4,
-  nov: 10,
-  november: 10,
-  okt: 9,
-  oktober: 9,
-  sep: 8,
-  september: 8,
+  ...MONITORING_MONTH_NAMES,
+  ...MONITORING_MONTH_ABBREVIATIONS,
 };
 
+const UPDATE_PREFIX = /^(?:Diperbarui|Updated)\s+/i;
+
 function updateTimestamp(label: string) {
-  const normalized = label.replace(/^Diperbarui\s+/i, "").trim();
+  const normalized = label.replace(UPDATE_PREFIX, "").trim();
   const match =
     /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?:\s*[·,]\s*(\d{1,2})[.:](\d{2}))?/.exec(
       normalized,
     );
   if (!match) return Date.parse(normalized) || 0;
 
-  const month = monthNumbers[match[2]?.toLocaleLowerCase("id-ID") ?? ""];
+  const month = monthNumbers[match[2]?.toLowerCase() ?? ""];
   if (month === undefined) return 0;
   return Date.UTC(
     Number(match[3]),
-    month,
+    month - 1,
     Number(match[1]),
     Number(match[4] ?? 0),
     Number(match[5] ?? 0),
@@ -64,7 +49,7 @@ function updateTimestamp(label: string) {
 }
 
 function updateLabel(label: string) {
-  return label.replace(/^Diperbarui\s+/i, "").trim();
+  return label.replace(UPDATE_PREFIX, "").trim();
 }
 
 /**
@@ -99,7 +84,7 @@ export function nexusMonitoringUpdates(
     .sort(
       (first, second) =>
         second.updatedAtSort - first.updatedAtSort ||
-        second.id.localeCompare(first.id, "id-ID", { numeric: true }),
+        second.id.localeCompare(first.id, undefined, { numeric: true }),
     )
     .map(({ updatedAtSort: _updatedAtSort, ...update }) => update);
 }

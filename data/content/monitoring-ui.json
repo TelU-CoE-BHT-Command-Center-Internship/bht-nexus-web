@@ -1,0 +1,638 @@
+{
+  "id": {
+    "common": {
+      "allFilter": "Semua",
+      "indicatorCount": "{count} indikator",
+      "indicatorUnit": "indikator",
+      "labelRecordCount": "{label} {count} rekam",
+      "labelUnitCount": "{label} {count} {unitLabel}",
+      "monitoringTitle": "Monitoring KM",
+      "nextPage": "Halaman berikutnya",
+      "notAvailable": "Belum tersedia",
+      "notAvailableLower": "belum tersedia",
+      "notComputable": "Belum dapat dihitung",
+      "notRecorded": "Belum tercatat",
+      "notSet": "Belum ditetapkan",
+      "ofCount": "dari {count}",
+      "openTarget": "Buka {label}",
+      "pageLabel": "Halaman",
+      "perPageOption": "{size} per halaman",
+      "previousPage": "Halaman sebelumnya",
+      "rangePrefix": "Menampilkan",
+      "recordCount": "{count} rekam",
+      "recordUnit": "rekam",
+      "retry": "Coba lagi"
+    },
+    "charts": {
+      "radialFallbackLabel": "Capaian",
+      "seriesNotReached": "Belum memenuhi",
+      "seriesReached": "Memenuhi target",
+      "seriesUnavailable": "Belum dihitung"
+    },
+    "errors": {
+      "saveCorrectionFallback": "Koreksi belum dapat disimpan. Coba lagi beberapa saat lagi."
+    },
+    "unregisteredPeriod": {
+      "eyebrow": "Periode belum terdaftar",
+      "title": "Periode {period} belum tersedia",
+      "openButton": "Buka periode {period}",
+      "landingDescriptionManager": "Periode {period} belum didaftarkan pada Monitoring KM. Tambahkan periodenya melalui Kelola target, atau buka periode yang sudah terdaftar.",
+      "landingDescriptionViewer": "Periode {period} belum didaftarkan pada Monitoring KM. Pilih periode yang sudah terdaftar.",
+      "indicatorDescription": "Periode {period} belum didaftarkan pada Monitoring KM. Pilih periode yang sudah terdaftar, atau tambahkan periodenya melalui Kelola target pada Ringkasan."
+    },
+    "headerActions": {
+      "periodSelectLabel": "Pilih periode evaluasi",
+      "downloadGroupAria": "Unduh laporan Monitoring KM",
+      "formatLabel": "Format laporan",
+      "xlsxLabel": "Excel (.xlsx)",
+      "xlsxDescription": "Tabel rapi, format angka, dan filter",
+      "csvLabel": "CSV (.csv)",
+      "csvDescription": "Data untuk diolah di aplikasi lain",
+      "downloadTitle": "Unduh laporan semua indikator pada tahun dan cakupan yang dipilih",
+      "downloading": "Menyiapkan berkas…",
+      "downloadXlsx": "Unduh Excel",
+      "downloadCsv": "Unduh CSV"
+    },
+    "landing": {
+      "title": "Ringkasan",
+      "manageTargets": "Kelola target",
+      "descriptionAll": "Gambaran umum capaian KM di seluruh domain.",
+      "descriptionDomain": "Gambaran umum capaian KM kategori {domain}.",
+      "domainPickerAria": "Pilih domain KM",
+      "metrics": {
+        "indicatorsLabel": "Indikator KM",
+        "indicatorsDetail": "{count} domain · {period}",
+        "connectedLabel": "Terhubung ke data resmi",
+        "connectedDetail": "{share} cakupan indikator",
+        "domainsWithSourcesLabel": "Domain memiliki sumber",
+        "domainsWithSourcesDetail": "{count} domain belum memiliki sumber",
+        "recordsLabel": "Rekam resmi terkait",
+        "recordsDetail": "{count} rumah data · {period}"
+      }
+    },
+    "summaryAnalytics": {
+      "chartUnit": "Jumlah indikator",
+      "domainChartTitle": "Pemenuhan Target per Domain",
+      "domainChartDescription": "Status indikator terhadap target tahunan {period} di setiap domain.",
+      "domainChartAria": "Grafik batang bertumpuk status target tahunan {period} pada sembilan domain KM. {reached} indikator memenuhi target, {notReached} belum memenuhi, dan {unavailable} indikator belum dihitung.",
+      "gaugeTitle": "Capaian terhadap Target Tahunan",
+      "gaugeDescription": "Indikator terhitung yang sudah memenuhi target.",
+      "gaugeCenterLabel": "indikator memenuhi target",
+      "gaugePill": "{computed} dari {total} indikator dapat dihitung",
+      "footerReached": "Memenuhi",
+      "footerNotReached": "Belum memenuhi",
+      "footerUnavailable": "Belum dihitung"
+    },
+    "categoryProgress": {
+      "title": "Capaian Indikator per Kategori",
+      "description": "Capaian setiap indikator dalam kategori {category}.",
+      "selectLabel": "Pilih kategori indikator",
+      "optionLabel": "{domain} · {count} indikator",
+      "chartAria": "Capaian {count} indikator kategori {category}"
+    },
+    "progressChart": {
+      "status": {
+        "notReached": "Belum tercapai",
+        "reached": "Tercapai",
+        "unavailable": "Belum dihitung"
+      },
+      "legend": {
+        "reached": "Tercapai",
+        "reported": "Realisasi",
+        "remaining": "Sisa target",
+        "unavailable": "Belum dihitung"
+      },
+      "legendAria": "Atur segmen capaian yang ditampilkan",
+      "rowAria": "Capaian {id}",
+      "ariaUnavailable": "{id}: capaian belum dapat dihitung.",
+      "ariaValue": "{id}: realisasi {realization} dari target {target}; {percent}% dari target."
+    },
+    "recentUpdates": {
+      "defaultTitle": "Pembaruan Data Terbaru",
+      "defaultDescription": "Data Resmi terakhir yang terkait indikator KM.",
+      "defaultEmptyDescription": "Pembaruan akan muncul setelah Data Resmi dikaitkan dengan indikator KM.",
+      "emptyTitle": "Belum ada pembaruan terkait indikator",
+      "tableCaption": "Pembaruan Data Resmi terbaru yang terkait dengan indikator KM",
+      "noDomain": "Belum terkait domain",
+      "noIndicator": "Belum terkait indikator",
+      "recordCode": "Kode {code}",
+      "mobileIndicatorLabel": "Indikator",
+      "columns": {
+        "updated": "Waktu",
+        "record": "Data resmi",
+        "domain": "Domain",
+        "indicator": "Indikator KM",
+        "source": "Sumber data"
+      },
+      "pagination": {
+        "pageSizeLabel": "Jumlah pembaruan per halaman",
+        "navigationLabel": "Navigasi pembaruan Data Resmi",
+        "totalUnit": "pembaruan"
+      }
+    },
+    "recordsGate": {
+      "loading": "Memuat rekam resmi…",
+      "unavailablePageDescription": "Capaian indikator KM dihitung dari rekam resmi CoE BHT.",
+      "loadErrorFallback": "Rekam resmi belum dapat dimuat.",
+      "loadErrorEyebrow": "Gagal memuat",
+      "loadErrorTitle": "Monitoring KM belum dapat dihitung"
+    },
+    "underConstruction": {
+      "eyebrow": "Halaman sedang disiapkan",
+      "title": "Monitoring {domain} sedang dibangun",
+      "description": "Kami sedang menyiapkan pemantauan {count} indikator {domain} untuk {period}.",
+      "backButton": "Kembali ke Ringkasan",
+      "viewOfficialData": "Lihat Data Resmi",
+      "contactManager": "Hubungi pengelola",
+      "emailSubject": "Monitoring KM BHT Nexus",
+      "hasRecordsLead": "{count} rekam resmi sudah terkait.",
+      "noRecordsLead": "Sumber realisasi belum tersedia.",
+      "hasRecordsNote": "Data tetap dapat dibuka melalui rumah Data Resmi terkait.",
+      "noRecordsNote": "Pemantauan akan terisi setelah sumber resminya terhubung."
+    },
+    "domainOverview": {
+      "metrics": {
+        "indicatorsLabel": "Indikator {domain}",
+        "indicatorsDetail": "{range} · {period}",
+        "computableLabel": "Indikator dapat dihitung",
+        "computableDetail": "{percent} cakupan indikator",
+        "reachedLabel": "Mencapai target",
+        "reachedDetail": "{percent} dari indikator terhitung",
+        "recordsLabel": "Rekam resmi pembentuk",
+        "recordsDetail": "{count} rumah data · {period}"
+      },
+      "progress": {
+        "unitHeader": "Capaian terhadap target",
+        "title": "Pemenuhan Target per Indikator",
+        "description": "Setiap indikator dibandingkan dengan targetnya sendiri pada {period}. Target seluruh indikator tidak dijumlahkan menjadi satu angka {domain}.",
+        "chartAria": "Capaian {count} indikator {domain} terhadap targetnya masing-masing pada {period}"
+      },
+      "sources": {
+        "title": "Sebaran Rekam Pembentuk",
+        "description": "Rekam resmi berbeda yang membentuk realisasi indikator {domain} pada {period}, menurut rumah data resminya.",
+        "emptyTitle": "Belum ada sumber realisasi",
+        "emptyDescription": "Belum ada rekam resmi yang dikaitkan dengan indikator {domain} pada periode ini.",
+        "chartAria": "Komposisi {count} rekam resmi pembentuk realisasi {domain} menurut rumah datanya"
+      },
+      "gaps": {
+        "title": "Gap Target Terbesar",
+        "description": "Indikator yang realisasinya masih di bawah target, diurutkan dari selisih terbesar. Batangnya menunjukkan capaian terhadap target, angkanya menunjukkan kekurangannya.",
+        "uncomputableTitle": "Selisih target belum dapat dihitung",
+        "uncomputableDescription": "Belum ada indikator {domain} dengan realisasi dan target yang dapat dibandingkan pada periode ini.",
+        "noGapTitle": "Tidak ada selisih terhadap target",
+        "noGapDescription": "Tidak ada indikator {domain} dengan realisasi terukur di bawah targetnya pada periode ini. Indikator yang belum dapat dihitung tetap perlu diperiksa.",
+        "gapDetail": "Realisasi {realization} dari target {target} · {percent}% tercapai",
+        "gapValue": "kurang {count}",
+        "moreGapsSummary": "{count} indikator lain juga masih di bawah target dengan selisih lebih kecil; seluruhnya tercantum pada Capaian Indikator {domain}."
+      },
+      "recordForms": {
+        "title": "Bentuk Rekam Pembentuk",
+        "emptyTitle": "Belum ada rekam yang dihitung",
+        "emptyDescription": "Belum ada rekam resmi yang membentuk realisasi indikator {domain} pada periode ini, sehingga bentuk rekamnya belum dapat disebarkan."
+      },
+      "counting": {
+        "title": "Kesiapan Perhitungan",
+        "allCountedDescription": "Seluruh rekam resmi yang tertaut ke indikator {domain} memenuhi ketentuan indikatornya pada periode berjalan.",
+        "partialCountedDescription": "Rekam resmi yang tertaut ke indikator {domain} tidak seluruhnya membentuk realisasinya. Alasan tiap rekam tercantum pada rincian indikatornya.",
+        "emptyTitle": "Belum ada rekam tertaut"
+      },
+      "table": {
+        "title": "Capaian Indikator {domain}",
+        "description": "Menampilkan {shown} dari {total} indikator {domain}. Buka rincian untuk menelusuri rekam resmi pembentuk realisasinya.",
+        "filterLegend": "Saring indikator menurut status",
+        "filters": {
+          "all": "Semua",
+          "reached": "Tercapai",
+          "notReached": "Belum tercapai",
+          "uncomputable": "Belum dapat dihitung"
+        },
+        "caption": "Target, realisasi, capaian, dan status indikator {domain}",
+        "columns": {
+          "indicator": "Indikator",
+          "house": "Rumah data",
+          "target": "Target",
+          "realization": "Realisasi",
+          "progress": "Capaian",
+          "status": "Status",
+          "action": "Rincian"
+        },
+        "emptyTitle": "Tidak ada indikator yang cocok",
+        "emptyDescription": "Tidak ada indikator {domain} dengan status tersebut pada periode ini.",
+        "openLink": "Buka {id}",
+        "mobileOpenLink": "Buka rincian {id}"
+      },
+      "recentUpdates": {
+        "title": "Pembaruan Data {domain} Terbaru",
+        "description": "Data Resmi terakhir yang terkait indikator {domain}.",
+        "emptyDescription": "Pembaruan akan muncul setelah Data Resmi dikaitkan dengan indikator {domain}."
+      }
+    },
+    "indicatorScreen": {
+      "manageTargets": "Ubah target",
+      "meta": "Periode evaluasi {year}",
+      "correctionUnlinkedNotice": "Koreksi tersimpan. Rekam tersebut tidak lagi tertaut ke {id}, sehingga tidak tampil di daftar ini.",
+      "correctionRefreshErrorNotice": "Koreksi tersimpan pada rekam resmi, tetapi angka indikator belum dapat dimuat ulang. Muat ulang halaman untuk melihat angka terbaru."
+    },
+    "indicator": {
+      "domainNavAria": "Indikator lain pada domain ini",
+      "previousLabel": "Sebelumnya",
+      "nextLabel": "Berikutnya",
+      "previousAria": "Indikator sebelumnya: {id} · {label}",
+      "nextAria": "Indikator berikutnya: {id} · {label}",
+      "progressShare": "{percent}% dari target",
+      "progressExceeded": "Realisasi {realization} melampaui target {target} sebanyak {difference} rekam ({share}).",
+      "progressExact": "Realisasi {realization} tepat memenuhi target {target} ({share}).",
+      "progressShort": "Realisasi {realization} masih kurang {gap} rekam dari target {target} ({share}).",
+      "metrics": {
+        "annualTarget": "Target tahunan",
+        "targetDetailVersioned": "Periode {period} · versi target {version}",
+        "targetDetailUnset": "Periode {period} · target belum ditetapkan",
+        "realization": "Realisasi",
+        "realizationDetail": "Dari {count} rekam resmi yang tertaut",
+        "difference": "Selisih target",
+        "differenceDetail": "Realisasi − target tahunan",
+        "progress": "Capaian target"
+      },
+      "quarterly": {
+        "title": "Realisasi per Triwulan",
+        "unitHeader": "Jumlah rekam",
+        "description": "Rekam resmi yang dihitung sebagai realisasi, dikelompokkan menurut {dateField} pada {period}; rekam tanpa tanggal memakai triwulan yang dilaporkan.",
+        "chartAria": "Grafik batang sebaran {count} rekam resmi yang dihitung sebagai realisasi {id} pada empat triwulan {period}. {breakdown}.",
+        "undatedCanCorrect": "{count} rekam yang dihitung belum terpetakan ke triwulan karena {dateField} maupun triwulan dilaporkannya belum tercatat. Rekam tersebut tetap masuk realisasi tahunan; lengkapi melalui Koreksi data pada rincian rekam.",
+        "undatedReadOnly": "{count} rekam yang dihitung belum terpetakan ke triwulan karena {dateField} maupun triwulan dilaporkannya belum tercatat. Rekam tersebut tetap masuk realisasi tahunan.",
+        "unavailableTitle": "Sebaran triwulan belum dapat dibentuk"
+      },
+      "calculation": {
+        "title": "Dasar Perhitungan",
+        "unitLabel": "Satuan indikator",
+        "quarterBasisLabel": "Dasar triwulan",
+        "quarterBasisValue": "{dateField}, atau triwulan dilaporkan",
+        "noComparableTarget": "Target yang dapat dibandingkan sebagai satu angka belum tersedia."
+      },
+      "counting": {
+        "title": "Kesiapan Perhitungan",
+        "description": "Rekam resmi yang tertaut ke {id} tidak seluruhnya membentuk realisasinya. Alasan tiap rekam tercantum pada daftar di bawah."
+      },
+      "analyticsChartAria": "Cincin komposisi {population} {unitLabel} yang dihitung sebagai realisasi {id}. {breakdown}.",
+      "records": {
+        "title": "Data Pembentuk Realisasi",
+        "description": "Rekam resmi yang tertaut ke {id} pada {period}, termasuk rekam yang belum membentuk realisasinya. Buka judul rekam untuk memeriksa alasan, eviden, dan asal datanya.",
+        "emptyTitle": "Belum ada rekam tertaut",
+        "emptyDescription": "Belum ada rekam resmi yang dikaitkan dengan {id}. Rekam akan muncul di sini setelah lolos Tinjauan dan tertaut ke indikator ini.",
+        "quarterFilterLegend": "Saring rekam menurut triwulan",
+        "tableCaption": "Rekam resmi pembentuk realisasi {id} pada {period}",
+        "columns": {
+          "record": "Rekam resmi",
+          "counting": "Perhitungan",
+          "evidence": "Eviden",
+          "quality": "Kelengkapan",
+          "action": "Aksi"
+        },
+        "filteredEmptyTitle": "Tidak ada rekam pada triwulan ini",
+        "filteredEmptyDescription": "Tidak ada rekam pembentuk {id} pada triwulan tersebut.",
+        "viewDetailAria": "Lihat rincian rekam: {title}",
+        "detailButton": "Rincian",
+        "reasonLabel": "Alasan",
+        "summaryAll": "Daftar ini memuat {total} rekam tertaut; {counted} di antaranya dihitung sebagai realisasi {id} pada {period}.",
+        "summaryFiltered": "Saringan triwulan hanya mempersempit daftar ini: {total} rekam tertaut, {counted} di antaranya dihitung. Realisasi {id} pada {period} tetap {realization} rekam untuk satu tahun penuh."
+      },
+      "pagination": {
+        "pageSizeLabel": "Jumlah rekam per halaman",
+        "navigationLabel": "Navigasi rekam pembentuk realisasi"
+      },
+      "rules": {
+        "summaryTitle": "Definisi indikator",
+        "summarySubtitle": "Ketentuan pengukuran dan persyaratan eviden",
+        "cardTitle": "Aturan Pengukuran",
+        "cardDescription": "Definisi yang digunakan untuk pengukuran indikator pada periode evaluasi ini.",
+        "unitLabel": "Satuan",
+        "definitionLabel": "Definisi",
+        "purposeLabel": "Tujuan",
+        "calculationLabel": "Cara perhitungan",
+        "quarterBasisLabel": "Dasar triwulan",
+        "quarterBasisDetail": "{dateField} pada rekam resmi. Bila tanggal belum tercatat, dipakai triwulan yang dilaporkan pengaju atau auditor; tanggal selalu lebih menentukan.",
+        "evidenceLabel": "Eviden",
+        "noEvidenceRequirement": "Belum ada persyaratan eviden khusus yang tercatat pada definisi indikator ini."
+      },
+      "methodNote": "Realisasi berasal dari rekam resmi tertaut yang memenuhi ketentuan indikator pada periode ini; rekam tertaut lain tetap tercantum beserta alasannya. Kandidat yang masih menunggu Tinjauan belum dihitung. Saringan triwulan hanya mengubah daftar, bukan angka tahunan."
+    }
+  },
+  "en": {
+    "common": {
+      "allFilter": "All",
+      "indicatorCount": "{count} indicators",
+      "indicatorUnit": "indicators",
+      "labelRecordCount": "{label} {count} records",
+      "labelUnitCount": "{label} {count} {unitLabel}",
+      "monitoringTitle": "KM Monitoring",
+      "nextPage": "Next page",
+      "notAvailable": "Not available",
+      "notAvailableLower": "not available",
+      "notComputable": "Not computable",
+      "notRecorded": "Not recorded",
+      "notSet": "Not set",
+      "ofCount": "of {count}",
+      "openTarget": "Open {label}",
+      "pageLabel": "Page",
+      "perPageOption": "{size} per page",
+      "previousPage": "Previous page",
+      "rangePrefix": "Showing",
+      "recordCount": "{count} records",
+      "recordUnit": "records",
+      "retry": "Try again"
+    },
+    "charts": {
+      "radialFallbackLabel": "Achievement",
+      "seriesNotReached": "Below target",
+      "seriesReached": "Target met",
+      "seriesUnavailable": "Not computed"
+    },
+    "errors": {
+      "saveCorrectionFallback": "The correction could not be saved yet. Please try again in a moment."
+    },
+    "unregisteredPeriod": {
+      "eyebrow": "Unregistered period",
+      "title": "Period {period} is not available yet",
+      "openButton": "Open {period} period",
+      "landingDescriptionManager": "Period {period} is not registered in KM Monitoring yet. Add the period via Manage targets, or open a registered period.",
+      "landingDescriptionViewer": "Period {period} is not registered in KM Monitoring yet. Select a registered period.",
+      "indicatorDescription": "Period {period} is not registered in KM Monitoring yet. Select a registered period, or add the period via Manage targets on Summary."
+    },
+    "headerActions": {
+      "periodSelectLabel": "Select evaluation period",
+      "downloadGroupAria": "Download KM Monitoring report",
+      "formatLabel": "Report format",
+      "xlsxLabel": "Excel (.xlsx)",
+      "xlsxDescription": "Formatted tables, number formats, and filters",
+      "csvLabel": "CSV (.csv)",
+      "csvDescription": "Data for processing in other applications",
+      "downloadTitle": "Download the report for all indicators in the selected year and scope",
+      "downloading": "Preparing file…",
+      "downloadXlsx": "Download Excel",
+      "downloadCsv": "Download CSV"
+    },
+    "landing": {
+      "title": "Summary",
+      "manageTargets": "Manage targets",
+      "descriptionAll": "Overview of KM achievement across all domains.",
+      "descriptionDomain": "Overview of KM achievement in the {domain} category.",
+      "domainPickerAria": "Select KM domain",
+      "metrics": {
+        "indicatorsLabel": "KM Indicators",
+        "indicatorsDetail": "{count} domains · {period}",
+        "connectedLabel": "Connected to official data",
+        "connectedDetail": "{share} indicator coverage",
+        "domainsWithSourcesLabel": "Domains with sources",
+        "domainsWithSourcesDetail": "{count} domains without sources yet",
+        "recordsLabel": "Linked official records",
+        "recordsDetail": "{count} data homes · {period}"
+      }
+    },
+    "summaryAnalytics": {
+      "chartUnit": "Number of indicators",
+      "domainChartTitle": "Target Achievement by Domain",
+      "domainChartDescription": "Indicator status against the {period} annual target in each domain.",
+      "domainChartAria": "Stacked bar chart of {period} annual target status across nine KM domains. {reached} indicators meet the target, {notReached} are below target, and {unavailable} indicators are not computed.",
+      "gaugeTitle": "Progress Toward Annual Targets",
+      "gaugeDescription": "Computable indicators that have met their target.",
+      "gaugeCenterLabel": "indicators meeting target",
+      "gaugePill": "{computed} of {total} indicators computable",
+      "footerReached": "Target met",
+      "footerNotReached": "Below target",
+      "footerUnavailable": "Not computed"
+    },
+    "categoryProgress": {
+      "title": "Indicator Achievement by Category",
+      "description": "Achievement of each indicator in the {category} category.",
+      "selectLabel": "Select indicator category",
+      "optionLabel": "{domain} · {count} indicators",
+      "chartAria": "Achievement of {count} indicators in the {category} category"
+    },
+    "progressChart": {
+      "status": {
+        "notReached": "Not reached",
+        "reached": "Reached",
+        "unavailable": "Not computed"
+      },
+      "legend": {
+        "reached": "Reached",
+        "reported": "Realization",
+        "remaining": "Remaining target",
+        "unavailable": "Not computed"
+      },
+      "legendAria": "Toggle displayed achievement segments",
+      "rowAria": "Achievement {id}",
+      "ariaUnavailable": "{id}: achievement cannot be computed yet.",
+      "ariaValue": "{id}: realization {realization} of target {target}; {percent}% of target."
+    },
+    "recentUpdates": {
+      "defaultTitle": "Latest Data Updates",
+      "defaultDescription": "Latest Official Data linked to KM indicators.",
+      "defaultEmptyDescription": "Updates will appear after Official Data is linked to KM indicators.",
+      "emptyTitle": "No indicator-linked updates yet",
+      "tableCaption": "Latest Official Data updates linked to KM indicators",
+      "noDomain": "Not linked to a domain",
+      "noIndicator": "Not linked to an indicator",
+      "recordCode": "ID {code}",
+      "mobileIndicatorLabel": "Indicator",
+      "columns": {
+        "updated": "Time",
+        "record": "Official data",
+        "domain": "Domain",
+        "indicator": "KM Indicator",
+        "source": "Data source"
+      },
+      "pagination": {
+        "pageSizeLabel": "Updates per page",
+        "navigationLabel": "Official Data updates navigation",
+        "totalUnit": "updates"
+      }
+    },
+    "recordsGate": {
+      "loading": "Loading official records…",
+      "unavailablePageDescription": "KM indicator achievement is calculated from CoE BHT official records.",
+      "loadErrorFallback": "Official records could not be loaded.",
+      "loadErrorEyebrow": "Failed to load",
+      "loadErrorTitle": "KM Monitoring cannot be computed yet"
+    },
+    "underConstruction": {
+      "eyebrow": "Page in preparation",
+      "title": "{domain} Monitoring is under construction",
+      "description": "We are preparing monitoring for {count} {domain} indicators for {period}.",
+      "backButton": "Back to Summary",
+      "viewOfficialData": "View Official Data",
+      "contactManager": "Contact administrator",
+      "emailSubject": "KM Monitoring BHT Nexus",
+      "hasRecordsLead": "{count} official records are already linked.",
+      "noRecordsLead": "Realization sources are not available yet.",
+      "hasRecordsNote": "Data can still be opened through the corresponding Official Data home.",
+      "noRecordsNote": "Monitoring will populate once its official sources are connected."
+    },
+    "domainOverview": {
+      "metrics": {
+        "indicatorsLabel": "{domain} Indicators",
+        "indicatorsDetail": "{range} · {period}",
+        "computableLabel": "Computable indicators",
+        "computableDetail": "{percent} indicator coverage",
+        "reachedLabel": "Target met",
+        "reachedDetail": "{percent} of computable indicators",
+        "recordsLabel": "Contributing official records",
+        "recordsDetail": "{count} data homes · {period}"
+      },
+      "progress": {
+        "unitHeader": "Achievement vs target",
+        "title": "Target Achievement by Indicator",
+        "description": "Each indicator is compared against its own target in {period}. Targets across indicators are not summed into a single {domain} figure.",
+        "chartAria": "Achievement of {count} {domain} indicators against their respective targets in {period}"
+      },
+      "sources": {
+        "title": "Contributing Record Distribution",
+        "description": "Distinct official records forming {domain} indicator realization in {period}, by their official data home.",
+        "emptyTitle": "No realization sources yet",
+        "emptyDescription": "No official records have been linked to {domain} indicators in this period yet.",
+        "chartAria": "Composition of {count} official records forming {domain} realization by data home"
+      },
+      "gaps": {
+        "title": "Largest Target Gaps",
+        "description": "Indicators whose realization is still below target, ordered from the largest gap. The bar shows achievement against the target, and the number shows the shortfall.",
+        "uncomputableTitle": "Target gaps cannot be computed yet",
+        "uncomputableDescription": "No {domain} indicators have comparable realization and target figures in this period yet.",
+        "noGapTitle": "No shortfall against targets",
+        "noGapDescription": "No {domain} indicators have measured realization below target in this period. Indicators that cannot be computed yet still need checking.",
+        "gapDetail": "Realization {realization} of target {target} · {percent}% reached",
+        "gapValue": "short by {count}",
+        "moreGapsSummary": "{count} other indicators are also below target with smaller gaps; all are listed in {domain} Indicator Achievement."
+      },
+      "recordForms": {
+        "title": "Contributing Record Types",
+        "emptyTitle": "No counted records yet",
+        "emptyDescription": "No official records form {domain} indicator realization in this period yet, so record types cannot be distributed."
+      },
+      "counting": {
+        "title": "Calculation Readiness",
+        "allCountedDescription": "All official records linked to {domain} indicators meet their indicator rules in the current period.",
+        "partialCountedDescription": "Not all official records linked to {domain} indicators form their realization. Each record's reason is listed in its indicator details.",
+        "emptyTitle": "No linked records yet"
+      },
+      "table": {
+        "title": "{domain} Indicator Achievement",
+        "description": "Showing {shown} of {total} {domain} indicators. Open details to inspect the official records forming each realization.",
+        "filterLegend": "Filter indicators by status",
+        "filters": {
+          "all": "All",
+          "reached": "Reached",
+          "notReached": "Not reached",
+          "uncomputable": "Not computable"
+        },
+        "caption": "Target, realization, achievement, and status of {domain} indicators",
+        "columns": {
+          "indicator": "Indicator",
+          "house": "Data home",
+          "target": "Target",
+          "realization": "Realization",
+          "progress": "Achievement",
+          "status": "Status",
+          "action": "Details"
+        },
+        "emptyTitle": "No matching indicators",
+        "emptyDescription": "No {domain} indicators with that status in this period.",
+        "openLink": "Open {id}",
+        "mobileOpenLink": "Open {id} details"
+      },
+      "recentUpdates": {
+        "title": "Latest {domain} Data Updates",
+        "description": "Latest Official Data linked to {domain} indicators.",
+        "emptyDescription": "Updates will appear after Official Data is linked to {domain} indicators."
+      }
+    },
+    "indicatorScreen": {
+      "manageTargets": "Edit target",
+      "meta": "Evaluation period {year}",
+      "correctionUnlinkedNotice": "Correction saved. That record is no longer linked to {id}, so it no longer appears in this list.",
+      "correctionRefreshErrorNotice": "Correction saved to the official record, but indicator figures could not be refreshed yet. Reload the page to see the latest numbers."
+    },
+    "indicator": {
+      "domainNavAria": "Other indicators in this domain",
+      "previousLabel": "Previous",
+      "nextLabel": "Next",
+      "previousAria": "Previous indicator: {id} · {label}",
+      "nextAria": "Next indicator: {id} · {label}",
+      "progressShare": "{percent}% of target",
+      "progressExceeded": "Realization of {realization} exceeds the target of {target} by {difference} records ({share}).",
+      "progressExact": "Realization of {realization} exactly meets the target of {target} ({share}).",
+      "progressShort": "Realization of {realization} is short by {gap} records from the target of {target} ({share}).",
+      "metrics": {
+        "annualTarget": "Annual target",
+        "targetDetailVersioned": "Period {period} · target version {version}",
+        "targetDetailUnset": "Period {period} · target not set",
+        "realization": "Realization",
+        "realizationDetail": "From {count} linked official records",
+        "difference": "Target difference",
+        "differenceDetail": "Realization − annual target",
+        "progress": "Target achievement"
+      },
+      "quarterly": {
+        "title": "Realization by Quarter",
+        "unitHeader": "Record count",
+        "description": "Official records counted toward realization, grouped by {dateField} in {period}; undated records use their reported quarter.",
+        "chartAria": "Bar chart showing the distribution of {count} official records counted toward {id} realization across four quarters of {period}. {breakdown}.",
+        "undatedCanCorrect": "{count} counted records are not mapped to a quarter yet because neither {dateField} nor reported quarter is recorded. They still count toward the annual realization; complete them via Data correction in the record details.",
+        "undatedReadOnly": "{count} counted records are not mapped to a quarter yet because neither {dateField} nor reported quarter is recorded. They still count toward the annual realization.",
+        "unavailableTitle": "Quarterly distribution cannot be built yet"
+      },
+      "calculation": {
+        "title": "Calculation Basis",
+        "unitLabel": "Indicator unit",
+        "quarterBasisLabel": "Quarter basis",
+        "quarterBasisValue": "{dateField}, or reported quarter",
+        "noComparableTarget": "A target comparable as a single number is not available yet."
+      },
+      "counting": {
+        "title": "Calculation Readiness",
+        "description": "Not all official records linked to {id} form its realization. Each record's reason is listed below."
+      },
+      "analyticsChartAria": "Composition ring of {population} {unitLabel} counted toward {id} realization. {breakdown}.",
+      "records": {
+        "title": "Contributing Official Data",
+        "description": "Official records linked to {id} in {period}, including records not yet counted toward realization. Open a record title to inspect its reason, evidence, and provenance.",
+        "emptyTitle": "No linked records yet",
+        "emptyDescription": "No official records have been linked to {id} yet. Records will appear here once they pass Review and are linked to this indicator.",
+        "quarterFilterLegend": "Filter records by quarter",
+        "tableCaption": "Official records forming {id} realization in {period}",
+        "columns": {
+          "record": "Official record",
+          "counting": "Counting",
+          "evidence": "Evidence",
+          "quality": "Completeness",
+          "action": "Action"
+        },
+        "filteredEmptyTitle": "No records in this quarter",
+        "filteredEmptyDescription": "No contributing records for {id} in that quarter.",
+        "viewDetailAria": "View record details: {title}",
+        "detailButton": "Details",
+        "reasonLabel": "Reason",
+        "summaryAll": "This list includes {total} linked records; {counted} of them count toward {id} realization in {period}.",
+        "summaryFiltered": "The quarter filter only narrows this list: {total} linked records, {counted} of them counted. Realization of {id} in {period} remains {realization} records for the full year."
+      },
+      "pagination": {
+        "pageSizeLabel": "Records per page",
+        "navigationLabel": "Contributing records navigation"
+      },
+      "rules": {
+        "summaryTitle": "Indicator definition",
+        "summarySubtitle": "Measurement rules and evidence requirements",
+        "cardTitle": "Measurement Rules",
+        "cardDescription": "Definitions used to measure this indicator in the current evaluation period.",
+        "unitLabel": "Unit",
+        "definitionLabel": "Definition",
+        "purposeLabel": "Purpose",
+        "calculationLabel": "Calculation method",
+        "quarterBasisLabel": "Quarter basis",
+        "quarterBasisDetail": "{dateField} on the official record. When the date is not recorded, the quarter reported by the submitter or auditor is used; the date always takes precedence.",
+        "evidenceLabel": "Evidence",
+        "noEvidenceRequirement": "No specific evidence requirement is recorded in this indicator's definition yet."
+      },
+      "methodNote": "Realization comes from linked official records that meet the indicator rules in this period; other linked records remain listed with their reasons. Candidates still awaiting Review are not counted. The quarter filter only narrows the list, not the annual figure."
+    }
+  }
+}

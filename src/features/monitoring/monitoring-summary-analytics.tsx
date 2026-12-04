@@ -14,6 +14,9 @@ import {
   MonitoringCard,
   MonitoringChartFrame,
 } from "@/features/monitoring/monitoring-ui";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 /**
  * Target status of one domain in the current period. A domain without evaluation metadata is not
@@ -65,6 +68,7 @@ export function NexusMonitoringSummaryAnalytics({
   domains: readonly NexusMonitoringDomain[];
   targetSummary: NexusMonitoringTargetSummary;
 }) {
+  const ui = monitoringUiText(useLocale());
   const points = targetPoints(domains, targetSummary);
   const totalIndicators = domains.reduce(
     (sum, domain) => sum + (domain.category ? domain.indicators : 0),
@@ -78,15 +82,24 @@ export function NexusMonitoringSummaryAnalytics({
     <div className={styles.summaryAnalyticsGrid}>
       <MonitoringCard
         actions={
-          <span className={styles.summaryChartUnit}>Jumlah indikator</span>
+          <span className={styles.summaryChartUnit}>
+            {ui.summaryAnalytics.chartUnit}
+          </span>
         }
-        description={`Status indikator terhadap target tahunan ${targetSummary.period} di setiap domain.`}
+        description={fill(ui.summaryAnalytics.domainChartDescription, {
+          period: targetSummary.period,
+        })}
         headingId="monitoring-summary-domain-targets"
-        title="Pemenuhan Target per Domain"
+        title={ui.summaryAnalytics.domainChartTitle}
       >
         <MonitoringChartFrame
           fluid
-          label={`Grafik batang bertumpuk status target tahunan ${targetSummary.period} pada sembilan domain KM. ${targetSummary.reached} indikator memenuhi target, ${targetSummary.notReached} belum memenuhi, dan ${unavailable} indikator belum dihitung.`}
+          label={fill(ui.summaryAnalytics.domainChartAria, {
+            notReached: targetSummary.notReached,
+            period: targetSummary.period,
+            reached: targetSummary.reached,
+            unavailable,
+          })}
         >
           <MonitoringDomainTargetChart height={270} points={points} />
         </MonitoringChartFrame>
@@ -99,14 +112,14 @@ export function NexusMonitoringSummaryAnalytics({
         <div className={styles.targetPanel}>
           <div className={styles.cardHeading}>
             <h3 id="monitoring-summary-target-gauge">
-              Capaian terhadap Target Tahunan
+              {ui.summaryAnalytics.gaugeTitle}
             </h3>
-            <p>Indikator terhitung yang sudah memenuhi target.</p>
+            <p>{ui.summaryAnalytics.gaugeDescription}</p>
           </div>
           <div className={styles.targetChartWrap}>
             <div className={styles.targetChart}>
               <MonitoringRadialChart
-                centerLabel="indikator memenuhi target"
+                centerLabel={ui.summaryAnalytics.gaugeCenterLabel}
                 height={310}
                 nameOffsetY={-34}
                 share={reachedShare}
@@ -116,28 +129,31 @@ export function NexusMonitoringSummaryAnalytics({
             </div>
             <span className={styles.targetPill}>
               <MonitoringBadge>
-                {`${computed} dari ${totalIndicators} indikator dapat dihitung`}
+                {fill(ui.summaryAnalytics.gaugePill, {
+                  computed,
+                  total: totalIndicators,
+                })}
               </MonitoringBadge>
             </span>
           </div>
         </div>
         <div className={styles.targetFooter}>
           <div>
-            <p>Memenuhi</p>
+            <p>{ui.summaryAnalytics.footerReached}</p>
             <strong>
               <MonitoringNumber value={targetSummary.reached} />
             </strong>
           </div>
           <span aria-hidden="true" className={styles.targetDivider} />
           <div>
-            <p>Belum memenuhi</p>
+            <p>{ui.summaryAnalytics.footerNotReached}</p>
             <strong>
               <MonitoringNumber value={targetSummary.notReached} />
             </strong>
           </div>
           <span aria-hidden="true" className={styles.targetDivider} />
           <div>
-            <p>Belum dihitung</p>
+            <p>{ui.summaryAnalytics.footerUnavailable}</p>
             <strong>
               <MonitoringNumber value={unavailable} />
             </strong>

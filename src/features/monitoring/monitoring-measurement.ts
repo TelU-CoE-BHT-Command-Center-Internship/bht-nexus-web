@@ -1,7 +1,13 @@
+import {
+  MONITORING_INDICATOR_STATUS_TONES,
+  MONITORING_STATUS,
+  type NexusIndicatorStatus,
+} from "@data/content/monitoring-workbook";
 import type {
   NexusKmIndicatorCategory,
   NexusKmIndicatorId,
 } from "@data/content/nexus-km-indicators";
+import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
 import {
   type NexusMonitoringEligibility,
   resolveRecordEligibility,
@@ -13,8 +19,9 @@ import {
   type NexusMonitoringSourceFamily,
   nexusCategoryEvaluations,
   nexusEvaluations,
+  nexusEvaluationText,
   nexusIndicatorEvaluation,
-  nexusMonitoringSourceHouses,
+  nexusMonitoringSourceHouse,
 } from "@/features/monitoring/monitoring-evaluation";
 import type { NexusEvaluationQuarter } from "@/features/monitoring/monitoring-quarter";
 import {
@@ -23,6 +30,8 @@ import {
   resolveRecordPeriod,
 } from "@/features/monitoring/monitoring-sources";
 import type { NexusMonitoringTargetLookup } from "@/features/monitoring/monitoring-targets";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 /**
  * Input of one Monitoring measurement: the measured period, the official records in force in the
@@ -39,12 +48,7 @@ export type NexusMonitoringInput = {
  * Fully objective indicator state. Thresholds like "on track" or "at risk" are not used because the
  * KM 2026 workbook sets no pace rule; adding them would invent a judgement.
  */
-export type NexusIndicatorStatus =
-  | "belum-ada-realisasi"
-  | "belum-dapat-dihitung"
-  | "belum-tercapai"
-  | "target-belum-tersedia"
-  | "tercapai";
+export type { NexusIndicatorStatus };
 
 export type NexusIndicatorStatusTone =
   | "danger"
@@ -52,25 +56,17 @@ export type NexusIndicatorStatusTone =
   | "success"
   | "waiting";
 
-export const nexusIndicatorStatusLabels: Record<NexusIndicatorStatus, string> =
-  {
-    "belum-ada-realisasi": "Belum ada realisasi",
-    "belum-dapat-dihitung": "Belum dapat dihitung",
-    "belum-tercapai": "Belum tercapai",
-    "target-belum-tersedia": "Target belum tersedia",
-    tercapai: "Tercapai",
-  };
+export function nexusIndicatorStatusLabel(
+  status: NexusIndicatorStatus,
+  locale: Locale,
+): string {
+  return monitoringCoreText(locale).indicatorStatusLabels[status];
+}
 
 export const nexusIndicatorStatusTones: Record<
   NexusIndicatorStatus,
   NexusIndicatorStatusTone
-> = {
-  "belum-ada-realisasi": "neutral",
-  "belum-dapat-dihitung": "neutral",
-  "belum-tercapai": "waiting",
-  "target-belum-tersedia": "neutral",
-  tercapai: "success",
-};
+> = MONITORING_INDICATOR_STATUS_TONES;
 
 /**
  * State of one official record against one indicator's achievement in one period. A linked record
@@ -85,11 +81,12 @@ export type NexusRecordCountingStatus =
 
 export type NexusCountingState = NexusRecordCountingStatus["state"];
 
-export const nexusCountingLabels: Record<NexusCountingState, string> = {
-  counted: "Dihitung",
-  "needs-verification": "Perlu verifikasi",
-  "not-counted": "Belum dihitung",
-};
+export function nexusCountingLabel(
+  state: NexusCountingState,
+  locale: Locale,
+): string {
+  return monitoringCoreText(locale).countingLabels[state];
+}
 
 /** One linked official record with the reason it is counted or not. */
 export type NexusAssessedRecord = {
@@ -121,7 +118,7 @@ export type NexusIndicatorMeasurement = {
   needsVerification: number;
   notCounted: number;
   period: NexusEvaluationPeriodId;
-  /** Rasio realisasi terhadap target. Nilainya boleh melebihi 1. */
+  /** Ratio of achievement to target; may exceed 1. */
   progress: number | null;
   quarterly: NexusQuarterBreakdown;
   realization: number | null;
@@ -169,9 +166,10 @@ function assessRecord(
   period: NexusEvaluationPeriodId,
   record: NexusMonitoringRecord,
   unavailableReason: string | null,
+  locale: Locale,
 ): NexusAssessedRecord {
-  const eligibility = resolveRecordEligibility(indicatorId, record);
-  const membership = resolveRecordPeriod(record, period);
+  const eligibility = resolveRecordEligibility(indicatorId, record, locale);
+  const membership = resolveRecordPeriod(record, period, locale);
 
   if (membership.state === "out-of-period") {
     return {
@@ -212,7 +210,9 @@ function quarterBreakdown(
   field: string,
   period: NexusEvaluationPeriodId,
   records: readonly NexusMonitoringRecord[],
+  locale: Locale,
 ): NexusQuarterBreakdown {
+  const { measurement } = monitoringCoreText(locale);
   const counts: Record<NexusEvaluationQuarter, number> = {
     1: 0,
     2: 0,
@@ -224,7 +224,7 @@ function quarterBreakdown(
   const reasons = new Set<string>();
 
   for (const record of records) {
-    const quarter = monitoringRecordQuarter(record, period);
+    const quarter = monitoringRecordQuarter(record, period, locale);
     if (quarter !== null) {
       counts[quarter] += 1;
       dated += 1;
@@ -233,7 +233,9 @@ function quarterBreakdown(
     undated += 1;
     if (!record.businessDate.available) {
       reasons.add(
-        `${record.businessDate.reason} Triwulan dilaporkan juga belum tercatat.`,
+        fill(measurement.quarterBreakdownUnavailable, {
+          reason: record.businessDate.reason,
+        }),
       );
     }
   }
@@ -244,7 +246,7 @@ function quarterBreakdown(
       field,
       reason:
         records.length === 0
-          ? "Belum ada rekam resmi yang membentuk realisasi indikator ini."
+          ? measurement.quarterBreakdownNoRecords
           : [...reasons].join(" "),
     };
   }
@@ -260,22 +262,26 @@ function resolveStatus(
   realization: number | null,
   target: NexusIndicatorTarget,
 ): NexusIndicatorStatus {
-  if (realization === null) return "belum-dapat-dihitung";
+  if (realization === null) return MONITORING_STATUS.notComputable;
   if (target.value === null) {
     return target.literal === null
-      ? "target-belum-tersedia"
-      : "belum-dapat-dihitung";
+      ? MONITORING_STATUS.targetUnavailable
+      : MONITORING_STATUS.notComputable;
   }
-  if (realization === 0) return "belum-ada-realisasi";
-  return realization >= target.value ? "tercapai" : "belum-tercapai";
+  if (realization === 0) return MONITORING_STATUS.noRealization;
+  return realization >= target.value
+    ? MONITORING_STATUS.reached
+    : MONITORING_STATUS.notReached;
 }
 
 export function measureIndicator(
   indicatorId: NexusKmIndicatorId,
   input: NexusMonitoringInput,
+  locale: Locale,
 ): NexusIndicatorMeasurement | undefined {
   const evaluation = nexusIndicatorEvaluation(indicatorId);
   if (!evaluation) return undefined;
+  const evalText = nexusEvaluationText(indicatorId, locale);
   const { period, records } = input;
   const targetDefinition = input.targets(indicatorId);
 
@@ -285,11 +291,11 @@ export function measureIndicator(
   const unavailableReason = countable
     ? null
     : evaluation.realization.kind === "unavailable"
-      ? evaluation.realization.reason
-      : "Sumber realisasi indikator ini belum terhubung.";
+      ? (evalText.unavailableReason ?? evaluation.realization.reason)
+      : monitoringCoreText(locale).measurement.sourceNotConnected;
 
   const linked = linkedRecords(indicatorId, records).map((record) =>
-    assessRecord(indicatorId, period, record, unavailableReason),
+    assessRecord(indicatorId, period, record, unavailableReason, locale),
   );
   const contributing = linked
     .filter((item) => item.counting.state === "counted")
@@ -317,10 +323,15 @@ export function measureIndicator(
     period,
     progress,
     quarterly: countable
-      ? quarterBreakdown(evaluation.businessDateLabel, period, contributing)
+      ? quarterBreakdown(
+          evalText.businessDateLabel,
+          period,
+          contributing,
+          locale,
+        )
       : {
           available: false,
-          field: evaluation.businessDateLabel,
+          field: evalText.businessDateLabel,
           reason: unavailableReason ?? "",
         },
     realization,
@@ -332,9 +343,12 @@ export function measureIndicator(
 function measureEvaluations(
   evaluations: readonly NexusIndicatorEvaluation[],
   input: NexusMonitoringInput,
+  locale: Locale,
 ): readonly NexusIndicatorMeasurement[] {
   return evaluations
-    .map((evaluation) => measureIndicator(evaluation.indicator.id, input))
+    .map((evaluation) =>
+      measureIndicator(evaluation.indicator.id, input, locale),
+    )
     .filter((measurement): measurement is NexusIndicatorMeasurement =>
       Boolean(measurement),
     );
@@ -344,15 +358,17 @@ function measureEvaluations(
 export function measureCategoryIndicators(
   category: NexusKmIndicatorCategory,
   input: NexusMonitoringInput,
+  locale: Locale,
 ): readonly NexusIndicatorMeasurement[] {
-  return measureEvaluations(nexusCategoryEvaluations(category), input);
+  return measureEvaluations(nexusCategoryEvaluations(category), input, locale);
 }
 
 /** Measurement of all indicators whose evaluation metadata exists. */
 export function measureMonitoredIndicators(
   input: NexusMonitoringInput,
+  locale: Locale,
 ): readonly NexusIndicatorMeasurement[] {
-  return measureEvaluations(nexusEvaluations, input);
+  return measureEvaluations(nexusEvaluations, input, locale);
 }
 
 /**
@@ -399,8 +415,11 @@ export type NexusMonitoringSourceShare = {
 function summarize(
   measurements: readonly NexusIndicatorMeasurement[],
   period: NexusEvaluationPeriodId,
+  locale: Locale,
 ): NexusMonitoringSummary {
-  const reached = measurements.filter((item) => item.status === "tercapai");
+  const reached = measurements.filter(
+    (item) => item.status === MONITORING_STATUS.reached,
+  );
   /*
    * An indicator is counted when its achievement can really be compared with the target. Indicators
    * with a known achievement but no target also enter here, so cards, gauge and achievement bars
@@ -408,8 +427,8 @@ function summarize(
    */
   const notComputable = measurements.filter(
     (item) =>
-      item.status === "belum-dapat-dihitung" ||
-      item.status === "target-belum-tersedia",
+      item.status === MONITORING_STATUS.notComputable ||
+      item.status === MONITORING_STATUS.targetUnavailable,
   );
   const contributing = new Set<string>();
   const byFamily = new Map<
@@ -452,14 +471,17 @@ function summarize(
     0,
   );
   const sourceBreakdown = [...byFamily.entries()]
-    .map(([family, bucket]) => ({
-      family,
-      href: nexusMonitoringSourceHouses[family].href,
-      indicators: bucket.indicators,
-      label: nexusMonitoringSourceHouses[family].label,
-      records: bucket.records.size,
-      share: totalRecords === 0 ? 0 : bucket.records.size / totalRecords,
-    }))
+    .map(([family, bucket]) => {
+      const house = nexusMonitoringSourceHouse(family, locale);
+      return {
+        family,
+        href: house.href,
+        indicators: bucket.indicators,
+        label: house.label,
+        records: bucket.records.size,
+        share: totalRecords === 0 ? 0 : bucket.records.size / totalRecords,
+      };
+    })
     .sort((first, second) => second.records - first.records);
 
   const computable = measurements.length - notComputable.length;
@@ -493,6 +515,11 @@ function summarize(
 export function summarizeCategory(
   category: NexusKmIndicatorCategory,
   input: NexusMonitoringInput,
+  locale: Locale,
 ): NexusMonitoringSummary {
-  return summarize(measureCategoryIndicators(category, input), input.period);
+  return summarize(
+    measureCategoryIndicators(category, input, locale),
+    input.period,
+    locale,
+  );
 }

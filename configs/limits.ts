@@ -44,6 +44,7 @@ export const MAX_PROFILE_PHOTO_BYTES = 2 * 1024 * 1024;
 export const MEMBERS_PAGE_SIZE = 6;
 
 export const MONITORING_GAP_LIMIT = 5;
+export const MONITORING_EVALUATION_PERIOD = "2026";
 
 // In milliseconds
 export const COUNT_UP_DURATION_MS = 900;
@@ -89,3 +90,19 @@ export const COLLECTION_PAGE_SIZES = ["10", "20", "50"] as const;
 export const COLLECTION_POLL_RUNNING_MS = 5000;
 export const COLLECTION_POLL_IDLE_MS = 15_000;
 export const COLLECTION_POLL_RETRY_MS = 30_000;
+
+// In pixels: pointer travel before a domain-bar press turns into a horizontal drag
+export const MONITORING_DOMAIN_DRAG_THRESHOLD_PX = 4;
+
+export const MONITORING_UPDATES_DEFAULT_PAGE_SIZE = "5";
+export const MONITORING_UPDATES_PAGE_SIZES = ["5", "10", "20"] as const;
+
+export const MONITORING_INDICATOR_DEFAULT_PAGE_SIZE = "10";
+export const MONITORING_INDICATOR_PAGE_SIZES = ["10", "20", "50"] as const;
+
+// Evaluation period and record correction year bounds
+export const MONITORING_CORRECTION_MIN_YEAR = 2000;
+export const MONITORING_PERIOD_MAX_YEAR = 2100;
+
+// In milliseconds: how long a monitoring confirmation toast stays visible
+export const MONITORING_TOAST_VISIBLE_MS = 7000;

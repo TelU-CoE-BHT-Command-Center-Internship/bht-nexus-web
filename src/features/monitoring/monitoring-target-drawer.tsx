@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  EARLIEST_RECORD_YEAR,
+  MONITORING_PERIOD_MAX_YEAR,
+} from "@configs/limits";
 import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import { type FormEvent, useMemo, useState } from "react";
 import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-confirm-dialog";
@@ -14,6 +18,14 @@ import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspac
 import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
 import styles from "@/features/monitoring/monitoring.module.css";
 import {
+  kmCategoryLabel,
+  kmIndicatorLabel,
+} from "@/features/monitoring/monitoring-core-text";
+import {
+  type MonitoringDrawersText,
+  monitoringDrawersText,
+} from "@/features/monitoring/monitoring-drawers-text";
+import {
   nexusCategoryEvaluations,
   nexusMonitoredCategories,
 } from "@/features/monitoring/monitoring-evaluation";
@@ -24,13 +36,21 @@ import {
   nexusTargetDisplay,
   nexusTargetHistory,
 } from "@/features/monitoring/monitoring-targets";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 
 type TargetDrawerMode = "period" | "targets";
+type TargetDrawerText = MonitoringDrawersText["targetDrawer"];
 
 const NO_COPY = "none";
 
-function parseTarget(value: string, composite: boolean) {
+function parseTarget(
+  value: string,
+  composite: boolean,
+  text: TargetDrawerText,
+) {
   const trimmed = value.trim();
   if (!trimmed) return { empty: true as const, literal: null, value: null };
   if (composite) {
@@ -44,7 +64,7 @@ function parseTarget(value: string, composite: boolean) {
     ) {
       return {
         empty: false as const,
-        error: "Gunakan format jumlah/nilai, misalnya 9/1M.",
+        error: text.compositeFormatError,
       };
     }
     return {
@@ -55,15 +75,18 @@ function parseTarget(value: string, composite: boolean) {
   }
   const numeric = Number(trimmed.replace(",", "."));
   if (!Number.isSafeInteger(numeric) || numeric < 0) {
-    return { empty: false as const, error: "Isi bilangan bulat 0 atau lebih." };
+    return { empty: false as const, error: text.integerError };
   }
   return { empty: false as const, literal: null, value: numeric };
 }
 
-function versionOrigin(version: NexusIndicatorTargetVersion) {
+function versionOrigin(
+  version: NexusIndicatorTargetVersion,
+  text: TargetDrawerText,
+) {
   if (version.origin === "workbook") return version.reason;
-  if (version.origin === "copied") return "Disalin dari periode sebelumnya";
-  return "Diubah pada Monitoring KM";
+  if (version.origin === "copied") return text.originCopied;
+  return text.originManual;
 }
 
 /**
@@ -87,6 +110,8 @@ export function NexusMonitoringTargetDrawer({
   /** Suggested year for a new period, for example from the page address. */
   suggestedYear?: number;
 }) {
+  const locale = useLocale();
+  const { targetDrawer: text } = monitoringDrawersText(locale);
   const { addPeriod, periods, saveTargets, targetVersions } =
     useNexusMonitoringSession();
   const [mode, setMode] = useState<TargetDrawerMode>(
@@ -103,8 +128,8 @@ export function NexusMonitoringTargetDrawer({
   const [saveError, setSaveError] = useState<string>();
   const { activeDivision } = useNexusClusterScope();
   const targetScopeLabel = activeDivision
-    ? `klaster ${activeDivision.name}`
-    : "seluruh CoE";
+    ? fill(text.scopeCluster, { name: activeDivision.name })
+    : text.scopeAll;
   const latestPeriod = [...periods].sort((a, b) => b.year - a.year)[0];
   const [newYear, setNewYear] = useState(
     suggestedYear
@@ -136,7 +161,7 @@ export function NexusMonitoringTargetDrawer({
 
   const parsed = Object.entries(drafts).map(([indicatorId, value]) => ({
     indicatorId: indicatorId as NexusKmIndicatorId,
-    parsed: parseTarget(value, indicatorId === "KM-23"),
+    parsed: parseTarget(value, indicatorId === "KM-23", text),
   }));
   const changes = parsed.flatMap((item) =>
     "value" in item.parsed && item.parsed.value !== undefined
@@ -169,17 +194,18 @@ export function NexusMonitoringTargetDrawer({
   const changedIds = new Set(
     effectiveChanges.map((change) => change.indicatorId),
   );
-  const search = query.trim().toLocaleLowerCase("id-ID");
+  const search = query.trim().toLocaleLowerCase(INTL_LOCALE[locale]);
   const visibleGroups = groups
     .map((group) => ({
       ...group,
       evaluations: group.evaluations.filter((evaluation) => {
         const id = evaluation.indicator.id;
+        const indicatorLabel = kmIndicatorLabel(id, locale);
         return (
           (!showChangedOnly || changedIds.has(id)) &&
           (!search ||
-            `${id} ${evaluation.indicator.label}`
-              .toLocaleLowerCase("id-ID")
+            `${id} ${indicatorLabel}`
+              .toLocaleLowerCase(INTL_LOCALE[locale])
               .includes(search))
         );
       }),
@@ -197,21 +223,23 @@ export function NexusMonitoringTargetDrawer({
   const isDirty = targetsDirty || periodDirty;
 
   const yearNumber = Number(newYear);
-  const maxYear = 2100;
   const yearError = !Number.isInteger(yearNumber)
-    ? "Isi tahun evaluasi dengan empat angka."
-    : yearNumber < 1900 || yearNumber > maxYear
-      ? `Tahun evaluasi harus antara 1900 dan ${maxYear}.`
+    ? text.yearFormatError
+    : yearNumber < EARLIEST_RECORD_YEAR ||
+        yearNumber > MONITORING_PERIOD_MAX_YEAR
+      ? fill(text.yearRangeError, {
+          max: MONITORING_PERIOD_MAX_YEAR,
+          min: EARLIEST_RECORD_YEAR,
+        })
       : periods.some((item) => item.id === String(yearNumber))
-        ? `Periode ${yearNumber} sudah terdaftar.`
+        ? fill(text.periodExistsError, { year: yearNumber })
         : "";
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang dan keluar",
-    description:
-      "Perubahan target yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.",
+    confirmLabel: text.unsavedConfirm,
+    description: text.unsavedDescription,
     isDirty,
-    title: "Buang perubahan target?",
+    title: text.unsavedTitle,
   });
 
   const history = nexusTargetHistory(
@@ -258,7 +286,7 @@ export function NexusMonitoringTargetDrawer({
       setSubmitted(false);
       onPeriodAdded(period.id);
     } catch (error: unknown) {
-      setSaveError(apiErrorMessage(error, "Periode belum dapat disimpan."));
+      setSaveError(apiErrorMessage(error, text.periodSaveError));
     } finally {
       setPending(false);
     }
@@ -267,19 +295,25 @@ export function NexusMonitoringTargetDrawer({
   return (
     <>
       <NexusWorkspaceDrawer
-        closeLabel="Tutup pengelolaan target"
+        closeLabel={text.closeLabel}
         description={
           mode === "period"
-            ? "Periode baru mendapat target sendiri. Target periode yang sudah ada tidak berubah."
-            : `Target ${targetScopeLabel} untuk periode ${periodId}. Setiap perubahan disimpan sebagai versi baru dan versi sebelumnya tetap tercatat.`
+            ? text.periodDescription
+            : fill(text.targetsDescription, {
+                periodId,
+                scope: targetScopeLabel,
+              })
         }
-        eyebrow="Monitoring KM"
+        eyebrow={text.eyebrow}
         footer={
           <div className={styles.targetActionBar}>
             <span aria-live="polite">
               {mode === "period"
-                ? `Periode baru ${newYear || "—"}`
-                : `${effectiveChanges.length} dari ${indicatorCount} target berubah`}
+                ? fill(text.footerNewPeriod, { year: newYear || "—" })
+                : fill(text.footerChangedCount, {
+                    changed: effectiveChanges.length,
+                    total: indicatorCount,
+                  })}
             </span>
             <div>
               <NexusWorkspaceButton
@@ -287,7 +321,7 @@ export function NexusMonitoringTargetDrawer({
                 onClick={requestClose}
                 type="button"
               >
-                Batal
+                {text.cancel}
               </NexusWorkspaceButton>
               <NexusWorkspaceButton
                 disabled={
@@ -303,10 +337,10 @@ export function NexusMonitoringTargetDrawer({
                 type="submit"
               >
                 {pending
-                  ? "Menyimpan…"
+                  ? text.saving
                   : mode === "period"
-                    ? "Tambah periode"
-                    : "Simpan target"}
+                    ? text.addPeriod
+                    : text.saveTargets}
               </NexusWorkspaceButton>
             </div>
           </div>
@@ -314,21 +348,19 @@ export function NexusMonitoringTargetDrawer({
         onClose={requestClose}
         title={
           mode === "period"
-            ? "Tambah periode evaluasi"
+            ? text.titleAddPeriod
             : focusIndicatorId
-              ? `Ubah target ${focusIndicatorId}`
-              : `Kelola target ${periodId}`
+              ? fill(text.titleEditIndicator, { id: focusIndicatorId })
+              : fill(text.titleManageTargets, { periodId })
         }
       >
         {saveError ? (
           <NexusWorkspaceNotice tone="danger">
-            {saveError} Isian Anda tetap tersedia untuk diperiksa kembali.
+            {fill(text.saveErrorSuffix, { error: saveError })}
           </NexusWorkspaceNotice>
         ) : null}
         {pending ? (
-          <NexusWorkspaceNotice>
-            Perubahan sedang disimpan. Tunggu sampai selesai.
-          </NexusWorkspaceNotice>
+          <NexusWorkspaceNotice>{text.savingNotice}</NexusWorkspaceNotice>
         ) : null}
         {mode === "period" ? (
           <form
@@ -338,20 +370,17 @@ export function NexusMonitoringTargetDrawer({
             onSubmit={submitPeriod}
           >
             <div className={styles.targetContext}>
-              <strong>Siapkan tahun evaluasi berikutnya</strong>
-              <span>
-                Target awal dapat disalin lalu disesuaikan tanpa mengubah
-                periode sebelumnya.
-              </span>
+              <strong>{text.periodContextTitle}</strong>
+              <span>{text.periodContextDescription}</span>
             </div>
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               disabled={pending}
               error={submitted ? yearError : undefined}
-              hint="Satu periode mewakili satu tahun evaluasi, Januari–Desember."
+              hint={text.periodYearHint}
               id="monitoring-period-year"
-              label="Tahun evaluasi"
-              min="1900"
+              label={text.periodYearLabel}
+              min={String(EARLIEST_RECORD_YEAR)}
               name="year"
               onChange={(event) => setNewYear(event.currentTarget.value)}
               required
@@ -360,37 +389,37 @@ export function NexusMonitoringTargetDrawer({
               wide
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               disabled={pending}
-              hint="Target salinan dapat langsung disesuaikan setelah periode dibuat."
+              hint={text.periodCopyHint}
               id="monitoring-period-copy"
-              label="Target awal"
+              label={text.periodCopyLabel}
               name="copyFrom"
               onChange={(event) => setCopyFrom(event.currentTarget.value)}
               options={[
                 ...[...periods]
                   .sort((a, b) => b.year - a.year)
                   .map((item) => ({
-                    label: `Salin target periode ${item.id}`,
+                    label: fill(text.copyFromPeriod, { periodId: item.id }),
                     value: item.id,
                   })),
-                { label: "Mulai tanpa target", value: NO_COPY },
+                { label: text.startWithoutTargets, value: NO_COPY },
               ]}
               type="select"
               value={copyFrom}
               wide
             />
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               disabled={pending}
               error={
                 submitted && !periodReason.trim()
-                  ? "Tuliskan dasar penambahan periode."
+                  ? text.periodReasonRequired
                   : undefined
               }
-              hint="Contoh: target KM 2027 ditetapkan pada rapat pengurus Januari."
+              hint={text.periodReasonHint}
               id="monitoring-period-reason"
-              label="Dasar penetapan"
+              label={text.periodReasonLabel}
               name="periodReason"
               onChange={(event) => setPeriodReason(event.currentTarget.value)}
               required
@@ -406,7 +435,7 @@ export function NexusMonitoringTargetDrawer({
                 }}
                 type="button"
               >
-                Kembali ke target {periodId}
+                {fill(text.backToTargets, { periodId })}
               </NexusWorkspaceButton>
             ) : null}
           </form>
@@ -418,24 +447,19 @@ export function NexusMonitoringTargetDrawer({
             onSubmit={submitTargets}
           >
             <div className={styles.targetContext}>
-              <strong>Periode {periodId}</strong>
+              <strong>{fill(text.periodHeading, { periodId })}</strong>
               <span>
-                {indicatorCount} indikator · target berlaku sampai akhir tahun
-                evaluasi
+                {fill(text.periodSubheading, { count: indicatorCount })}
               </span>
             </div>
-            <p className={styles.targetHelp}>
-              Isi hanya target yang berubah. Kolom yang tidak disentuh tetap
-              memakai target berlaku. Menghapus isi kolom yang sudah Anda
-              sunting akan mengosongkan target indikator tersebut.
-            </p>
+            <p className={styles.targetHelp}>{text.targetsHelp}</p>
             {focusIndicatorId ? null : (
               <div className={styles.targetToolbar}>
                 <label className={styles.targetSearch}>
-                  <span>Cari indikator</span>
+                  <span>{text.searchLabel}</span>
                   <input
                     onChange={(event) => setQuery(event.currentTarget.value)}
-                    placeholder="Cari KM atau nama indikator"
+                    placeholder={text.searchPlaceholder}
                     type="search"
                     value={query}
                   />
@@ -446,7 +470,9 @@ export function NexusMonitoringTargetDrawer({
                   onClick={() => setShowChangedOnly((value) => !value)}
                   type="button"
                 >
-                  Hanya yang berubah ({effectiveChanges.length})
+                  {fill(text.changedOnlyToggle, {
+                    count: effectiveChanges.length,
+                  })}
                 </button>
                 <NexusWorkspaceButton
                   onClick={() => {
@@ -455,17 +481,20 @@ export function NexusMonitoringTargetDrawer({
                   }}
                   type="button"
                 >
-                  Tambah periode
+                  {text.addPeriod}
                 </NexusWorkspaceButton>
               </div>
             )}
 
             <details className={styles.targetHistory}>
               <summary>
-                Riwayat target periode {periodId} ({history.length})
+                {fill(text.historySummary, {
+                  count: history.length,
+                  periodId,
+                })}
               </summary>
               {history.length === 0 ? (
-                <p>Belum ada target yang ditetapkan untuk periode ini.</p>
+                <p>{text.historyEmpty}</p>
               ) : (
                 <ol>
                   {history.map((version) => {
@@ -480,15 +509,15 @@ export function NexusMonitoringTargetDrawer({
                         <strong>
                           {version.indicatorId} · v{version.version}
                           {previous
-                            ? ` · ${nexusTargetDisplay(previous)} → ${nexusTargetDisplay(version)}`
-                            : ` · ${nexusTargetDisplay(version)}`}
+                            ? ` · ${nexusTargetDisplay(previous, locale)} → ${nexusTargetDisplay(version, locale)}`
+                            : ` · ${nexusTargetDisplay(version, locale)}`}
                         </strong>
                         <span>
                           {version.actorName}
                           {version.recordedAt
-                            ? ` · ${formatAuditTimestamp(version.recordedAt)}`
+                            ? ` · ${formatAuditTimestamp(version.recordedAt, locale)}`
                             : ""}
-                          {` · ${versionOrigin(version)}`}
+                          {` · ${versionOrigin(version, text)}`}
                         </span>
                         {version.origin === "workbook" ? null : (
                           <p>{version.reason}</p>
@@ -502,26 +531,29 @@ export function NexusMonitoringTargetDrawer({
 
             {visibleGroups.length === 0 ? (
               <NexusWorkspaceNotice>
-                Tidak ada indikator yang cocok. Ubah pencarian atau tampilkan
-                semua target.
+                {text.noMatchingIndicators}
               </NexusWorkspaceNotice>
             ) : null}
 
             {visibleGroups.length > 0 ? (
               <div aria-hidden="true" className={styles.targetColumnHead}>
-                <span>Indikator</span>
-                <span>Target berlaku</span>
-                <span>Target baru</span>
+                <span>{text.columnIndicator}</span>
+                <span>{text.columnCurrentTarget}</span>
+                <span>{text.columnNewTarget}</span>
               </div>
             ) : null}
 
             {visibleGroups.map((group) => (
               <fieldset className={styles.targetGroup} key={group.category}>
                 <legend>
-                  {group.category} · {group.evaluations.length} indikator
+                  {fill(text.groupLegend, {
+                    category: kmCategoryLabel(group.category, locale),
+                    count: group.evaluations.length,
+                  })}
                 </legend>
                 {group.evaluations.map((evaluation) => {
                   const id = evaluation.indicator.id;
+                  const indicatorLabel = kmIndicatorLabel(id, locale);
                   const current = nexusCurrentTargetVersion(
                     targetVersions,
                     periodId,
@@ -538,17 +570,21 @@ export function NexusMonitoringTargetDrawer({
                     >
                       <label htmlFor={inputId}>
                         <strong>{id}</strong>
-                        <span>{evaluation.indicator.label}</span>
+                        <span>{indicatorLabel}</span>
                       </label>
                       <span className={styles.targetCurrent}>
-                        <small>Berlaku</small>
+                        <small>{text.currentLabel}</small>
                         <strong>
                           {current
-                            ? nexusTargetDisplay(current)
-                            : "Belum ditetapkan"}
+                            ? nexusTargetDisplay(current, locale)
+                            : text.notSet}
                         </strong>
                         {current ? (
-                          <small>Versi {current.version}</small>
+                          <small>
+                            {fill(text.versionLabel, {
+                              version: current.version,
+                            })}
+                          </small>
                         ) : null}
                       </span>
                       <span className={styles.targetInput}>
@@ -557,7 +593,10 @@ export function NexusMonitoringTargetDrawer({
                             error ? `${inputId}-error` : undefined
                           }
                           aria-invalid={Boolean(error)}
-                          aria-label={`Target baru ${id} ${evaluation.indicator.label}`}
+                          aria-label={fill(text.newTargetAria, {
+                            id,
+                            label: indicatorLabel,
+                          })}
                           disabled={pending}
                           id={inputId}
                           inputMode={composite ? "text" : "numeric"}
@@ -570,18 +609,20 @@ export function NexusMonitoringTargetDrawer({
                             }));
                           }}
                           placeholder={
-                            composite ? "Contoh 9/1M" : "Target baru"
+                            composite
+                              ? text.compositePlaceholder
+                              : text.newTargetPlaceholder
                           }
                           type={composite ? "text" : "number"}
                           value={drafts[id] ?? ""}
                         />
                         {composite ? (
                           <small className={styles.targetCompositeHint}>
-                            Target gabungan jumlah / nilai dalam Miliar.
+                            {text.compositeHint}
                           </small>
                         ) : null}
                         {changedIds.has(id) ? (
-                          <em>Perubahan siap disimpan</em>
+                          <em>{text.rowReadyToSave}</em>
                         ) : null}
                         {error ? (
                           <small id={`${inputId}-error`}>{error}</small>
@@ -596,7 +637,9 @@ export function NexusMonitoringTargetDrawer({
             {effectiveChanges.length > 0 ? (
               <section aria-live="polite" className={styles.targetReview}>
                 <strong>
-                  {effectiveChanges.length} perubahan siap disimpan
+                  {fill(text.reviewHeading, {
+                    count: effectiveChanges.length,
+                  })}
                 </strong>
                 <ul>
                   {effectiveChanges.map((change) => {
@@ -610,10 +653,9 @@ export function NexusMonitoringTargetDrawer({
                         <span>{change.indicatorId}</span>
                         <span>
                           {current
-                            ? nexusTargetDisplay(current)
-                            : "Belum ditetapkan"}{" "}
-                          →{" "}
-                          {change.literal ?? change.value ?? "Belum ditetapkan"}
+                            ? nexusTargetDisplay(current, locale)
+                            : text.notSet}{" "}
+                          → {change.literal ?? change.value ?? text.notSet}
                         </span>
                       </li>
                     );
@@ -623,16 +665,16 @@ export function NexusMonitoringTargetDrawer({
             ) : null}
 
             <NexusWorkspaceFormField
-              locale="id"
+              locale={locale}
               disabled={pending}
               error={
                 submitted && effectiveChanges.length > 0 && !reason.trim()
-                  ? "Tuliskan alasan perubahan target."
+                  ? text.reasonRequired
                   : undefined
               }
-              hint="Alasan tercatat pada riwayat bersama nama Anda dan waktu perubahan."
+              hint={text.reasonHint}
               id="monitoring-target-reason"
-              label="Alasan perubahan"
+              label={text.reasonLabel}
               name="reason"
               onChange={(event) => setReason(event.currentTarget.value)}
               required
@@ -645,7 +687,7 @@ export function NexusMonitoringTargetDrawer({
             effectiveChanges.length === 0 &&
             rowErrors.size === 0 ? (
               <NexusWorkspaceNotice>
-                Belum ada target yang berbeda dari target yang berlaku.
+                {text.noDifferenceNotice}
               </NexusWorkspaceNotice>
             ) : null}
           </form>
@@ -654,9 +696,12 @@ export function NexusMonitoringTargetDrawer({
 
       {confirmOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Periksa lagi"
-          confirmLabel="Simpan target"
-          description={`${effectiveChanges.length} target periode ${periodId} akan memakai nilai baru. Versi sebelumnya tetap tercatat pada riwayat.`}
+          cancelLabel={text.confirmCancel}
+          confirmLabel={text.saveTargets}
+          description={fill(text.confirmDescription, {
+            count: effectiveChanges.length,
+            periodId,
+          })}
           onCancel={() => setConfirmOpen(false)}
           onConfirm={async () => {
             if (pending) return;
@@ -669,33 +714,29 @@ export function NexusMonitoringTargetDrawer({
                 periodId,
                 reason: reason.trim(),
               });
-              onSaved(
-                `${saved} target periode ${periodId} diperbarui. Angka capaian sudah dihitung ulang.`,
-              );
+              onSaved(fill(text.savedToast, { count: saved, periodId }));
             } catch (error: unknown) {
-              setSaveError(
-                apiErrorMessage(error, "Target belum dapat disimpan."),
-              );
+              setSaveError(apiErrorMessage(error, text.targetsSaveError));
             } finally {
               setPending(false);
             }
           }}
-          title={`Simpan ${effectiveChanges.length} target baru?`}
+          title={fill(text.confirmTitle, { count: effectiveChanges.length })}
           tone="primary"
         />
       ) : null}
 
       {discardOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan mengisi"
-          confirmLabel="Buang perubahan"
-          description="Isian target dan alasan yang belum disimpan akan dihapus."
+          cancelLabel={text.discardCancel}
+          confirmLabel={text.discardConfirm}
+          description={text.discardDescription}
           onCancel={() => setDiscardOpen(false)}
           onConfirm={() => {
             setDiscardOpen(false);
             onClose();
           }}
-          title="Buang perubahan target?"
+          title={text.unsavedTitle}
           tone="warning"
         />
       ) : null}

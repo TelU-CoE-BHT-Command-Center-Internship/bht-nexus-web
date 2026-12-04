@@ -1,6 +1,7 @@
 "use client";
 
 import { MONITORING_GAP_LIMIT } from "@configs/limits";
+import { MONITORING_STATUS } from "@data/content/monitoring-workbook";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { NexusWorkspaceEmptyState } from "@/components/workspace/workspace-elements";
@@ -25,22 +26,16 @@ import {
   MonitoringMetricCard,
   MonitoringUnavailable,
 } from "@/features/monitoring/monitoring-ui";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import type { NexusMonitoringUpdate } from "@/features/monitoring/monitoring-updates";
 import type {
   MonitoringDomainView,
   MonitoringIndicatorSummary,
 } from "@/features/monitoring/monitoring-view";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
-type StatusFilter = "belum" | "semua" | "tercapai" | "tidak-dapat-dihitung";
-
-/** Number of largest gaps shown; the rest stay in the table. */
-
-const statusFilters: readonly { id: StatusFilter; label: string }[] = [
-  { id: "semua", label: "Semua" },
-  { id: "tercapai", label: "Tercapai" },
-  { id: "belum", label: "Belum tercapai" },
-  { id: "tidak-dapat-dihitung", label: "Belum dapat dihitung" },
-];
+type StatusFilter = "all" | "not-computable" | "not-reached" | "reached";
 
 function ArrowRightIcon() {
   return (
@@ -54,15 +49,16 @@ function matchesFilter(
   indicator: MonitoringIndicatorSummary,
   filter: StatusFilter,
 ) {
-  if (filter === "semua") return true;
-  if (filter === "tercapai") return indicator.status === "tercapai";
-  if (filter === "tidak-dapat-dihitung") {
-    return indicator.status === "belum-dapat-dihitung";
+  if (filter === "all") return true;
+  if (filter === "reached")
+    return indicator.status === MONITORING_STATUS.reached;
+  if (filter === "not-computable") {
+    return indicator.status === MONITORING_STATUS.notComputable;
   }
   return (
-    indicator.status === "belum-tercapai" ||
-    indicator.status === "belum-ada-realisasi" ||
-    indicator.status === "target-belum-tersedia"
+    indicator.status === MONITORING_STATUS.notReached ||
+    indicator.status === MONITORING_STATUS.noRealization ||
+    indicator.status === MONITORING_STATUS.targetUnavailable
   );
 }
 
@@ -81,7 +77,7 @@ function progressPoint(
     status:
       indicator.progressPercent === null
         ? "unavailable"
-        : indicator.status === "tercapai"
+        : indicator.status === MONITORING_STATUS.reached
           ? "reached"
           : "not-reached",
     target: indicator.target,
@@ -96,9 +92,9 @@ function percentLabel(share: number) {
  * Target as it is. The workbook uses one number for almost all indicators, but combined targets
  * like `9/1M` are shown whole and not split into comparison numbers.
  */
-function targetLabel(indicator: MonitoringIndicatorSummary) {
+function targetLabel(indicator: MonitoringIndicatorSummary, fallback: string) {
   if (indicator.target !== null) return String(indicator.target);
-  return indicator.targetLiteral ?? "Belum tersedia";
+  return indicator.targetLiteral ?? fallback;
 }
 
 /**
@@ -114,7 +110,19 @@ export function NexusMonitoringDomainOverview({
   updates: readonly NexusMonitoringUpdate[];
   view: MonitoringDomainView;
 }) {
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("semua");
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  const statusFilters: readonly { id: StatusFilter; label: string }[] = [
+    { id: "all", label: ui.domainOverview.table.filters.all },
+    { id: "reached", label: ui.domainOverview.table.filters.reached },
+    { id: "not-reached", label: ui.domainOverview.table.filters.notReached },
+    {
+      id: "not-computable",
+      label: ui.domainOverview.table.filters.uncomputable,
+    },
+  ];
 
   const filtered = useMemo(
     () =>
@@ -143,38 +151,50 @@ export function NexusMonitoringDomainOverview({
     <>
       <div className={styles.summaryMetricGrid}>
         <MonitoringMetricCard
-          detail={`${view.indicatorRange} · ${periodLabel}`}
+          detail={fill(ui.domainOverview.metrics.indicatorsDetail, {
+            period: periodLabel,
+            range: view.indicatorRange,
+          })}
           icon="chart"
-          label={`Indikator ${view.label}`}
+          label={fill(ui.domainOverview.metrics.indicatorsLabel, {
+            domain: view.label,
+          })}
           tone="blue"
-          unit="indikator"
+          unit={ui.common.indicatorUnit}
           value={view.total}
           variant="summary"
         />
         <MonitoringMetricCard
-          detail={`${percentLabel(computableShare)} cakupan indikator`}
+          detail={fill(ui.domainOverview.metrics.computableDetail, {
+            percent: percentLabel(computableShare),
+          })}
           icon="database"
-          label="Indikator dapat dihitung"
+          label={ui.domainOverview.metrics.computableLabel}
           tone="green"
-          unit={`dari ${view.total}`}
+          unit={fill(ui.common.ofCount, { count: view.total })}
           value={view.computable}
           variant="summary"
         />
         <MonitoringMetricCard
-          detail={`${percentLabel(view.reachedShare)} dari indikator terhitung`}
+          detail={fill(ui.domainOverview.metrics.reachedDetail, {
+            percent: percentLabel(view.reachedShare),
+          })}
           icon="target"
-          label="Mencapai target"
+          label={ui.domainOverview.metrics.reachedLabel}
           tone="gold"
-          unit={`dari ${view.computable}`}
+          unit={fill(ui.common.ofCount, { count: view.computable })}
           value={view.reached}
           variant="summary"
         />
         <MonitoringMetricCard
-          detail={`${contributingHouses} rumah data · ${periodLabel}`}
+          detail={fill(ui.domainOverview.metrics.recordsDetail, {
+            count: contributingHouses,
+            period: periodLabel,
+          })}
           icon="document"
-          label="Rekam resmi pembentuk"
+          label={ui.domainOverview.metrics.recordsLabel}
           tone="violet"
-          unit="rekam"
+          unit={ui.common.recordUnit}
           value={view.contributingRecords}
           variant="summary"
         />
@@ -184,15 +204,22 @@ export function NexusMonitoringDomainOverview({
         <MonitoringCard
           actions={
             <span className={styles.summaryChartUnit}>
-              Capaian terhadap target
+              {ui.domainOverview.progress.unitHeader}
             </span>
           }
-          description={`Setiap indikator dibandingkan dengan targetnya sendiri pada ${periodLabel}. Target seluruh indikator tidak dijumlahkan menjadi satu angka ${view.label}.`}
+          description={fill(ui.domainOverview.progress.description, {
+            domain: view.label,
+            period: periodLabel,
+          })}
           headingId="monitoring-domain-progress"
-          title="Pemenuhan Target per Indikator"
+          title={ui.domainOverview.progress.title}
         >
           <MonitoringProgressChart
-            label={`Capaian ${view.total} indikator ${view.label} terhadap targetnya masing-masing pada ${periodLabel}`}
+            label={fill(ui.domainOverview.progress.chartAria, {
+              count: view.total,
+              domain: view.label,
+              period: periodLabel,
+            })}
             points={view.indicators.map(progressPoint)}
             scopeKey={view.category}
           />
@@ -201,68 +228,91 @@ export function NexusMonitoringDomainOverview({
 
       <div className={styles.insightGrid}>
         <MonitoringCard
-          description={`Rekam resmi berbeda yang membentuk realisasi indikator ${view.label} pada ${periodLabel}, menurut rumah data resminya.`}
+          description={fill(ui.domainOverview.sources.description, {
+            domain: view.label,
+            period: periodLabel,
+          })}
           fill
           headingId="monitoring-domain-sources"
-          title="Sebaran Rekam Pembentuk"
+          title={ui.domainOverview.sources.title}
         >
           {view.sources.length === 0 ? (
             <MonitoringUnavailable
-              description={`Belum ada rekam resmi yang dikaitkan dengan indikator ${view.label} pada periode ini.`}
-              title="Belum ada sumber realisasi"
+              description={fill(ui.domainOverview.sources.emptyDescription, {
+                domain: view.label,
+              })}
+              title={ui.domainOverview.sources.emptyTitle}
             />
           ) : (
             <MonitoringComposition
-              centerLabel="rekam"
-              chartLabel={`Komposisi ${view.contributingRecords} rekam resmi pembentuk realisasi ${view.label} menurut rumah datanya`}
+              centerLabel={ui.common.recordUnit}
+              chartLabel={fill(ui.domainOverview.sources.chartAria, {
+                count: view.contributingRecords,
+                domain: view.label,
+              })}
               items={view.sources.map((source) => ({
-                detail: `${source.indicators} indikator`,
+                detail: fill(ui.common.indicatorCount, {
+                  count: source.indicators,
+                }),
                 href: source.href,
                 id: source.id,
                 label: source.label,
                 share: source.share,
                 value: source.records,
               }))}
-              unitLabel="rekam"
+              unitLabel={ui.common.recordUnit}
             />
           )}
         </MonitoringCard>
 
         <MonitoringCard
-          description="Indikator yang realisasinya masih di bawah target, diurutkan dari selisih terbesar. Batangnya menunjukkan capaian terhadap target, angkanya menunjukkan kekurangannya."
+          description={ui.domainOverview.gaps.description}
           fill
           headingId="monitoring-domain-gaps"
-          title="Gap Target Terbesar"
+          title={ui.domainOverview.gaps.title}
         >
           {view.gaps.length === 0 ? (
             <MonitoringUnavailable
               description={
                 view.computable === 0
-                  ? `Belum ada indikator ${view.label} dengan realisasi dan target yang dapat dibandingkan pada periode ini.`
-                  : `Tidak ada indikator ${view.label} dengan realisasi terukur di bawah targetnya pada periode ini. Indikator yang belum dapat dihitung tetap perlu diperiksa.`
+                  ? fill(ui.domainOverview.gaps.uncomputableDescription, {
+                      domain: view.label,
+                    })
+                  : fill(ui.domainOverview.gaps.noGapDescription, {
+                      domain: view.label,
+                    })
               }
               title={
                 view.computable === 0
-                  ? "Selisih target belum dapat dihitung"
-                  : "Tidak ada selisih terhadap target"
+                  ? ui.domainOverview.gaps.uncomputableTitle
+                  : ui.domainOverview.gaps.noGapTitle
               }
             />
           ) : (
             <>
               <MonitoringDistributionList
                 items={visibleGaps.map((gap) => ({
-                  detail: `Realisasi ${gap.realization} dari target ${gap.target} · ${gap.progressPercent ?? 0}% tercapai`,
+                  detail: fill(ui.domainOverview.gaps.gapDetail, {
+                    percent: gap.progressPercent ?? 0,
+                    realization: gap.realization,
+                    target: gap.target,
+                  }),
                   href: gap.detailHref,
                   id: gap.id,
                   label: `${gap.id} · ${gap.label}`,
                   share: (gap.progressPercent ?? 0) / 100,
                   value: gap.gap,
                 }))}
-                valueLabel={(item) => `kurang ${item.value}`}
+                valueLabel={(item) =>
+                  fill(ui.domainOverview.gaps.gapValue, { count: item.value })
+                }
               />
               {hiddenGaps > 0 ? (
                 <MonitoringChartSummary>
-                  {`${hiddenGaps} indikator lain juga masih di bawah target dengan selisih lebih kecil; seluruhnya tercantum pada Capaian Indikator ${view.label}.`}
+                  {fill(ui.domainOverview.gaps.moreGapsSummary, {
+                    count: hiddenGaps,
+                    domain: view.label,
+                  })}
                 </MonitoringChartSummary>
               ) : null}
             </>
@@ -275,17 +325,22 @@ export function NexusMonitoringDomainOverview({
           description={view.recordForms?.description ?? ""}
           fill
           headingId="monitoring-domain-record-forms"
-          title="Bentuk Rekam Pembentuk"
+          title={ui.domainOverview.recordForms.title}
         >
           {view.recordForms ? (
             <MonitoringDistributionList
               items={view.recordForms.slices}
-              valueLabel={(item) => `${item.value} rekam`}
+              valueLabel={(item) =>
+                fill(ui.common.recordCount, { count: item.value })
+              }
             />
           ) : (
             <MonitoringUnavailable
-              description={`Belum ada rekam resmi yang membentuk realisasi indikator ${view.label} pada periode ini, sehingga bentuk rekamnya belum dapat disebarkan.`}
-              title="Belum ada rekam yang dihitung"
+              description={fill(
+                ui.domainOverview.recordForms.emptyDescription,
+                { domain: view.label },
+              )}
+              title={ui.domainOverview.recordForms.emptyTitle}
             />
           )}
         </MonitoringCard>
@@ -293,23 +348,29 @@ export function NexusMonitoringDomainOverview({
         <MonitoringCard
           description={
             allLinkedCounted
-              ? `Seluruh rekam resmi yang tertaut ke indikator ${view.label} memenuhi ketentuan indikatornya pada periode berjalan.`
-              : `Rekam resmi yang tertaut ke indikator ${view.label} tidak seluruhnya membentuk realisasinya. Alasan tiap rekam tercantum pada rincian indikatornya.`
+              ? fill(ui.domainOverview.counting.allCountedDescription, {
+                  domain: view.label,
+                })
+              : fill(ui.domainOverview.counting.partialCountedDescription, {
+                  domain: view.label,
+                })
           }
           fill
           headingId="monitoring-domain-counting"
-          title="Kesiapan Perhitungan"
+          title={ui.domainOverview.counting.title}
         >
           {view.counting.linked === 0 ? (
             <MonitoringUnavailable
               description={view.counting.summary}
-              title="Belum ada rekam tertaut"
+              title={ui.domainOverview.counting.emptyTitle}
             />
           ) : (
             <>
               <MonitoringDistributionList
                 items={view.counting.items}
-                valueLabel={(item) => `${item.value} rekam`}
+                valueLabel={(item) =>
+                  fill(ui.common.recordCount, { count: item.value })
+                }
               />
               <MonitoringChartSummary>
                 {view.counting.summary}
@@ -324,7 +385,7 @@ export function NexusMonitoringDomainOverview({
           actions={
             <fieldset className={styles.segment}>
               <legend className={styles.visuallyHidden}>
-                Saring indikator menurut status
+                {ui.domainOverview.table.filterLegend}
               </legend>
               {statusFilters.map((filter) => (
                 <button
@@ -339,30 +400,48 @@ export function NexusMonitoringDomainOverview({
               ))}
             </fieldset>
           }
-          description={`Menampilkan ${filtered.length} dari ${view.indicators.length} indikator ${view.label}. Buka rincian untuk menelusuri rekam resmi pembentuk realisasinya.`}
+          description={fill(ui.domainOverview.table.description, {
+            domain: view.label,
+            shown: filtered.length,
+            total: view.indicators.length,
+          })}
           headingId="monitoring-domain-indicators"
           inlineHeader={false}
-          title={`Capaian Indikator ${view.label}`}
+          title={fill(ui.domainOverview.table.title, { domain: view.label })}
         >
           <div className={styles.tableSurface}>
             <NexusWorkspaceRecordTable
-              locale="id"
-              caption={`Target, realisasi, capaian, dan status indikator ${view.label}`}
+              locale={locale}
+              caption={fill(ui.domainOverview.table.caption, {
+                domain: view.label,
+              })}
               columns={[
-                { id: "indicator", label: "Indikator", primary: true },
-                { id: "house", label: "Rumah data" },
-                { id: "target", label: "Target" },
-                { id: "realization", label: "Realisasi" },
-                { id: "progress", label: "Capaian" },
-                { id: "status", label: "Status" },
-                { id: "action", label: "Rincian" },
+                {
+                  id: "indicator",
+                  label: ui.domainOverview.table.columns.indicator,
+                  primary: true,
+                },
+                { id: "house", label: ui.domainOverview.table.columns.house },
+                { id: "target", label: ui.domainOverview.table.columns.target },
+                {
+                  id: "realization",
+                  label: ui.domainOverview.table.columns.realization,
+                },
+                {
+                  id: "progress",
+                  label: ui.domainOverview.table.columns.progress,
+                },
+                { id: "status", label: ui.domainOverview.table.columns.status },
+                { id: "action", label: ui.domainOverview.table.columns.action },
               ]}
               empty={
                 <NexusWorkspaceEmptyState
-                  locale="id"
-                  description={`Tidak ada indikator ${view.label} dengan status tersebut pada periode ini.`}
-                  onResetFilters={() => setStatusFilter("semua")}
-                  title="Tidak ada indikator yang cocok"
+                  locale={locale}
+                  description={fill(ui.domainOverview.table.emptyDescription, {
+                    domain: view.label,
+                  })}
+                  onResetFilters={() => setStatusFilter("all")}
+                  title={ui.domainOverview.table.emptyTitle}
                 />
               }
               pagination={null}
@@ -374,7 +453,9 @@ export function NexusMonitoringDomainOverview({
                       href={indicator.detailHref}
                       prefetch={false}
                     >
-                      {`Buka ${indicator.id}`}
+                      {fill(ui.domainOverview.table.openLink, {
+                        id: indicator.id,
+                      })}
                       <ArrowRightIcon />
                     </Link>
                   ),
@@ -387,18 +468,18 @@ export function NexusMonitoringDomainOverview({
                   ),
                   progress:
                     indicator.progressPercent === null
-                      ? "Belum dapat dihitung"
+                      ? ui.common.notComputable
                       : `${indicator.progressPercent}%`,
                   realization:
                     indicator.realization === null
-                      ? "Belum dapat dihitung"
+                      ? ui.common.notComputable
                       : `${indicator.realization}`,
                   status: (
                     <NexusWorkspaceTableBadge tone={indicator.statusTone}>
                       {indicator.statusLabel}
                     </NexusWorkspaceTableBadge>
                   ),
-                  target: targetLabel(indicator),
+                  target: targetLabel(indicator, ui.common.notAvailable),
                 },
                 id: indicator.id,
                 mobile: (
@@ -409,7 +490,9 @@ export function NexusMonitoringDomainOverview({
                         href={indicator.detailHref}
                         prefetch={false}
                       >
-                        {`Buka rincian ${indicator.id}`}
+                        {fill(ui.domainOverview.table.mobileOpenLink, {
+                          id: indicator.id,
+                        })}
                         <ArrowRightIcon />
                       </Link>
                     }
@@ -421,27 +504,29 @@ export function NexusMonitoringDomainOverview({
                     meta={
                       <dl>
                         <div>
-                          <dt>Target</dt>
-                          <dd>{targetLabel(indicator)}</dd>
+                          <dt>{ui.domainOverview.table.columns.target}</dt>
+                          <dd>
+                            {targetLabel(indicator, ui.common.notAvailable)}
+                          </dd>
                         </div>
                         <div>
-                          <dt>Realisasi</dt>
+                          <dt>{ui.domainOverview.table.columns.realization}</dt>
                           <dd>
                             {indicator.realization === null
-                              ? "Belum dapat dihitung"
+                              ? ui.common.notComputable
                               : indicator.realization}
                           </dd>
                         </div>
                         <div>
-                          <dt>Capaian</dt>
+                          <dt>{ui.domainOverview.table.columns.progress}</dt>
                           <dd>
                             {indicator.progressPercent === null
-                              ? "Belum dapat dihitung"
+                              ? ui.common.notComputable
                               : `${indicator.progressPercent}%`}
                           </dd>
                         </div>
                         <div>
-                          <dt>Rumah data</dt>
+                          <dt>{ui.domainOverview.table.columns.house}</dt>
                           <dd>{indicator.houseLabel}</dd>
                         </div>
                       </dl>
@@ -463,10 +548,17 @@ export function NexusMonitoringDomainOverview({
       </div>
 
       <NexusMonitoringRecentUpdates
-        description={`Data Resmi terakhir yang terkait indikator ${view.label}.`}
-        emptyDescription={`Pembaruan akan muncul setelah Data Resmi dikaitkan dengan indikator ${view.label}.`}
+        description={fill(ui.domainOverview.recentUpdates.description, {
+          domain: view.label,
+        })}
+        emptyDescription={fill(
+          ui.domainOverview.recentUpdates.emptyDescription,
+          { domain: view.label },
+        )}
         headingId="monitoring-domain-recent-updates"
-        title={`Pembaruan Data ${view.label} Terbaru`}
+        title={fill(ui.domainOverview.recentUpdates.title, {
+          domain: view.label,
+        })}
         updates={domainUpdates}
       />
     </>

@@ -1,3 +1,7 @@
+import { MONITORING_MONTH_NAMES } from "@data/content/monitoring-workbook";
+import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
+import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+
 /**
  * KM evaluation quarters: TW1 January-March, TW2 April-June, TW3 July-September, TW4
  * October-December. TW is time, not the journal quartile Q1-Q4, so the two must not replace each
@@ -12,29 +16,16 @@ export const nexusQuarterLabels: Record<NexusEvaluationQuarter, string> = {
   4: "TW4",
 };
 
-export const nexusQuarterRangeLabels: Record<NexusEvaluationQuarter, string> = {
-  1: "Januari–Maret",
-  2: "April–Juni",
-  3: "Juli–September",
-  4: "Oktober–Desember",
-};
+export function nexusQuarterRangeLabel(
+  quarter: NexusEvaluationQuarter,
+  locale: Locale,
+): string {
+  return monitoringCoreText(locale).quarterRanges[
+    String(quarter) as `${NexusEvaluationQuarter}`
+  ];
+}
 
 export const nexusQuarters: readonly NexusEvaluationQuarter[] = [1, 2, 3, 4];
-
-const monthNames = [
-  "januari",
-  "februari",
-  "maret",
-  "april",
-  "mei",
-  "juni",
-  "juli",
-  "agustus",
-  "september",
-  "oktober",
-  "november",
-  "desember",
-];
 
 /**
  * How precisely the source records the date of an event. Some sources only record the month (the
@@ -60,8 +51,8 @@ function quarterOfMonth(month: number): NexusEvaluationQuarter {
   return 4;
 }
 
-function formatDate(year: number, month: number, day: number) {
-  return new Intl.DateTimeFormat("id-ID", {
+function formatDate(year: number, month: number, day: number, locale: Locale) {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
@@ -69,8 +60,8 @@ function formatDate(year: number, month: number, day: number) {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
-function formatMonth(year: number, month: number) {
-  return new Intl.DateTimeFormat("id-ID", {
+function formatMonth(year: number, month: number, locale: Locale) {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     month: "long",
     timeZone: "UTC",
     year: "numeric",
@@ -89,12 +80,15 @@ function isRealDate(year: number, month: number, day: number) {
 
 /**
  * Reads the business date of an official record: full ISO for records from the form, long
- * Indonesian dates for sources that record text, `YYYY-MM` for sources that only record the month.
- * A value that cannot be read with certainty returns `undefined` so the quarter is never guessed.
+ * Indonesian or English dates for sources that record text, `YYYY-MM` for sources that only record
+ * the month. A value that cannot be read with certainty returns `undefined` so the quarter is never
+ * guessed.
  */
 export function parseBusinessDate(
   value: string | undefined,
+  locale?: Locale,
 ): NexusParsedBusinessDate | undefined {
+  const resolvedLocale: Locale = locale ?? LOCALES[0];
   const trimmed = value?.trim();
   if (!trimmed) return undefined;
 
@@ -107,7 +101,7 @@ export function parseBusinessDate(
 
     return {
       iso: trimmed,
-      label: formatDate(year, month, day),
+      label: formatDate(year, month, day, resolvedLocale),
       month,
       precision: "tanggal",
       quarter: quarterOfMonth(month),
@@ -123,7 +117,7 @@ export function parseBusinessDate(
 
     return {
       iso: trimmed,
-      label: formatMonth(year, month),
+      label: formatMonth(year, month, resolvedLocale),
       month,
       precision: "bulan",
       quarter: quarterOfMonth(month),
@@ -135,18 +129,14 @@ export function parseBusinessDate(
   if (!textMatch) return undefined;
 
   const day = Number(textMatch[1]);
-  const monthIndex = monthNames.indexOf(
-    textMatch[2].toLocaleLowerCase("id-ID"),
-  );
+  const month = MONITORING_MONTH_NAMES[textMatch[2].toLowerCase()];
   const year = Number(textMatch[3]);
-  if (monthIndex < 0) return undefined;
-
-  const month = monthIndex + 1;
+  if (month === undefined) return undefined;
   if (!isRealDate(year, month, day)) return undefined;
 
   return {
     iso: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-    label: formatDate(year, month, day),
+    label: formatDate(year, month, day, resolvedLocale),
     month,
     precision: "tanggal",
     quarter: quarterOfMonth(month),

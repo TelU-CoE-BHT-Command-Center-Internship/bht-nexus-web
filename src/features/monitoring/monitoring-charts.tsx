@@ -4,6 +4,8 @@ import type { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import styles from "@/features/monitoring/monitoring.module.css";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
+import { useLocale } from "@/i18n/use-locale";
 import "apexcharts/dist/apexcharts.css";
 
 /**
@@ -104,6 +106,7 @@ export function MonitoringDomainTargetChart({
   height?: number;
   points: readonly MonitoringDomainTargetPoint[];
 }) {
+  const ui = monitoringUiText(useLocale());
   const reducedMotion = useReducedMotion();
   const options: ApexOptions = {
     ...baseOptions(reducedMotion),
@@ -176,7 +179,8 @@ export function MonitoringDomainTargetChart({
       intersect: false,
       shared: true,
       y: {
-        formatter: (value: number) => `${wholeNumberLabel(value)} indikator`,
+        formatter: (value: number) =>
+          `${wholeNumberLabel(value)} ${ui.common.indicatorUnit}`,
       },
     },
     xaxis: {
@@ -218,15 +222,15 @@ export function MonitoringDomainTargetChart({
       series={[
         {
           data: points.map((point) => point.reached),
-          name: "Memenuhi target",
+          name: ui.charts.seriesReached,
         },
         {
           data: points.map((point) => point.notReached),
-          name: "Belum memenuhi",
+          name: ui.charts.seriesNotReached,
         },
         {
           data: points.map((point) => point.unavailable),
-          name: "Belum dihitung",
+          name: ui.charts.seriesUnavailable,
         },
       ]}
       type="bar"
@@ -253,6 +257,7 @@ export function MonitoringRadialChart({
   valueLabel,
   valueOffsetY = -40,
 }: RadialChartProps) {
+  const ui = monitoringUiText(useLocale());
   const reducedMotion = useReducedMotion();
   const value = Math.min(Math.max(share, 0), 1) * 100;
   const options: ApexOptions = {
@@ -270,7 +275,7 @@ export function MonitoringRadialChart({
     },
     colors: [MONITORING_SERIES_COLOR],
     fill: { colors: [MONITORING_SERIES_COLOR], type: "solid" },
-    labels: [centerLabel ?? "Capaian"],
+    labels: [centerLabel ?? ui.charts.radialFallbackLabel],
     plotOptions: {
       radialBar: {
         dataLabels: {

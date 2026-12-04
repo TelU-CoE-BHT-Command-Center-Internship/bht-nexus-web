@@ -137,6 +137,35 @@
     "reviews": {
       "title": "Tinjauan Data",
       "description": "Tinjau kandidat data sebelum menjadi data resmi BHT Nexus."
+    },
+    "monitoring": {
+      "title": "Monitoring KM",
+      "description": "Pemantauan indikator KM CoE BHT berdasarkan data resmi BHT Nexus.",
+      "noAccessTitle": "Monitoring KM tidak tersedia untuk akun Anda",
+      "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka pemantauan indikator KM. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
+      "loading": "Memuat pemantauan KM…",
+      "errorTitle": "Terjadi kendala saat memuat pemantauan KM",
+      "errorDescription": "Pemantauan KM tidak dapat dimuat saat ini. Data resmi tidak berubah. Coba muat kembali bagian ini.",
+      "errorRetry": "Coba lagi",
+      "domainLoading": "Memuat pemantauan indikator domain…",
+      "indicatorLoading": "Memuat rincian indikator KM…",
+      "domainPageDescription": "Capaian indikator KM per domain.",
+      "domainNotFoundEyebrow": "Domain tidak ditemukan",
+      "domainNotFoundTitle": "Domain KM ini tidak tersedia pada Monitoring KM",
+      "domainNotFoundDescription": "Alamat yang dibuka tidak menunjuk domain KM yang dipantau. Pilih domain dari Ringkasan Monitoring KM agar konteksnya tetap benar.",
+      "domainNotFoundMetaTitle": "Domain tidak ditemukan · Monitoring KM",
+      "domainNotFoundMetaDescription": "Domain KM yang diminta tidak tersedia pada Monitoring KM.",
+      "backToSummary": "Kembali ke Ringkasan",
+      "domainMetaTitle": "Monitoring KM · {category}",
+      "domainMetaDescription": "Capaian indikator KM domain {category} berdasarkan data resmi BHT Nexus.",
+      "indicatorPageDescription": "Rincian indikator KM.",
+      "indicatorNotFoundEyebrow": "Indikator tidak ditemukan",
+      "indicatorNotFoundTitle": "Indikator KM ini tidak tersedia pada domain tersebut",
+      "indicatorNotFoundDescription": "Alamat yang dibuka tidak menunjuk indikator KM yang dipantau pada domain tersebut. Pilih indikator dari ikhtisar domainnya agar konteksnya tetap benar.",
+      "indicatorNotFoundMetaTitle": "Indikator tidak ditemukan · Monitoring KM",
+      "indicatorNotFoundMetaDescription": "Indikator KM yang diminta tidak tersedia pada Monitoring KM.",
+      "indicatorMetaTitle": "{id} · Monitoring KM",
+      "indicatorMetaDescription": "Target, realisasi, sebaran triwulan, dan rekam resmi pembentuk {id} pada pemantauan {category}."
     }
   },
   "en": {
@@ -277,6 +306,35 @@
     "reviews": {
       "title": "Data Review",
       "description": "Review candidate data before it becomes official CoE BHT data in BHT Nexus."
+    },
+    "monitoring": {
+      "title": "KM Monitoring",
+      "description": "Monitoring CoE BHT KM indicators based on official BHT Nexus data.",
+      "noAccessTitle": "KM Monitoring is not available for your account",
+      "noAccessDescription": "Your account does not have permission to open KM indicator monitoring. Return to the workspace or contact an administrator if you need access.",
+      "loading": "Loading KM monitoring…",
+      "errorTitle": "We could not load KM monitoring",
+      "errorDescription": "KM monitoring cannot be loaded right now. Official data remains unchanged. Try loading this section again.",
+      "errorRetry": "Try again",
+      "domainLoading": "Loading domain indicator monitoring…",
+      "indicatorLoading": "Loading KM indicator details…",
+      "domainPageDescription": "KM indicator achievement by domain.",
+      "domainNotFoundEyebrow": "Domain not found",
+      "domainNotFoundTitle": "This KM domain is not available in KM Monitoring",
+      "domainNotFoundDescription": "The address opened does not point to a monitored KM domain. Choose a domain from the KM Monitoring summary to keep the context accurate.",
+      "domainNotFoundMetaTitle": "Domain not found · KM Monitoring",
+      "domainNotFoundMetaDescription": "The requested KM domain is not available in KM Monitoring.",
+      "backToSummary": "Back to Summary",
+      "domainMetaTitle": "KM Monitoring · {category}",
+      "domainMetaDescription": "KM indicator achievement for the {category} domain based on official BHT Nexus data.",
+      "indicatorPageDescription": "KM indicator details.",
+      "indicatorNotFoundEyebrow": "Indicator not found",
+      "indicatorNotFoundTitle": "This KM indicator is not available in that domain",
+      "indicatorNotFoundDescription": "The address opened does not point to a monitored KM indicator in that domain. Choose an indicator from its domain overview to keep the context accurate.",
+      "indicatorNotFoundMetaTitle": "Indicator not found · KM Monitoring",
+      "indicatorNotFoundMetaDescription": "The requested KM indicator is not available in KM Monitoring.",
+      "indicatorMetaTitle": "{id} · KM Monitoring",
+      "indicatorMetaDescription": "Targets, achievement, quarterly distribution, and official records forming {id} in {category} monitoring."
     }
   }
 }

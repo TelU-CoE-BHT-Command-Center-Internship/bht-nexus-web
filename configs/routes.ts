@@ -51,6 +51,7 @@ export const NEXUS_ENGLISH_READY: readonly string[] = [
   "profile",
   "members",
   "administration",
+  "monitoring",
 ];
 
 export const NEXUS_ENGLISH_STATUS_ROUTE = "/en/nexus/coming-soon";

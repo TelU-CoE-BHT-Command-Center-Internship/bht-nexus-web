@@ -3,6 +3,8 @@
 import { COUNT_UP_DURATION_MS } from "@configs/limits";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "@/features/monitoring/monitoring.module.css";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 
 type MonitoringNumberProps = {
   /** Replacement text when the value is not known yet. */
@@ -20,8 +22,9 @@ function formatValue(
   value: number,
   fractionDigits: number,
   signDisplay: Intl.NumberFormatOptions["signDisplay"],
+  locale: Locale,
 ) {
-  return new Intl.NumberFormat("id-ID", {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     maximumFractionDigits: fractionDigits,
     minimumFractionDigits: fractionDigits,
     signDisplay,
@@ -58,6 +61,7 @@ export function MonitoringNumber({
   suffix,
   value,
 }: MonitoringNumberProps) {
+  const locale = useLocale();
   const [running, setRunning] = useState<number | null>(null);
   /**
    * The number currently visible. It is the starting point of the next animation, not the previous
@@ -124,7 +128,7 @@ export function MonitoringNumber({
     return <span>{fallback}</span>;
   }
 
-  const finalLabel = `${formatValue(value, fractionDigits, signDisplay)}${suffix ?? ""}`;
+  const finalLabel = `${formatValue(value, fractionDigits, signDisplay, locale)}${suffix ?? ""}`;
 
   if (running === null) {
     return <span>{finalLabel}</span>;
@@ -133,7 +137,7 @@ export function MonitoringNumber({
   return (
     <span>
       <span aria-hidden="true">
-        {`${formatValue(running, fractionDigits, signDisplay)}${suffix ?? ""}`}
+        {`${formatValue(running, fractionDigits, signDisplay, locale)}${suffix ?? ""}`}
       </span>
       <span className={styles.visuallyHidden}>{finalLabel}</span>
     </span>

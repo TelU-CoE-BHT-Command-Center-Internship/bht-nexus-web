@@ -8,6 +8,8 @@ import {
 } from "@/components/workspace/workspace-select";
 import styles from "@/features/monitoring/monitoring.module.css";
 import type { NexusMonitoringPeriod } from "@/features/monitoring/monitoring-period";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
+import { useLocale } from "@/i18n/use-locale";
 import type { DashboardExportFormat } from "@/lib/api-dashboard-export";
 
 function CalendarIcon() {
@@ -66,6 +68,7 @@ export function NexusMonitoringHeaderActions({
   period: NexusMonitoringPeriod;
   periodOptions: readonly NexusMonitoringPeriod[];
 }) {
+  const ui = monitoringUiText(useLocale());
   const [isOpen, setIsOpen] = useState(false);
   const [isFormatOpen, setIsFormatOpen] = useState(false);
   const [format, setFormat] = useState<DashboardExportFormat>("xlsx");
@@ -88,7 +91,7 @@ export function NexusMonitoringHeaderActions({
   const config: NexusSelectConfig = {
     defaultValue: period.id,
     id: "period",
-    label: "Pilih periode evaluasi",
+    label: ui.headerActions.periodSelectLabel,
     options: [
       periodSelectOption(options[0] ?? period),
       ...options.slice(1).map(periodSelectOption),
@@ -116,7 +119,7 @@ export function NexusMonitoringHeaderActions({
       ) : null}
       {onDownload ? (
         <fieldset
-          aria-label="Unduh laporan Monitoring KM"
+          aria-label={ui.headerActions.downloadGroupAria}
           className={styles.exportActions}
           disabled={isDownloading}
         >
@@ -124,16 +127,16 @@ export function NexusMonitoringHeaderActions({
             config={{
               defaultValue: "xlsx",
               id: "export-format",
-              label: "Format laporan",
+              label: ui.headerActions.formatLabel,
               options: [
                 {
-                  label: "Excel (.xlsx)",
-                  description: "Tabel rapi, format angka, dan filter",
+                  label: ui.headerActions.xlsxLabel,
+                  description: ui.headerActions.xlsxDescription,
                   value: "xlsx",
                 },
                 {
-                  label: "CSV (.csv)",
-                  description: "Data untuk diolah di aplikasi lain",
+                  label: ui.headerActions.csvLabel,
+                  description: ui.headerActions.csvDescription,
                   value: "csv",
                 },
               ],
@@ -148,16 +151,16 @@ export function NexusMonitoringHeaderActions({
           />
           <NexusWorkspaceButton
             aria-busy={isDownloading}
-            title="Unduh laporan semua indikator pada tahun dan cakupan yang dipilih"
+            title={ui.headerActions.downloadTitle}
             onClick={() => void download()}
             type="button"
           >
             <DownloadIcon />
             {isDownloading
-              ? "Menyiapkan berkas…"
+              ? ui.headerActions.downloading
               : format === "xlsx"
-                ? "Unduh Excel"
-                : "Unduh CSV"}
+                ? ui.headerActions.downloadXlsx
+                : ui.headerActions.downloadCsv}
           </NexusWorkspaceButton>
         </fieldset>
       ) : null}

@@ -8,8 +8,9 @@ import {
   NexusWorkspaceNoAccess,
   NexusWorkspaceState,
 } from "@/components/workspace/workspace-state";
+import { kmCategoryLabel } from "@/features/monitoring/monitoring-core-text";
 import {
-  NEXUS_MONITORING_HREF,
+  monitoringHref,
   nexusCategoryFromDomainSlug,
   nexusDomainSlug,
   nexusEvaluations,
@@ -19,9 +20,12 @@ import {
 } from "@/features/monitoring/monitoring-evaluation";
 import { NexusMonitoringIndicatorScreen } from "@/features/monitoring/monitoring-indicator-screen";
 import { nexusMonitoringPeriodParam } from "@/features/monitoring/monitoring-period";
+import { fill } from "@/i18n/fill";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageText } from "@/i18n/page-text";
 
 type NexusMonitoringIndicatorPageProps = {
-  params: Promise<{ domain: string; indicator: string }>;
+  params: Promise<{ domain: string; indicator: string; locale: string }>;
   searchParams: Promise<{ periode?: string | string[] }>;
 };
 
@@ -55,15 +59,20 @@ export async function generateMetadata({
   params,
 }: NexusMonitoringIndicatorPageProps): Promise<Metadata> {
   const { domain, indicator } = await params;
+  const locale = await pageLocale(params);
+  const { monitoring } = pageText(locale);
   const evaluation = resolveIndicator(domain, indicator);
 
   return {
     title: evaluation
-      ? `${evaluation.indicator.id} · Monitoring KM`
-      : "Indikator tidak ditemukan · Monitoring KM",
+      ? fill(monitoring.indicatorMetaTitle, { id: evaluation.indicator.id })
+      : monitoring.indicatorNotFoundMetaTitle,
     description: evaluation
-      ? `Target, realisasi, sebaran triwulan, dan rekam resmi pembentuk ${evaluation.indicator.id} pada pemantauan ${evaluation.indicator.category}.`
-      : "Indikator KM yang diminta tidak tersedia pada Monitoring KM.",
+      ? fill(monitoring.indicatorMetaDescription, {
+          category: kmCategoryLabel(evaluation.indicator.category, locale),
+          id: evaluation.indicator.id,
+        })
+      : monitoring.indicatorNotFoundMetaDescription,
     robots: {
       follow: false,
       index: false,
@@ -79,6 +88,8 @@ export default async function NexusMonitoringIndicatorPage({
   params,
   searchParams,
 }: NexusMonitoringIndicatorPageProps) {
+  const locale = await pageLocale(params);
+  const words = pageText(locale);
   const access = await getNexusWorkspaceAccess();
   const { domain, indicator } = await params;
   const { periode } = await searchParams;
@@ -86,17 +97,17 @@ export default async function NexusMonitoringIndicatorPage({
   if (!nexusWorkspaceCanOpen(access, "monitoring")) {
     return (
       <NexusWorkspacePage
-        description="Rincian indikator KM."
+        description={words.monitoring.indicatorPageDescription}
         descriptionId="monitoring-indicator-no-access-description"
-        title="Monitoring KM"
+        title={words.monitoring.title}
         titleId="monitoring-indicator-no-access-title"
       >
         <NexusWorkspaceNoAccess
-          locale="id"
-          description="Akun Anda belum memiliki izin untuk membuka pemantauan indikator KM. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan."
-          returnHref={nexusFirstAccessibleHref(access)}
-          returnLabel="Kembali ke ruang kerja"
-          title="Monitoring KM tidak tersedia untuk akun Anda"
+          description={words.monitoring.noAccessDescription}
+          locale={locale}
+          returnHref={nexusFirstAccessibleHref(access, locale)}
+          returnLabel={words.common.returnToWorkspace}
+          title={words.monitoring.noAccessTitle}
         />
       </NexusWorkspacePage>
     );
@@ -107,20 +118,20 @@ export default async function NexusMonitoringIndicatorPage({
   if (!evaluation) {
     return (
       <NexusWorkspacePage
-        description="Rincian indikator KM."
+        description={words.monitoring.indicatorPageDescription}
         descriptionId="monitoring-indicator-not-found-description"
-        title="Monitoring KM"
+        title={words.monitoring.title}
         titleId="monitoring-indicator-not-found-title"
       >
         <NexusWorkspaceState
           actions={
-            <NexusWorkspaceLinkButton href={NEXUS_MONITORING_HREF}>
-              Kembali ke Ringkasan
+            <NexusWorkspaceLinkButton href={monitoringHref(locale)}>
+              {words.monitoring.backToSummary}
             </NexusWorkspaceLinkButton>
           }
-          description="Alamat yang dibuka tidak menunjuk indikator KM yang dipantau pada domain tersebut. Pilih indikator dari ikhtisar domainnya agar konteksnya tetap benar."
-          eyebrow="Indikator tidak ditemukan"
-          title="Indikator KM ini tidak tersedia pada domain tersebut"
+          description={words.monitoring.indicatorNotFoundDescription}
+          eyebrow={words.monitoring.indicatorNotFoundEyebrow}
+          title={words.monitoring.indicatorNotFoundTitle}
         />
       </NexusWorkspacePage>
     );

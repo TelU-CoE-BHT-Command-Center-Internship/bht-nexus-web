@@ -22,10 +22,11 @@ import type { NexusIntellectualPropertyView } from "@/features/intellectual-prop
 import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import { metadataCompletionAvailabilityLabel } from "@/features/metadata-completion/metadata-completion-model";
 import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
+import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
 import {
   type NexusMonitoringSourceFamily,
   type NexusMonitoringSourceHouse,
-  nexusMonitoringSourceHouses,
+  nexusMonitoringSourceHouse,
 } from "@/features/monitoring/monitoring-evaluation";
 import {
   type NexusBusinessDatePrecision,
@@ -40,6 +41,8 @@ import {
   publicationDisplayTitle,
 } from "@/features/publications/publications-content";
 import { publicationsText } from "@/features/publications/publications-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 export type NexusMonitoringEvidenceState = "internal" | "public" | "unrecorded";
 
@@ -83,14 +86,20 @@ export type NexusMonitoringPeriodMembership =
 export function resolveRecordPeriod(
   record: NexusMonitoringRecord,
   period: string,
+  locale: Locale,
 ): NexusMonitoringPeriodMembership {
+  const { periodMembership } = monitoringCoreText(locale);
   const date = record.businessDate;
 
   if (date.available) {
     return date.year === Number(period)
       ? { basis: "tanggal peristiwa", state: "in-period" }
       : {
-          reason: `${date.field} rekam ini jatuh pada ${date.year}, di luar periode evaluasi ${period}.`,
+          reason: fill(periodMembership.outOfPeriodDate, {
+            field: date.field,
+            period,
+            year: date.year,
+          }),
           state: "out-of-period",
         };
   }
@@ -99,7 +108,10 @@ export function resolveRecordPeriod(
     return record.sourceYear === Number(period)
       ? { basis: "tahun rekam", state: "in-period" }
       : {
-          reason: `Sumber mencatat rekam ini pada tahun ${record.sourceYear}, di luar periode evaluasi ${period}.`,
+          reason: fill(periodMembership.outOfPeriodSourceYear, {
+            period,
+            sourceYear: record.sourceYear,
+          }),
           state: "out-of-period",
         };
   }
@@ -107,7 +119,9 @@ export function resolveRecordPeriod(
   return record.evaluationPeriod === period
     ? { basis: "periode evaluasi", state: "in-period" }
     : {
-        reason: `Rekam ini tercatat pada periode evaluasi ${record.evaluationPeriod}.`,
+        reason: fill(periodMembership.outOfPeriodEvaluationPeriod, {
+          evaluationPeriod: record.evaluationPeriod,
+        }),
         state: "out-of-period",
       };
 }
@@ -126,11 +140,14 @@ export type NexusMonitoringQuarterBasis = "dilaporkan" | "tanggal";
 export function monitoringRecordQuarterBasis(
   record: NexusMonitoringRecord,
   period: string,
+  locale: Locale,
 ): {
   basis: NexusMonitoringQuarterBasis;
   quarter: NexusEvaluationQuarter;
 } | null {
-  if (resolveRecordPeriod(record, period).state !== "in-period") return null;
+  if (resolveRecordPeriod(record, period, locale).state !== "in-period") {
+    return null;
+  }
   if (record.businessDate.available) {
     return { basis: "tanggal", quarter: record.businessDate.quarter };
   }
@@ -143,8 +160,9 @@ export function monitoringRecordQuarterBasis(
 export function monitoringRecordQuarter(
   record: NexusMonitoringRecord,
   period: string,
+  locale: Locale,
 ) {
-  return monitoringRecordQuarterBasis(record, period)?.quarter ?? null;
+  return monitoringRecordQuarterBasis(record, period, locale)?.quarter ?? null;
 }
 
 type NexusMonitoringRecordCore = {
@@ -202,12 +220,6 @@ export type NexusMonitoringRecord =
       publication: NexusPublicationView;
     });
 
-const evidenceStateLabels: Record<NexusMonitoringEvidenceState, string> = {
-  internal: "Tersimpan internal",
-  public: "Tautan tersedia",
-  unrecorded: "Belum tercatat",
-};
-
 function unavailableDate(
   field: string,
   reason: string,
@@ -231,8 +243,9 @@ function resolveBusinessDate(
   field: string,
   value: string | undefined,
   missingReason: string,
+  locale: Locale,
 ): NexusMonitoringBusinessDate {
-  const parsed = parseBusinessDate(value);
+  const parsed = parseBusinessDate(value, locale);
   if (!parsed) return unavailableDate(field, missingReason);
 
   return {
@@ -248,14 +261,18 @@ function resolveBusinessDate(
 
 function publicationRecord(
   publication: NexusPublicationView,
+  locale: Locale,
 ): NexusMonitoringRecord {
+  const text = monitoringCoreText(locale);
+  const pubText = publicationsText(locale);
   return {
     businessDate: resolveBusinessDate(
-      "Tanggal terbit",
+      text.dateFields.publishedOn,
       publication.publishedOn,
       publication.year
-        ? "Worksheet asal rekam ini tidak memuat kolom tanggal terbit, baru tahun terbitnya."
-        : "Sumber belum mencatat tahun maupun tanggal terbit.",
+        ? text.dateMissingReasons.publicationYearOnly
+        : text.dateMissingReasons.publicationMissing,
+      locale,
     ),
     contributors: publication.authors.map((author) => ({
       id: author.id,
@@ -264,11 +281,11 @@ function publicationRecord(
     })),
     evaluationPeriod: publication.evaluationPeriod,
     evidenceLabel: publication.publisherUrl
-      ? "Tautan penerbit tersedia"
-      : evidenceStateLabels.unrecorded,
+      ? text.publisherUrlAvailable
+      : text.evidenceStates.unrecorded,
     evidenceState: publication.publisherUrl ? "public" : "unrecorded",
     family: "publications",
-    house: nexusMonitoringSourceHouses.publications,
+    house: nexusMonitoringSourceHouse("publications", locale),
     id: publication.id,
     kmIds: publication.kmLinks.map((link) => link.indicator.id),
     notes: provenanceNotes(publication.provenance),
@@ -279,33 +296,40 @@ function publicationRecord(
     reportedQuarterSource: publication.reportedQuarterSource,
     sourceYear: publication.year,
     subtitle: publication.venue,
-    title: publicationDisplayTitle(publicationsText("id"), publication),
+    title: publicationDisplayTitle(pubText, publication),
     updatedAt: publication.updatedAt,
   };
 }
 
-function activityRecord(activity: NexusActivityView): NexusMonitoringRecord {
+function activityRecord(
+  activity: NexusActivityView,
+  locale: Locale,
+): NexusMonitoringRecord {
+  const text = monitoringCoreText(locale);
+  const actText = activitiesText(locale);
   return {
     activity,
     businessDate: activityUsesSubmissionDate(activity)
       ? resolveBusinessDate(
-          "Tanggal pengajuan",
+          text.dateFields.submittedOn,
           activity.submittedOn,
-          "Sumber belum mencatat tanggal pengajuan proposalnya.",
+          text.dateMissingReasons.activitySubmittedMissing,
+          locale,
         )
       : resolveBusinessDate(
-          "Tanggal kegiatan",
+          text.dateFields.eventDate,
           activity.eventDate,
-          "Sumber belum mencatat tanggal pelaksanaannya.",
+          text.dateMissingReasons.activityEventMissing,
+          locale,
         ),
     contributors: activity.primaryParty
       ? [{ id: `${activity.id}-pihak`, name: activity.primaryParty }]
       : [],
     evaluationPeriod: activity.evaluationPeriod,
-    evidenceLabel: activityEvidenceLabel("id", activity),
+    evidenceLabel: activityEvidenceLabel(locale, activity),
     evidenceState: activity.evidenceStatus,
     family: "activities",
-    house: nexusMonitoringSourceHouses.activities,
+    house: nexusMonitoringSourceHouse("activities", locale),
     id: activity.id,
     kmIds: activity.kmLinks.map((link) => link.indicator.id),
     notes: provenanceNotes(activity.provenance),
@@ -313,20 +337,23 @@ function activityRecord(activity: NexusActivityView): NexusMonitoringRecord {
     quality: activity.quality,
     reportedQuarter: activity.reportedQuarter,
     reportedQuarterSource: activity.reportedQuarterSource,
-    subtitle: activitiesText("id").kinds[activity.kind],
-    title: activityDisplayTitle(activitiesText("id"), activity),
+    subtitle: actText.kinds[activity.kind],
+    title: activityDisplayTitle(actText, activity),
     updatedAt: activity.updatedAt,
   };
 }
 
 function intellectualPropertyRecord(
   record: NexusIntellectualPropertyView,
+  locale: Locale,
 ): NexusMonitoringRecord {
+  const text = monitoringCoreText(locale);
   return {
     businessDate: resolveBusinessDate(
-      "Tanggal pengajuan",
+      text.dateFields.submittedOn,
       record.filedOn,
-      "Sumber belum mencatat tanggal pengajuannya.",
+      text.dateMissingReasons.ipFiledMissing,
+      locale,
     ),
     contributors: record.creators.map((creator) => ({
       id: creator.id,
@@ -335,17 +362,17 @@ function intellectualPropertyRecord(
     })),
     evaluationPeriod: record.evaluationPeriod,
     evidenceLabel: metadataCompletionAvailabilityLabel(
-      metadataCompletionText("id"),
+      metadataCompletionText(locale),
       record.resolvedMetadata,
       "documentUrl",
       record.missingFields.includes("documentUrl"),
       record.documentAccess === "internal"
-        ? evidenceStateLabels.internal
-        : evidenceStateLabels.public,
+        ? text.evidenceStates.internal
+        : text.evidenceStates.public,
     ),
     evidenceState: record.documentAccess,
     family: "intellectual-property",
-    house: nexusMonitoringSourceHouses["intellectual-property"],
+    house: nexusMonitoringSourceHouse("intellectual-property", locale),
     id: record.id,
     intellectualProperty: record,
     kmIds: record.kmLinks.map((link) => link.indicator.id),
@@ -355,7 +382,7 @@ function intellectualPropertyRecord(
     reportedQuarter: record.reportedQuarter,
     reportedQuarterSource: record.reportedQuarterSource,
     sourceYear: record.year,
-    subtitle: intellectualPropertyText("id").protections[record.protection],
+    subtitle: intellectualPropertyText(locale).protections[record.protection],
     title: record.title,
     updatedAt: record.updatedAt,
   };
@@ -366,36 +393,44 @@ function intellectualPropertyRecord(
  * from its submission date (a proposal has no contract that has started), a contract from its start
  * date.
  */
-function contractBusinessDate(contract: NexusContractProposalView) {
+function contractBusinessDate(
+  contract: NexusContractProposalView,
+  locale: Locale,
+) {
+  const text = monitoringCoreText(locale);
   if (contract.group === "proposal") {
     return resolveBusinessDate(
-      "Tanggal pengajuan",
+      text.dateFields.submittedOn,
       contract.submittedOn,
-      "Sumber belum mencatat tanggal pengajuan proposalnya.",
+      text.dateMissingReasons.contractProposalMissing,
+      locale,
     );
   }
 
   return resolveBusinessDate(
-    "Tanggal mulai kontrak",
+    text.dateFields.contractStart,
     contract.contractStart,
-    "Sumber belum mencatat tanggal mulai kontraknya.",
+    text.dateMissingReasons.contractStartMissing,
+    locale,
   );
 }
 
 function contractRecord(
   contract: NexusContractProposalView,
+  locale: Locale,
 ): NexusMonitoringRecord {
   const party = contractProposalPrimaryParty(contract);
+  const contractText = contractProposalsText(locale);
 
   return {
-    businessDate: contractBusinessDate(contract),
+    businessDate: contractBusinessDate(contract, locale),
     contract,
     contributors: party ? [{ id: `${contract.id}-pihak`, name: party }] : [],
     evaluationPeriod: contract.evaluationPeriod,
-    evidenceLabel: contractProposalEvidenceLabel("id", contract),
+    evidenceLabel: contractProposalEvidenceLabel(locale, contract),
     evidenceState: contract.evidenceStatus,
     family: "contracts",
-    house: nexusMonitoringSourceHouses.contracts,
+    house: nexusMonitoringSourceHouse("contracts", locale),
     id: contract.id,
     kmIds: contract.kmLinks.map((link) => link.indicator.id),
     notes: provenanceNotes(contract.provenance),
@@ -403,20 +438,25 @@ function contractRecord(
     quality: contract.quality,
     reportedQuarter: contract.reportedQuarter,
     reportedQuarterSource: contract.reportedQuarterSource,
-    subtitle: contractProposalsText("id").kinds[contract.kind],
-    title: contractProposalDisplayTitle(contractProposalsText("id"), contract),
+    subtitle: contractText.kinds[contract.kind],
+    title: contractProposalDisplayTitle(contractText, contract),
     updatedAt: contract.updatedAt,
   };
 }
 
-function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
+function academicRecord(
+  academic: NexusAcademicView,
+  locale: Locale,
+): NexusMonitoringRecord {
+  const text = monitoringCoreText(locale);
+  const acadText = academicText(locale);
   return {
     academic,
     businessDate: unavailableDate(
-      "Tanggal kegiatan",
+      text.dateFields.eventDate,
       academic.year
-        ? "Sumber baru mencatat tahun kegiatan, belum tanggalnya."
-        : "Sumber belum mencatat tahun maupun tanggal kegiatan.",
+        ? text.dateMissingReasons.academicYearOnly
+        : text.dateMissingReasons.academicMissing,
     ),
     contributors: academic.mentors.map((mentor) => ({
       id: mentor.id,
@@ -424,10 +464,10 @@ function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
       name: mentor.name,
     })),
     evaluationPeriod: academic.evaluationPeriod,
-    evidenceLabel: academicEvidenceLabel("id", academic),
+    evidenceLabel: academicEvidenceLabel(locale, academic),
     evidenceState: academic.evidenceStatus,
     family: "academic",
-    house: nexusMonitoringSourceHouses.academic,
+    house: nexusMonitoringSourceHouse("academic", locale),
     id: academic.id,
     kmIds: academic.kmLinks.map((link) => link.indicator.id),
     notes: provenanceNotes(academic.provenance),
@@ -436,8 +476,8 @@ function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
     reportedQuarter: academic.reportedQuarter,
     reportedQuarterSource: academic.reportedQuarterSource,
     sourceYear: academic.year,
-    subtitle: academicText("id").activities[academic.activity],
-    title: academicDisplayTitle(academicText("id"), academic),
+    subtitle: acadText.activities[academic.activity],
+    title: academicDisplayTitle(acadText, academic),
     updatedAt: academic.updatedAt,
   };
 }
@@ -448,13 +488,16 @@ function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
  */
 export function nexusMonitoringRecordsFrom(
   set: NexusOfficialRecordSet,
+  locale: Locale,
 ): readonly NexusMonitoringRecord[] {
   return [
-    ...set.publications.map(publicationRecord),
-    ...set.activities.map(activityRecord),
-    ...set.intellectualProperty.map(intellectualPropertyRecord),
-    ...set.contracts.map(contractRecord),
-    ...set.academic.map(academicRecord),
+    ...set.publications.map((item) => publicationRecord(item, locale)),
+    ...set.activities.map((item) => activityRecord(item, locale)),
+    ...set.intellectualProperty.map((item) =>
+      intellectualPropertyRecord(item, locale),
+    ),
+    ...set.contracts.map((item) => contractRecord(item, locale)),
+    ...set.academic.map((item) => academicRecord(item, locale)),
   ];
 }
 

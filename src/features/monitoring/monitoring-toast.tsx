@@ -1,7 +1,10 @@
 "use client";
 
+import { MONITORING_TOAST_VISIBLE_MS } from "@configs/limits";
 import { useEffect, useRef, useState } from "react";
 import styles from "@/features/monitoring/monitoring.module.css";
+import { monitoringDrawersText } from "@/features/monitoring/monitoring-drawers-text";
+import { useLocale } from "@/i18n/use-locale";
 
 /** Short confirmation after a successful change, without shifting page content. */
 export function NexusMonitoringToast({
@@ -11,6 +14,7 @@ export function NexusMonitoringToast({
   message: string;
   onDismiss: () => void;
 }) {
+  const { toast: text } = monitoringDrawersText(useLocale());
   const dismiss = useRef(onDismiss);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -18,7 +22,10 @@ export function NexusMonitoringToast({
   }, [onDismiss]);
   useEffect(() => {
     if (paused) return;
-    const timer = window.setTimeout(() => dismiss.current(), 7000);
+    const timer = window.setTimeout(
+      () => dismiss.current(),
+      MONITORING_TOAST_VISIBLE_MS,
+    );
     return () => window.clearTimeout(timer);
   }, [paused]);
 
@@ -38,11 +45,7 @@ export function NexusMonitoringToast({
         ✓
       </span>
       <p>{message}</p>
-      <button
-        aria-label="Tutup pemberitahuan"
-        onClick={onDismiss}
-        type="button"
-      >
+      <button aria-label={text.dismissLabel} onClick={onDismiss} type="button">
         ×
       </button>
     </output>

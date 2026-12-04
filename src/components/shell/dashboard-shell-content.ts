@@ -133,13 +133,16 @@ export type NexusDashboardShellContent = {
 const isBuilt = (locale: Locale, address: string) =>
   locale === "id" || isEnglishReady(address.split("/")[0] as string);
 
-/** Monitoring has one page per domain and indicator; the Indonesian list comes from its feature. */
+/** Monitoring has one page per domain and indicator; the list comes from its feature. */
 function activeHrefsOf(
   item: (typeof NEXUS_NAVIGATION)[number],
   locale: Locale,
 ): string[] {
-  if (item.id === "monitoring" && locale === "id") {
-    return [...nexusMonitoringRoutes];
+  if (item.id === "monitoring") {
+    // Domain and indicator slugs pass through unchanged, only the prefix differs.
+    return nexusMonitoringRoutes.map((href) =>
+      locale === "en" ? `/en${href}` : href,
+    );
   }
   const also = "alsoActive" in item ? item.alsoActive : [];
   return [item.address, ...also].map((address) =>

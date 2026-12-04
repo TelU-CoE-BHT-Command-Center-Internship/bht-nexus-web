@@ -5,7 +5,9 @@ import { NexusWorkspaceButton } from "@/components/workspace/workspace-elements"
 import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import { useNexusOfficialRecords } from "@/features/official-records/official-records-hooks";
+import { useLocale } from "@/i18n/use-locale";
 
 /**
  * Holds Monitoring until the official records from the server are read, so achievement figures
@@ -16,28 +18,29 @@ export function NexusMonitoringRecordsGate({
 }: {
   children: ReactNode;
 }) {
+  const ui = monitoringUiText(useLocale());
   const { errorMessage, retry, state } = useNexusOfficialRecords();
 
   if (state === "loading") {
-    return <NexusWorkspaceLoading label="Memuat rekam resmi…" />;
+    return <NexusWorkspaceLoading label={ui.recordsGate.loading} />;
   }
   if (state === "error") {
     return (
       <NexusWorkspacePage
-        description="Capaian indikator KM dihitung dari rekam resmi CoE BHT."
+        description={ui.recordsGate.unavailablePageDescription}
         descriptionId="monitoring-unavailable-description"
-        title="Monitoring KM"
+        title={ui.common.monitoringTitle}
         titleId="monitoring-unavailable-title"
       >
         <NexusWorkspaceState
           actions={
             <NexusWorkspaceButton onClick={retry} type="button">
-              Coba lagi
+              {ui.common.retry}
             </NexusWorkspaceButton>
           }
-          description={errorMessage ?? "Rekam resmi belum dapat dimuat."}
-          eyebrow="Gagal memuat"
-          title="Monitoring KM belum dapat dihitung"
+          description={errorMessage ?? ui.recordsGate.loadErrorFallback}
+          eyebrow={ui.recordsGate.loadErrorEyebrow}
+          title={ui.recordsGate.loadErrorTitle}
           tone="danger"
         />
       </NexusWorkspacePage>

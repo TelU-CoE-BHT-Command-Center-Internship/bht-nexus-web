@@ -1,12 +1,15 @@
+import { MONITORING_STATUS } from "@data/content/monitoring-workbook";
 import {
   type NexusKmIndicatorCategory,
   type NexusKmIndicatorId,
   nexusKmIndicators,
 } from "@data/content/nexus-km-indicators";
+import { kmIndicatorLabel } from "@/features/monitoring/monitoring-core-text";
 import {
   measureMonitoredIndicators,
   type NexusMonitoringInput,
 } from "@/features/monitoring/monitoring-measurement";
+import type { Locale } from "@/i18n/locales";
 
 export type NexusMonitoringIndicatorProgressStatus =
   | "not-reached"
@@ -29,9 +32,10 @@ export type NexusMonitoringIndicatorProgress = {
  */
 export function nexusMonitoringIndicatorProgress(
   input: NexusMonitoringInput,
+  locale: Locale,
 ): readonly NexusMonitoringIndicatorProgress[] {
   const measurements = new Map(
-    measureMonitoredIndicators(input).map((measurement) => [
+    measureMonitoredIndicators(input, locale).map((measurement) => [
       measurement.evaluation.indicator.id,
       measurement,
     ]),
@@ -39,11 +43,12 @@ export function nexusMonitoringIndicatorProgress(
 
   return nexusKmIndicators.map((indicator) => {
     const measurement = measurements.get(indicator.id);
+    const label = kmIndicatorLabel(indicator.id, locale);
     if (!measurement || measurement.progress === null) {
       return {
         category: indicator.category,
         id: indicator.id,
-        label: indicator.label,
+        label,
         progressPercent: null,
         realization: measurement?.realization ?? null,
         status: "unavailable",
@@ -54,10 +59,13 @@ export function nexusMonitoringIndicatorProgress(
     return {
       category: indicator.category,
       id: indicator.id,
-      label: indicator.label,
+      label,
       progressPercent: Math.round(measurement.progress * 100),
       realization: measurement.realization,
-      status: measurement.status === "tercapai" ? "reached" : "not-reached",
+      status:
+        measurement.status === MONITORING_STATUS.reached
+          ? "reached"
+          : "not-reached",
       target: measurement.target.value,
     };
   });

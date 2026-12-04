@@ -1,3 +1,4 @@
+import { MONITORING_STATUS } from "@data/content/monitoring-workbook";
 import type {
   NexusKmIndicatorCategory,
   NexusKmIndicatorId,
@@ -20,12 +21,18 @@ import {
 } from "@/features/intellectual-property/intellectual-property-content";
 import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import {
+  kmCategoryLabel,
+  kmIndicatorLabel,
+  monitoringCoreText,
+} from "@/features/monitoring/monitoring-core-text";
+import {
   type NexusEvaluationPeriodId,
   type NexusMonitoringSourceFamily,
   nexusCategoryEvaluations,
   nexusDomainHref,
+  nexusEvaluationText,
   nexusIndicatorHref,
-  nexusMonitoringSourceHouses,
+  nexusMonitoringSourceHouse,
 } from "@/features/monitoring/monitoring-evaluation";
 import {
   measureIndicator,
@@ -35,8 +42,8 @@ import {
   type NexusIndicatorStatus,
   type NexusMonitoringCountingSummary,
   type NexusMonitoringInput,
-  nexusCountingLabels,
-  nexusIndicatorStatusLabels,
+  nexusCountingLabel,
+  nexusIndicatorStatusLabel,
   nexusIndicatorStatusTones,
   summarizeCategory,
 } from "@/features/monitoring/monitoring-measurement";
@@ -44,7 +51,7 @@ import { nexusMonitoringPeriodHref } from "@/features/monitoring/monitoring-peri
 import {
   type NexusEvaluationQuarter,
   nexusQuarterLabels,
-  nexusQuarterRangeLabels,
+  nexusQuarterRangeLabel,
   nexusQuarters,
 } from "@/features/monitoring/monitoring-quarter";
 import {
@@ -62,6 +69,8 @@ import {
   publicationQuartileLabel,
 } from "@/features/publications/publications-content";
 import { publicationsText } from "@/features/publications/publications-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 
 /**
  * View shape for the overview of one KM domain and the detail of one indicator. Both start from the
@@ -153,7 +162,7 @@ export type MonitoringDomainView = {
   indicators: readonly MonitoringIndicatorSummary[];
   /** Indicator range of the domain, e.g. `KM-9 to KM-18`. */
   indicatorRange: string;
-  /** Domain name as is, used in all overview text. */
+  /** Localized domain name used in all overview text. */
   label: string;
   notComputable: number;
   /** Why an indicator cannot be computed yet, as the source states it. */
@@ -168,19 +177,20 @@ export type MonitoringDomainView = {
 
 function indicatorSummary(
   measurement: NexusIndicatorMeasurement,
+  locale: Locale,
 ): MonitoringIndicatorSummary {
   const { evaluation } = measurement;
-  const house = nexusMonitoringSourceHouses[evaluation.sourceFamily];
+  const house = nexusMonitoringSourceHouse(evaluation.sourceFamily, locale);
 
   return {
     detailHref: nexusMonitoringPeriodHref(
-      nexusIndicatorHref(evaluation.indicator.id),
+      nexusIndicatorHref(evaluation.indicator.id, locale),
       measurement.period,
     ),
     houseHref: house.href,
     houseLabel: house.label,
     id: evaluation.indicator.id,
-    label: evaluation.indicator.label,
+    label: kmIndicatorLabel(evaluation.indicator.id, locale),
     number: evaluation.indicator.number,
     progressPercent:
       measurement.progress === null
@@ -188,7 +198,7 @@ function indicatorSummary(
         : Math.round(measurement.progress * 100),
     realization: measurement.realization,
     status: measurement.status,
-    statusLabel: nexusIndicatorStatusLabels[measurement.status],
+    statusLabel: nexusIndicatorStatusLabel(measurement.status, locale),
     statusTone: nexusIndicatorStatusTones[measurement.status],
     target: measurement.target.value,
     targetLiteral: measurement.target.literal,
@@ -201,6 +211,7 @@ function indicatorSummary(
  */
 function targetGaps(
   indicators: readonly MonitoringIndicatorSummary[],
+  locale: Locale,
 ): readonly MonitoringGapView[] {
   return indicators
     .flatMap((indicator) => {
@@ -223,7 +234,9 @@ function targetGaps(
     .sort(
       (first, second) =>
         second.gap - first.gap ||
-        first.id.localeCompare(second.id, "id-ID", { numeric: true }),
+        first.id.localeCompare(second.id, INTL_LOCALE[locale], {
+          numeric: true,
+        }),
     );
 }
 
@@ -234,15 +247,22 @@ function targetGaps(
  */
 function computabilityNotes(
   measurements: readonly NexusIndicatorMeasurement[],
+  locale: Locale,
 ): readonly string[] {
+  const { view } = monitoringCoreText(locale);
   const notes: string[] = [];
 
   const withoutTarget = measurements
-    .filter((measurement) => measurement.status === "target-belum-tersedia")
+    .filter(
+      (measurement) =>
+        measurement.status === MONITORING_STATUS.targetUnavailable,
+    )
     .map((measurement) => measurement.evaluation.indicator.id);
   if (withoutTarget.length > 0) {
     notes.push(
-      `Target evaluasi belum ditetapkan untuk ${withoutTarget.join(", ")}, sehingga capaiannya belum dapat dihitung.`,
+      fill(view.computabilityWithoutTarget, {
+        ids: withoutTarget.join(", "),
+      }),
     );
   }
 
@@ -250,12 +270,21 @@ function computabilityNotes(
     const { evaluation, target } = measurement;
     if (target.value === null && target.literal !== null) {
       notes.push(
-        `Target ${evaluation.indicator.id} tercatat sebagai ${target.literal} yang menggabungkan jumlah dan nilai rupiah, sehingga tidak dibandingkan sebagai satu angka. Tetapkan target angka melalui Kelola target bila indikator ini hendak dihitung.`,
+        fill(view.computabilityLiteralTarget, {
+          id: evaluation.indicator.id,
+          literal: target.literal,
+        }),
       );
     }
     if (evaluation.realization.kind === "unavailable") {
+      const reason =
+        nexusEvaluationText(evaluation.indicator.id, locale)
+          .unavailableReason ?? evaluation.realization.reason;
       notes.push(
-        `${evaluation.indicator.id}: ${evaluation.realization.reason}`,
+        fill(view.computabilityUnavailable, {
+          id: evaluation.indicator.id,
+          reason,
+        }),
       );
     }
   }
@@ -263,11 +292,17 @@ function computabilityNotes(
   return notes;
 }
 
-function indicatorRange(indicators: readonly MonitoringIndicatorSummary[]) {
+function indicatorRange(
+  indicators: readonly MonitoringIndicatorSummary[],
+  locale: Locale,
+) {
+  const { view } = monitoringCoreText(locale);
   const first = indicators[0];
   const last = indicators[indicators.length - 1];
-  if (!first || !last) return "Belum ada indikator";
-  return first.id === last.id ? first.id : `${first.id} sampai ${last.id}`;
+  if (!first || !last) return view.indicatorRangeEmpty;
+  return first.id === last.id
+    ? first.id
+    : fill(view.indicatorRangeTemplate, { first: first.id, last: last.id });
 }
 
 /**
@@ -275,20 +310,20 @@ function indicatorRange(indicators: readonly MonitoringIndicatorSummary[]) {
  * form, activity type, contract type, protection form, academic activity form), so values always
  * come from a list the source knows, not free text.
  */
-function recordFormLabel(record: NexusMonitoringRecord) {
+function recordFormLabel(record: NexusMonitoringRecord, locale: Locale) {
   switch (record.family) {
     case "publications":
-      return publicationsText("id").types[record.publication.type];
+      return publicationsText(locale).types[record.publication.type];
     case "activities":
-      return activitiesText("id").kinds[record.activity.kind];
+      return activitiesText(locale).kinds[record.activity.kind];
     case "intellectual-property":
-      return intellectualPropertyText("id").protections[
+      return intellectualPropertyText(locale).protections[
         record.intellectualProperty.protection
       ];
     case "contracts":
-      return contractProposalsText("id").kinds[record.contract.kind];
+      return contractProposalsText(locale).kinds[record.contract.kind];
     default:
-      return academicText("id").activities[record.academic.activity];
+      return academicText(locale).activities[record.academic.activity];
   }
 }
 
@@ -303,6 +338,7 @@ function buildBreakdown(
   unitLabel: string,
   centerLabel: string,
   values: readonly (string | undefined)[],
+  locale: Locale,
   /**
    * Label of each slice. The centred shape states the record count here because the value column at
    * the right edge is omitted, so the number stays readable as text and not only implied by ring
@@ -312,13 +348,19 @@ function buildBreakdown(
     _value,
     percent,
     population,
-  ) => `${percent}% dari ${population} ${unitLabel}`,
+  ) =>
+    fill(monitoringCoreText(locale).view.breakdownDetailTemplate, {
+      percent,
+      population,
+      unitLabel,
+    }),
 ): MonitoringBreakdownView | null {
   if (values.length === 0) return null;
 
+  const { view } = monitoringCoreText(locale);
   const counts = new Map<string, number>();
   for (const value of values) {
-    const key = value?.trim() || "Belum terklasifikasi";
+    const key = value?.trim() || view.breakdownUnclassified;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
 
@@ -334,7 +376,7 @@ function buildBreakdown(
     .sort(
       (first, second) =>
         second.value - first.value ||
-        first.label.localeCompare(second.label, "id-ID"),
+        first.label.localeCompare(second.label, INTL_LOCALE[locale]),
     );
 
   return {
@@ -354,17 +396,11 @@ const countingOrder: readonly NexusCountingState[] = [
   "not-counted",
 ];
 
-const countingDetails: Record<NexusCountingState, string> = {
-  counted: "Memenuhi ketentuan indikator pada periode ini",
-  "needs-verification":
-    "Bidang penentu belum tercatat, sehingga ketentuannya belum dapat diperiksa",
-  "not-counted":
-    "Di luar periode evaluasi atau belum memenuhi ketentuan indikator",
-};
-
 function buildCountingView(
   counting: NexusMonitoringCountingSummary,
+  locale: Locale,
 ): MonitoringCountingView {
+  const { view } = monitoringCoreText(locale);
   const values: Record<NexusCountingState, number> = {
     counted: counting.counted,
     "needs-verification": counting.needsVerification,
@@ -374,26 +410,34 @@ function buildCountingView(
 
   return {
     items: countingOrder.map((state) => ({
-      detail: countingDetails[state],
+      detail: view.countingDetails[state],
       id: state,
-      label: nexusCountingLabels[state],
+      label: nexusCountingLabel(state, locale),
       share: linked === 0 ? 0 : values[state] / linked,
       value: values[state],
     })),
     linked,
     summary:
       linked === 0
-        ? "Belum ada rekam resmi yang tertaut ke indikator domain ini pada periode berjalan."
-        : `${counting.counted} dari ${linked} rekam tertaut membentuk realisasi. Sisanya tetap tercantum pada rincian indikatornya beserta alasannya.`,
+        ? view.countingSummaryEmpty
+        : fill(view.countingSummaryTemplate, {
+            counted: counting.counted,
+            linked,
+          }),
   };
 }
 
 export function buildDomainView(
   category: NexusKmIndicatorCategory,
   input: NexusMonitoringInput,
+  locale: Locale,
 ): MonitoringDomainView {
-  const summary = summarizeCategory(category, input);
-  const indicators = summary.measurements.map(indicatorSummary);
+  const { view } = monitoringCoreText(locale);
+  const categoryLabel = kmCategoryLabel(category, locale);
+  const summary = summarizeCategory(category, input, locale);
+  const indicators = summary.measurements.map((measurement) =>
+    indicatorSummary(measurement, locale),
+  );
   const contributingByPublicId = new Map<string, NexusMonitoringRecord>();
   for (const measurement of summary.measurements) {
     for (const record of measurement.contributing) {
@@ -405,21 +449,24 @@ export function buildDomainView(
     category,
     computable: summary.computable,
     contributingRecords: summary.contributingRecords,
-    counting: buildCountingView(summary.counting),
+    counting: buildCountingView(summary.counting, locale),
     recordForms: buildBreakdown(
       "bentuk-rekam",
-      "Bentuk Rekam Pembentuk",
-      `Bentuk rekam resmi yang membentuk realisasi indikator ${category} pada periode berjalan, menurut kosakata rumah data asalnya.`,
-      "rekam",
-      "rekam",
-      [...contributingByPublicId.values()].map(recordFormLabel),
+      view.recordFormsTitle,
+      fill(view.recordFormsDescription, { category: categoryLabel }),
+      view.recordUnitLabel,
+      view.recordUnitLabel,
+      [...contributingByPublicId.values()].map((record) =>
+        recordFormLabel(record, locale),
+      ),
+      locale,
     ),
-    gaps: targetGaps(indicators),
+    gaps: targetGaps(indicators, locale),
     indicators,
-    indicatorRange: indicatorRange(indicators),
-    label: category,
+    indicatorRange: indicatorRange(indicators, locale),
+    label: categoryLabel,
     notComputable: summary.notComputable,
-    notes: computabilityNotes(summary.measurements),
+    notes: computabilityNotes(summary.measurements, locale),
     notReached: summary.notReached,
     period: summary.period,
     reached: summary.reached,
@@ -570,6 +617,7 @@ export type MonitoringIndicatorView = {
   businessDateLabel: string;
   calculation: string;
   category: NexusKmIndicatorCategory;
+  categoryLabel: string;
   /** Linked records compared with the records actually counted. */
   counting: MonitoringCountingView;
   definition: string;
@@ -610,17 +658,19 @@ const evidenceTones: Record<NexusMonitoringEvidenceState, MonitoringTone> = {
 
 function quarterPoints(
   counts: Record<NexusEvaluationQuarter, number>,
+  locale: Locale,
 ): readonly MonitoringQuarterPoint[] {
   return nexusQuarters.map((quarter) => ({
     id: quarter,
     label: nexusQuarterLabels[quarter],
-    rangeLabel: nexusQuarterRangeLabels[quarter],
+    rangeLabel: nexusQuarterRangeLabel(quarter, locale),
     value: counts[quarter],
   }));
 }
 
 function quarterlyView(
   measurement: NexusIndicatorMeasurement,
+  locale: Locale,
 ): MonitoringQuarterlyView {
   const { quarterly } = measurement;
   if (!quarterly.available) {
@@ -634,7 +684,7 @@ function quarterlyView(
   return {
     available: true,
     field: quarterly.field,
-    points: quarterPoints(quarterly.counts),
+    points: quarterPoints(quarterly.counts, locale),
     undated: quarterly.undated,
   };
 }
@@ -653,35 +703,48 @@ function optionalField(
 function requiredField(
   label: string,
   value: string | number | undefined,
+  notRecordedLabel: string,
   wide = false,
 ): MonitoringRecordField {
   const text = typeof value === "number" ? String(value) : value?.trim();
-  return { label, value: text || "Belum tercatat", wide };
+  return { label, value: text || notRecordedLabel, wide };
 }
 
 function publicationFields(
   publication: NexusPublicationView,
+  locale: Locale,
 ): readonly MonitoringRecordField[] {
+  const { fields, fieldNotRecorded } = monitoringCoreText(locale).view;
+  const pubText = publicationsText(locale);
   return [
-    requiredField("Penulis", publicationAuthorNames(publication), true),
-    requiredField("Nama jurnal / prosiding", publication.venue, true),
     requiredField(
-      "Jenis publikasi",
-      publicationsText("id").types[publication.type],
+      fields.authors,
+      publicationAuthorNames(publication),
+      fieldNotRecorded,
+      true,
     ),
-    requiredField("Tahun terbit", publication.year),
+    requiredField(fields.venue, publication.venue, fieldNotRecorded, true),
     requiredField(
-      "Kuartil jurnal",
-      publicationQuartileLabel(publicationsText("id"), publication),
+      fields.publicationType,
+      pubText.types[publication.type],
+      fieldNotRecorded,
     ),
-    ...optionalField("DOI", publication.doi),
+    requiredField(fields.publicationYear, publication.year, fieldNotRecorded),
+    requiredField(
+      fields.journalQuartile,
+      publicationQuartileLabel(pubText, publication),
+      fieldNotRecorded,
+    ),
+    ...optionalField(fields.doi, publication.doi),
     ...(publication.citations === null
       ? []
       : [
           {
             label: publication.citationProvider
-              ? `Sitasi (${publication.citationProvider})`
-              : "Sitasi",
+              ? fill(fields.citationsWithProvider, {
+                  provider: publication.citationProvider,
+                })
+              : fields.citations,
             value: String(publication.citations),
           },
         ]),
@@ -690,83 +753,134 @@ function publicationFields(
 
 function activityFields(
   activity: NexusActivityView,
+  locale: Locale,
 ): readonly MonitoringRecordField[] {
+  const { fields, fieldNotRecorded } = monitoringCoreText(locale).view;
+  const actText = activitiesText(locale);
   return [
-    requiredField("Jenis kegiatan", activitiesText("id").kinds[activity.kind]),
-    requiredField("Kelompok", activitiesText("id").groups[activity.group]),
-    requiredField("Pihak utama", activity.primaryParty, true),
-    requiredField("Unit pemilik", activity.ownerUnit),
     requiredField(
-      "Status rekam",
-      activitiesText("id").statuses[activity.recordStatus],
+      fields.activityType,
+      actText.kinds[activity.kind],
+      fieldNotRecorded,
     ),
-    ...optionalField("Penyelenggara", activity.organization),
-    ...optionalField("Lokasi", activity.location),
-    ...optionalField("Pendanaan", activity.funding),
-    ...optionalField("Nomor referensi", activity.referenceNumber),
+    requiredField(
+      fields.group,
+      actText.groups[activity.group],
+      fieldNotRecorded,
+    ),
+    requiredField(
+      fields.primaryParty,
+      activity.primaryParty,
+      fieldNotRecorded,
+      true,
+    ),
+    requiredField(fields.ownerUnit, activity.ownerUnit, fieldNotRecorded),
+    requiredField(
+      fields.recordStatus,
+      actText.statuses[activity.recordStatus],
+      fieldNotRecorded,
+    ),
+    ...optionalField(fields.organizer, activity.organization),
+    ...optionalField(fields.location, activity.location),
+    ...optionalField(fields.funding, activity.funding),
+    ...optionalField(fields.referenceNumber, activity.referenceNumber),
   ];
 }
 
 function intellectualPropertyFields(
   record: NexusIntellectualPropertyView,
+  locale: Locale,
 ): readonly MonitoringRecordField[] {
+  const { fields, fieldNotRecorded } = monitoringCoreText(locale).view;
   return [
     requiredField(
-      "Jenis perlindungan",
-      intellectualPropertyText("id").protections[record.protection],
+      fields.protectionType,
+      intellectualPropertyText(locale).protections[record.protection],
+      fieldNotRecorded,
     ),
-    requiredField("Pencipta", intellectualPropertyCreatorNames(record), true),
-    requiredField("Nomor pencatatan", record.registrationNumber),
-    requiredField("Lembaga pencatatan", record.registry),
-    requiredField("Tahun", record.year),
+    requiredField(
+      fields.creators,
+      intellectualPropertyCreatorNames(record),
+      fieldNotRecorded,
+      true,
+    ),
+    requiredField(
+      fields.registrationNumber,
+      record.registrationNumber,
+      fieldNotRecorded,
+    ),
+    requiredField(fields.registry, record.registry, fieldNotRecorded),
+    requiredField(fields.year, record.year, fieldNotRecorded),
   ];
 }
 
 function contractFields(
   contract: NexusContractProposalView,
+  locale: Locale,
 ): readonly MonitoringRecordField[] {
+  const { fields, fieldNotRecorded } = monitoringCoreText(locale).view;
+  const contractText = contractProposalsText(locale);
   const period =
     contract.contractStart && contract.contractEnd
       ? `${contract.contractStart} – ${contract.contractEnd}`
       : contract.contractStart;
 
   return [
-    requiredField("Jenis", contractProposalsText("id").kinds[contract.kind]),
     requiredField(
-      "Kelompok",
-      contractProposalsText("id").groups[contract.group],
+      fields.kind,
+      contractText.kinds[contract.kind],
+      fieldNotRecorded,
     ),
     requiredField(
-      "Pihak utama",
+      fields.group,
+      contractText.groups[contract.group],
+      fieldNotRecorded,
+    ),
+    requiredField(
+      fields.primaryParty,
       contractProposalPrimaryParty(contract) ?? undefined,
+      fieldNotRecorded,
       true,
     ),
-    requiredField("Unit pemilik", contract.ownerUnit),
+    requiredField(fields.ownerUnit, contract.ownerUnit, fieldNotRecorded),
     requiredField(
-      "Status rekam",
-      contractProposalsText("id").statuses[contract.recordStatus],
+      fields.recordStatus,
+      contractText.statuses[contract.recordStatus],
+      fieldNotRecorded,
     ),
-    ...optionalField("Skema", contract.scheme),
-    ...optionalField("Pemberi dana", contract.funder),
-    ...optionalField("Periode kontrak", period),
-    ...optionalField("Nomor referensi", contract.referenceNumber),
+    ...optionalField(fields.scheme, contract.scheme),
+    ...optionalField(fields.funder, contract.funder),
+    ...optionalField(fields.contractPeriod, period),
+    ...optionalField(fields.referenceNumber, contract.referenceNumber),
   ];
 }
 
 function academicFields(
   academic: NexusAcademicView,
+  locale: Locale,
 ): readonly MonitoringRecordField[] {
+  const { fields, fieldNotRecorded } = monitoringCoreText(locale).view;
+  const acadText = academicText(locale);
   return [
-    requiredField("Kegiatan", academicText("id").activities[academic.activity]),
     requiredField(
-      "Pembimbing",
-      academicMentorNames(academicText("id"), academic),
+      fields.activity,
+      acadText.activities[academic.activity],
+      fieldNotRecorded,
+    ),
+    requiredField(
+      fields.mentors,
+      academicMentorNames(acadText, academic),
+      fieldNotRecorded,
       true,
     ),
-    requiredField("Kode peserta", academic.participantCode),
-    requiredField("Tahun", academic.year),
-    ...optionalField("Program studi", academic.programStudy),
-    ...optionalField("Durasi", academic.duration),
+    requiredField(
+      fields.participantCode,
+      academic.participantCode,
+      fieldNotRecorded,
+    ),
+    requiredField(fields.year, academic.year, fieldNotRecorded),
+    ...optionalField(fields.programStudy, academic.programStudy),
+    ...optionalField(fields.duration, academic.duration),
   ];
 }
 
@@ -776,18 +890,19 @@ function academicFields(
  */
 function recordMetadata(
   record: NexusMonitoringRecord,
+  locale: Locale,
 ): readonly MonitoringRecordField[] {
   switch (record.family) {
     case "publications":
-      return publicationFields(record.publication);
+      return publicationFields(record.publication, locale);
     case "activities":
-      return activityFields(record.activity);
+      return activityFields(record.activity, locale);
     case "intellectual-property":
-      return intellectualPropertyFields(record.intellectualProperty);
+      return intellectualPropertyFields(record.intellectualProperty, locale);
     case "contracts":
-      return contractFields(record.contract);
+      return contractFields(record.contract, locale);
     default:
-      return academicFields(record.academic);
+      return academicFields(record.academic, locale);
   }
 }
 
@@ -812,8 +927,10 @@ function businessDateKey(record: NexusMonitoringRecord): string | null {
 
 function correctionSnapshot(
   record: NexusMonitoringRecord,
+  locale: Locale,
 ): MonitoringRecordCorrectionSnapshot {
   const { businessDate } = record;
+  const { view } = monitoringCoreText(locale);
   const base = {
     businessDateField: record.family === "academic" ? null : businessDate.field,
     businessDateIso:
@@ -823,7 +940,7 @@ function correctionSnapshot(
     businessDateKey: businessDateKey(record),
     businessDateNote:
       businessDate.available && businessDate.precision === "bulan"
-        ? `Sumber mencatat ${businessDate.label}; hari belum tercatat.`
+        ? fill(view.businessDateMonthNote, { label: businessDate.label })
         : null,
     family: record.family,
     kmIds: record.kmIds,
@@ -858,10 +975,12 @@ function recordView(
   assessed: NexusAssessedRecord,
   indicatorId: NexusKmIndicatorId,
   period: NexusEvaluationPeriodId,
+  locale: Locale,
 ): MonitoringRecordView {
+  const { view } = monitoringCoreText(locale);
   const { counting, record } = assessed;
   const { businessDate } = record;
-  const quarterBasis = monitoringRecordQuarterBasis(record, period);
+  const quarterBasis = monitoringRecordQuarterBasis(record, period, locale);
   const quarter = quarterBasis?.quarter ?? null;
   const source =
     record.family === "publications"
@@ -896,9 +1015,9 @@ function recordView(
 
   return {
     businessDateLabel: businessDate.available ? businessDate.label : null,
-    correction: correctionSnapshot(record),
+    correction: correctionSnapshot(record, locale),
     counting: {
-      label: nexusCountingLabels[counting.state],
+      label: nexusCountingLabel(counting.state, locale),
       reason: counting.state === "counted" ? null : counting.reason,
       state: counting.state,
       tone: countingTones[counting.state],
@@ -910,12 +1029,12 @@ function recordView(
     houseHref: record.house.href,
     linkNote:
       source.kmLinks.find((link) => link.indicator.id === indicatorId)?.note ??
-      "Kaitan indikator tercatat pada rekam resmi.",
+      view.linkNoteFallback,
     provenance: source.provenance,
     review: source.review,
     houseLabel: record.house.label,
     id: record.id,
-    metadata: recordMetadata(record),
+    metadata: recordMetadata(record, locale),
     publicId: record.publicId,
     quality: record.quality,
     quarter,
@@ -923,11 +1042,13 @@ function recordView(
     quarterLabel:
       quarterBasis !== null
         ? quarterBasis.basis === "dilaporkan"
-          ? `${nexusQuarterLabels[quarterBasis.quarter]} · dilaporkan`
+          ? fill(view.quarterReportedTemplate, {
+              quarter: nexusQuarterLabels[quarterBasis.quarter],
+            })
           : nexusQuarterLabels[quarterBasis.quarter]
         : businessDate.available
-          ? "Di luar tahun evaluasi"
-          : "Belum terpetakan",
+          ? view.quarterOutOfPeriod
+          : view.quarterUnmapped,
     reportedQuarterSource: record.reportedQuarterSource ?? null,
     subtitle: record.subtitle,
     title: record.title,
@@ -943,6 +1064,7 @@ function neighbours(
   category: NexusKmIndicatorCategory,
   id: NexusKmIndicatorId,
   period: NexusEvaluationPeriodId,
+  locale: Locale,
 ): {
   next: MonitoringIndicatorNeighbour | null;
   previous: MonitoringIndicatorNeighbour | null;
@@ -958,22 +1080,17 @@ function neighbours(
 
     return {
       href: nexusMonitoringPeriodHref(
-        nexusIndicatorHref(evaluation.indicator.id),
+        nexusIndicatorHref(evaluation.indicator.id, locale),
         period,
       ),
       id: evaluation.indicator.id,
-      label: evaluation.indicator.label,
+      label: kmIndicatorLabel(evaluation.indicator.id, locale),
     };
   };
 
   return { next: at(index + 1), previous: at(index - 1) };
 }
 
-/**
- * Detail of one KM indicator. All figures come from the same measurement as the domain overview,
- * and the record list holds the records that really form the achievement, not a copy of the
- * official data home.
- */
 /**
  * Distribution specific to one indicator. Only indicators whose official records carry a meaningful
  * dimension have one. For the others no second chart is given on purpose: the deciding field is
@@ -982,81 +1099,101 @@ function neighbours(
  */
 function indicatorBreakdown(
   measurement: NexusIndicatorMeasurement,
+  locale: Locale,
 ): MonitoringBreakdownView | null {
   const { contributing } = measurement;
   const indicatorId = measurement.evaluation.indicator.id;
+  const { view } = monitoringCoreText(locale);
 
   if (indicatorId === "KM-14") {
     return buildBreakdown(
       "kuartil-jurnal",
-      "Kuartil Jurnal yang Dihitung",
-      "Kuartil jurnal rekam resmi yang membentuk realisasi indikator ini. Kuartil adalah pemeringkatan reputasi jurnal, bukan triwulan evaluasi.",
-      "rekam",
-      "rekam",
+      view.km14BreakdownTitle,
+      view.km14BreakdownDescription,
+      view.recordUnitLabel,
+      view.recordUnitLabel,
       contributing.map((record) =>
         record.family === "publications"
           ? record.publication.quartile
           : undefined,
       ),
-      (value, percent) => `${value} rekam · ${percent}%`,
+      locale,
+      (value, percent) =>
+        fill(view.indicatorBreakdownSliceDetail, { percent, value }),
     );
   }
 
   if (indicatorId === "KM-13") {
     return buildBreakdown(
       "bentuk-karya",
-      "Bentuk Karya yang Dihitung",
-      "Bentuk karya rekam resmi yang membentuk realisasi indikator ini. Definisinya mencakup jurnal bereputasi selain Q1/Q2 beserta book chapter, sehingga bentuk karyanya memang beragam.",
-      "rekam",
-      "rekam",
+      view.km13BreakdownTitle,
+      view.km13BreakdownDescription,
+      view.recordUnitLabel,
+      view.recordUnitLabel,
       contributing.map((record) =>
         record.family === "publications"
-          ? publicationsText("id").types[record.publication.type]
+          ? publicationsText(locale).types[record.publication.type]
           : undefined,
       ),
-      (value, percent) => `${value} rekam · ${percent}%`,
+      locale,
+      (value, percent) =>
+        fill(view.indicatorBreakdownSliceDetail, { percent, value }),
     );
   }
 
   return null;
 }
 
+/**
+ * Detail of one KM indicator. All figures come from the same measurement as the domain overview,
+ * and the record list holds the records that really form the achievement, not a copy of the
+ * official data home.
+ */
 export function buildIndicatorView(
   indicatorId: NexusKmIndicatorId,
   input: NexusMonitoringInput,
+  locale: Locale,
 ): MonitoringIndicatorView | undefined {
-  const measurement = measureIndicator(indicatorId, input);
+  const measurement = measureIndicator(indicatorId, input, locale);
   if (!measurement) return undefined;
 
   const { period } = input;
   const { evaluation } = measurement;
-  const { category, id, label } = evaluation.indicator;
-  const house = nexusMonitoringSourceHouses[evaluation.sourceFamily];
-  const { next, previous } = neighbours(category, id, period);
+  const { category, id } = evaluation.indicator;
+  const evalText = nexusEvaluationText(id, locale);
+  const house = nexusMonitoringSourceHouse(evaluation.sourceFamily, locale);
+  const { next, previous } = neighbours(category, id, period, locale);
   const counted =
     measurement.linked.length -
     measurement.notCounted -
     measurement.needsVerification;
 
   return {
-    analytics: indicatorBreakdown(measurement),
-    businessDateLabel: evaluation.businessDateLabel,
-    calculation: evaluation.calculation,
+    analytics: indicatorBreakdown(measurement, locale),
+    businessDateLabel: evalText.businessDateLabel,
+    calculation: evalText.calculation,
     category,
-    counting: buildCountingView({
-      counted,
-      linked: measurement.linked.length,
-      needsVerification: measurement.needsVerification,
-      notCounted: measurement.notCounted,
-    }),
-    definition: evaluation.definition,
+    categoryLabel: kmCategoryLabel(category, locale),
+    counting: buildCountingView(
+      {
+        counted,
+        linked: measurement.linked.length,
+        needsVerification: measurement.needsVerification,
+        notCounted: measurement.notCounted,
+      },
+      locale,
+    ),
+    definition: evalText.definition,
     difference: measurement.difference,
-    domainHref: nexusMonitoringPeriodHref(nexusDomainHref(category), period),
-    evidenceValue: evaluation.evidence.value,
+    domainHref: nexusMonitoringPeriodHref(
+      nexusDomainHref(category, locale),
+      period,
+    ),
+    evidenceValue: evalText.evidenceValue,
     houseHref: house.href,
     houseLabel: house.label,
     id,
-    label,
+    label: kmIndicatorLabel(id, locale),
     next,
     period: measurement.period,
     previous,
@@ -1064,22 +1201,22 @@ export function buildIndicatorView(
       measurement.progress === null
         ? null
         : Math.round(measurement.progress * 100),
-    purpose: evaluation.purpose,
-    quarterly: quarterlyView(measurement),
+    purpose: evalText.purpose,
+    quarterly: quarterlyView(measurement, locale),
     realization: measurement.realization,
     records: measurement.linked.map((assessed) =>
-      recordView(assessed, id, period),
+      recordView(assessed, id, period, locale),
     ),
     status: measurement.status,
-    statusLabel: nexusIndicatorStatusLabels[measurement.status],
+    statusLabel: nexusIndicatorStatusLabel(measurement.status, locale),
     statusTone: nexusIndicatorStatusTones[measurement.status],
     target: measurement.target.value,
     targetLiteral: measurement.target.literal,
     targetVersion: measurement.target.version,
     unavailableReason:
       evaluation.realization.kind === "unavailable"
-        ? evaluation.realization.reason
+        ? evalText.unavailableReason
         : null,
-    unit: evaluation.unit,
+    unit: evalText.unit,
   };
 }

@@ -12,6 +12,7 @@ import { useNexusMonitoringSession } from "@/features/monitoring/monitoring-sess
 import { nexusMonitoringRecordsFrom } from "@/features/monitoring/monitoring-sources";
 import { nexusTargetLookup } from "@/features/monitoring/monitoring-targets";
 import { useNexusOfficialRecords } from "@/features/official-records/official-records-hooks";
+import { useLocale } from "@/i18n/use-locale";
 
 export type NexusMonitoringData = {
   /** Failure message for loading official records from the server. */
@@ -36,27 +37,31 @@ export type NexusMonitoringData = {
 export function useNexusMonitoringData(
   requestedPeriodId: string = NEXUS_DEFAULT_MONITORING_PERIOD_ID,
 ): NexusMonitoringData {
+  const locale = useLocale();
   const official = useNexusOfficialRecords();
   const targetsSession = useNexusMonitoringSession();
   const { periods, targetVersions } = targetsSession;
   const records = useMemo(
-    () => nexusMonitoringRecordsFrom(official.records),
-    [official.records],
+    () => nexusMonitoringRecordsFrom(official.records, locale),
+    [official.records, locale],
   );
   const periodOptions = useMemo(
-    () => nexusMonitoringPeriodOptions(periods),
-    [periods],
+    () => nexusMonitoringPeriodOptions(periods, locale),
+    [periods, locale],
   );
   const knownPeriod = periods.find((item) => item.id === requestedPeriodId);
   const period = knownPeriod
-    ? nexusMonitoringPeriodFromRecord(knownPeriod)
-    : nexusMonitoringPeriodFromRecord({
-        id: requestedPeriodId,
-        year: Number(requestedPeriodId) || 0,
-      });
+    ? nexusMonitoringPeriodFromRecord(knownPeriod, locale)
+    : nexusMonitoringPeriodFromRecord(
+        {
+          id: requestedPeriodId,
+          year: Number(requestedPeriodId) || 0,
+        },
+        locale,
+      );
   const targets = useMemo(
-    () => nexusTargetLookup(targetVersions, requestedPeriodId),
-    [requestedPeriodId, targetVersions],
+    () => nexusTargetLookup(targetVersions, requestedPeriodId, locale),
+    [requestedPeriodId, targetVersions, locale],
   );
   const input = useMemo(
     () => ({ period: requestedPeriodId, records, targets }),

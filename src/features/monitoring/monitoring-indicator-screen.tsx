@@ -26,7 +26,10 @@ import {
 import { NexusMonitoringRecordsGate } from "@/features/monitoring/monitoring-records-gate";
 import { NexusMonitoringTargetDrawer } from "@/features/monitoring/monitoring-target-drawer";
 import { NexusMonitoringToast } from "@/features/monitoring/monitoring-toast";
+import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import { buildIndicatorView } from "@/features/monitoring/monitoring-view";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   dashboardExportErrorMessage,
@@ -47,6 +50,8 @@ function NexusMonitoringIndicatorScreenContent({
   indicatorId: NexusKmIndicatorId;
   requestedPeriodId?: string;
 }) {
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
   const { divisionPublicId } = useNexusClusterScope();
   const [exportError, setExportError] = useState("");
   const [periodId, setPeriodId] = useState(requestedPeriodId);
@@ -57,8 +62,8 @@ function NexusMonitoringIndicatorScreenContent({
   const { input, isKnownPeriod, period, periodOptions, refresh } =
     useNexusMonitoringData(periodId);
   const view = useMemo(
-    () => buildIndicatorView(indicatorId, input),
-    [indicatorId, input],
+    () => buildIndicatorView(indicatorId, input, locale),
+    [indicatorId, input, locale],
   );
   const evaluation = nexusIndicatorEvaluation(indicatorId);
 
@@ -68,7 +73,10 @@ function NexusMonitoringIndicatorScreenContent({
     window.history.replaceState(
       window.history.state,
       "",
-      nexusMonitoringPeriodHref(nexusIndicatorHref(indicatorId), nextPeriod),
+      nexusMonitoringPeriodHref(
+        nexusIndicatorHref(indicatorId, locale),
+        nextPeriod,
+      ),
     );
   };
 
@@ -95,7 +103,7 @@ function NexusMonitoringIndicatorScreenContent({
                 }
               : undefined
           }
-          manageLabel="Ubah target"
+          manageLabel={ui.indicatorScreen.manageTargets}
           onManageTargets={
             capabilities.canManageTargets && isKnownPeriod
               ? () => setTargetDrawerOpen(true)
@@ -108,7 +116,7 @@ function NexusMonitoringIndicatorScreenContent({
       }
       description={view.definition}
       descriptionId="monitoring-indicator-description"
-      meta={`Periode evaluasi ${period.year}`}
+      meta={fill(ui.indicatorScreen.meta, { year: period.year })}
       title={`${view.id} · ${view.label}`}
       titleId="monitoring-indicator-title"
     >
@@ -137,7 +145,8 @@ function NexusMonitoringIndicatorScreenContent({
             } catch (error) {
               return apiErrorMessage(
                 error,
-                "Koreksi belum dapat disimpan. Coba lagi beberapa saat lagi.",
+                ui.errors.saveCorrectionFallback,
+                locale,
               );
             }
             const unlinked =
@@ -148,14 +157,15 @@ function NexusMonitoringIndicatorScreenContent({
               if (unlinked) {
                 setNotice({
                   id: Date.now(),
-                  message: `Koreksi tersimpan. Rekam tersebut tidak lagi tertaut ke ${view.id}, sehingga tidak tampil di daftar ini.`,
+                  message: fill(ui.indicatorScreen.correctionUnlinkedNotice, {
+                    id: view.id,
+                  }),
                 });
               }
             } catch {
               setNotice({
                 id: Date.now(),
-                message:
-                  "Koreksi tersimpan pada rekam resmi, tetapi angka indikator belum dapat dimuat ulang. Muat ulang halaman untuk melihat angka terbaru.",
+                message: ui.indicatorScreen.correctionRefreshErrorNotice,
               });
             }
             return undefined;
@@ -170,12 +180,16 @@ function NexusMonitoringIndicatorScreenContent({
               onClick={() => selectPeriod(NEXUS_DEFAULT_MONITORING_PERIOD_ID)}
               type="button"
             >
-              Buka periode {NEXUS_DEFAULT_MONITORING_PERIOD_ID}
+              {fill(ui.unregisteredPeriod.openButton, {
+                period: NEXUS_DEFAULT_MONITORING_PERIOD_ID,
+              })}
             </NexusWorkspaceButton>
           }
-          description={`Periode ${periodId} belum didaftarkan pada Monitoring KM. Pilih periode yang sudah terdaftar, atau tambahkan periodenya melalui Kelola target pada Ringkasan.`}
-          eyebrow="Periode belum terdaftar"
-          title={`Periode ${periodId} belum tersedia`}
+          description={fill(ui.unregisteredPeriod.indicatorDescription, {
+            period: periodId,
+          })}
+          eyebrow={ui.unregisteredPeriod.eyebrow}
+          title={fill(ui.unregisteredPeriod.title, { period: periodId })}
         />
       )}
 

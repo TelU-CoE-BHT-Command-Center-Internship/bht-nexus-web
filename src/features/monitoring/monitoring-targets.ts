@@ -1,9 +1,16 @@
 import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import {
+  monitoringCoreText,
+  monitoringEvaluationsText,
+} from "@/features/monitoring/monitoring-core-text";
+import {
   NEXUS_EVALUATION_PERIOD,
   type NexusIndicatorTarget,
   nexusEvaluationTargetSeeds,
+  nexusEvaluationText,
 } from "@/features/monitoring/monitoring-evaluation";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 /**
  * Evaluation periods registered in KM Monitoring. The period from the KM 2026 workbook is the
@@ -42,8 +49,6 @@ export type NexusMonitoringTargetLookup = (
   indicatorId: NexusKmIndicatorId,
 ) => NexusIndicatorTarget;
 
-const WORKBOOK_ACTOR = "Workbook KM 2026";
-
 export const nexusWorkbookPeriods: readonly NexusMonitoringPeriodRecord[] = [
   {
     id: NEXUS_EVALUATION_PERIOD,
@@ -53,19 +58,23 @@ export const nexusWorkbookPeriods: readonly NexusMonitoringPeriodRecord[] = [
 ];
 
 /** First version of each target, taken as is from the KM 2026 workbook. */
-export const nexusWorkbookTargetVersions: readonly NexusIndicatorTargetVersion[] =
-  nexusEvaluationTargetSeeds.map((seed) => ({
-    actorName: WORKBOOK_ACTOR,
+export function nexusWorkbookTargetVersions(
+  locale: Locale,
+): readonly NexusIndicatorTargetVersion[] {
+  const actorName = monitoringEvaluationsText(locale).workbookActor;
+  return nexusEvaluationTargetSeeds.map((seed) => ({
+    actorName,
     id: `TGT-${NEXUS_EVALUATION_PERIOD}-${seed.indicatorId}-1`,
     indicatorId: seed.indicatorId,
     literal: seed.literal,
     origin: "workbook",
     periodId: NEXUS_EVALUATION_PERIOD,
-    reason: seed.reference,
+    reason: nexusEvaluationText(seed.indicatorId, locale).workbookReference,
     recordedAt: null,
     value: seed.value,
     version: 1,
   }));
+}
 
 /** Latest target version of an indicator in one period. */
 export function nexusCurrentTargetVersion(
@@ -90,7 +99,9 @@ export function nexusCurrentTargetVersion(
 export function nexusTargetLookup(
   versions: readonly NexusIndicatorTargetVersion[],
   periodId: string,
+  locale: Locale,
 ): NexusMonitoringTargetLookup {
+  const text = monitoringCoreText(locale);
   const byIndicator = new Map<NexusKmIndicatorId, NexusIndicatorTarget>();
   for (const version of versions) {
     if (version.periodId !== periodId) continue;
@@ -104,8 +115,11 @@ export function nexusTargetLookup(
         literal: current.literal,
         reference:
           current.origin === "workbook"
-            ? current.reason
-            : `Target versi ${current.version} · ${current.actorName}`,
+            ? nexusEvaluationText(version.indicatorId, locale).workbookReference
+            : fill(text.targetVersionReference, {
+                actorName: current.actorName,
+                version: current.version,
+              }),
         value: current.value,
         version: current.version,
       });
@@ -115,7 +129,7 @@ export function nexusTargetLookup(
   return (indicatorId) =>
     byIndicator.get(indicatorId) ?? {
       literal: null,
-      reference: `Target periode ${periodId} belum ditetapkan`,
+      reference: fill(text.targetNotSetForPeriod, { periodId }),
       value: null,
       version: 0,
     };
@@ -137,18 +151,21 @@ export function nexusTargetHistory(
       (first, second) =>
         (second.recordedAt ?? "").localeCompare(first.recordedAt ?? "") ||
         second.version - first.version ||
-        first.indicatorId.localeCompare(second.indicatorId, "id-ID", {
+        first.indicatorId.localeCompare(second.indicatorId, undefined, {
           numeric: true,
         }),
     );
 }
 
 /** Target value to display, including combined targets like `9/1M`. */
-export function nexusTargetDisplay(target: {
-  literal: string | null;
-  value: number | null;
-}) {
+export function nexusTargetDisplay(
+  target: {
+    literal: string | null;
+    value: number | null;
+  },
+  locale: Locale,
+) {
   if (target.value !== null) return String(target.value);
   if (target.literal !== null) return target.literal;
-  return "Belum ditetapkan";
+  return monitoringCoreText(locale).targetNotSet;
 }
