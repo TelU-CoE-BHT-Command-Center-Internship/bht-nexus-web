@@ -63,7 +63,6 @@ const expectedRoles = {
     menu: [
       "dashboard",
       "monitoring",
-      "content",
       "collection",
       "documents",
       "reviews",

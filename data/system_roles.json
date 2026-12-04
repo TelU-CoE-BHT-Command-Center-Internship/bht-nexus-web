@@ -17,8 +17,7 @@
       "academic.read",
       "kpi.read",
       "dashboard.read",
-      "dashboard.export",
-      "content.read"
+      "dashboard.export"
     ]
   },
   {
