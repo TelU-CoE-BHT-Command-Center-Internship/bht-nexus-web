@@ -19,7 +19,6 @@ import {
   type NexusPermissionId,
   type NexusRoleRecord,
   type NexusUserPermissionOverride,
-  nexusDefaultRolePermissions,
   nexusPermissionExists,
 } from "@/features/access-policy/access-policy";
 import {
@@ -49,7 +48,6 @@ type NexusAccessPolicySessionValue = {
     accountId: string,
     drafts: readonly NexusAccountOverrideDraft[],
   ) => void;
-  restoreRoleDefaults: (roleId: string) => void;
   roles: NexusRoleRecord[];
   updateRoleDetails: (
     roleId: string,
@@ -182,21 +180,6 @@ export function NexusAccessPolicySessionProvider({
     [isKnownPermission],
   );
 
-  const restoreRoleDefaults = useCallback(
-    (roleId: string) => {
-      const defaults = nexusDefaultRolePermissions[roleId];
-      if (!defaults) {
-        throw new Error(text.peranIniTidakMemilikiHak);
-      }
-      setRoles((current) =>
-        current.map((role) =>
-          role.id === roleId ? { ...role, permissions: [...defaults] } : role,
-        ),
-      );
-    },
-    [text.peranIniTidakMemilikiHak],
-  );
-
   const deactivateRole = useCallback((roleId: string) => {
     setRoles((current) =>
       current.map((role) =>
@@ -233,7 +216,6 @@ export function NexusAccessPolicySessionProvider({
       deactivateRole,
       overrides,
       replaceAccountOverrides,
-      restoreRoleDefaults,
       roles,
       updateRoleDetails,
       updateRolePermissions,
@@ -244,7 +226,6 @@ export function NexusAccessPolicySessionProvider({
       deactivateRole,
       overrides,
       replaceAccountOverrides,
-      restoreRoleDefaults,
       roles,
       updateRoleDetails,
       updateRolePermissions,

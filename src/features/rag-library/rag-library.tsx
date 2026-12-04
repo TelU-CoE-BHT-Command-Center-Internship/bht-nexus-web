@@ -76,8 +76,10 @@ function statusTone(status: RagDocument["processingJob"]["status"]) {
 }
 
 export function NexusRagLibrary({
+  canCreateJob = true,
   content,
 }: {
+  canCreateJob?: boolean;
   content: NexusRagLibraryContent;
 }) {
   const catalog = useNexusDocumentCatalog(content.locale);
@@ -271,13 +273,15 @@ export function NexusRagLibrary({
               {content.askActionLabel}
             </NexusWorkspaceLinkButton>
           ) : null}
-          {document.capabilities.includes("extraction") ? (
+          {canCreateJob && document.capabilities.includes("extraction") ? (
             <NexusWorkspaceLinkButton href={extractionHref}>
               {content.extractActionLabel}
             </NexusWorkspaceLinkButton>
           ) : null}
         </span>
-      ) : processingStatus === "failed" && !document.notIndexed ? (
+      ) : canCreateJob &&
+        processingStatus === "failed" &&
+        !document.notIndexed ? (
         <NexusWorkspaceButton
           disabled={reindexingId !== null}
           key={`${document.id}-action`}
@@ -360,19 +364,21 @@ export function NexusRagLibrary({
   return (
     <NexusWorkspacePage
       actions={
-        <div className={styles.uploadActions}>
-          <label className={styles.uploadButton}>
-            {content.uploadLabel}
-            <input
-              disabled={isUploading}
-              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              className={styles.fileInput}
-              onChange={addDocument}
-              type="file"
-            />
-          </label>
-          <span>{content.uploadNote}</span>
-        </div>
+        canCreateJob ? (
+          <div className={styles.uploadActions}>
+            <label className={styles.uploadButton}>
+              {content.uploadLabel}
+              <input
+                disabled={isUploading}
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className={styles.fileInput}
+                onChange={addDocument}
+                type="file"
+              />
+            </label>
+            <span>{content.uploadNote}</span>
+          </div>
+        ) : undefined
       }
       description={content.description}
       descriptionId="library-description"

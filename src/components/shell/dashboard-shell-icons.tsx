@@ -39,6 +39,13 @@ function IconPaths({ name }: DashboardShellIconProps) {
       );
     case "broadcast":
       return <NexusWorkspaceIconPaths name="mail" />;
+    case "content":
+      return (
+        <>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M3 9h18M9 20V9" />
+        </>
+      );
     case "members":
       return (
         <>

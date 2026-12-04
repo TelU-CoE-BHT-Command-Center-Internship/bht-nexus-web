@@ -1,0 +1,132 @@
+import type { ContentEditorText } from "@/features/content-editor/content-editor-text";
+import { fill } from "@/i18n/fill";
+import type { ContentJsonDocument, ContentJsonValue } from "@/lib/api-content";
+
+const IMAGE_KEY_PATTERN = /^[a-z0-9-]+\.(png|jpe?g|webp|svg)$/;
+const IMAGE_FIELD_NAMES = new Set([
+  "backdrop",
+  "image",
+  "portrait",
+  "poster",
+  "previewImage",
+]);
+
+export type BilingualText = {
+  en: string;
+  id: string;
+};
+
+export function isRecord(
+  value: ContentJsonValue | ContentJsonDocument,
+): value is Record<string, ContentJsonValue> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function isBilingualText(
+  value: ContentJsonValue,
+): value is BilingualText {
+  if (!isRecord(value)) return false;
+  const keys = Object.keys(value);
+  return (
+    keys.length === 2 &&
+    typeof value.id === "string" &&
+    typeof value.en === "string"
+  );
+}
+
+export function isImageField(fieldName: string): boolean {
+  return IMAGE_FIELD_NAMES.has(fieldName);
+}
+
+export const LAYOUT_ENUM_OPTIONS: Record<string, readonly string[]> = {
+  layout: ["carousel", "grid"],
+  source: ["training", "research", "community"],
+  tone: ["dark"],
+  type: [
+    "hero",
+    "about",
+    "gallery",
+    "projects",
+    "partners",
+    "members",
+    "contact",
+  ],
+};
+
+export function formatFieldLabel(key: string): string {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[-_]+/g, " ")
+    .replace(/^\w/, (ch) => ch.toUpperCase());
+}
+
+/** Clones an existing item with cleared string leaves so newly added items keep valid schema shape. */
+export function cloneBlankItem(template: ContentJsonValue): ContentJsonValue {
+  if (typeof template === "string") return "";
+  if (typeof template === "number") return 0;
+  if (typeof template === "boolean") return false;
+  if (template === null) return null;
+  if (Array.isArray(template)) {
+    return template.length > 0 ? [cloneBlankItem(template[0])] : [];
+  }
+  const clone: Record<string, ContentJsonValue> = {};
+  for (const [k, v] of Object.entries(template)) {
+    clone[k] = cloneBlankItem(v);
+  }
+  return clone;
+}
+
+export function validateContentDocument(
+  fileKey: string,
+  value: ContentJsonValue,
+  text: ContentEditorText,
+  path = fileKey,
+  fieldName = "",
+): string[] {
+  const errors: string[] = [];
+  const allowEmptyCell =
+    fileKey === "member-profiles" && path.includes(".rows.");
+
+  if (isBilingualText(value)) {
+    if (!allowEmptyCell && (!value.id.trim() || !value.en.trim())) {
+      errors.push(fill(text.emptyBilingualText, { path }));
+    }
+    return errors;
+  }
+
+  if (typeof value === "string") {
+    if (isImageField(fieldName) && !IMAGE_KEY_PATTERN.test(value)) {
+      errors.push(fill(text.invalidImageKey, { path }));
+    }
+    return errors;
+  }
+
+  if (Array.isArray(value)) {
+    const requireNonEmpty =
+      path !== `${fileKey}.nav` && !path.endsWith(".tables");
+    if (requireNonEmpty && value.length === 0) {
+      errors.push(fill(text.emptyArrayError, { path }));
+    }
+    value.forEach((item, index) => {
+      errors.push(
+        ...validateContentDocument(
+          fileKey,
+          item,
+          text,
+          `${path}[${index}]`,
+          fieldName,
+        ),
+      );
+    });
+    return errors;
+  }
+
+  if (isRecord(value)) {
+    for (const [key, child] of Object.entries(value)) {
+      errors.push(
+        ...validateContentDocument(fileKey, child, text, `${path}.${key}`, key),
+      );
+    }
+  }
+  return errors;
+}

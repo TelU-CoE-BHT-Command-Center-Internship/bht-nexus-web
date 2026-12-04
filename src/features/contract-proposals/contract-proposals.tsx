@@ -682,7 +682,11 @@ export function NexusContractProposals({
       {selected ? (
         <NexusContractProposalDetail
           onClose={() => setSelectedId(null)}
-          onSubmitProposal={reviewSession ? submitProposal : undefined}
+          onSubmitProposal={
+            reviewSession?.capabilities.canSubmitCompletionProposal
+              ? submitProposal
+              : undefined
+          }
           proposal={reviewSession?.completionProposals[selected.id]}
           record={selected}
         />

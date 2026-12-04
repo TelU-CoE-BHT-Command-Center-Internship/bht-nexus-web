@@ -9,6 +9,7 @@ export type NexusWorkspaceNavigationId =
   | "administration"
   | "broadcast"
   | "collection"
+  | "content"
   | "contracts"
   | "dashboard"
   | "documents"
@@ -29,6 +30,7 @@ export type NexusWorkspaceAccess = {
   preferredNavigationIds?: readonly NexusWorkspaceNavigationId[];
   broadcastCapabilities: NexusBroadcastCapabilities;
   collectionCapabilities: NexusCollectionCapabilities;
+  contentCapabilities: NexusContentCapabilities;
   memberCapabilities: NexusMemberCapabilities;
   monitoringCapabilities: NexusMonitoringCapabilities;
   reviewCapabilities: NexusReviewCapabilities;
@@ -41,6 +43,11 @@ export type NexusWorkspaceAccess = {
  */
 export type NexusBroadcastCapabilities = {
   canCompose: boolean;
+};
+
+export type NexusContentCapabilities = {
+  canEdit: boolean;
+  canPublish: boolean;
 };
 
 /**
@@ -72,6 +79,7 @@ export type NexusAdministrationCapabilities = {
   canManageUserOverrides: boolean;
   canReadAccounts: boolean;
   canReadAudit: boolean;
+  canReadRoles: boolean;
   canRestoreRoleDefaults: boolean;
 };
 
@@ -92,12 +100,14 @@ export const nexusPreviewWorkspaceAccess = {
     canManageUserOverrides: true,
     canReadAccounts: true,
     canReadAudit: true,
+    canReadRoles: true,
     canRestoreRoleDefaults: true,
   },
   allowedNavigationIds: [
     "dashboard",
     "monitoring",
     "broadcast",
+    "content",
     "collection",
     "documents",
     "reviews",
@@ -116,6 +126,10 @@ export const nexusPreviewWorkspaceAccess = {
     canCreateJob: true,
     canSendToReview: true,
   },
+  contentCapabilities: {
+    canEdit: true,
+    canPublish: true,
+  },
   memberCapabilities: {
     canCreateMember: true,
     canDeactivateMember: true,
@@ -129,6 +143,7 @@ export const nexusPreviewWorkspaceAccess = {
   },
   reviewCapabilities: {
     canReview: true,
+    canSubmitCompletionProposal: true,
     canSubmitCorrection: true,
     canSubmitRecord: true,
   },
@@ -148,6 +163,9 @@ export type NexusServerRoleName =
 type NexusServerPermission =
   | "broadcast.read"
   | "broadcast.manage"
+  | "content.edit"
+  | "content.publish"
+  | "content.read"
   | "academic.read"
   | "activity.read"
   | "audit.read"
@@ -256,6 +274,7 @@ function accessFromPermissions(
   if (has("dashboard.read")) navigation.add("dashboard");
   if (has("kpi.read")) navigation.add("monitoring");
   if (has("broadcast.read")) navigation.add("broadcast");
+  if (has("content.read")) navigation.add("content");
   if (has("job.read")) {
     navigation.add("collection");
     navigation.add("documents");
@@ -281,13 +300,14 @@ function accessFromPermissions(
   return {
     administrationCapabilities: {
       canInviteAccount: has("iam.manage"),
-      canManageAccess: has("iam.manage"),
+      canManageAccess: has("iam.manage") && has("user_role.manage"),
       canManageAccountStatus: has("iam.manage"),
       canManageRolePermissions: has("role_permission.manage"),
       canManageRoles: has("role.manage"),
-      canManageUserOverrides: has("iam.manage"),
+      canManageUserOverrides: has("iam.manage") && has("user.read"),
       canReadAccounts: has("user.read"),
       canReadAudit: has("audit.read"),
+      canReadRoles: has("role.read"),
       canRestoreRoleDefaults: has("iam.manage"),
     },
     allowedNavigationIds:
@@ -300,6 +320,10 @@ function accessFromPermissions(
       canCreateJob: has("job.create"),
       canSendToReview: has("review.edit"),
     },
+    contentCapabilities: {
+      canEdit: has("content.edit"),
+      canPublish: has("content.publish"),
+    },
     memberCapabilities: {
       canCreateMember: has("iam.manage"),
       canDeactivateMember: has("iam.manage"),
@@ -307,12 +331,13 @@ function accessFromPermissions(
       canGrantAccess: has("iam.manage"),
     },
     monitoringCapabilities: {
-      canCorrectRecords: has("review.decide"),
+      canCorrectRecords: has("review.decide") && has("review.edit"),
       canExport: has("dashboard.export"),
       canManageTargets: has("kpi.target.manage"),
     },
     reviewCapabilities: {
       canReview: has("review.decide"),
+      canSubmitCompletionProposal: has("review.edit"),
       canSubmitCorrection: has("review.edit"),
       canSubmitRecord: has("job.create"),
     },
@@ -362,7 +387,11 @@ export function nexusWorkspaceCanOpen(
 export function nexusCanOpenRoleManagement(
   capabilities: NexusAdministrationCapabilities,
 ) {
-  return capabilities.canManageRoles || capabilities.canManageRolePermissions;
+  return (
+    capabilities.canReadRoles ||
+    capabilities.canManageRoles ||
+    capabilities.canManageRolePermissions
+  );
 }
 
 /**

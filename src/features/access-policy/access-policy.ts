@@ -120,6 +120,12 @@ const moduleBlueprints: readonly ModuleBlueprint[] = [
     resource: "broadcast",
   },
   {
+    actions: ["view", "update", "manage"],
+    icon: "content",
+    id: "content",
+    resource: "content",
+  },
+  {
     actions: ["view", "create"],
     icon: "search",
     id: "collection",
@@ -215,107 +221,6 @@ const permissionById = new Map(
 export function nexusPermissionExists(permissionId: string) {
   return permissionById.has(permissionId);
 }
-
-function permissionIdsFor(
-  entries: Partial<Record<NexusAccessModuleId, readonly NexusAccessActionId[]>>,
-) {
-  return nexusPermissionCatalogue
-    .filter((permission) =>
-      entries[permission.moduleId]?.includes(permission.action),
-    )
-    .map((permission) => permission.id);
-}
-
-/**
- * Default access rights of the system roles. Deliberately conservative: combinations with unclear
- * ownership stay off and an administrator can switch them on. Broadcast / Newsletter goes to the
- * Administrator only (Week 12 meeting).
- */
-const operationalBaseline = permissionIdsFor({
-  academic: ["view", "create", "update"],
-  activities: ["view", "create", "update"],
-  collection: ["view", "create"],
-  contracts: ["view", "create", "update"],
-  dashboard: ["view"],
-  documents: ["view", "create"],
-  "intellectual-property": ["view", "create", "update"],
-  members: ["view"],
-  monitoring: ["view", "update", "manage"],
-  publications: ["view", "create", "update"],
-  reviews: ["view", "update", "review", "approve"],
-});
-
-const memberBaseline = permissionIdsFor({
-  academic: ["view", "create"],
-  activities: ["view", "create"],
-  contracts: ["view", "create"],
-  dashboard: ["view"],
-  documents: ["view", "create"],
-  "intellectual-property": ["view", "create"],
-  members: ["view"],
-  monitoring: ["view"],
-  publications: ["view", "create"],
-});
-
-const administratorBaseline = permissionIdsFor({
-  academic: ["view"],
-  activities: ["view"],
-  administration: ["view", "create", "update", "manage"],
-  broadcast: ["view", "manage"],
-  collection: ["view"],
-  contracts: ["view"],
-  dashboard: ["view"],
-  documents: ["view"],
-  "intellectual-property": ["view"],
-  members: ["view"],
-  monitoring: ["view"],
-  publications: ["view"],
-  reviews: ["view"],
-});
-
-const externalBaseline = permissionIdsFor({
-  dashboard: ["view"],
-  publications: ["view"],
-});
-
-type SystemRoleBlueprint = {
-  id: string;
-  permissions: readonly NexusPermissionId[];
-};
-
-/**
- * System role identifiers follow the BHT Nexus identity contract, so display names can change
- * without breaking references.
- */
-const systemRoleBlueprints: readonly SystemRoleBlueprint[] = [
-  {
-    id: "pimpinan",
-    permissions: operationalBaseline,
-  },
-  {
-    id: "admin",
-    permissions: administratorBaseline,
-  },
-  {
-    id: "auditor",
-    permissions: operationalBaseline,
-  },
-  {
-    id: "anggota",
-    permissions: memberBaseline,
-  },
-  {
-    id: "partner_eksternal",
-    permissions: externalBaseline,
-  },
-];
-
-/** Default rights of a system role, used by Restore to Default. */
-export const nexusDefaultRolePermissions: Readonly<
-  Record<string, readonly NexusPermissionId[]>
-> = Object.fromEntries(
-  systemRoleBlueprints.map((role) => [role.id, role.permissions]),
-);
 
 export function resolveNexusRole(
   roleId: string | undefined,
@@ -463,14 +368,4 @@ export function nexusRoleAccessSummary(
       ? fill(text.summaryDecisions, { decisions })
       : text.summaryNoDecisions,
   ];
-}
-
-export function nexusRoleMatchesDefault(role: NexusRoleRecord) {
-  const defaults = nexusDefaultRolePermissions[role.id];
-  if (!defaults) return true;
-  const current = new Set(role.permissions);
-  return (
-    current.size === defaults.length &&
-    defaults.every((permission) => current.has(permission))
-  );
 }

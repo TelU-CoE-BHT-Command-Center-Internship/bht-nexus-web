@@ -24,6 +24,7 @@ export type DashboardShellIconName =
   | "activities"
   | "administration"
   | "broadcast"
+  | "content"
   | "contracts"
   | "dashboard"
   | "documents"

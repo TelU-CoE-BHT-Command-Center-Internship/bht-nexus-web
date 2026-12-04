@@ -210,6 +210,10 @@
         "label": "Broadcast / Newsletter",
         "description": "Penyusunan broadcast email untuk anggota CoE beserta riwayat pengirimannya."
       },
+      "content": {
+        "label": "Konten",
+        "description": "Penyuntingan teks dwibahasa, gambar, dan susunan blok halaman utama."
+      },
       "collection": {
         "label": "Pengumpulan",
         "description": "Pencarian sumber publik dan pekerjaan pengumpulan kandidat."
@@ -290,6 +294,14 @@
         "label": "Log audit",
         "description": "Jejak aktivitas dan statistik penolakan akses."
       },
+      "broadcast": {
+        "label": "Broadcast / Newsletter",
+        "description": "Penyusunan broadcast email untuk anggota CoE beserta riwayat pengirimannya."
+      },
+      "content": {
+        "label": "Konten",
+        "description": "Draf dan penerbitan konten dwibahasa serta tata letak halaman utama."
+      },
       "contract": {
         "label": "Kontrak & Proposal",
         "description": "Kontrak riset, kontrak non-riset, dan proposal."
@@ -357,6 +369,16 @@
       "coe_member": "Anggota CoE"
     },
     "systemRole": "Peran bawaan BHT Nexus",
+    "systemRoleDescriptions": {
+      "admin": "Mengelola akun pengguna, penetapan peran, dan membaca log penolakan akses.",
+      "auditor": "Memeriksa dan memutuskan kandidat data, mengoreksi rekam resmi, menetapkan target KM, serta mengekspor laporan.",
+      "cluster_head": "Mengawasi data capaian satu klaster riset dan mengoreksi kandidat.",
+      "director": "Memantau capaian ruang kerja, memutuskan kandidat, dan mengirim broadcast.",
+      "external_partner": "Membaca karya publikasi resmi CoE BHT.",
+      "intern": "Membaca karya publikasi resmi CoE BHT.",
+      "member": "Melihat capaian pribadi dan direktori anggota CoE BHT.",
+      "officer": "Mengumpulkan data dari sumber publik dan menyiapkan kandidat sebelum tinjauan."
+    },
     "customRole": "Peran kustom",
     "roleUnassigned": "Belum ditetapkan",
     "roleNeedsReview": "Peran perlu ditinjau",
@@ -588,6 +610,10 @@
         "label": "Broadcast / Newsletter",
         "description": "Writing broadcast emails for CoE members and their sending history."
       },
+      "content": {
+        "label": "Content",
+        "description": "Editing bilingual texts, images and homepage block layout."
+      },
       "collection": {
         "label": "Collection",
         "description": "Search of public sources and candidate collection jobs."
@@ -668,6 +694,14 @@
         "label": "Audit log",
         "description": "Activity trail and access denial statistics."
       },
+      "broadcast": {
+        "label": "Broadcast / Newsletter",
+        "description": "Writing broadcast emails for CoE members and their sending history."
+      },
+      "content": {
+        "label": "Content",
+        "description": "Drafts and publishing for bilingual landing page content and layout."
+      },
       "contract": {
         "label": "Contracts & Proposals",
         "description": "Research contracts, non-research contracts and proposals."
@@ -735,6 +769,16 @@
       "coe_member": "CoE members"
     },
     "systemRole": "BHT Nexus default role",
+    "systemRoleDescriptions": {
+      "admin": "Manages accounts and role assignments, and reads the access denial log.",
+      "auditor": "Reviews and decides submitted candidates, corrects official records, sets indicator targets, and exports reports.",
+      "cluster_head": "Looks after the data of one research cluster and corrects candidates.",
+      "director": "Follows workspace achievement, approves candidates, and sends broadcasts.",
+      "external_partner": "Reads published work of CoE BHT.",
+      "intern": "Reads published work of CoE BHT.",
+      "member": "Sees own achievements and the CoE BHT team roster.",
+      "officer": "Collects data from public sources and prepares candidates before review."
+    },
     "customRole": "Custom role",
     "roleUnassigned": "Not set",
     "roleNeedsReview": "Role needs review",

@@ -941,7 +941,9 @@ export function NexusPublications({
           onClose={() => setSelectedPublicationId(null)}
           onRetryAuthors={publicationDetail.retry}
           onSubmitCompletionProposal={
-            reviewSession ? submitCompletionProposal : undefined
+            reviewSession?.capabilities.canSubmitCompletionProposal
+              ? submitCompletionProposal
+              : undefined
           }
           proposal={reviewSession?.completionProposals[selectedPublication.id]}
           publication={selectedPublication}

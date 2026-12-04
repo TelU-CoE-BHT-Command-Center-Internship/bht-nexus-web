@@ -147,6 +147,12 @@
       "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka Broadcast / Newsletter. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
       "noAccessTitle": "Broadcast / Newsletter tidak tersedia untuk akun Anda"
     },
+    "content": {
+      "title": "Editor Konten",
+      "description": "Sunting teks dwibahasa, gambar, dan susunan blok halaman utama CoE BHT lalu terbitkan draf sebagai pull request.",
+      "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka Editor Konten. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
+      "noAccessTitle": "Editor Konten tidak tersedia untuk akun Anda"
+    },
     "reviews": {
       "title": "Tinjauan Data",
       "description": "Tinjau kandidat data sebelum menjadi data resmi BHT Nexus."
@@ -328,6 +334,12 @@
       "description": "Compose email broadcasts for CoE BHT members with an email preview.",
       "noAccessDescription": "Your account does not have permission to open Broadcast / Newsletter. Return to the workspace or contact an administrator if you need access.",
       "noAccessTitle": "Broadcast / Newsletter is not available for your account"
+    },
+    "content": {
+      "title": "Content Editor",
+      "description": "Edit bilingual texts, images, and homepage block layout of the CoE BHT landing site, then publish drafts as a pull request.",
+      "noAccessDescription": "Your account does not have permission to open the Content Editor. Return to the workspace or contact an administrator if you need access.",
+      "noAccessTitle": "Content Editor is not available for your account"
     },
     "reviews": {
       "title": "Data Review",

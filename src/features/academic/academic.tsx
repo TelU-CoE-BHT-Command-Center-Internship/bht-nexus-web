@@ -705,7 +705,11 @@ export function NexusAcademic({
                 : "loading"
           }
           onClose={() => setSelectedId(null)}
-          onSubmitProposal={reviewSession ? submitProposal : undefined}
+          onSubmitProposal={
+            reviewSession?.capabilities.canSubmitCompletionProposal
+              ? submitProposal
+              : undefined
+          }
           proposal={reviewSession?.completionProposals[selected.id]}
           record={selected}
         />

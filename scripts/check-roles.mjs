@@ -63,6 +63,7 @@ const expectedRoles = {
     menu: [
       "dashboard",
       "monitoring",
+      "content",
       "collection",
       "documents",
       "reviews",
@@ -96,6 +97,7 @@ const expectedRoles = {
       "dashboard",
       "monitoring",
       "broadcast",
+      "content",
       "reviews",
       "publications",
       "intellectual-property",
@@ -133,6 +135,7 @@ const expectedRoles = {
     menu: [
       "dashboard",
       "monitoring",
+      "content",
       "collection",
       "documents",
       "reviews",

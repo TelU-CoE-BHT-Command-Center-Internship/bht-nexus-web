@@ -123,6 +123,8 @@ const resourceIcons: Record<string, DashboardShellIconName> = {
   academic: "academic",
   activity: "activities",
   audit: "administration",
+  broadcast: "broadcast",
+  content: "content",
   contract: "contracts",
   dashboard: "dashboard",
   iam: "administration",
@@ -142,6 +144,8 @@ const resourceIcons: Record<string, DashboardShellIconName> = {
 const resourceOrder = [
   "dashboard",
   "kpi",
+  "broadcast",
+  "content",
   "job",
   "review",
   "publication",
@@ -296,14 +300,18 @@ export function nexusRoleFromServer(
   permissions: readonly string[],
 ): NexusServerRoleRecord {
   const text = accessPolicyText(locale);
+  const roleDescription =
+    role.description?.[locale] ??
+    role.description?.id ??
+    (role.type === "system"
+      ? (text.systemRoleDescriptions[
+          role.name as keyof typeof text.systemRoleDescriptions
+        ] ??
+        `${role.category ? `${text.categories[role.category]} · ` : ""}${text.systemRole}`)
+      : text.customRole);
   return {
     category: role.category,
-    description:
-      role.description?.[locale] ??
-      role.description?.id ??
-      (role.type === "system"
-        ? `${role.category ? `${text.categories[role.category]} · ` : ""}${text.systemRole}`
-        : text.customRole),
+    description: roleDescription,
     id: role.publicId,
     kind: role.type === "system" ? "SYSTEM" : "CUSTOM",
     label:
@@ -399,7 +407,9 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
     setState("loading");
     Promise.all([
       listRoles({ limit: 100 }),
-      listPermissions({ limit: 100 }),
+      listPermissions({ limit: 100 }).catch(
+        whenForbidden({ data: [], meta: { total: 0 } }),
+      ),
       listAllAccounts().catch(whenForbidden(undefined)),
       canReadMembers
         ? listAllMembers().catch(whenForbidden(undefined))
@@ -411,7 +421,9 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
             nexusRoleFromServer(
               locale,
               role,
-              await nexusServerRoleGrants(role.publicId),
+              await nexusServerRoleGrants(role.publicId).catch(
+                whenForbidden<string[]>([]),
+              ),
             ),
           ),
         );

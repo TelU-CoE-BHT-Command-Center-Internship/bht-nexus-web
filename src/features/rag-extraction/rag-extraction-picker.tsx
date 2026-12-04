@@ -38,12 +38,14 @@ const TERMINAL: readonly JobStatus[] = [
 ];
 
 type NexusRagExtractionPickerProps = {
+  canCreateJob?: boolean;
   description: string;
   locale: Locale;
   title: string;
 };
 
 export function NexusRagExtractionPicker({
+  canCreateJob = true,
   description,
   locale,
   title,
@@ -231,7 +233,7 @@ export function NexusRagExtractionPicker({
                 />
               ) : null}
               <NexusWorkspaceButton
-                disabled={isStarting}
+                disabled={!canCreateJob || isStarting}
                 onClick={start}
                 tone="primary"
                 type="button"

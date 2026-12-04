@@ -679,7 +679,9 @@ export function NexusActivities({
           canOpenReviews={canOpenReviews}
           onClose={() => setSelectedId(null)}
           onSubmitProposal={
-            reviewSession ? submitCompletionProposal : undefined
+            reviewSession?.capabilities.canSubmitCompletionProposal
+              ? submitCompletionProposal
+              : undefined
           }
           proposal={reviewSession?.completionProposals[selected.id]}
           record={selected}

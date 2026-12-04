@@ -17,6 +17,7 @@ export const NEXUS_NAVIGATION = [
     id: "monitoring",
   },
   { address: "broadcast", group: "main", icon: "broadcast", id: "broadcast" },
+  { address: "content", group: "main", icon: "content", id: "content" },
   {
     address: "collection",
     group: "pipeline",

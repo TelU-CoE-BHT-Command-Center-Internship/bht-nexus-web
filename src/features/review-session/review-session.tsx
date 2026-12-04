@@ -37,6 +37,7 @@ export type NexusReviewActor = {
 
 export type NexusReviewCapabilities = {
   canReview: boolean;
+  canSubmitCompletionProposal?: boolean;
   canSubmitCorrection: boolean;
   /** Submits a new record to Review through the submission form. */
   canSubmitRecord: boolean;
@@ -61,7 +62,7 @@ export type NexusRecordCapabilities = Omit<
  * different reviewers exist.
  */
 export const NEXUS_REVIEW_POLICY = {
-  allowSelfReview: true,
+  allowSelfReview: false,
 } as const;
 
 export type AuditCorrection = {
