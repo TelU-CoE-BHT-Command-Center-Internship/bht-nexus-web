@@ -13,6 +13,11 @@ import type {
   BroadcastRecipientMember,
   BroadcastRecipientSummary,
 } from "@/features/broadcast/broadcast-model";
+import { broadcastText } from "@/features/broadcast/broadcast-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type BroadcastPanelProps = {
   action?: ReactNode;
@@ -50,51 +55,61 @@ function BroadcastPanel({
   );
 }
 
-function memberHref(memberId: string) {
-  return `/nexus/anggota?member=${encodeURIComponent(memberId)}`;
-}
-
 function MemberLinks({
   members,
 }: {
   members: readonly BroadcastRecipientMember[];
 }) {
+  const locale = useLocale();
+  const text = broadcastText(locale);
+  const copy = text.panels.recipients;
+  const intl = INTL_LOCALE[locale];
   const navigate = useNexusWorkspaceNavigation();
+  const membersBaseHref = workspaceHref(locale, "members");
+  const memberHref = (memberId: string) =>
+    `${membersBaseHref}?member=${encodeURIComponent(memberId)}`;
   const shown = members.slice(0, BROADCAST_MEMBER_LIST_LIMIT);
   const remaining = members.length - shown.length;
 
   return (
     <ul className={styles.memberList}>
-      {shown.map((member) => (
-        <li key={member.memberId}>
-          <span className={styles.memberName}>{member.name}</span>
-          <Link
-            aria-label={`Lengkapi email ${member.name}`}
-            className={styles.memberAction}
-            href={memberHref(member.memberId)}
-            onNavigate={(event) => {
-              event.preventDefault();
-              navigate(memberHref(member.memberId));
-            }}
-            prefetch={false}
-          >
-            Lengkapi
-          </Link>
-        </li>
-      ))}
+      {shown.map((member) => {
+        const href = memberHref(member.memberId);
+        return (
+          <li key={member.memberId}>
+            <span className={styles.memberName}>{member.name}</span>
+            <Link
+              aria-label={fill(copy.completeAria, { name: member.name })}
+              className={styles.memberAction}
+              href={href}
+              onNavigate={(event) => {
+                event.preventDefault();
+                navigate(href);
+              }}
+              prefetch={false}
+            >
+              {copy.completeButton}
+            </Link>
+          </li>
+        );
+      })}
       {remaining > 0 ? (
         <li className={styles.memberMore}>
-          <span>{remaining} anggota lainnya</span>
+          <span>
+            {fill(copy.moreMembers, {
+              count: remaining.toLocaleString(intl),
+            })}
+          </span>
           <Link
             className={styles.memberAction}
-            href="/nexus/anggota"
+            href={membersBaseHref}
             onNavigate={(event) => {
               event.preventDefault();
-              navigate("/nexus/anggota");
+              navigate(membersBaseHref);
             }}
             prefetch={false}
           >
-            Buka Anggota
+            {copy.openMembersButton}
           </Link>
         </li>
       ) : null}
@@ -126,6 +141,9 @@ export function NexusBroadcastRecipientsPanel({
   headingId: string;
   recipients: BroadcastRecipientSummary;
 }) {
+  const locale = useLocale();
+  const copy = broadcastText(locale).panels.recipients;
+  const intl = INTL_LOCALE[locale];
   const recipientCount = recipients.addresses.length;
   const missing = recipients.missingEmailMembers.length;
   const sharedAddresses =
@@ -139,10 +157,10 @@ export function NexusBroadcastRecipientsPanel({
 
   return (
     <BroadcastPanel
-      description="Semua anggota aktif yang memiliki email."
+      description={copy.description}
       headingId={headingId}
       step={1}
-      title="Penerima"
+      title={copy.title}
     >
       <div className={styles.recipientSummary}>
         <div className={styles.coverage}>
@@ -150,12 +168,14 @@ export function NexusBroadcastRecipientsPanel({
           <span aria-hidden="true">{coverage}%</span>
         </div>
         <div className={styles.recipientTotal}>
-          <strong>{recipientCount.toLocaleString("id-ID")}</strong>
+          <strong>{recipientCount.toLocaleString(intl)}</strong>
           <span>
-            penerima
+            {copy.totalUnit}
             <small>
-              dari {recipients.activeMembers.toLocaleString("id-ID")} anggota
-              aktif · {coverage}% memiliki email
+              {fill(copy.coverageSummary, {
+                coverage: coverage.toLocaleString(intl),
+                total: recipients.activeMembers.toLocaleString(intl),
+              })}
             </small>
           </span>
         </div>
@@ -165,57 +185,54 @@ export function NexusBroadcastRecipientsPanel({
         <div data-tone="complete">
           <dt>
             <NexusBroadcastIcon name="tick" />
-            Memiliki email
+            {copy.hasEmailRow}
           </dt>
-          <dd>{recipients.eligibleMembers.length}</dd>
+          <dd>{recipients.eligibleMembers.length.toLocaleString(intl)}</dd>
         </div>
         <div data-tone={missing > 0 ? "problem" : "complete"}>
           <dt>
             <NexusBroadcastIcon name="exclamation" />
-            Belum memiliki email
+            {copy.missingEmailRow}
           </dt>
-          <dd>{missing}</dd>
+          <dd>{missing.toLocaleString(intl)}</dd>
         </div>
         <div data-tone="neutral">
           <dt>
             <NexusBroadcastIcon name="minus" />
-            Cuti atau nonaktif
+            {copy.inactiveRow}
           </dt>
-          <dd>{recipients.excludedMembers.length}</dd>
+          <dd>{recipients.excludedMembers.length.toLocaleString(intl)}</dd>
         </div>
       </dl>
 
       {sharedAddresses > 0 ? (
         <p className={styles.panelNote}>
-          {sharedAddresses} anggota memakai alamat email yang sama dengan
-          anggota lain, sehingga alamat tersebut menerima satu email.
+          {fill(copy.sharedAddressesNote, {
+            count: sharedAddresses.toLocaleString(intl),
+          })}
         </p>
       ) : null}
 
       {missing > 0 ? (
         <details className={styles.memberDisclosure}>
           <summary>
-            <span>Lengkapi email {missing} anggota</span>
+            <span>
+              {fill(copy.completeEmailSummary, {
+                count: missing.toLocaleString(intl),
+              })}
+            </span>
             <NexusBroadcastIcon name="chevronDown" />
           </summary>
-          <p>
-            Anggota berikut ikut menerima broadcast setelah emailnya tercatat.
-          </p>
+          <p>{copy.completeEmailHint}</p>
           <MemberLinks members={recipients.missingEmailMembers} />
         </details>
       ) : null}
 
       {recipients.members === 0 ? (
-        <p className={styles.panelNote}>
-          Belum ada anggota yang tercatat. Tambahkan anggota di halaman Anggota
-          lebih dahulu.
-        </p>
+        <p className={styles.panelNote}>{copy.noMembersNote}</p>
       ) : null}
 
-      <p className={styles.panelFootnote}>
-        Dikirim ke email institusi anggota; bila belum tercatat, ke email
-        alternatif. Anggota cuti atau nonaktif tidak menerima broadcast.
-      </p>
+      <p className={styles.panelFootnote}>{copy.footnote}</p>
     </BroadcastPanel>
   );
 }
@@ -229,20 +246,6 @@ const checkIcons: Record<
   problem: "exclamation",
 };
 
-const checkStatusLabels: Record<BroadcastCheckStatus, string> = {
-  complete: "Terpenuhi",
-  pending: "Belum dilengkapi",
-  problem: "Perlu diperbaiki",
-};
-
-const checkActions: Partial<Record<BroadcastCheckId, string>> = {
-  content: "Tulis isi pesan",
-  images: "Periksa gambar",
-  links: "Periksa tautan",
-  recipients: "Lihat penerima",
-  subject: "Isi judul",
-};
-
 export function NexusBroadcastChecklistPanel({
   headingId,
   onResolve,
@@ -252,14 +255,23 @@ export function NexusBroadcastChecklistPanel({
   onResolve: (checkId: BroadcastCheckId) => void;
   readiness: BroadcastReadiness;
 }) {
+  const locale = useLocale();
+  const copy = broadcastText(locale).panels.checklist;
+  const intl = INTL_LOCALE[locale];
+  const checkStatusLabels: Record<BroadcastCheckStatus, string> = {
+    complete: copy.statusComplete,
+    pending: copy.statusPending,
+    problem: copy.statusProblem,
+  };
+  const checkActions: Partial<Record<BroadcastCheckId, string>> = copy.actions;
   const total = readiness.checks.length;
 
   return (
     <BroadcastPanel
-      description="Hal yang perlu dipenuhi sebelum broadcast ditinjau."
+      description={copy.description}
       headingId={headingId}
       step={2}
-      title="Checklist & Validasi"
+      title={copy.title}
     >
       <div
         className={styles.checkSummary}
@@ -271,8 +283,12 @@ export function NexusBroadcastChecklistPanel({
           </strong>
           <span>
             {readiness.isReady
-              ? "Semua syarat terpenuhi. Broadcast siap ditinjau."
-              : `${total - readiness.completeCount} syarat lagi sebelum broadcast dapat ditinjau.`}
+              ? copy.readySummary
+              : fill(copy.pendingSummary, {
+                  remaining: (total - readiness.completeCount).toLocaleString(
+                    intl,
+                  ),
+                })}
           </span>
         </p>
         <div aria-hidden="true" className={styles.checkProgress}>

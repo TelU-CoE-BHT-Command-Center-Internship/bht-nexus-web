@@ -1,6 +1,10 @@
 "use client";
 
-import { ANNOUNCEMENT_VISIBLE_MS } from "@configs/limits";
+import {
+  ANNOUNCEMENT_VISIBLE_MS,
+  BROADCAST_DELIVERY_PAGE_SIZE,
+} from "@configs/limits";
+import { NEXUS_BRAND } from "@configs/navigation";
 import type { JSONContent } from "@tiptap/react";
 import {
   useCallback,
@@ -51,7 +55,14 @@ import {
   NexusBroadcastChecklistPanel,
   NexusBroadcastRecipientsPanel,
 } from "@/features/broadcast/broadcast-panels";
+import {
+  type BroadcastText,
+  broadcastText,
+} from "@/features/broadcast/broadcast-text";
 import { nexusValidEmail } from "@/features/members/members-model";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type BroadcastDetail,
   type BroadcastRecipients,
@@ -125,17 +136,19 @@ function fingerprint(draft: BroadcastDraft) {
   });
 }
 
-function deliveryLabel(delivery: BroadcastDetail["deliveries"][number]) {
-  if (delivery.status === "pending") return "Dalam antrean";
-  if (delivery.status === "sending") return "Sedang dikirim";
+function deliveryLabel(
+  delivery: BroadcastDetail["deliveries"][number],
+  copy: BroadcastText["studio"]["deliveryLabels"],
+) {
+  if (delivery.status === "pending") return copy.pending;
+  if (delivery.status === "sending") return copy.sending;
   if (delivery.status === "accepted")
     return delivery.deliveryMode === "capture"
-      ? "Tersimpan di penampung pemeriksaan"
-      : "Diterima layanan email; periksa kotak masuk";
-  if (delivery.status === "unknown")
-    return "Hasil belum pasti; periksa kotak masuk atau catatan penyedia email sebelum mengirim lagi";
+      ? copy.acceptedCapture
+      : copy.acceptedEmail;
+  if (delivery.status === "unknown") return copy.unknown;
   if (delivery.failureCode === "sender_configuration_changed")
-    return "Pengaturan pengirim berubah; kembalikan pengaturan semula atau buat draf baru";
+    return copy.senderChanged;
   if (
     [
       "rate_limit_exceeded",
@@ -143,8 +156,8 @@ function deliveryLabel(delivery: BroadcastDetail["deliveries"][number]) {
       "monthly_quota_exceeded",
     ].includes(delivery.failureCode ?? "")
   )
-    return "Ditolak karena batas pengiriman; coba lagi setelah batas tersedia";
-  return "Pengiriman ditolak; periksa alamat penerima dan pengaturan pengirim";
+    return copy.rateLimited;
+  return copy.rejected;
 }
 
 function scrollBehavior(): ScrollBehavior {
@@ -174,6 +187,10 @@ export function NexusBroadcastStudio({
   canCompose: boolean;
   onSaved: () => void;
 }) {
+  const locale = useLocale();
+  const text = broadcastText(locale);
+  const copy = text.studio;
+  const intl = INTL_LOCALE[locale];
   const technicalId = useId();
   const ids = {
     checklist: `${technicalId}-checklist`,
@@ -213,7 +230,9 @@ export function NexusBroadcastStudio({
   const [testEmails, setTestEmails] = useState(["", ""]);
   const [reviewedRecipients, setReviewedRecipients] = useState(recipients);
   const [isRetryOpen, setIsRetryOpen] = useState(false);
-  const [deliveryLimit, setDeliveryLimit] = useState(50);
+  const [deliveryLimit, setDeliveryLimit] = useState(
+    BROADCAST_DELIVERY_PAGE_SIZE,
+  );
   const testRequest = useRef<{ signature: string; id: string } | null>(null);
   const editorRef = useRef<BroadcastEditorHandle>(null);
   const imagesRef = useRef(draft.images);
@@ -229,10 +248,12 @@ export function NexusBroadcastStudio({
       evaluateBroadcastReadiness({
         document: messageDocument,
         images: draft.images,
+        locale,
         recipients,
         subject: draft.subject,
+        text,
       }),
-    [messageDocument, draft.images, draft.subject, recipients],
+    [messageDocument, draft.images, draft.subject, locale, recipients, text],
   );
   const wordCount = useMemo(
     () => broadcastWordCount(messageDocument),
@@ -250,26 +271,29 @@ export function NexusBroadcastStudio({
   const subjectLength = draft.subject.trim().length;
   const subjectError =
     subjectLength > BROADCAST_SUBJECT_MAX_LENGTH
-      ? `Judul email maksimal ${BROADCAST_SUBJECT_MAX_LENGTH} karakter.`
+      ? fill(copy.subjectMaxLengthError, {
+          max: BROADCAST_SUBJECT_MAX_LENGTH.toLocaleString(intl),
+        })
       : showErrors && subjectLength === 0
-        ? "Judul email wajib diisi."
+        ? copy.subjectRequiredError
         : undefined;
   const contentError =
     showErrors && broadcastDocumentIsEmpty(messageDocument)
-      ? "Isi pesan belum ditulis."
+      ? copy.contentRequiredError
       : undefined;
   const recipientCount = recipients.addresses.length;
   const recipientsLabel =
     recipientCount > 0
-      ? `anggota aktif CoE BHT (${recipientCount} penerima)`
-      : "anggota aktif CoE BHT (belum ada penerima)";
+      ? fill(copy.recipientsSummaryWithCount, {
+          count: recipientCount.toLocaleString(intl),
+        })
+      : copy.recipientsSummaryEmpty;
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Tinggalkan halaman",
-    description:
-      "Perubahan sejak penyimpanan terakhir belum tersimpan. Simpan draf sebelum meninggalkan halaman, atau lanjutkan untuk membuang perubahan tersebut.",
+    confirmLabel: copy.leaveConfirmLabel,
+    description: copy.leaveConfirmDescription,
     isDirty,
-    title: "Tinggalkan draf broadcast?",
+    title: copy.leaveConfirmTitle,
   });
 
   useEffect(() => {
@@ -302,13 +326,13 @@ export function NexusBroadcastStudio({
         setIsLoading(false);
         setHasOpened(true);
       })
-      .catch((error) => {
+      .catch((caughtError) => {
         if (sequence === loadSequence.current) {
-          setError(apiErrorMessage(error, "Draf belum dapat dimuat."));
+          setError(apiErrorMessage(caughtError, copy.draftLoadError, locale));
           setIsLoading(false);
         }
       });
-  }, [initialPublicId]);
+  }, [copy.draftLoadError, initialPublicId, locale]);
   useEffect(() => {
     loadDraft();
     return () => {
@@ -367,7 +391,9 @@ export function NexusBroadcastStudio({
       (check) => check.status !== "complete",
     ).length;
     setAnnouncement(
-      `Broadcast belum siap ditinjau. ${remaining} syarat perlu dilengkapi.`,
+      fill(copy.notReadyAnnouncement, {
+        remaining: remaining.toLocaleString(intl),
+      }),
     );
     const firstIncomplete = checks.find((check) => check.status !== "complete");
     if (firstIncomplete) resolveCheck(firstIncomplete.id);
@@ -385,9 +411,7 @@ export function NexusBroadcastStudio({
     setEditorKey((key) => key + 1);
     setShowErrors(false);
     setIsResetOpen(false);
-    setAnnouncement(
-      "Draf baru dibuka. Draf yang sudah tersimpan tetap ada pada riwayat.",
-    );
+    setAnnouncement(copy.newDraftAnnouncement);
     window.requestAnimationFrame(() =>
       document.getElementById(ids.subject)?.focus(),
     );
@@ -418,8 +442,7 @@ export function NexusBroadcastStudio({
     const used = summarizeBroadcastDocument(messageDocument).images;
     for (const imageId of new Set(used.map((image) => image.imageId))) {
       const image = images[imageId];
-      if (!image)
-        throw new Error("Pilih ulang gambar pesan yang belum tersedia.");
+      if (!image) throw new Error(copy.missingImageSaveError);
       if (image.file && image.objectUrl.startsWith("blob:")) {
         const uploaded = await uploadBroadcastImage(image.file);
         images[imageId] = { ...image, objectUrl: uploaded.url };
@@ -447,23 +470,18 @@ export function NexusBroadcastStudio({
       : await createBroadcast(body);
     setSaved(row);
     setBaseline(fingerprint(draft));
-    setNotice(
-      "Draf tersimpan. Anda dapat membukanya kembali dari riwayat broadcast.",
-    );
+    setNotice(copy.draftSavedNotice);
     onSaved();
     return row;
   }
 
-  function explainFailure(error: unknown) {
+  function explainFailure(caughtError: unknown) {
     setError(
-      error instanceof ApiRequestError
-        ? apiErrorMessage(
-            error,
-            "Tindakan belum berhasil. Draf tetap tersedia.",
-          )
-        : error instanceof Error
-          ? error.message
-          : "Tindakan belum berhasil. Draf tetap tersedia.",
+      caughtError instanceof ApiRequestError
+        ? apiErrorMessage(caughtError, copy.actionFailedFallback, locale)
+        : caughtError instanceof Error
+          ? caughtError.message
+          : copy.actionFailedFallback,
     );
   }
 
@@ -473,8 +491,8 @@ export function NexusBroadcastStudio({
     setError("");
     try {
       await saveDraft();
-    } catch (error) {
-      explainFailure(error);
+    } catch (caughtError) {
+      explainFailure(caughtError);
     } finally {
       setIsBusy(false);
     }
@@ -489,7 +507,7 @@ export function NexusBroadcastStudio({
       isTest &&
       (emails.length === 0 || emails.some((email) => !nexusValidEmail(email)))
     ) {
-      setError("Isi minimal satu alamat email percobaan yang sah.");
+      setError(copy.testEmailRequiredError);
       return;
     }
     setIsBusy(true);
@@ -512,9 +530,7 @@ export function NexusBroadcastStudio({
         );
         setDetail(await getBroadcast(row.publicId));
         testRequest.current = null;
-        setNotice(
-          "Email percobaan masuk antrean. Perbarui hasil untuk melihat konfirmasi pengiriman.",
-        );
+        setNotice(copy.testQueuedNotice);
       } else {
         const result = await sendBroadcast(
           row.publicId,
@@ -523,14 +539,12 @@ export function NexusBroadcastStudio({
         );
         setSaved(result);
         setDetail(result);
-        setNotice(
-          "Broadcast masuk antrean. Perbarui hasil untuk melihat konfirmasi setiap penerima.",
-        );
+        setNotice(copy.broadcastQueuedNotice);
       }
       closeReview();
       onSaved();
-    } catch (error) {
-      explainFailure(error);
+    } catch (caughtError) {
+      explainFailure(caughtError);
     } finally {
       setIsBusy(false);
     }
@@ -543,14 +557,11 @@ export function NexusBroadcastStudio({
     try {
       const row = await getBroadcast(saved.publicId);
       setDetail(row);
-      if (row.version !== saved.version)
-        setError(
-          "Draf sudah berubah. Perubahan Anda tetap ada; muat ulang draf sebelum menyimpan kembali.",
-        );
+      if (row.version !== saved.version) setError(copy.draftChangedError);
       else setSaved(row);
       onSaved();
-    } catch (error) {
-      explainFailure(error);
+    } catch (caughtError) {
+      explainFailure(caughtError);
     } finally {
       setIsBusy(false);
     }
@@ -566,8 +577,8 @@ export function NexusBroadcastStudio({
       setDetail(row);
       setIsRetryOpen(false);
       onSaved();
-    } catch (error) {
-      explainFailure(error);
+    } catch (caughtError) {
+      explainFailure(caughtError);
     } finally {
       setIsBusy(false);
     }
@@ -583,19 +594,19 @@ export function NexusBroadcastStudio({
     <>
       {isLoading ? (
         <NexusWorkspaceState
-          eyebrow="Memuat"
-          title="Membuka broadcast tersimpan"
-          description="Isi pesan, gambar, dan riwayat pengiriman sedang dimuat."
+          description={copy.loadingDescription}
+          eyebrow={copy.loadingEyebrow}
+          title={copy.loadingTitle}
         />
       ) : !hasOpened ? (
         <NexusWorkspaceLoadError
-          locale="id"
-          title="Broadcast belum dapat dibuka"
           description={error}
+          locale={locale}
           onRetry={() => {
             setIsLoading(true);
             loadDraft();
           }}
+          title={copy.loadErrorTitle}
         />
       ) : (
         <>
@@ -612,12 +623,9 @@ export function NexusBroadcastStudio({
                 </span>
                 <div className={styles.composerHeading}>
                   <h3 id={ids.composer}>
-                    {saved ? "Broadcast tersimpan" : "Buat broadcast"}
+                    {saved ? copy.savedTitle : copy.createTitle}
                   </h3>
-                  <p>
-                    Tulis pesan untuk anggota CoE BHT, lalu tinjau sebelum
-                    dikirim.
-                  </p>
+                  <p>{copy.composerDescription}</p>
                 </div>
                 <div className={styles.composerActions}>
                   {!isReadOnly ? (
@@ -626,7 +634,7 @@ export function NexusBroadcastStudio({
                       onClick={() => void save()}
                       type="button"
                     >
-                      {isBusy ? "Memproses…" : "Simpan draf"}
+                      {isBusy ? copy.processingButton : copy.saveDraftButton}
                     </NexusWorkspaceButton>
                   ) : null}
                   {!isReadOnly ? (
@@ -635,7 +643,7 @@ export function NexusBroadcastStudio({
                       onClick={() => requestReview(true)}
                       type="button"
                     >
-                      Kirim percobaan
+                      {copy.sendTestButton}
                     </NexusWorkspaceButton>
                   ) : null}
                   <NexusWorkspaceButton
@@ -643,18 +651,18 @@ export function NexusBroadcastStudio({
                     type="button"
                   >
                     <NexusBroadcastIcon name="eye" />
-                    Tampilan email
+                    {copy.emailPreviewButton}
                   </NexusWorkspaceButton>
                   {!isReadOnly ? (
                     <NexusWorkspaceButton
+                      disabled={isBusy}
                       id={ids.reviewButton}
                       onClick={() => requestReview()}
-                      disabled={isBusy}
                       tone="primary"
                       type="button"
                     >
                       <NexusBroadcastIcon name="send" />
-                      Tinjau pengiriman
+                      {copy.reviewSendButton}
                     </NexusWorkspaceButton>
                   ) : null}
                 </div>
@@ -663,31 +671,33 @@ export function NexusBroadcastStudio({
               {/* Email envelope row: sender, recipient and title, like writing an email. */}
               <div className={styles.envelope}>
                 <div className={styles.envelopeRow}>
-                  <span className={styles.envelopeLabel}>Dari</span>
+                  <span className={styles.envelopeLabel}>{copy.fromLabel}</span>
                   <span className={styles.envelopeValue}>
                     <span aria-hidden="true" className={styles.envelopeAvatar}>
-                      BN
+                      {text.email.avatarInitials}
                     </span>
                     <span className={styles.envelopeText}>
-                      <strong>BHT Nexus</strong>
+                      <strong>{NEXUS_BRAND.name}</strong>
                       <small>{recipients.delivery.sender}</small>
                     </span>
                   </span>
                 </div>
                 <div className={styles.envelopeRow}>
-                  <span className={styles.envelopeLabel}>Kepada</span>
+                  <span className={styles.envelopeLabel}>{copy.toLabel}</span>
                   <span className={styles.envelopeValue}>
                     <span aria-hidden="true" className={styles.envelopeIcon}>
                       <NexusBroadcastIcon name="people" />
                     </span>
                     <span className={styles.envelopeText}>
-                      <strong>Semua anggota aktif yang memiliki email</strong>
+                      <strong>{copy.toActiveWithEmail}</strong>
                     </span>
                     <span
                       className={styles.envelopeBadge}
                       data-empty={recipientCount === 0 || undefined}
                     >
-                      {recipientCount} penerima
+                      {fill(copy.recipientsCountBadge, {
+                        count: recipientCount.toLocaleString(intl),
+                      })}
                     </span>
                   </span>
                 </div>
@@ -696,7 +706,7 @@ export function NexusBroadcastStudio({
                   data-invalid={subjectError ? "" : undefined}
                 >
                   <label className={styles.envelopeLabel} htmlFor={ids.subject}>
-                    Judul
+                    {copy.subjectLabel}
                     <i aria-hidden="true">*</i>
                   </label>
                   <span className={styles.subjectField}>
@@ -706,15 +716,15 @@ export function NexusBroadcastStudio({
                       aria-required="true"
                       autoComplete="off"
                       className={styles.subjectInput}
+                      disabled={isBusy || isReadOnly}
                       id={ids.subject}
                       name="broadcast-subject"
                       onChange={(event) =>
                         dispatch({ type: "subject", value: event.target.value })
                       }
-                      placeholder="Contoh: Pengumuman Call for Proposal Penelitian 2026"
+                      placeholder={copy.subjectPlaceholder}
                       type="text"
                       value={draft.subject}
-                      disabled={isBusy || isReadOnly}
                     />
                     <small
                       className={styles.subjectCounter}
@@ -725,7 +735,7 @@ export function NexusBroadcastStudio({
                       id={ids.subjectHint}
                     >
                       <span className={styles.visuallyHidden}>
-                        Judul tampil sebagai subjek email.{" "}
+                        {copy.subjectScreenReaderHint}{" "}
                       </span>
                       {subjectLength}/{BROADCAST_SUBJECT_MAX_LENGTH}
                     </small>
@@ -740,13 +750,11 @@ export function NexusBroadcastStudio({
 
               <div className={styles.bodyLabelRow}>
                 <span className={styles.bodyLabel} id={ids.contentLabel}>
-                  Isi pesan
+                  {copy.contentLabel}
                   <i aria-hidden="true">*</i>
                 </span>
                 <small className={styles.bodyHint} id={ids.contentHint}>
-                  Pilih teks, lalu pakai perkakas untuk judul, tebal, miring,
-                  daftar, dan tautan. Klik gambar untuk mengatur posisi dan
-                  ukurannya.
+                  {copy.contentHint}
                 </small>
               </div>
               <NexusBroadcastEditor
@@ -755,10 +763,10 @@ export function NexusBroadcastStudio({
                     ? `${ids.contentHint} ${ids.contentError}`
                     : ids.contentHint
                 }
-                hasError={Boolean(contentError)}
-                initialContent={draft.content}
                 disabled={isBusy || isReadOnly}
+                hasError={Boolean(contentError)}
                 images={draft.images}
+                initialContent={draft.content}
                 key={editorKey}
                 labelId={ids.contentLabel}
                 onContentChange={handleContentChange}
@@ -775,15 +783,23 @@ export function NexusBroadcastStudio({
               <footer className={styles.composerFooter}>
                 <p>
                   <strong>
-                    {wordCount.toLocaleString("id-ID")} kata
-                    {imageCount > 0 ? ` · ${imageCount} gambar` : ""}
+                    {fill(copy.wordCount, {
+                      count: wordCount.toLocaleString(intl),
+                    })}
+                    {imageCount > 0
+                      ? fill(copy.imageCountSuffix, {
+                          count: imageCount.toLocaleString(intl),
+                        })
+                      : ""}
                   </strong>
                   <span>
                     {isDirty
-                      ? "Ada perubahan yang belum tersimpan. Klik Simpan draf untuk menyimpannya."
+                      ? copy.dirtyHint
                       : saved
-                        ? `Versi ${saved.version} sudah tersimpan.`
-                        : "Mulai dengan menulis judul email dan isi pesan."}
+                        ? fill(copy.savedVersionHint, {
+                            version: saved.version.toLocaleString(intl),
+                          })
+                        : copy.startHint}
                   </span>
                 </p>
                 <NexusWorkspaceButton
@@ -792,7 +808,7 @@ export function NexusBroadcastStudio({
                   type="button"
                 >
                   <NexusBroadcastIcon name="eraser" />
-                  Draf baru
+                  {copy.newDraftButton}
                 </NexusWorkspaceButton>
               </footer>
             </section>
@@ -820,45 +836,50 @@ export function NexusBroadcastStudio({
 
           {detail && detail.deliveries.length > 0 ? (
             <section
-              className={styles.deliveryPanel}
               aria-labelledby={`${technicalId}-results`}
+              className={styles.deliveryPanel}
             >
               <div className={styles.refreshRow}>
-                <h3 id={`${technicalId}-results`}>
-                  Hasil pengiriman dan percobaan
-                </h3>
+                <h3 id={`${technicalId}-results`}>{copy.deliveriesTitle}</h3>
                 <NexusWorkspaceButton
                   disabled={isBusy}
                   onClick={() => void refreshResults()}
                   type="button"
                 >
-                  Perbarui hasil
+                  {copy.refreshResultsButton}
                 </NexusWorkspaceButton>
               </div>
-              <p>
-                Antrean diproses otomatis. Pesan yang diterima layanan email
-                masih perlu diperiksa di kotak masuk penerima. Hasil yang belum
-                pasti tidak dikirim ulang otomatis.
-              </p>
+              <p>{copy.deliveriesIntro}</p>
               <ul className={styles.deliveryList}>
                 {detail.deliveries.slice(0, deliveryLimit).map((delivery) => (
                   <li key={delivery.publicId}>
                     <strong>{delivery.email}</strong>
-                    <span>{deliveryLabel(delivery)}</span>
+                    <span>{deliveryLabel(delivery, copy.deliveryLabels)}</span>
                     <small>
-                      {delivery.kind === "test" ? "Percobaan" : "Broadcast"} ·{" "}
-                      {delivery.subject} · versi {delivery.messageVersion} ·{" "}
-                      {new Date(delivery.requestedAt).toLocaleString("id-ID")}
+                      {delivery.kind === "test"
+                        ? copy.kindTest
+                        : copy.kindBroadcast}{" "}
+                      · {delivery.subject} ·{" "}
+                      {fill(copy.versionPrefix, {
+                        version: delivery.messageVersion.toLocaleString(intl),
+                      })}{" "}
+                      · {new Date(delivery.requestedAt).toLocaleString(intl)}
                     </small>
                   </li>
                 ))}
               </ul>
               {detail.deliveries.length > deliveryLimit ? (
                 <NexusWorkspaceButton
-                  onClick={() => setDeliveryLimit((limit) => limit + 50)}
+                  onClick={() =>
+                    setDeliveryLimit(
+                      (limit) => limit + BROADCAST_DELIVERY_PAGE_SIZE,
+                    )
+                  }
                   type="button"
                 >
-                  Tampilkan 50 penerima berikutnya
+                  {fill(copy.showNextDeliveriesButton, {
+                    count: BROADCAST_DELIVERY_PAGE_SIZE.toLocaleString(intl),
+                  })}
                 </NexusWorkspaceButton>
               ) : null}
               {canCompose && detail.summary.failedCount > 0 ? (
@@ -867,7 +888,9 @@ export function NexusBroadcastStudio({
                   onClick={() => setIsRetryOpen(true)}
                   type="button"
                 >
-                  Coba lagi untuk {detail.summary.failedCount} penerima gagal
+                  {fill(copy.retryFailedButton, {
+                    count: detail.summary.failedCount.toLocaleString(intl),
+                  })}
                 </NexusWorkspaceButton>
               ) : null}
             </section>
@@ -877,7 +900,7 @@ export function NexusBroadcastStudio({
               onClick={() => void refreshResults()}
               type="button"
             >
-              Perbarui hasil pengiriman
+              {copy.refreshSendResultsButton}
             </NexusWorkspaceButton>
           ) : null}
         </>
@@ -889,11 +912,11 @@ export function NexusBroadcastStudio({
 
       {isReviewOpen ? (
         <NexusBroadcastDialog
-          closeLabel="Tutup peninjauan pengiriman"
+          closeLabel={copy.reviewCloseLabel}
           description={
             isTest
-              ? "Pesan percobaan hanya dikirim ke alamat yang Anda isi di bawah."
-              : "Periksa kembali ringkasan broadcast sebelum dikirim kepada anggota."
+              ? copy.reviewTestDescription
+              : copy.reviewBroadcastDescription
           }
           footer={
             <>
@@ -902,7 +925,7 @@ export function NexusBroadcastStudio({
                 onClick={closeReview}
                 type="button"
               >
-                Kembali menyunting
+                {copy.backToEditButton}
               </NexusWorkspaceButton>
               <NexusWorkspaceButton
                 aria-describedby={
@@ -915,10 +938,10 @@ export function NexusBroadcastStudio({
               >
                 <NexusBroadcastIcon name="send" />
                 {isBusy
-                  ? "Memproses…"
+                  ? copy.processingButton
                   : isTest
-                    ? "Kirim percobaan"
-                    : "Kirim broadcast"}
+                    ? copy.sendTestConfirmButton
+                    : copy.sendBroadcastConfirmButton}
               </NexusWorkspaceButton>
             </>
           }
@@ -926,32 +949,37 @@ export function NexusBroadcastStudio({
           onClose={() => {
             if (!isBusy) closeReview();
           }}
-          title={
-            isTest ? "Tinjau email percobaan" : "Tinjau pengiriman broadcast"
-          }
+          title={isTest ? copy.reviewTestTitle : copy.reviewBroadcastTitle}
         >
           <dl className={styles.reviewSummary}>
             <div>
-              <dt>Judul email</dt>
+              <dt>{copy.reviewSubjectLabel}</dt>
               <dd>{draft.subject.trim()}</dd>
             </div>
             <div>
-              <dt>Penerima</dt>
+              <dt>{copy.reviewRecipientsLabel}</dt>
               <dd>
                 {isTest
-                  ? "Hanya alamat percobaan di bawah"
-                  : `${reviewedRecipients.addresses.length} alamat email · anggota aktif CoE BHT yang memiliki email`}
+                  ? copy.reviewTestRecipientsValue
+                  : fill(copy.reviewBroadcastRecipientsValue, {
+                      count:
+                        reviewedRecipients.addresses.length.toLocaleString(
+                          intl,
+                        ),
+                    })}
               </dd>
             </div>
             <div>
-              <dt>Pengirim</dt>
+              <dt>{copy.reviewSenderLabel}</dt>
               <dd>{reviewedRecipients.delivery.sender}</dd>
             </div>
             <div>
-              <dt>Isi pesan</dt>
+              <dt>{copy.reviewBodyLabel}</dt>
               <dd>
-                {broadcastContentOverview(messageDocument)} ·{" "}
-                {wordCount.toLocaleString("id-ID")} kata
+                {broadcastContentOverview(messageDocument, locale, text)} ·{" "}
+                {fill(copy.wordCount, {
+                  count: wordCount.toLocaleString(intl),
+                })}
               </dd>
             </div>
           </dl>
@@ -964,9 +992,14 @@ export function NexusBroadcastStudio({
                 ] as const
               ).map(({ id, index }) => (
                 <NexusWorkspaceField
+                  disabled={isBusy}
                   key={id}
-                  label={`Email percobaan ${index + 1}${index === 1 ? " (opsional)" : ""}`}
-                  value={testEmails[index]}
+                  label={fill(copy.testEmailFieldLabel, {
+                    number: (index + 1).toLocaleString(intl),
+                    optionalSuffix:
+                      index === 1 ? copy.testEmailOptionalSuffix : "",
+                  })}
+                  maxLength={254}
                   onChange={(event) =>
                     setTestEmails((values) =>
                       values.map((value, current) =>
@@ -975,8 +1008,7 @@ export function NexusBroadcastStudio({
                     )
                   }
                   type="email"
-                  maxLength={254}
-                  disabled={isBusy}
+                  value={testEmails[index]}
                 />
               ))}
             </div>
@@ -987,41 +1019,35 @@ export function NexusBroadcastStudio({
           {deliveryUnavailable ? (
             <p className={styles.reviewNotice} id={ids.delivery}>
               <NexusBroadcastIcon name="alert" />
-              <span>
-                Pengirim email belum dikonfigurasi. Simpan draf, lalu minta
-                pengelola menyiapkan pengirim email.
-              </span>
+              <span>{copy.deliveryUnavailableNotice}</span>
             </p>
           ) : reviewedRecipients.delivery.mode === "capture" ? (
-            <p className={styles.reviewNotice}>
-              Email ini akan masuk ke penampung pemeriksaan dan belum dikirim ke
-              kotak email sungguhan.
-            </p>
+            <p className={styles.reviewNotice}>{copy.captureReviewNotice}</p>
           ) : null}
         </NexusBroadcastDialog>
       ) : null}
 
       {isResetOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan menyunting"
-          confirmLabel="Mulai draf baru"
-          description="Perubahan yang belum disimpan akan dibuang. Draf yang sudah tersimpan tetap ada pada riwayat broadcast."
+          cancelLabel={copy.resetConfirmCancel}
+          confirmLabel={copy.resetConfirmAction}
+          description={copy.resetConfirmDescription}
           onCancel={() => setIsResetOpen(false)}
           onConfirm={resetDraft}
-          title="Mulai draf baru?"
+          title={copy.resetConfirmTitle}
           tone="warning"
         />
       ) : null}
       {isRetryOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Kembali"
-          confirmLabel="Coba penerima gagal"
-          description="Hanya penerima yang ditolak layanan email yang masuk antrean lagi. Pesan yang sudah diterima dan hasil yang belum pasti tidak dikirim ulang."
+          cancelLabel={copy.retryConfirmCancel}
+          confirmLabel={copy.retryConfirmAction}
+          description={copy.retryConfirmDescription}
           onCancel={() => {
             if (!isBusy) setIsRetryOpen(false);
           }}
           onConfirm={() => void retry()}
-          title="Coba kembali pengiriman yang gagal?"
+          title={copy.retryConfirmTitle}
           tone="warning"
         />
       ) : null}

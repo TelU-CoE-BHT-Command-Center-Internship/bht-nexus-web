@@ -5,48 +5,51 @@ import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
 import { NexusBroadcast } from "@/features/broadcast/broadcast";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
+import { pageText } from "@/i18n/page-text";
 
-export const metadata: Metadata = {
-  title: "Broadcast / Newsletter",
-  description:
-    "Penyusunan broadcast email untuk anggota CoE BHT beserta tampilan emailnya.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/broadcast">): Promise<Metadata> {
+  return pageMetadata(params, "broadcast");
+}
 
 export default async function NexusBroadcastPage({
+  params,
   searchParams,
-}: {
-  searchParams: Promise<{ broadcast?: string }>;
-}) {
+}: PageProps<"/[locale]/nexus/broadcast">) {
+  const locale = await pageLocale(params);
+  const words = pageText(locale);
   const access = await getNexusWorkspaceAccess();
 
   if (!nexusWorkspaceCanOpen(access, "broadcast")) {
     return (
       <NexusWorkspacePage
-        description="Penyusunan broadcast email untuk anggota CoE BHT."
+        description={words.broadcast.description}
         descriptionId="broadcast-no-access-description"
-        title="Broadcast / Newsletter"
+        title={words.broadcast.title}
         titleId="broadcast-no-access-title"
       >
         <NexusWorkspaceNoAccess
-          locale="id"
-          description="Akun Anda belum memiliki izin untuk membuka Broadcast / Newsletter. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan."
-          returnHref={nexusFirstAccessibleHref(access)}
-          returnLabel="Kembali ke ruang kerja"
-          title="Broadcast / Newsletter tidak tersedia untuk akun Anda"
+          description={words.broadcast.noAccessDescription}
+          locale={locale}
+          returnHref={nexusFirstAccessibleHref(access, locale)}
+          returnLabel={words.common.returnToWorkspace}
+          title={words.broadcast.noAccessTitle}
         />
       </NexusWorkspacePage>
     );
   }
 
-  const params = await searchParams;
+  const query = await searchParams;
+  const initialPublicId = Array.isArray(query.broadcast)
+    ? query.broadcast[0]
+    : query.broadcast;
   return (
     <NexusBroadcast
       capabilities={access.broadcastCapabilities}
-      initialPublicId={params.broadcast}
+      initialPublicId={initialPublicId}
     />
   );
 }

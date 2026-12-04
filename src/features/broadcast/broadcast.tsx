@@ -1,5 +1,6 @@
 "use client";
 
+import { BROADCAST_HISTORY_LIMIT } from "@configs/limits";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NexusBroadcastCapabilities } from "@/components/shell/workspace-access";
 import {
@@ -14,6 +15,10 @@ import { useNexusWorkspaceNavigation } from "@/components/workspace/workspace-un
 import styles from "@/features/broadcast/broadcast.module.css";
 import { NexusBroadcastIcon } from "@/features/broadcast/broadcast-icons";
 import { NexusBroadcastStudio } from "@/features/broadcast/broadcast-studio";
+import { broadcastText } from "@/features/broadcast/broadcast-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type BroadcastHistory as BroadcastHistoryEntry,
   type BroadcastRecipients,
@@ -21,6 +26,7 @@ import {
   listBroadcasts,
 } from "@/lib/api-broadcasts";
 import { apiErrorMessage } from "@/lib/api-client";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 function BroadcastHeroIllustration() {
   return (
@@ -82,7 +88,12 @@ function BroadcastHeroIllustration() {
 }
 
 function BroadcastHistory({ entries }: { entries: BroadcastHistoryEntry[] }) {
+  const locale = useLocale();
+  const copy = broadcastText(locale).page;
+  const intl = INTL_LOCALE[locale];
   const navigate = useNexusWorkspaceNavigation();
+  const baseHref = workspaceHref(locale, "broadcast");
+
   return (
     <section
       aria-labelledby="broadcast-history-title"
@@ -93,49 +104,67 @@ function BroadcastHistory({ entries }: { entries: BroadcastHistoryEntry[] }) {
           <NexusBroadcastIcon name="clock" />
         </span>
         <div>
-          <h3 id="broadcast-history-title">Riwayat broadcast</h3>
-          <p>Draf tersimpan dan hasil pengiriman dari BHT Nexus.</p>
+          <h3 id="broadcast-history-title">{copy.historyTitle}</h3>
+          <p>{copy.historyDescription}</p>
         </div>
       </header>
       {entries.length === 0 ? (
         <NexusWorkspaceEmptyState
-          locale="id"
-          title="Belum ada draf atau pengiriman"
-          description="Simpan draf pertama untuk melanjutkan penyusunan setelah halaman ditutup."
+          description={copy.historyEmptyDescription}
+          locale={locale}
+          title={copy.historyEmptyTitle}
         />
       ) : (
         <ul className={styles.historyList}>
           {entries.map((entry) => (
             <li key={entry.publicId}>
               <div>
-                <strong>{entry.subject || "Draf tanpa judul"}</strong>
+                <strong>{entry.subject || copy.historyUntitled}</strong>
                 <span>
                   {entry.createdByName} ·{" "}
-                  {new Date(entry.updatedAt).toLocaleString("id-ID")}
+                  {new Date(entry.updatedAt).toLocaleString(intl)}
                 </span>
                 <small>
                   {entry.status === "draft"
-                    ? "Draf tersimpan"
+                    ? copy.historyDraftStatus
                     : entry.summary.pendingCount > 0
-                      ? `${entry.summary.pendingCount} penerima masih diproses`
-                      : `${entry.summary.acceptedCount} diterima ${entry.deliveryMode === "capture" ? "penampung pemeriksaan" : "layanan email"} · ${entry.summary.failedCount} gagal · ${entry.summary.unconfirmedCount} belum pasti`}
+                      ? fill(copy.historyPendingStatus, {
+                          count:
+                            entry.summary.pendingCount.toLocaleString(intl),
+                        })
+                      : fill(copy.historySentSummary, {
+                          accepted:
+                            entry.summary.acceptedCount.toLocaleString(intl),
+                          failed:
+                            entry.summary.failedCount.toLocaleString(intl),
+                          target:
+                            entry.deliveryMode === "capture"
+                              ? copy.historyCaptureTarget
+                              : copy.historyEmailTarget,
+                          unknown:
+                            entry.summary.unconfirmedCount.toLocaleString(intl),
+                        })}
                 </small>
               </div>
               <NexusWorkspaceButton
                 onClick={() =>
-                  navigate(`/nexus/broadcast?broadcast=${entry.publicId}`)
+                  navigate(`${baseHref}?broadcast=${entry.publicId}`)
                 }
                 type="button"
               >
-                {entry.status === "draft" ? "Buka draf" : "Lihat hasil"}
+                {entry.status === "draft"
+                  ? copy.openDraftButton
+                  : copy.viewResultsButton}
               </NexusWorkspaceButton>
             </li>
           ))}
         </ul>
       )}
-      {entries.length === 50 ? (
+      {entries.length === BROADCAST_HISTORY_LIMIT ? (
         <p className={styles.historyLimit}>
-          Menampilkan 50 draf dan pengiriman terbaru.
+          {fill(copy.historyLimitNote, {
+            limit: BROADCAST_HISTORY_LIMIT.toLocaleString(intl),
+          })}
         </p>
       ) : null}
     </section>
@@ -153,6 +182,9 @@ export function NexusBroadcast({
   capabilities: NexusBroadcastCapabilities;
   initialPublicId?: string;
 }) {
+  const locale = useLocale();
+  const copy = broadcastText(locale).page;
+  const intl = INTL_LOCALE[locale];
   const [data, setData] = useState<{
     recipients: BroadcastRecipients;
     history: BroadcastHistoryEntry[];
@@ -168,13 +200,13 @@ export function NexusBroadcast({
           setError("");
         }
       })
-      .catch((error) => {
+      .catch((caughtError) => {
         if (sequence === loadSequence.current)
           setError(
-            apiErrorMessage(error, "Data broadcast belum dapat dimuat."),
+            apiErrorMessage(caughtError, copy.loadErrorFallback, locale),
           );
       });
-  }, []);
+  }, [copy.loadErrorFallback, locale]);
   useEffect(() => {
     refresh();
     return () => {
@@ -188,11 +220,8 @@ export function NexusBroadcast({
     <div className={styles.page}>
       <section aria-labelledby="broadcast-title" className={styles.hero}>
         <div className={styles.heroCopy}>
-          <h2 id="broadcast-title">Broadcast / Newsletter</h2>
-          <p>
-            Susun pengumuman untuk anggota CoE BHT, periksa penerimanya, dan
-            lihat tampilannya sebagai email sebelum dikirim.
-          </p>
+          <h2 id="broadcast-title">{copy.heroTitle}</h2>
+          <p>{copy.heroDescription}</p>
         </div>
         <BroadcastHeroIllustration />
       </section>
@@ -200,62 +229,66 @@ export function NexusBroadcast({
       <div className={styles.content}>
         {error && !recipients ? (
           <NexusWorkspaceLoadError
-            locale="id"
-            title="Broadcast belum dapat dimuat"
             description={error}
+            locale={locale}
             onRetry={refresh}
+            title={copy.loadErrorTitle}
           />
         ) : !recipients ? (
           <NexusWorkspaceState
-            eyebrow="Memuat"
-            title="Mengambil data broadcast"
-            description="Daftar penerima dan draf tersimpan sedang dimuat."
+            description={copy.loadingDescription}
+            eyebrow={copy.loadingEyebrow}
+            title={copy.loadingTitle}
           />
         ) : (
           <>
             {error ? (
               <NexusWorkspaceNotice tone="danger">
-                Data belum dapat diperbarui. {error} Isian Anda tetap tersedia.
+                {fill(copy.updateErrorNotice, { error })}
               </NexusWorkspaceNotice>
             ) : null}
             <div className={styles.refreshRow}>
               <p>
                 {recipients.delivery.mode === "capture"
-                  ? "Email masuk ke penampung pemeriksaan dan belum dikirim ke kotak email penerima."
+                  ? copy.captureNotice
                   : recipients.delivery.configured
-                    ? `Pengirim: ${recipients.delivery.sender}`
-                    : "Pengirim email belum siap. Draf tetap dapat disimpan."}
+                    ? fill(copy.senderLabel, {
+                        sender: recipients.delivery.sender ?? "",
+                      })
+                    : copy.senderNotReady}
               </p>
               <NexusWorkspaceButton onClick={refresh} type="button">
-                Perbarui daftar
+                {copy.refreshListButton}
               </NexusWorkspaceButton>
             </div>
             <NexusWorkspaceMetrics
-              locale="id"
+              locale={locale}
               metrics={[
                 {
                   icon: <NexusBroadcastIcon name="people" />,
                   id: "active-members",
-                  label: "Anggota aktif",
+                  label: copy.metrics.activeMembersLabel,
                   tone: "completed",
-                  unit: `dari ${recipients.members} anggota tercatat`,
+                  unit: fill(copy.metrics.activeMembersUnit, {
+                    count: recipients.members.toLocaleString(intl),
+                  }),
                   value: recipients.activeMembers,
                 },
                 {
                   icon: <NexusBroadcastIcon name="mail" />,
                   id: "email-recipients",
-                  label: "Dapat menerima email",
+                  label: copy.metrics.emailRecipientsLabel,
                   tone:
                     recipients.addresses.length > 0 ? "completed" : "waiting",
-                  unit: "alamat email",
+                  unit: copy.metrics.emailRecipientsUnit,
                   value: recipients.addresses.length,
                 },
                 {
                   icon: <NexusBroadcastIcon name="alert" />,
                   id: "missing-email",
-                  label: "Belum memiliki email",
+                  label: copy.metrics.missingEmailLabel,
                   tone: missingEmail > 0 ? "needs-fix" : "completed",
-                  unit: "anggota aktif",
+                  unit: copy.metrics.missingEmailUnit,
                   value: missingEmail,
                 },
               ]}
@@ -263,17 +296,17 @@ export function NexusBroadcast({
 
             {capabilities.canCompose || initialPublicId ? (
               <NexusBroadcastStudio
-                key={initialPublicId ?? "new"}
-                initialPublicId={initialPublicId}
                 canCompose={capabilities.canCompose}
+                initialPublicId={initialPublicId}
+                key={initialPublicId ?? "new"}
                 onSaved={refresh}
                 recipients={recipients}
               />
             ) : (
               <NexusWorkspaceState
-                description="Akun Anda dapat melihat ringkasan penerima dan riwayat broadcast. Penyusunan dan pengiriman hanya tersedia bagi akun yang diberi akses mengirim broadcast."
-                eyebrow="Akses terbatas"
-                title="Penyusunan broadcast tidak tersedia untuk akun Anda"
+                description={copy.limitedAccessDescription}
+                eyebrow={copy.limitedAccessEyebrow}
+                title={copy.limitedAccessTitle}
               />
             )}
 

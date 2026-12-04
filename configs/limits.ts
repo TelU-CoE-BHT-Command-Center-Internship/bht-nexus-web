@@ -10,6 +10,16 @@ export const BROADCAST_IMAGE_MAX_BYTES = 1024 * 1024;
 
 export const BROADCAST_MEMBER_LIST_LIMIT = 6;
 
+// In characters
+export const BROADCAST_SUBJECT_MAX_LENGTH = 150;
+export const BROADCAST_IMAGE_ALT_MAX_LENGTH = 250;
+
+// Width in px matching baseEmailLayout card inner width
+export const BROADCAST_EMAIL_CONTENT_WIDTH = 536;
+
+export const BROADCAST_DELIVERY_PAGE_SIZE = 50;
+export const BROADCAST_HISTORY_LIMIT = 50;
+
 // In pixels
 export const AVATAR_OUTPUT_SIZE = 768;
 

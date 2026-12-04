@@ -127,6 +127,12 @@
     "publications": {
       "title": "Publikasi",
       "description": "Koleksi publikasi resmi BHT Nexus."
+    },
+    "broadcast": {
+      "title": "Broadcast / Newsletter",
+      "description": "Penyusunan broadcast email untuk anggota CoE BHT beserta tampilan emailnya.",
+      "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka Broadcast / Newsletter. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
+      "noAccessTitle": "Broadcast / Newsletter tidak tersedia untuk akun Anda"
     }
   },
   "en": {
@@ -257,6 +263,12 @@
     "publications": {
       "title": "Publications",
       "description": "The official publication collection of BHT Nexus."
+    },
+    "broadcast": {
+      "title": "Broadcast / Newsletter",
+      "description": "Compose email broadcasts for CoE BHT members with an email preview.",
+      "noAccessDescription": "Your account does not have permission to open Broadcast / Newsletter. Return to the workspace or contact an administrator if you need access.",
+      "noAccessTitle": "Broadcast / Newsletter is not available for your account"
     }
   }
 }

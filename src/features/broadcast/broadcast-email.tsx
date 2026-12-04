@@ -1,5 +1,6 @@
 "use client";
 
+import { NEXUS_BRAND } from "@configs/navigation";
 import Image from "next/image";
 import { type ReactNode, useState } from "react";
 import {
@@ -14,6 +15,12 @@ import {
 import styles from "@/features/broadcast/broadcast-email.module.css";
 import { NexusBroadcastIcon } from "@/features/broadcast/broadcast-icons";
 import type { BroadcastImageRegistry } from "@/features/broadcast/broadcast-model";
+import {
+  type BroadcastText,
+  broadcastText,
+} from "@/features/broadcast/broadcast-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 /**
  * Renders the email content for the Desktop and Mobile views. The frame imitates `baseEmailLayout`
@@ -33,7 +40,13 @@ function TextRun({ run }: { run: BroadcastTextInline }) {
   return content;
 }
 
-function InlineContent({ inlines }: { inlines: readonly BroadcastInline[] }) {
+function InlineContent({
+  emailText,
+  inlines,
+}: {
+  emailText: BroadcastText["email"];
+  inlines: readonly BroadcastInline[];
+}) {
   const nodes: ReactNode[] = [];
   let index = 0;
 
@@ -74,7 +87,7 @@ function InlineContent({ inlines }: { inlines: readonly BroadcastInline[] }) {
           {content}
           <span className={styles.visuallyHidden}>
             {" "}
-            (tautan perlu diperbaiki)
+            {emailText.invalidLinkHidden}
           </span>
         </span>,
       );
@@ -93,9 +106,11 @@ function InlineContent({ inlines }: { inlines: readonly BroadcastInline[] }) {
  */
 function EmailImage({
   block,
+  emailText,
   images,
 }: {
   block: Extract<BroadcastBlock, { kind: "image" }>;
+  emailText: BroadcastText["email"];
   images: BroadcastImageRegistry;
 }) {
   const image = images[block.imageId];
@@ -109,7 +124,7 @@ function EmailImage({
         style={{ width: pixels }}
       >
         <NexusBroadcastIcon name="image" />
-        Gambar perlu dipilih ulang
+        {emailText.imageMissing}
       </span>
     );
   }
@@ -129,20 +144,22 @@ function EmailImage({
 
 function EmailBlock({
   block,
+  emailText,
   images,
   tight,
 }: {
   block: BroadcastBlock;
+  emailText: BroadcastText["email"];
   images: BroadcastImageRegistry;
   tight: boolean;
 }) {
   switch (block.kind) {
     case "paragraph":
       return tight ? (
-        <InlineContent inlines={block.inlines} />
+        <InlineContent emailText={emailText} inlines={block.inlines} />
       ) : (
         <p className={styles.paragraph}>
-          <InlineContent inlines={block.inlines} />
+          <InlineContent emailText={emailText} inlines={block.inlines} />
         </p>
       );
     case "heading": {
@@ -155,7 +172,7 @@ function EmailBlock({
         <Heading
           className={block.style === "title" ? styles.title : styles.subtitle}
         >
-          <InlineContent inlines={block.inlines} />
+          <InlineContent emailText={emailText} inlines={block.inlines} />
         </Heading>
       );
     }
@@ -165,6 +182,7 @@ function EmailBlock({
         <li className={styles.listItem} key={item.key}>
           <EmailBlocks
             blocks={item.blocks}
+            emailText={emailText}
             images={images}
             tight={itemsAreTight}
           />
@@ -182,21 +200,29 @@ function EmailBlock({
       );
     }
     case "image":
-      return <EmailImage block={block} images={images} />;
+      return <EmailImage block={block} emailText={emailText} images={images} />;
   }
 }
 
 function EmailBlocks({
   blocks,
+  emailText,
   images,
   tight = false,
 }: {
   blocks: readonly BroadcastBlock[];
+  emailText: BroadcastText["email"];
   images: BroadcastImageRegistry;
   tight?: boolean;
 }) {
   return blocks.map((block) => (
-    <EmailBlock block={block} images={images} key={block.key} tight={tight} />
+    <EmailBlock
+      block={block}
+      emailText={emailText}
+      images={images}
+      key={block.key}
+      tight={tight}
+    />
   ));
 }
 
@@ -206,13 +232,16 @@ export function NexusBroadcastEmailFooterCopy({
 }: {
   linkClassName?: string;
 }) {
+  const emailText = broadcastText(useLocale()).email;
   return (
     <>
-      <p>Email ini dikirim secara otomatis, mohon tidak membalas email ini.</p>
+      <p>{emailText.footerAuto}</p>
       <p>
-        Butuh bantuan? Hubungi kontak bantuan BHT Nexus melalui{" "}
-        <span className={linkClassName}>WhatsApp</span> atau{" "}
-        <span className={linkClassName}>email</span>.
+        {fill(emailText.footerHelpPrefix, { brand: NEXUS_BRAND.name })}
+        <span className={linkClassName}>{emailText.footerWhatsapp}</span>
+        {emailText.footerOr}
+        <span className={linkClassName}>{emailText.footerEmail}</span>
+        {emailText.footerPeriod}
       </p>
     </>
   );
@@ -220,6 +249,7 @@ export function NexusBroadcastEmailFooterCopy({
 
 type EmailMessageProps = {
   document: BroadcastDocument;
+  emailText: BroadcastText["email"];
   images: BroadcastImageRegistry;
   subject: string;
   variant: "desktop" | "mobile";
@@ -227,6 +257,7 @@ type EmailMessageProps = {
 
 function EmailMessage({
   document,
+  emailText,
   images,
   subject,
   variant,
@@ -235,20 +266,22 @@ function EmailMessage({
 
   return (
     <div className={styles.canvas} data-variant={variant}>
-      <article aria-label="Isi email" className={styles.card}>
-        <div className={styles.brandBand}>BHT Nexus</div>
+      <article aria-label={emailText.articleAria} className={styles.card}>
+        <div className={styles.brandBand}>{NEXUS_BRAND.name}</div>
         <div className={styles.content}>
           {trimmedSubject ? (
             <h4 className={styles.subject}>{trimmedSubject}</h4>
           ) : (
-            <p className={styles.placeholder}>Judul email tampil di sini.</p>
+            <p className={styles.placeholder}>{emailText.subjectPlaceholder}</p>
           )}
           {broadcastDocumentIsEmpty(document) ? (
-            <p className={styles.placeholder}>
-              Isi pesan tampil di sini setelah Anda menulisnya.
-            </p>
+            <p className={styles.placeholder}>{emailText.bodyPlaceholder}</p>
           ) : (
-            <EmailBlocks blocks={document.blocks} images={images} />
+            <EmailBlocks
+              blocks={document.blocks}
+              emailText={emailText}
+              images={images}
+            />
           )}
         </div>
         <div className={styles.footer}>
@@ -259,30 +292,29 @@ function EmailMessage({
   );
 }
 
-function SenderRow({ recipientsLabel }: { recipientsLabel: string }) {
+function SenderRow({
+  emailText,
+  recipientsLabel,
+}: {
+  emailText: BroadcastText["email"];
+  recipientsLabel: string;
+}) {
   return (
     <div className={styles.sender}>
       <span aria-hidden="true" className={styles.senderAvatar}>
-        BN
+        {emailText.avatarInitials}
       </span>
       <span className={styles.senderCopy}>
-        <strong>BHT Nexus</strong>
-        <span>kepada {recipientsLabel}</span>
+        <strong>{NEXUS_BRAND.name}</strong>
+        <span>
+          {fill(emailText.senderToPrefix, { recipients: recipientsLabel })}
+        </span>
       </span>
     </div>
   );
 }
 
 type PreviewView = "desktop" | "mobile";
-
-const previewViews: readonly {
-  icon: "desktop" | "phone";
-  label: string;
-  value: PreviewView;
-}[] = [
-  { icon: "desktop", label: "Desktop", value: "desktop" },
-  { icon: "phone", label: "Ponsel", value: "mobile" },
-];
 
 export function NexusBroadcastEmailPreview({
   document,
@@ -297,8 +329,17 @@ export function NexusBroadcastEmailPreview({
   recipientsLabel: string;
   subject: string;
 }) {
+  const emailText = broadcastText(useLocale()).email;
   const [view, setView] = useState<PreviewView>("desktop");
   const trimmedSubject = subject.trim();
+  const previewViews: readonly {
+    icon: "desktop" | "phone";
+    label: string;
+    value: PreviewView;
+  }[] = [
+    { icon: "desktop", label: emailText.viewDesktop, value: "desktop" },
+    { icon: "phone", label: emailText.viewMobile, value: "mobile" },
+  ];
 
   return (
     <section aria-labelledby={headingId} className={styles.previewSection}>
@@ -308,15 +349,14 @@ export function NexusBroadcastEmailPreview({
         </span>
         <div className={styles.previewHeading}>
           <h3 id={headingId} tabIndex={-1}>
-            Tampilan email
+            {emailText.previewTitle}
           </h3>
-          <p>
-            Perkiraan email yang diterima anggota. Setiap aplikasi email dapat
-            menampilkannya sedikit berbeda.
-          </p>
+          <p>{emailText.previewDescription}</p>
         </div>
         <fieldset className={styles.viewToggle}>
-          <legend className={styles.visuallyHidden}>Ukuran layar</legend>
+          <legend className={styles.visuallyHidden}>
+            {emailText.viewLegend}
+          </legend>
           {previewViews.map((option) => (
             <button
               aria-pressed={view === option.value}
@@ -338,16 +378,20 @@ export function NexusBroadcastEmailPreview({
               <span />
               <span />
               <span />
-              <em>Kotak masuk</em>
+              <em>{emailText.desktopInboxBar}</em>
             </div>
             <div className={styles.clientHeader}>
               <p className={styles.clientSubject}>
-                {trimmedSubject || "Judul email belum diisi"}
+                {trimmedSubject || emailText.emptySubjectFallback}
               </p>
-              <SenderRow recipientsLabel={recipientsLabel} />
+              <SenderRow
+                emailText={emailText}
+                recipientsLabel={recipientsLabel}
+              />
             </div>
             <EmailMessage
               document={document}
+              emailText={emailText}
               images={images}
               subject={subject}
               variant="desktop"
@@ -356,7 +400,7 @@ export function NexusBroadcastEmailPreview({
         ) : (
           <div className={styles.phone}>
             <section
-              aria-label="Pratinjau email pada ponsel"
+              aria-label={emailText.phonePreviewAria}
               className={styles.phoneScreen}
               // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolling area needs keyboard focus
               tabIndex={0}
@@ -365,11 +409,17 @@ export function NexusBroadcastEmailPreview({
                 <span />
               </div>
               <div className={styles.phoneInbox}>
-                <strong>{trimmedSubject || "Judul email belum diisi"}</strong>
-                <SenderRow recipientsLabel={recipientsLabel} />
+                <strong>
+                  {trimmedSubject || emailText.emptySubjectFallback}
+                </strong>
+                <SenderRow
+                  emailText={emailText}
+                  recipientsLabel={recipientsLabel}
+                />
               </div>
               <EmailMessage
                 document={document}
+                emailText={emailText}
                 images={images}
                 subject={subject}
                 variant="mobile"

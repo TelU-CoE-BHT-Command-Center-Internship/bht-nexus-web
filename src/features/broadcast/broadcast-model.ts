@@ -1,25 +1,29 @@
-import { BROADCAST_IMAGE_MAX_BYTES } from "@configs/limits";
+import {
+  BROADCAST_IMAGE_ALT_MAX_LENGTH,
+  BROADCAST_IMAGE_MAX_BYTES,
+  BROADCAST_SUBJECT_MAX_LENGTH,
+} from "@configs/limits";
 import type { JSONContent } from "@tiptap/react";
 import {
   type BroadcastDocument,
   broadcastDocumentIsEmpty,
   summarizeBroadcastDocument,
 } from "@/features/broadcast/broadcast-content";
+import type { BroadcastText } from "@/features/broadcast/broadcast-text";
 import type {
   NexusMemberRecord,
   NexusMemberStatus,
 } from "@/features/members/members-content";
 import { nexusValidEmail } from "@/features/members/members-model";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 
-export const BROADCAST_SUBJECT_MAX_LENGTH = 150;
-
-export const BROADCAST_IMAGE_ALT_MAX_LENGTH = 250;
+export { BROADCAST_IMAGE_ALT_MAX_LENGTH, BROADCAST_SUBJECT_MAX_LENGTH };
 
 /**
  * Image type and size follow the upload rules of `bht-nexus-server` (`FILE_TYPE_LIMITS_MB`: png,
  * jpg and jpeg, at most 1 MB). Both also display in most email apps.
  */
-
 export const BROADCAST_IMAGE_TYPES = [
   { extensions: ["jpg", "jpeg"], label: "JPG", mimeType: "image/jpeg" },
   { extensions: ["png"], label: "PNG", mimeType: "image/png" },
@@ -111,21 +115,34 @@ export function revokeBroadcastImages(images: BroadcastImageRegistry) {
   }
 }
 
-export function formatBroadcastFileSize(bytes: number) {
+export function formatBroadcastFileSize(
+  bytes: number,
+  locale: Locale,
+  text: BroadcastText,
+) {
+  const intl = INTL_LOCALE[locale];
   if (bytes < 1024 * 1024) {
-    return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString("id-ID")} KB`;
+    return fill(text.model.unitKB, {
+      value: Math.max(1, Math.round(bytes / 1024)).toLocaleString(intl),
+    });
   }
-  return `${(bytes / (1024 * 1024)).toLocaleString("id-ID", {
-    maximumFractionDigits: 1,
-  })} MB`;
+  return fill(text.model.unitMB, {
+    value: (bytes / (1024 * 1024)).toLocaleString(intl, {
+      maximumFractionDigits: 1,
+    }),
+  });
 }
 
 /**
  * File check before an image is shown. The type is matched from MIME and extension together because
  * the server rejects by file name extension.
  */
-export function validateBroadcastImageFile(file: File): string | null {
-  const extension = file.name.split(".").pop()?.toLocaleLowerCase("id-ID");
+export function validateBroadcastImageFile(
+  file: File,
+  locale: Locale,
+  text: BroadcastText,
+): string | null {
+  const extension = file.name.split(".").pop()?.toLowerCase();
   const type = BROADCAST_IMAGE_TYPES.find(
     (candidate) => candidate.mimeType === file.type,
   );
@@ -134,13 +151,15 @@ export function validateBroadcastImageFile(file: File): string | null {
   );
 
   if (!type || !extensionMatches) {
-    return "Gunakan gambar berformat JPG atau PNG.";
+    return text.model.imageInvalidType;
   }
   if (file.size === 0) {
-    return "Berkas gambar kosong. Pilih berkas lain.";
+    return text.model.imageEmptyFile;
   }
   if (file.size > BROADCAST_IMAGE_MAX_BYTES) {
-    return `Ukuran gambar maksimal 1 MB, sedangkan berkas ini ${formatBroadcastFileSize(file.size)}.`;
+    return fill(text.model.imageTooLarge, {
+      size: formatBroadcastFileSize(file.size, locale, text),
+    });
   }
   return null;
 }
@@ -207,7 +226,7 @@ export function summarizeBroadcastRecipients(
       missingEmailMembers.push(recipient);
     } else {
       eligibleMembers.push(recipient);
-      addresses.add(email.toLocaleLowerCase("id-ID"));
+      addresses.add(email.toLowerCase());
     }
   }
 
@@ -251,18 +270,37 @@ export type BroadcastReadiness = {
   isReady: boolean;
 };
 
-function countLabel(count: number, noun: string) {
-  return `${count.toLocaleString("id-ID")} ${noun}`;
+function countLabel(
+  count: number,
+  unit: string,
+  locale: Locale,
+  text: BroadcastText,
+) {
+  return fill(text.model.countWithUnit, {
+    count: count.toLocaleString(INTL_LOCALE[locale]),
+    unit,
+  });
 }
 
-export function broadcastContentOverview(document: BroadcastDocument) {
+export function broadcastContentOverview(
+  document: BroadcastDocument,
+  locale: Locale,
+  text: BroadcastText,
+) {
   const summary = summarizeBroadcastDocument(document);
+  const { units } = text.model;
   return [
-    summary.paragraphs ? countLabel(summary.paragraphs, "paragraf") : null,
-    summary.headings ? countLabel(summary.headings, "judul") : null,
-    summary.lists ? countLabel(summary.lists, "daftar") : null,
-    summary.links ? countLabel(summary.links, "tautan") : null,
-    summary.images.length ? countLabel(summary.images.length, "gambar") : null,
+    summary.paragraphs
+      ? countLabel(summary.paragraphs, units.paragraph, locale, text)
+      : null,
+    summary.headings
+      ? countLabel(summary.headings, units.heading, locale, text)
+      : null,
+    summary.lists ? countLabel(summary.lists, units.list, locale, text) : null,
+    summary.links ? countLabel(summary.links, units.link, locale, text) : null,
+    summary.images.length
+      ? countLabel(summary.images.length, units.image, locale, text)
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -275,13 +313,17 @@ export function broadcastContentOverview(document: BroadcastDocument) {
 export function evaluateBroadcastReadiness({
   document,
   images,
+  locale,
   recipients,
   subject,
+  text,
 }: {
   document: BroadcastDocument;
   images: BroadcastImageRegistry;
+  locale: Locale;
   recipients: BroadcastRecipientSummary;
   subject: string;
+  text: BroadcastText;
 }): BroadcastReadiness {
   const summary = summarizeBroadcastDocument(document);
   const subjectLength = subject.trim().length;
@@ -289,92 +331,111 @@ export function evaluateBroadcastReadiness({
     (image) => !images[image.imageId],
   ).length;
   const imagesWithoutAlt = summary.images.filter((image) => !image.alt).length;
+  const { checks: copy } = text.model;
+  const intl = INTL_LOCALE[locale];
 
   const checks: BroadcastCheck[] = [
     subjectLength === 0
       ? {
-          detail: "Judul tampil sebagai subjek email.",
+          detail: copy.subjectEmptyDetail,
           id: "subject",
-          label: "Judul email belum diisi",
+          label: copy.subjectEmptyTitle,
           status: "pending",
         }
       : subjectLength > BROADCAST_SUBJECT_MAX_LENGTH
         ? {
-            detail: `Maksimal ${BROADCAST_SUBJECT_MAX_LENGTH} karakter, saat ini ${subjectLength}.`,
+            detail: fill(copy.subjectTooLongDetail, {
+              current: subjectLength.toLocaleString(intl),
+              max: BROADCAST_SUBJECT_MAX_LENGTH.toLocaleString(intl),
+            }),
             id: "subject",
-            label: "Judul email terlalu panjang",
+            label: copy.subjectTooLongTitle,
             status: "problem",
           }
         : {
-            detail: `${subjectLength} dari ${BROADCAST_SUBJECT_MAX_LENGTH} karakter.`,
+            detail: fill(copy.subjectOkDetail, {
+              current: subjectLength.toLocaleString(intl),
+              max: BROADCAST_SUBJECT_MAX_LENGTH.toLocaleString(intl),
+            }),
             id: "subject",
-            label: "Judul email sudah diisi",
+            label: copy.subjectOkTitle,
             status: "complete",
           },
     broadcastDocumentIsEmpty(document)
       ? {
-          detail: "Tulis pengumuman pada kolom Isi pesan.",
+          detail: copy.contentEmptyDetail,
           id: "content",
-          label: "Isi pesan belum ditulis",
+          label: copy.contentEmptyTitle,
           status: "pending",
         }
       : {
-          detail: broadcastContentOverview(document),
+          detail: broadcastContentOverview(document, locale, text),
           id: "content",
-          label: "Isi pesan sudah ditulis",
+          label: copy.contentOkTitle,
           status: "complete",
         },
     summary.invalidLinks > 0
       ? {
-          detail:
-            "Gunakan alamat web lengkap yang diawali https:// atau http://.",
+          detail: copy.linksProblemDetail,
           id: "links",
-          label: `${countLabel(summary.invalidLinks, "tautan")} perlu diperbaiki`,
+          label: fill(copy.linksProblemTitle, {
+            count: summary.invalidLinks.toLocaleString(intl),
+          }),
           status: "problem",
         }
       : {
           detail:
             summary.links > 0
-              ? `${countLabel(summary.links, "tautan")} memakai alamat web yang lengkap.`
-              : "Belum ada tautan pada isi pesan.",
+              ? fill(copy.linksOkDetail, {
+                  count: summary.links.toLocaleString(intl),
+                })
+              : copy.linksNoneDetail,
           id: "links",
-          label: "Tidak ada tautan bermasalah",
+          label: copy.linksOkTitle,
           status: "complete",
         },
     missingImages > 0
       ? {
-          detail: "Berkas gambar tidak lagi tersedia di halaman ini.",
+          detail: copy.imagesMissingDetail,
           id: "images",
-          label: `${countLabel(missingImages, "gambar")} perlu dipilih ulang`,
+          label: fill(copy.imagesMissingTitle, {
+            count: missingImages.toLocaleString(intl),
+          }),
           status: "problem",
         }
       : imagesWithoutAlt > 0
         ? {
-            detail: "Deskripsi dibaca penerima yang gambarnya tidak termuat.",
+            detail: copy.imagesAltMissingDetail,
             id: "images",
-            label: `${countLabel(imagesWithoutAlt, "gambar")} belum berdeskripsi`,
+            label: fill(copy.imagesAltMissingTitle, {
+              count: imagesWithoutAlt.toLocaleString(intl),
+            }),
             status: "problem",
           }
         : {
             detail:
               summary.images.length > 0
-                ? `${countLabel(summary.images.length, "gambar")} sudah berdeskripsi.`
-                : "Gambar bersifat opsional.",
+                ? fill(copy.imagesOkDetail, {
+                    count: summary.images.length.toLocaleString(intl),
+                  })
+                : copy.imagesOptionalDetail,
             id: "images",
-            label: "Gambar (jika ada) sudah lengkap",
+            label: copy.imagesOkTitle,
             status: "complete",
           },
     recipients.addresses.length > 0
       ? {
-          detail: "Anggota aktif yang memiliki email.",
+          detail: copy.recipientsOkDetail,
           id: "recipients",
-          label: `${countLabel(recipients.addresses.length, "penerima")} tersedia`,
+          label: fill(copy.recipientsOkTitle, {
+            count: recipients.addresses.length.toLocaleString(intl),
+          }),
           status: "complete",
         }
       : {
-          detail: "Belum ada anggota aktif yang memiliki email.",
+          detail: copy.recipientsEmptyDetail,
           id: "recipients",
-          label: "Penerima belum tersedia",
+          label: copy.recipientsEmptyTitle,
           status: "problem",
         },
   ];

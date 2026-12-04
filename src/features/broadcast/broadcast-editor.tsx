@@ -1,5 +1,6 @@
 "use client";
 
+import { NEXUS_BRAND } from "@configs/navigation";
 import { Fragment, Slice } from "@tiptap/pm/model";
 import {
   type EditorState,
@@ -72,6 +73,13 @@ import {
   loadBroadcastImage,
   validateBroadcastImageFile,
 } from "@/features/broadcast/broadcast-model";
+import {
+  type BroadcastText,
+  broadcastText,
+} from "@/features/broadcast/broadcast-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 
 /* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
@@ -84,19 +92,17 @@ type BroadcastImageNodeContextValue = {
 const BroadcastImageNodeContext =
   createContext<BroadcastImageNodeContextValue | null>(null);
 
-const alignOptions: readonly {
+function alignOptionList(editorText: BroadcastText["editor"]): readonly {
   icon: NexusBroadcastIconName;
   label: string;
   value: BroadcastImageAlign;
-}[] = [
-  { icon: "imageLeft", label: "Gambar di kiri, teks di kanan", value: "left" },
-  { icon: "imageCenter", label: "Gambar di tengah", value: "center" },
-  {
-    icon: "imageRight",
-    label: "Gambar di kanan, teks di kiri",
-    value: "right",
-  },
-];
+}[] {
+  return [
+    { icon: "imageLeft", label: editorText.alignLeft, value: "left" },
+    { icon: "imageCenter", label: editorText.alignCenter, value: "center" },
+    { icon: "imageRight", label: editorText.alignRight, value: "right" },
+  ];
+}
 
 function imageAttributes(node: ReactNodeViewProps["node"]) {
   const align = broadcastImageAlign(node.attrs.align);
@@ -120,12 +126,15 @@ function BroadcastImageNodeView({
   selected,
   updateAttributes,
 }: ReactNodeViewProps) {
+  const locale = useLocale();
+  const editorText = broadcastText(locale).editor;
+  const alignOptions = alignOptionList(editorText);
   const context = useContext(BroadcastImageNodeContext);
   const { align, alt, imageId, width } = imageAttributes(node);
   const image = context?.images[imageId];
   const figureRef = useRef<HTMLDivElement>(null);
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
-  const imageName = image?.name ?? "yang dipilih";
+  const imageName = image?.name ?? editorText.selectedImageFallback;
 
   function editAlt() {
     const position = getPos();
@@ -230,7 +239,7 @@ function BroadcastImageNodeView({
       ) : (
         <div className={styles.imageMissing}>
           <NexusBroadcastIcon name="image" />
-          <span>Gambar tidak lagi tersedia. Hapus lalu sisipkan kembali.</span>
+          <span>{editorText.imageMissing}</span>
         </div>
       )}
 
@@ -242,7 +251,7 @@ function BroadcastImageNodeView({
           type="button"
         >
           <NexusBroadcastIcon name="exclamation" />
-          Tambahkan deskripsi
+          {editorText.addDescriptionChip}
         </button>
       ) : null}
 
@@ -255,7 +264,7 @@ function BroadcastImageNodeView({
               key={side}
               onPointerDown={(event) => startResize(event, side)}
               role="presentation"
-              title="Tarik untuk mengubah ukuran"
+              title={editorText.resizeHandleTitle}
             />
           ))
         : null}
@@ -268,7 +277,7 @@ function BroadcastImageNodeView({
 
       {editor.isEditable && selected ? (
         <div
-          aria-label={`Pengaturan gambar ${imageName}`}
+          aria-label={fill(editorText.imageToolbarAria, { name: imageName })}
           className={styles.imageToolbar}
           data-align={align}
           onKeyDown={handleToolbarKeyDown}
@@ -293,21 +302,30 @@ function BroadcastImageNodeView({
                 ))}
               </span>
               <span className={styles.imageToolGroup}>
-                {BROADCAST_IMAGE_SIZES.map((size) => (
-                  <button
-                    aria-label={`Ukuran ${size.label.toLocaleLowerCase("id-ID")}, ${size.width}% lebar isi`}
-                    aria-pressed={shownWidth === size.width}
-                    className={styles.imageTool}
-                    data-text=""
-                    key={size.width}
-                    onClick={() => changeSize(size.width)}
-                    onMouseDown={keepEditorSelection}
-                    title={`${size.label} (${size.width}% lebar isi)`}
-                    type="button"
-                  >
-                    {size.label}
-                  </button>
-                ))}
+                {BROADCAST_IMAGE_SIZES.map((size) => {
+                  const sizeLabel = editorText.imageSizes[size.id];
+                  return (
+                    <button
+                      aria-label={fill(editorText.sizeButtonAria, {
+                        label: sizeLabel.toLowerCase(),
+                        width: size.width,
+                      })}
+                      aria-pressed={shownWidth === size.width}
+                      className={styles.imageTool}
+                      data-text=""
+                      key={size.width}
+                      onClick={() => changeSize(size.width)}
+                      onMouseDown={keepEditorSelection}
+                      title={fill(editorText.sizeButtonTitle, {
+                        label: sizeLabel,
+                        width: size.width,
+                      })}
+                      type="button"
+                    >
+                      {sizeLabel}
+                    </button>
+                  );
+                })}
               </span>
               <span className={styles.imageToolGroup}>
                 <button
@@ -317,19 +335,21 @@ function BroadcastImageNodeView({
                   onMouseDown={keepEditorSelection}
                   type="button"
                 >
-                  {alt ? "Ubah deskripsi" : "Deskripsi"}
+                  {alt
+                    ? editorText.editDescriptionButton
+                    : editorText.addDescriptionButton}
                 </button>
               </span>
             </>
           ) : null}
           <span className={styles.imageToolGroup}>
             <button
-              aria-label={`Hapus gambar ${imageName}`}
+              aria-label={fill(editorText.removeImageAria, { name: imageName })}
               className={styles.imageTool}
               data-tone="danger"
               onClick={deleteNode}
               onMouseDown={keepEditorSelection}
-              title="Hapus gambar"
+              title={editorText.removeImageTitle}
               type="button"
             >
               <NexusBroadcastIcon name="trash" />
@@ -341,9 +361,9 @@ function BroadcastImageNodeView({
       {/* Only on narrow paper, where left and right images fill the width. */}
       {selected && image && align !== "center" ? (
         <p className={styles.imageNarrowNote}>
-          Di layar lebar, gambar ini berada di{" "}
-          {align === "left" ? "kiri" : "kanan"} teks. Di layar kecil, gambar
-          tampil selebar isi pesan.
+          {align === "left"
+            ? editorText.narrowLeftNotice
+            : editorText.narrowRightNotice}
         </p>
       ) : null}
     </NodeViewWrapper>
@@ -606,14 +626,16 @@ function createBroadcastExtensions(callbacks: BroadcastEditorBehaviorOptions) {
 
 type BroadcastBlockStyle = "paragraph" | "subtitle" | "title";
 
-const blockStyleOptions: readonly {
+function blockStyleOptionList(editorText: BroadcastText["editor"]): readonly {
   label: string;
   value: BroadcastBlockStyle;
-}[] = [
-  { label: "Teks biasa", value: "paragraph" },
-  { label: "Judul besar", value: "title" },
-  { label: "Subjudul", value: "subtitle" },
-];
+}[] {
+  return [
+    { label: editorText.blockStyles.paragraph, value: "paragraph" },
+    { label: editorText.blockStyles.title, value: "title" },
+    { label: editorText.blockStyles.subtitle, value: "subtitle" },
+  ];
+}
 
 function applyBlockStyle(editor: Editor, style: BroadcastBlockStyle) {
   const chain = editor.chain().focus();
@@ -723,6 +745,7 @@ function BroadcastLinkDialog({
   onRemove: () => void;
   state: LinkDialogState;
 }) {
+  const editorText = broadcastText(useLocale()).editor;
   const inputRef = useRef<HTMLInputElement>(null);
   const technicalId = useId();
   const [href, setHref] = useState(state.href);
@@ -737,11 +760,11 @@ function BroadcastLinkDialog({
         ? {}
         : {
             href: href.trim()
-              ? "Alamat belum dapat dipakai. Gunakan alamat web lengkap, misalnya yang diawali https://."
-              : "Alamat tautan wajib diisi.",
+              ? editorText.linkInvalidError
+              : editorText.linkRequiredError,
           }),
       ...(state.needsText && !text.trim()
-        ? { text: "Teks tautan wajib diisi." }
+        ? { text: editorText.linkTextRequiredError }
         : {}),
     };
     setErrors(nextErrors);
@@ -754,11 +777,11 @@ function BroadcastLinkDialog({
 
   return (
     <NexusBroadcastDialog
-      closeLabel="Tutup pengaturan tautan"
+      closeLabel={editorText.linkDialogClose}
       description={
         state.needsText
-          ? "Tulis kata yang akan diklik penerima, lalu tempel alamat webnya."
-          : "Teks yang Anda pilih akan menjadi tautan yang dapat diklik penerima."
+          ? editorText.linkDialogNeedTextDesc
+          : editorText.linkDialogSelectedDesc
       }
       footer={
         <>
@@ -769,14 +792,16 @@ function BroadcastLinkDialog({
               type="button"
             >
               <NexusBroadcastIcon name="unlink" />
-              Hapus tautan
+              {editorText.linkRemoveButton}
             </NexusWorkspaceButton>
           ) : null}
           <NexusWorkspaceButton onClick={onClose} type="button">
-            Batal
+            {editorText.cancelButton}
           </NexusWorkspaceButton>
           <NexusWorkspaceButton tone="primary" type="submit">
-            {state.mode === "edit" ? "Simpan tautan" : "Sisipkan tautan"}
+            {state.mode === "edit"
+              ? editorText.linkSaveButton
+              : editorText.linkInsertButton}
           </NexusWorkspaceButton>
         </>
       }
@@ -785,11 +810,15 @@ function BroadcastLinkDialog({
       onClose={onClose}
       onSubmit={submit}
       size="compact"
-      title={state.mode === "edit" ? "Ubah tautan" : "Sisipkan tautan"}
+      title={
+        state.mode === "edit"
+          ? editorText.linkEditTitle
+          : editorText.linkInsertTitle
+      }
     >
       <label className={styles.dialogField} htmlFor={`${technicalId}-href`}>
         <span>
-          Alamat tautan <i aria-hidden="true">*</i>
+          {editorText.linkHrefLabel} <i aria-hidden="true">*</i>
         </span>
         <span className={styles.inputWithIcon}>
           <NexusBroadcastIcon name="link" />
@@ -810,8 +839,8 @@ function BroadcastLinkDialog({
         </span>
         <small id={`${technicalId}-href-hint`}>
           {normalizedPreview && normalizedPreview !== href.trim()
-            ? `Akan dipakai sebagai ${normalizedPreview}`
-            : "Salin alamat dari kolom alamat peramban, lalu tempel di sini."}
+            ? fill(editorText.linkHrefPreview, { url: normalizedPreview })
+            : editorText.linkHrefHint}
         </small>
         {errors.href ? (
           <small className={styles.fieldError} id={`${technicalId}-href-error`}>
@@ -822,7 +851,7 @@ function BroadcastLinkDialog({
       {state.needsText ? (
         <label className={styles.dialogField} htmlFor={`${technicalId}-text`}>
           <span>
-            Teks tautan <i aria-hidden="true">*</i>
+            {editorText.linkTextLabel} <i aria-hidden="true">*</i>
           </span>
           <input
             aria-describedby={
@@ -832,7 +861,7 @@ function BroadcastLinkDialog({
             aria-required="true"
             id={`${technicalId}-text`}
             onChange={(event) => setText(event.target.value)}
-            placeholder="Contoh: formulir pendaftaran"
+            placeholder={editorText.linkTextPlaceholder}
             type="text"
             value={text}
           />
@@ -861,6 +890,11 @@ function BroadcastImageDialog({
     align: BroadcastImageAlign,
   ) => void;
 }) {
+  const locale = useLocale();
+  const text = broadcastText(locale);
+  const editorText = text.editor;
+  const intl = INTL_LOCALE[locale];
+  const alignOptions = alignOptionList(editorText);
   const technicalId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingRef = useRef<BroadcastLocalImage | null>(null);
@@ -888,7 +922,7 @@ function BroadcastImageDialog({
 
   async function readFile(file?: File) {
     if (!file) return;
-    const error = validateBroadcastImageFile(file);
+    const error = validateBroadcastImageFile(file, locale, text);
     if (error) {
       setFileError(error);
       return;
@@ -898,7 +932,7 @@ function BroadcastImageDialog({
     const image = await loadBroadcastImage(file);
     setIsReading(false);
     if (!image) {
-      setFileError("Gambar tidak dapat dibaca. Pilih berkas lain.");
+      setFileError(editorText.imageReadError);
       return;
     }
     setFileError("");
@@ -919,12 +953,12 @@ function BroadcastImageDialog({
 
   function submit() {
     if (!pending) {
-      setFileError("Pilih gambar terlebih dahulu.");
+      setFileError(editorText.imageSelectFirstError);
       fileInputRef.current?.focus();
       return;
     }
     if (!alt.trim()) {
-      setAltError("Deskripsi gambar wajib diisi.");
+      setAltError(editorText.imageAltRequiredError);
       return;
     }
     const image = pending;
@@ -934,19 +968,19 @@ function BroadcastImageDialog({
 
   return (
     <NexusBroadcastDialog
-      closeLabel="Tutup penyisipan gambar"
-      description="Gambar disisipkan di posisi kursor. Ukuran dan posisinya dapat diatur lagi setelah gambar diklik."
+      closeLabel={editorText.imageDialogClose}
+      description={editorText.imageDialogDesc}
       footer={
         <>
           <NexusWorkspaceButton onClick={onClose} type="button">
-            Batal
+            {editorText.cancelButton}
           </NexusWorkspaceButton>
           <NexusWorkspaceButton
             disabled={isReading}
             tone="primary"
             type="submit"
           >
-            Sisipkan gambar
+            {editorText.imageInsertButton}
           </NexusWorkspaceButton>
         </>
       }
@@ -954,7 +988,7 @@ function BroadcastImageDialog({
       initialFocusRef={fileInputRef}
       onClose={onClose}
       onSubmit={submit}
-      title="Sisipkan gambar"
+      title={editorText.imageDialogTitle}
     >
       {/* The whole area can be clicked to choose a file or used as a drop target for images. */}
       <label
@@ -978,7 +1012,11 @@ function BroadcastImageDialog({
           accept={BROADCAST_IMAGE_ACCEPT}
           aria-describedby={`${technicalId}-file-hint${fileError ? ` ${technicalId}-file-error` : ""}`}
           aria-invalid={Boolean(fileError)}
-          aria-label={pending ? `Ganti gambar ${pending.name}` : "Pilih gambar"}
+          aria-label={
+            pending
+              ? fill(editorText.imageReplaceAria, { name: pending.name })
+              : editorText.imageSelectAria
+          }
           className={styles.visuallyHidden}
           onChange={chooseFile}
           ref={fileInputRef}
@@ -999,25 +1037,27 @@ function BroadcastImageDialog({
           </span>
         )}
         <span className={styles.dropzoneCopy}>
-          <strong>
-            {pending
-              ? pending.name
-              : "Tarik gambar ke sini atau pilih dari perangkat"}
-          </strong>
+          <strong>{pending ? pending.name : editorText.imageDropPrompt}</strong>
           <span id={`${technicalId}-file-hint`}>
             {pending
-              ? `${formatBroadcastFileSize(pending.size)} · ${pending.width} × ${pending.height} piksel`
-              : "Format JPG atau PNG, maksimal 1 MB."}
+              ? fill(editorText.imageDetailsMeta, {
+                  height: pending.height.toLocaleString(intl),
+                  size: formatBroadcastFileSize(pending.size, locale, text),
+                  width: pending.width.toLocaleString(intl),
+                })
+              : editorText.imageDropHint}
           </span>
           <span className={styles.fileButton}>
             <NexusBroadcastIcon name="upload" />
-            {pending ? "Ganti gambar" : "Pilih gambar"}
+            {pending
+              ? editorText.imageReplaceButton
+              : editorText.imageSelectButton}
           </span>
         </span>
       </label>
       {isReading ? (
         <p aria-live="polite" className={styles.dialogNote}>
-          Membaca gambar…
+          {editorText.imageReading}
         </p>
       ) : null}
       {fileError ? (
@@ -1030,23 +1070,23 @@ function BroadcastImageDialog({
         </p>
       ) : null}
       <NexusWorkspaceFormField
-        locale="id"
         error={altError || undefined}
-        hint="Jelaskan isi gambar secara singkat. Deskripsi dibaca penerima yang gambarnya tidak termuat atau yang memakai pembaca layar."
+        hint={editorText.imageAltHint}
         id={`${technicalId}-alt`}
-        label="Deskripsi gambar"
+        label={editorText.imageAltLabel}
+        locale={locale}
         name="broadcast-image-alt"
         onChange={(event) => {
           setAlt(event.target.value.slice(0, BROADCAST_IMAGE_ALT_MAX_LENGTH));
           if (altError) setAltError("");
         }}
-        placeholder="Contoh: Poster seminar kesehatan 2026"
+        placeholder={editorText.imageAltPlaceholder}
         required
         type="text"
         value={alt}
       />
       <fieldset className={styles.alignPicker}>
-        <legend>Posisi gambar</legend>
+        <legend>{editorText.imageAlignLegend}</legend>
         {alignOptions.map((option) => (
           <label
             data-checked={align === option.value || undefined}
@@ -1079,21 +1119,23 @@ function BroadcastAltDialog({
   onClose: () => void;
   onSave: (alt: string) => void;
 }) {
+  const locale = useLocale();
+  const editorText = broadcastText(locale).editor;
   const technicalId = useId();
   const [alt, setAlt] = useState(initialAlt);
   const [error, setError] = useState("");
 
   return (
     <NexusBroadcastDialog
-      closeLabel="Tutup deskripsi gambar"
-      description={`Deskripsi untuk ${imageName}. Deskripsi dibaca penerima yang gambarnya tidak termuat.`}
+      closeLabel={editorText.altDialogClose}
+      description={fill(editorText.altDialogDesc, { name: imageName })}
       footer={
         <>
           <NexusWorkspaceButton onClick={onClose} type="button">
-            Batal
+            {editorText.cancelButton}
           </NexusWorkspaceButton>
           <NexusWorkspaceButton tone="primary" type="submit">
-            Simpan deskripsi
+            {editorText.altDialogSave}
           </NexusWorkspaceButton>
         </>
       }
@@ -1101,20 +1143,20 @@ function BroadcastAltDialog({
       onClose={onClose}
       onSubmit={() => {
         if (!alt.trim()) {
-          setError("Deskripsi gambar wajib diisi.");
+          setError(editorText.imageAltRequiredError);
           return;
         }
         onSave(alt.trim());
       }}
       size="compact"
-      title="Deskripsi gambar"
+      title={editorText.altDialogTitle}
     >
       <NexusWorkspaceFormField
-        locale="id"
         error={error || undefined}
-        hint="Jelaskan isi gambar secara singkat."
+        hint={editorText.altDialogShortHint}
         id={`${technicalId}-alt`}
-        label="Deskripsi gambar"
+        label={editorText.imageAltLabel}
+        locale={locale}
         name="broadcast-image-alt-edit"
         onChange={(event) => {
           setAlt(event.target.value.slice(0, BROADCAST_IMAGE_ALT_MAX_LENGTH));
@@ -1189,6 +1231,11 @@ export function NexusBroadcastEditor({
   ref,
   subject,
 }: NexusBroadcastEditorProps) {
+  const locale = useLocale();
+  const text = broadcastText(locale);
+  const editorText = text.editor;
+  const intl = INTL_LOCALE[locale];
+  const blockStyleOptions = blockStyleOptionList(editorText);
   const [startingContent] = useState(initialContent);
   const technicalId = useId();
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -1313,14 +1360,17 @@ export function NexusBroadcastEditor({
     const accepted: BroadcastLocalImage[] = [];
 
     for (const file of files) {
-      const error = validateBroadcastImageFile(file);
+      const error = validateBroadcastImageFile(file, locale, text);
       if (error) {
-        errors.push(`${file.name}: ${error}`);
+        errors.push(
+          fill(editorText.dropFileInvalid, { error, name: file.name }),
+        );
         continue;
       }
       const image = await loadBroadcastImage(file);
       if (image) accepted.push(image);
-      else errors.push(`${file.name}: gambar tidak dapat dibaca.`);
+      else
+        errors.push(fill(editorText.dropFileUnreadable, { name: file.name }));
     }
 
     insertImages(accepted, position);
@@ -1329,7 +1379,9 @@ export function NexusBroadcastEditor({
         ? { message: errors.join(" "), tone: "danger" }
         : accepted.length > 0
           ? {
-              message: `${accepted.length} gambar disisipkan. Klik gambar untuk mengatur posisi, ukuran, dan deskripsinya.`,
+              message: fill(editorText.dropInsertedNotice, {
+                count: accepted.length.toLocaleString(intl),
+              }),
               tone: "info",
             }
           : null,
@@ -1348,7 +1400,8 @@ export function NexusBroadcastEditor({
     const imageId = String(node.attrs.imageId ?? "");
     setAltDialog({
       alt: String(node.attrs.alt ?? ""),
-      imageName: imagesRef.current[imageId]?.name ?? "gambar ini",
+      imageName:
+        imagesRef.current[imageId]?.name ?? editorText.thisImageFallback,
       position,
     });
   }
@@ -1453,7 +1506,7 @@ export function NexusBroadcastEditor({
     >
       <div className={styles.editorFrame} data-invalid={hasError || undefined}>
         <div
-          aria-label="Format isi pesan"
+          aria-label={editorText.toolbarAria}
           className={styles.toolbar}
           onFocus={(event) => {
             const index = toolbarItems().indexOf(event.target as HTMLElement);
@@ -1469,7 +1522,7 @@ export function NexusBroadcastEditor({
                 className={styles.visuallyHidden}
                 htmlFor={`${technicalId}-block-style`}
               >
-                Gaya teks
+                {editorText.textStyleLabel}
               </label>
               <select
                 data-toolbar-item=""
@@ -1511,7 +1564,7 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady}
               icon="bold"
-              label="Tebal"
+              label={editorText.toolBold}
               onClick={run((current) =>
                 current.chain().focus().toggleBold().run(),
               )}
@@ -1521,7 +1574,7 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady}
               icon="italic"
-              label="Miring"
+              label={editorText.toolItalic}
               onClick={run((current) =>
                 current.chain().focus().toggleItalic().run(),
               )}
@@ -1533,7 +1586,7 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady}
               icon="bulletList"
-              label="Daftar berpoin"
+              label={editorText.toolBulletList}
               onClick={run((current) =>
                 current.chain().focus().toggleBulletList().run(),
               )}
@@ -1542,7 +1595,7 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady}
               icon="numberedList"
-              label="Daftar bernomor"
+              label={editorText.toolOrderedList}
               onClick={run((current) =>
                 current.chain().focus().toggleOrderedList().run(),
               )}
@@ -1553,7 +1606,11 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady}
               icon="link"
-              label={toolbar?.isLink ? "Ubah tautan" : "Sisipkan tautan"}
+              label={
+                toolbar?.isLink
+                  ? editorText.toolEditLink
+                  : editorText.toolInsertLink
+              }
               onClick={openLinkDialog}
               pressed={toolbar?.isLink ?? false}
               shortcut={`${modifier}K`}
@@ -1561,7 +1618,7 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady || !toolbar?.isLink}
               icon="unlink"
-              label="Hapus tautan"
+              label={editorText.toolRemoveLink}
               onClick={run((current) =>
                 current
                   .chain()
@@ -1574,7 +1631,7 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady}
               icon="image"
-              label="Sisipkan gambar"
+              label={editorText.toolInsertImage}
               onClick={() => setIsImageDialogOpen(true)}
             />
           </ToolbarGroup>
@@ -1582,7 +1639,7 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady}
               icon="clearFormat"
-              label="Hapus format"
+              label={editorText.toolClearFormat}
               onClick={run((current) =>
                 current.chain().focus().unsetAllMarks().clearNodes().run(),
               )}
@@ -1590,14 +1647,14 @@ export function NexusBroadcastEditor({
             <ToolbarButton
               disabled={!isReady || !toolbar?.canUndo}
               icon="undo"
-              label="Urungkan"
+              label={editorText.toolUndo}
               onClick={run((current) => current.chain().focus().undo().run())}
               shortcut={`${modifier}Z`}
             />
             <ToolbarButton
               disabled={!isReady || !toolbar?.canRedo}
               icon="redo"
-              label="Ulangi"
+              label={editorText.toolRedo}
               onClick={run((current) => current.chain().focus().redo().run())}
               shortcut={`${modifier}Y`}
             />
@@ -1608,21 +1665,19 @@ export function NexusBroadcastEditor({
         <div className={styles.canvas}>
           <div className={styles.paper}>
             <div aria-hidden="true" className={styles.paperBand}>
-              BHT Nexus
+              {NEXUS_BRAND.name}
             </div>
             <p
               aria-hidden="true"
               className={styles.paperSubject}
               data-empty={!subject.trim() || undefined}
             >
-              {subject.trim() || "Judul email tampil di sini"}
+              {subject.trim() || editorText.paperSubjectPlaceholder}
             </p>
             <div className={styles.paperBody}>
               {toolbar?.isEmpty !== false ? (
                 <p aria-hidden="true" className={styles.placeholder}>
-                  Tulis pengumuman untuk anggota di sini. Pilih teks lalu
-                  gunakan perkakas di atas untuk judul, huruf tebal, daftar, dan
-                  tautan.
+                  {editorText.paperBodyPlaceholder}
                 </p>
               ) : null}
               <EditorContent editor={editor} />
@@ -1644,7 +1699,7 @@ export function NexusBroadcastEditor({
         >
           <span>{notice.message}</span>
           <button
-            aria-label="Tutup pemberitahuan gambar"
+            aria-label={editorText.closeImageNoticeAria}
             onClick={() => setNotice(null)}
             type="button"
           >

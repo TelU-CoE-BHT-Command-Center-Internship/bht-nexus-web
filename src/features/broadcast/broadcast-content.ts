@@ -1,3 +1,4 @@
+import { BROADCAST_EMAIL_CONTENT_WIDTH } from "@configs/limits";
 import type { JSONContent } from "@tiptap/react";
 
 /**
@@ -72,28 +73,23 @@ export const BROADCAST_IMAGE_NODE = "broadcastImage";
  */
 export type BroadcastImageAlign = "center" | "left" | "right";
 
-/**
- * Width of the email content in `baseEmailLayout`: the 600 px card minus 32 px padding on each
- * side. Editor and email use the same width, so image sizes match.
- */
-export const BROADCAST_EMAIL_CONTENT_WIDTH = 536;
+export type BroadcastImageSizeId = "small" | "medium" | "large" | "full";
 
-/**
- * Largest image width in percent. An image with text beside it is limited to 60% so the text stays
- * readable.
- */
 export const BROADCAST_IMAGE_WIDTH = {
   floatMax: 60,
   max: 100,
   min: 15,
 } as const;
 
-export const BROADCAST_IMAGE_SIZES = [
-  { label: "Kecil", width: 33 },
-  { label: "Sedang", width: 50 },
-  { label: "Besar", width: 75 },
-  { label: "Penuh", width: 100 },
-] as const;
+export const BROADCAST_IMAGE_SIZES: readonly {
+  id: BroadcastImageSizeId;
+  width: number;
+}[] = [
+  { id: "small", width: 33 },
+  { id: "medium", width: 50 },
+  { id: "large", width: 75 },
+  { id: "full", width: 100 },
+];
 
 export function broadcastImageAlign(value: unknown): BroadcastImageAlign {
   return value === "left" || value === "right" ? value : "center";
@@ -535,7 +531,7 @@ function serializeImage(
 ) {
   const url = parseBroadcastLinkUrl(imageUrl(block.imageId));
   if (!url) {
-    throw new Error(`Alamat gambar ${block.imageId} belum tersedia.`);
+    throw new Error(`Missing image URL for ${block.imageId}`);
   }
   return `<img src="${escapeHtmlAttribute(url)}" alt="${escapeHtmlAttribute(block.alt)}" width="${broadcastImagePixelWidth(block.width)}" data-align="${block.align}">`;
 }
