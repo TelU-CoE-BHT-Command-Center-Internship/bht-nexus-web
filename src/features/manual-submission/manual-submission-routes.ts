@@ -1,4 +1,7 @@
 import type { ManualSubmissionDomain } from "@/features/manual-submission/manual-submission-model";
+import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
+import type { Locale } from "@/i18n/locales";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 export type ManualSubmissionRoute = {
   formHref: string;
@@ -6,33 +9,35 @@ export type ManualSubmissionRoute = {
   officialLabel: string;
 };
 
-export const manualSubmissionRoutes: Record<
+const domainSlugs: Record<
   ManualSubmissionDomain,
-  ManualSubmissionRoute
+  { officialEn: string; submitDomain: string }
 > = {
-  publication: {
-    formHref: "/nexus/ajukan/publikasi",
-    officialHref: "/nexus/publikasi",
-    officialLabel: "Publikasi",
-  },
+  publication: { officialEn: "publications", submitDomain: "publikasi" },
   "intellectual-property": {
-    formHref: "/nexus/ajukan/kekayaan-intelektual",
-    officialHref: "/nexus/kekayaan-intelektual",
-    officialLabel: "Kekayaan Intelektual",
+    officialEn: "intellectual-property",
+    submitDomain: "kekayaan-intelektual",
   },
-  contract: {
-    formHref: "/nexus/ajukan/kontrak-proposal",
-    officialHref: "/nexus/kontrak-proposal",
-    officialLabel: "Kontrak & Proposal",
-  },
-  academic: {
-    formHref: "/nexus/ajukan/akademik",
-    officialHref: "/nexus/akademik",
-    officialLabel: "Akademik",
-  },
-  activity: {
-    formHref: "/nexus/ajukan/kegiatan",
-    officialHref: "/nexus/kegiatan",
-    officialLabel: "Kegiatan & Pengabdian",
-  },
+  contract: { officialEn: "contracts", submitDomain: "kontrak-proposal" },
+  academic: { officialEn: "academic", submitDomain: "akademik" },
+  activity: { officialEn: "activities", submitDomain: "kegiatan" },
 };
+
+export function manualSubmissionRoutes(
+  locale: Locale,
+): Record<ManualSubmissionDomain, ManualSubmissionRoute> {
+  const text = manualSubmissionText(locale);
+  return Object.fromEntries(
+    (Object.keys(domainSlugs) as ManualSubmissionDomain[]).map((domain) => {
+      const slugs = domainSlugs[domain];
+      return [
+        domain,
+        {
+          formHref: workspaceHref(locale, `submit/${slugs.submitDomain}`),
+          officialHref: workspaceHref(locale, slugs.officialEn),
+          officialLabel: text.domains[domain].officialLabel,
+        },
+      ];
+    }),
+  ) as Record<ManualSubmissionDomain, ManualSubmissionRoute>;
+}

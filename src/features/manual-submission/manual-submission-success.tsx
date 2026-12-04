@@ -1,8 +1,17 @@
+"use client";
+
 import { useState } from "react";
 import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
 import type { AuditReviewRecord } from "@/features/audit-review/audit-review-content";
 import styles from "@/features/manual-submission/manual-submission.module.css";
 import type { ManualKmSuggestion } from "@/features/manual-submission/manual-submission-model";
+import {
+  type ManualSubmissionText,
+  manualSubmissionText,
+} from "@/features/manual-submission/manual-submission-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type NexusManualSubmissionSuccessProps = {
   kmSuggestion: ManualKmSuggestion | null;
@@ -97,15 +106,20 @@ function SuccessGlyph({ name }: { name: SuccessGlyphName }) {
   );
 }
 
-function evidenceSummary(record: AuditReviewRecord) {
+function evidenceSummary(
+  text: ManualSubmissionText["success"],
+  record: AuditReviewRecord,
+) {
   const evidence = record.evidence[0];
-  if (!evidence) return "Belum ada tautan bukti";
+  if (!evidence) return text.noEvidenceLink;
 
   try {
     const hostname = new URL(evidence.href ?? evidence.reference).hostname;
-    return `1 tautan HTTPS · ${hostname.replace(/^www\./, "")}`;
+    return fill(text.oneHttpsLinkWithHost, {
+      host: hostname.replace(/^www\./, ""),
+    });
   } catch {
-    return "1 tautan HTTPS";
+    return text.oneHttpsLink;
   }
 }
 
@@ -144,12 +158,14 @@ export function NexusManualSubmissionSuccess({
   subtypeLabel,
   titleLabel,
 }: NexusManualSubmissionSuccessProps) {
+  const locale = useLocale();
+  const text = manualSubmissionText(locale).success;
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | "idle">(
     "idle",
   );
   const kmLabel = kmSuggestion
     ? `${kmSuggestion.indicator.id} — ${kmSuggestion.indicator.label}`
-    : "Belum tersedia — akan ditentukan reviewer";
+    : text.noKmYet;
 
   async function copySubmissionCode() {
     try {
@@ -169,42 +185,41 @@ export function NexusManualSubmissionSuccess({
         <span className={styles.successIcon}>
           <SuccessGlyph name="check" />
         </span>
-        <h2 id="manual-submission-page-title">Pengajuan berhasil dikirim</h2>
-        <p>
-          Terima kasih. Pengajuan {noun} Anda sudah masuk ke antrean dan sedang
-          menunggu tinjauan.
-        </p>
+        <h2 id="manual-submission-page-title">{text.title}</h2>
+        <p>{fill(text.description, { noun })}</p>
       </header>
 
       <div className={styles.submissionReceipt}>
         <div className={styles.receiptCode}>
-          <span>Kode pengajuan</span>
+          <span>{text.codeLabel}</span>
           <div>
             <strong>{record.id}</strong>
             <button
-              aria-label={`Salin kode pengajuan ${record.id}`}
+              aria-label={fill(text.copyCodeAria, { id: record.id })}
+              className={styles.copyButton}
+              data-copied={copyStatus === "copied" || undefined}
               onClick={copySubmissionCode}
-              title="Salin kode pengajuan"
+              title={text.copyCodeTitle}
               type="button"
             >
               <SuccessGlyph name="copy" />
             </button>
           </div>
           <p className={styles.receiptTime}>
-            Waktu pengajuan · {record.discoveredAtLabel}
+            {fill(text.submittedAt, { time: record.discoveredAtLabel })}
           </p>
         </div>
         <output aria-live="polite" className={styles.copyFeedback}>
           {copyStatus === "copied"
-            ? "Kode pengajuan berhasil disalin."
+            ? text.copied
             : copyStatus === "failed"
-              ? "Kode belum dapat disalin. Salin kode secara manual."
+              ? text.copyFailed
               : ""}
         </output>
       </div>
 
       <section className={styles.nextSteps}>
-        <h3>Apa yang terjadi selanjutnya?</h3>
+        <h3>{text.nextStepsTitle}</h3>
         <ol>
           <li>
             <span className={styles.stepNumber}>1</span>
@@ -212,8 +227,8 @@ export function NexusManualSubmissionSuccess({
               <SuccessGlyph name="team" />
             </span>
             <div>
-              <h4>Ditinjau oleh tim</h4>
-              <p>Reviewer memeriksa kelengkapan metadata dan bukti.</p>
+              <h4>{text.step1Title}</h4>
+              <p>{text.step1Description}</p>
             </div>
           </li>
           <li>
@@ -222,8 +237,8 @@ export function NexusManualSubmissionSuccess({
               <SuccessGlyph name="review" />
             </span>
             <div>
-              <h4>Evaluasi & klarifikasi</h4>
-              <p>Anda akan diminta melengkapi informasi bila diperlukan.</p>
+              <h4>{text.step2Title}</h4>
+              <p>{text.step2Description}</p>
             </div>
           </li>
           <li>
@@ -232,42 +247,46 @@ export function NexusManualSubmissionSuccess({
               <SuccessGlyph name="check" />
             </span>
             <div>
-              <h4>Hasil tinjauan</h4>
-              <p>Keputusan reviewer akan tercatat di BHT Nexus.</p>
+              <h4>{text.step3Title}</h4>
+              <p>{text.step3Description}</p>
             </div>
           </li>
         </ol>
       </section>
 
       <section className={styles.receiptSummary}>
-        <h3>Ringkasan pengajuan</h3>
+        <h3>{text.summaryTitle}</h3>
         <dl>
           <SuccessSummaryItem
             icon="document"
             label={titleLabel}
             value={record.title}
           />
-          <SuccessSummaryItem icon="type" label="Jenis" value={subtypeLabel} />
+          <SuccessSummaryItem
+            icon="type"
+            label={text.typeLabel}
+            value={subtypeLabel}
+          />
           <SuccessSummaryItem
             icon="calendar"
-            label="Periode evaluasi"
+            label={text.evaluationPeriodLabel}
             tone="orange"
-            value={record.evaluationPeriodLabel ?? "Belum ditetapkan"}
+            value={record.evaluationPeriodLabel ?? text.evaluationPeriodUnset}
           />
           <SuccessSummaryItem
             icon="person"
-            label="Diajukan oleh"
+            label={text.submittedByLabel}
             value={record.submittedBy}
           />
           <SuccessSummaryItem
             icon="evidence"
-            label="Bukti pendukung"
+            label={text.evidenceLabel}
             tone="green"
-            value={evidenceSummary(record)}
+            value={evidenceSummary(text, record)}
           />
           <SuccessSummaryItem
             icon="km"
-            label="Indikator KM yang disarankan"
+            label={text.suggestedKmLabel}
             tone="purple"
             value={kmLabel}
           />
@@ -278,25 +297,25 @@ export function NexusManualSubmissionSuccess({
         <NexusWorkspaceLinkButton
           href={
             reviewHref ??
-            `/nexus/tinjauan?record=${encodeURIComponent(record.id)}`
+            `${workspaceHref(locale, "reviews")}?record=${encodeURIComponent(record.id)}`
           }
           tone="primary"
         >
           <SuccessGlyph name="review" />
-          Buka di Tinjauan
+          {text.openInReview}
         </NexusWorkspaceLinkButton>
         <NexusWorkspaceLinkButton href={officialHref}>
-          Kembali ke {officialLabel}
+          {fill(text.returnToOfficial, { label: officialLabel })}
         </NexusWorkspaceLinkButton>
         <button className={styles.successReset} onClick={onReset} type="button">
           <SuccessGlyph name="plus" />
-          Ajukan {noun} lain
+          {fill(text.submitAnother, { noun })}
         </button>
       </div>
 
       <p className={styles.successHint}>
         <SuccessGlyph name="info" />
-        Cari kandidat di Tinjauan menggunakan judul atau kode pengajuan.
+        {text.hint}
       </p>
     </section>
   );

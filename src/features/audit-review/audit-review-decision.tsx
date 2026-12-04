@@ -33,6 +33,7 @@ import {
   manualSubtype,
   validateManualSubmissionFields,
 } from "@/features/manual-submission/manual-submission-model";
+import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
 import {
   areMetadataCompletionResolutionsEqual,
   createEmptyMetadataCompletionResolution,
@@ -57,8 +58,9 @@ import {
 } from "@/features/review-session/member-person-binding";
 import { auditMatchingIsCurrent } from "@/features/review-session/review-session";
 
-/** Words of the metadata completion flow; the language follows once Review is converted. */
+/** Words of the metadata completion and manual submission flows; follows the route locale once audit-review is converted. */
 const mcText = metadataCompletionText("id");
+const msText = manualSubmissionText("id");
 
 const familyByManualDomain: Record<
   ReturnType<typeof manualDomainForReviewRecord>,
@@ -180,12 +182,14 @@ export function AuditReviewDecisionSection({
   );
   const originalSubtype = record.manualSubmission
     ? manualSubtype(
+        msText,
         record.manualSubmission.domain,
         record.manualSubmission.recordType,
       )
     : undefined;
   const selectedSubtype = record.manualSubmission
     ? manualSubtype(
+        msText,
         record.manualSubmission.domain,
         draft.record_type ?? record.manualSubmission.recordType,
       )
@@ -198,7 +202,7 @@ export function AuditReviewDecisionSection({
   );
   const selectedTitleLabel = record.manualSubmission
     ? (selectedSubtype?.titleFieldLabel ??
-      manualSubmissionDefinitions[record.manualSubmission.domain]
+      manualSubmissionDefinitions(msText)[record.manualSubmission.domain]
         .titleFieldLabel)
     : undefined;
   const selectedTitleVisible = Boolean(
@@ -233,7 +237,7 @@ export function AuditReviewDecisionSection({
     subtypeChanged
   ) {
     const definition =
-      manualSubmissionDefinitions[record.manualSubmission.domain];
+      manualSubmissionDefinitions(msText)[record.manualSubmission.domain];
     const currentFields = new Map(record.fields.map((item) => [item.id, item]));
     const existingTitle = currentFields.get("title");
     if (
@@ -382,6 +386,7 @@ export function AuditReviewDecisionSection({
       recordType: draft.record_type ?? record.manualSubmission.recordType,
     } as ManualSubmissionValues;
     const manualErrors = validateManualSubmissionFields(
+      msText,
       record.manualSubmission.domain,
       manualValues,
       "all",
@@ -730,12 +735,16 @@ export function AuditReviewDecisionSection({
                   return { ...current, [item.id]: value };
                 }
                 const definition =
-                  manualSubmissionDefinitions[record.manualSubmission.domain];
+                  manualSubmissionDefinitions(msText)[
+                    record.manualSubmission.domain
+                  ];
                 const previous = manualSubtype(
+                  msText,
                   record.manualSubmission.domain,
                   current.record_type ?? record.manualSubmission.recordType,
                 );
                 const nextSubtype = manualSubtype(
+                  msText,
                   record.manualSubmission.domain,
                   value,
                 );

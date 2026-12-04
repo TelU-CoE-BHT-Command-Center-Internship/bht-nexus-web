@@ -1,9 +1,12 @@
+"use client";
+
 import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
 import styles from "@/features/manual-submission/manual-submission.module.css";
 import type { ManualSubmissionDomain } from "@/features/manual-submission/manual-submission-model";
 import { manualSubmissionRoutes } from "@/features/manual-submission/manual-submission-routes";
 import { manualSubmissionAvailable } from "@/features/manual-submission/manual-submission-server";
 import { useNexusReviewSession } from "@/features/review-session/review-session";
+import { useLocale } from "@/i18n/use-locale";
 
 function PlusIcon() {
   return (
@@ -24,6 +27,7 @@ export function NexusManualSubmissionLink({
   domain: ManualSubmissionDomain;
   label: string;
 }) {
+  const locale = useLocale();
   const { capabilities } = useNexusReviewSession();
 
   if (!capabilities.canSubmitRecord || !manualSubmissionAvailable(domain)) {
@@ -32,7 +36,7 @@ export function NexusManualSubmissionLink({
 
   return (
     <NexusWorkspaceLinkButton
-      href={manualSubmissionRoutes[domain].formHref}
+      href={manualSubmissionRoutes(locale)[domain].formHref}
       tone="primary"
     >
       <span className={styles.triggerIcon}>

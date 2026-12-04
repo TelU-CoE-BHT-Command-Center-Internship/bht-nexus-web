@@ -2,56 +2,30 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NexusManualSubmissionPage } from "@/features/manual-submission/manual-submission";
 import type { ManualSubmissionDomain } from "@/features/manual-submission/manual-submission-model";
+import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
+import { pageLocale } from "@/i18n/page-locale";
 
-const submissionRoutes = {
-  akademik: {
-    description:
-      "Ajukan kegiatan akademik untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
-    domain: "academic",
-    title: "Ajukan Kegiatan Akademik",
-  },
-  kegiatan: {
-    description:
-      "Ajukan kegiatan atau pengabdian untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
-    domain: "activity",
-    title: "Ajukan Kegiatan & Pengabdian",
-  },
-  "kekayaan-intelektual": {
-    description:
-      "Ajukan kekayaan intelektual untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
-    domain: "intellectual-property",
-    title: "Ajukan Kekayaan Intelektual",
-  },
-  "kontrak-proposal": {
-    description:
-      "Ajukan kontrak atau proposal untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
-    domain: "contract",
-    title: "Ajukan Kontrak & Proposal",
-  },
-  publikasi: {
-    description:
-      "Ajukan publikasi untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
-    domain: "publication",
-    title: "Ajukan Publikasi",
-  },
-} as const satisfies Record<
-  string,
-  { description: string; domain: ManualSubmissionDomain; title: string }
->;
+const submissionRouteDomains = {
+  akademik: "academic",
+  kegiatan: "activity",
+  "kekayaan-intelektual": "intellectual-property",
+  "kontrak-proposal": "contract",
+  publikasi: "publication",
+} as const satisfies Record<string, ManualSubmissionDomain>;
 
-type SubmissionRouteSlug = keyof typeof submissionRoutes;
+type SubmissionRouteSlug = keyof typeof submissionRouteDomains;
 type SubmissionPageProps = {
-  params: Promise<{ domain: string }>;
+  params: Promise<{ domain: string; locale: string }>;
 };
 
 function isSubmissionRouteSlug(value: string): value is SubmissionRouteSlug {
-  return value in submissionRoutes;
+  return value in submissionRouteDomains;
 }
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return Object.keys(submissionRoutes).map((domain) => ({ domain }));
+  return Object.keys(submissionRouteDomains).map((domain) => ({ domain }));
 }
 
 export async function generateMetadata({
@@ -60,11 +34,13 @@ export async function generateMetadata({
   const { domain: slug } = await params;
   if (!isSubmissionRouteSlug(slug)) notFound();
 
-  const route = submissionRoutes[slug];
+  const locale = await pageLocale(params);
+  const copy =
+    manualSubmissionText(locale).domains[submissionRouteDomains[slug]];
   return {
-    description: route.description,
+    description: copy.submitDescription,
     robots: { follow: false, index: false },
-    title: route.title,
+    title: copy.title,
   };
 }
 
@@ -74,6 +50,5 @@ export default async function NexusManualSubmissionRoute({
   const { domain: slug } = await params;
   if (!isSubmissionRouteSlug(slug)) notFound();
 
-  const route = submissionRoutes[slug];
-  return <NexusManualSubmissionPage domain={route.domain} />;
+  return <NexusManualSubmissionPage domain={submissionRouteDomains[slug]} />;
 }

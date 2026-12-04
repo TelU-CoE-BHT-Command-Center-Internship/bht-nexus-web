@@ -26,6 +26,7 @@ import {
   manualSubmissionDefinitions,
   manualSubtype,
 } from "@/features/manual-submission/manual-submission-model";
+import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
 import {
   type AuditCorrection,
   type AuditRuntimeState,
@@ -319,11 +320,13 @@ function sourceOf(summary: ReviewCaseRecord, payload?: Payload) {
  * labels match what the submitter filled.
  */
 function manualRecordType(payload?: Payload) {
+  const manualText = manualSubmissionText("id");
+  const definitions = manualSubmissionDefinitions(manualText);
   const domain = text(payload?.domain);
-  if (!Object.hasOwn(manualSubmissionDefinitions, domain)) return undefined;
-  const definition =
-    manualSubmissionDefinitions[domain as ManualSubmissionDomain];
+  if (!Object.hasOwn(definitions, domain)) return undefined;
+  const definition = definitions[domain as ManualSubmissionDomain];
   const subtype = manualSubtype(
+    manualText,
     domain as ManualSubmissionDomain,
     text(payload?.record_type ?? payload?.work_type),
   );

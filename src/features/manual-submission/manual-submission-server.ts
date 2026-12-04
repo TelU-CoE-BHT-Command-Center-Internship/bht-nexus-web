@@ -6,9 +6,12 @@ import {
   type ManualSubmissionValues,
   manualSubtype,
 } from "@/features/manual-submission/manual-submission-model";
+import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
 import type { NexusReviewActor } from "@/features/review-session/review-session";
+import type { Locale } from "@/i18n/locales";
 import { ApiRequestError } from "@/lib/api-client";
 import { submitManualSubmission } from "@/lib/api-submissions";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 /**
  * Sender of manual submissions to the server. Form input is sent as it is; the server builds the
@@ -46,17 +49,22 @@ export type NexusManualSubmissionResult = {
 export async function submitNexusManualSubmission({
   actor,
   domain,
+  locale = "id",
   values,
 }: {
   actor: NexusReviewActor;
   domain: ManualSubmissionDomain;
+  locale?: Locale;
   values: ManualSubmissionValues;
 }): Promise<NexusManualSubmissionResult> {
+  const text = manualSubmissionText(locale);
   const summary = createManualSubmissionReviewRecord({
     actor,
     comparisonCandidates: [],
     domain,
     id: "",
+    locale,
+    text,
     values,
   });
   const recordValues = Object.fromEntries(
@@ -71,7 +79,7 @@ export async function submitNexusManualSubmission({
    */
   if (
     !recordValues.title &&
-    manualSubtype(domain, values.recordType)?.titleRequired === false
+    manualSubtype(text, domain, values.recordType)?.titleRequired === false
   ) {
     recordValues.title = summary.title;
   }
@@ -89,10 +97,10 @@ export async function submitNexusManualSubmission({
     record: {
       ...summary,
       discoveredAt: receipt.submittedAt,
-      discoveredAtLabel: formatAuditTimestamp(receipt.submittedAt),
+      discoveredAtLabel: formatAuditTimestamp(receipt.submittedAt, locale),
       id: receipt.receiptNumber,
     },
-    reviewHref: `/nexus/tinjauan?record=${encodeURIComponent(receipt.reviewCasePublicId)}`,
+    reviewHref: `${workspaceHref(locale, "reviews")}?record=${encodeURIComponent(receipt.reviewCasePublicId)}`,
   };
 }
 

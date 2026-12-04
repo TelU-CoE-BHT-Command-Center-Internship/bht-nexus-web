@@ -1,0 +1,1578 @@
+{
+  "id": {
+    "domains": {
+      "publication": {
+        "buttonLabel": "Ajukan publikasi",
+        "description": "Catat publikasi yang belum ada di Data Resmi. Sistem menyarankan indikator KM dari metadata; reviewer yang memverifikasi keterkaitannya.",
+        "eyebrow": "Data Resmi · Publikasi",
+        "noun": "publikasi",
+        "officialLabel": "Publikasi",
+        "submitDescription": "Ajukan publikasi untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
+        "title": "Ajukan Publikasi",
+        "titleFieldLabel": "Judul publikasi",
+        "titlePlaceholder": "Masukkan judul publikasi"
+      },
+      "intellectual-property": {
+        "buttonLabel": "Ajukan kekayaan intelektual",
+        "description": "Ajukan HKI atau paten baru dengan tautan bukti yang dapat diperiksa. Klasifikasi KM tetap menjadi keputusan reviewer.",
+        "eyebrow": "Data Resmi · Kekayaan Intelektual",
+        "noun": "kekayaan intelektual",
+        "officialLabel": "Kekayaan Intelektual",
+        "submitDescription": "Ajukan kekayaan intelektual untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
+        "title": "Ajukan Kekayaan Intelektual",
+        "titleFieldLabel": "Judul karya / invensi",
+        "titlePlaceholder": "Masukkan judul yang tercantum pada dokumen permohonan"
+      },
+      "contract": {
+        "buttonLabel": "Ajukan kontrak / proposal",
+        "description": "Catat kontrak atau proposal dengan pihak, periode, dan bukti utama. Sistem menyarankan KM dari jenis dan cakupan rekam.",
+        "eyebrow": "Data Resmi · Kontrak & Proposal",
+        "noun": "kontrak atau proposal",
+        "officialLabel": "Kontrak & Proposal",
+        "submitDescription": "Ajukan kontrak atau proposal untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
+        "title": "Ajukan Kontrak & Proposal",
+        "titleFieldLabel": "Judul kontrak / proposal",
+        "titlePlaceholder": "Masukkan nama kegiatan atau judul dokumen"
+      },
+      "academic": {
+        "buttonLabel": "Ajukan kegiatan akademik",
+        "description": "Catat bimbingan, magang, tugas akhir, atau kegiatan mahasiswa. Gunakan referensi peserta yang sesuai kebijakan akses data.",
+        "eyebrow": "Data Resmi · Akademik",
+        "noun": "kegiatan akademik",
+        "officialLabel": "Akademik",
+        "submitDescription": "Ajukan kegiatan akademik untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
+        "title": "Ajukan Kegiatan Akademik",
+        "titleFieldLabel": "Topik riset / nama kegiatan",
+        "titlePlaceholder": "Masukkan topik atau nama kegiatan akademik"
+      },
+      "activity": {
+        "buttonLabel": "Ajukan kegiatan / pengabdian",
+        "description": "Catat kegiatan bisnis, komunitas, konferensi, pengabdian, atau pengelolaan jurnal dengan bukti yang dapat diaudit.",
+        "eyebrow": "Data Resmi · Kegiatan & Pengabdian",
+        "noun": "kegiatan atau pengabdian",
+        "officialLabel": "Kegiatan & Pengabdian",
+        "submitDescription": "Ajukan kegiatan atau pengabdian untuk diverifikasi sebelum menjadi Data Resmi BHT Nexus.",
+        "title": "Ajukan Kegiatan & Pengabdian",
+        "titleFieldLabel": "Nama kegiatan / program",
+        "titlePlaceholder": "Masukkan nama kegiatan atau program"
+      }
+    },
+    "subtypes": {
+      "national-journal": {
+        "label": "Jurnal nasional S1–S4",
+        "typeLabel": "Publikasi jurnal nasional",
+        "suggestion": {
+          "reason": "Jenis publikasi mengarah ke jurnal nasional dalam kelompok SINTA S1–S4.",
+          "evidenceRule": "Nama jurnal, tanggal publikasi, daftar penulis, dan tautan artikel atau laman jurnal yang dapat diverifikasi."
+        }
+      },
+      "international-journal": {
+        "label": "Jurnal internasional bereputasi",
+        "typeLabel": "Publikasi jurnal internasional",
+        "suggestionsByQuartile": {
+          "q1_q2": {
+            "reason": "Jenis jurnal dan kuartil {quartile} yang dilaporkan mengarah ke publikasi setara Q1/Q2.",
+            "evidenceRule": "Tautan artikel/DOI, penulis, tahun, dan bukti kuartil dari sumber yang dapat diaudit."
+          },
+          "q3_q4": {
+            "reason": "Jenis jurnal dan kuartil {quartile} yang dilaporkan mengarah ke jurnal bereputasi selain Q1/Q2.",
+            "evidenceRule": "Tautan artikel/DOI, penulis, tahun, serta sumber kuartil atau reputasi jurnal."
+          }
+        }
+      },
+      "international-conference": {
+        "label": "Makalah konferensi internasional",
+        "typeLabel": "Makalah konferensi internasional",
+        "suggestion": {
+          "reason": "Jenis rekam menunjukkan makalah konferensi internasional.",
+          "evidenceRule": "Tautan prosiding atau makalah, penulis, dan identitas konferensi internasional."
+        }
+      },
+      "book": {
+        "label": "Buku / monograf / referensi",
+        "typeLabel": "Buku atau monograf",
+        "suggestion": {
+          "reason": "Jenis rekam menunjukkan buku, monograf, atau referensi.",
+          "evidenceRule": "Tautan katalog/penerbit, penulis, tahun, dan ISBN bila tersedia."
+        }
+      },
+      "other-publication": {
+        "label": "Jenis publikasi lainnya",
+        "typeLabel": "Publikasi lainnya"
+      },
+      "patent": {
+        "label": "Paten / paten sederhana",
+        "typeLabel": "Paten",
+        "suggestion": {
+          "reason": "Jenis perlindungan menunjukkan paten dengan status minimal diajukan.",
+          "evidenceRule": "Tautan bukti permohonan, tanggal pengajuan, pencipta/inventor, dan nomor permohonan bila tersedia."
+        }
+      },
+      "copyright": {
+        "label": "Hak cipta",
+        "typeLabel": "Hak cipta",
+        "suggestion": {
+          "reason": "Jenis perlindungan termasuk kekayaan intelektual non-paten.",
+          "evidenceRule": "Tautan bukti pencatatan atau permohonan, pencipta/pemilik, tahun, dan jenis HKI."
+        }
+      },
+      "industrial-design": {
+        "label": "Desain industri",
+        "typeLabel": "Desain industri",
+        "suggestion": {
+          "reason": "Jenis perlindungan termasuk kekayaan intelektual non-paten.",
+          "evidenceRule": "Tautan bukti pencatatan atau permohonan, pencipta/pemilik, tahun, dan jenis HKI."
+        }
+      },
+      "trademark": {
+        "label": "Merek",
+        "typeLabel": "Merek",
+        "suggestion": {
+          "reason": "Jenis perlindungan termasuk kekayaan intelektual non-paten.",
+          "evidenceRule": "Tautan bukti pencatatan atau permohonan, pencipta/pemilik, tahun, dan jenis HKI."
+        }
+      },
+      "other-ip": {
+        "label": "Jenis perlindungan lainnya",
+        "typeLabel": "Kekayaan intelektual lainnya"
+      },
+      "national-research-contract": {
+        "label": "Kontrak riset nasional",
+        "typeLabel": "Kontrak riset nasional",
+        "suggestion": {
+          "reason": "Jenis dan cakupan rekam menunjukkan kontrak riset tingkat nasional.",
+          "evidenceRule": "Judul kontrak, nama/unit terkait, skema, dan tautan bukti kontrak."
+        }
+      },
+      "international-research-contract": {
+        "label": "Kontrak riset internasional",
+        "typeLabel": "Kontrak riset internasional",
+        "suggestion": {
+          "reason": "Jenis dan cakupan rekam menunjukkan kontrak riset tingkat internasional.",
+          "evidenceRule": "Judul kontrak, nama/unit terkait, skema internasional, dan tautan bukti kontrak."
+        }
+      },
+      "commercial-contract": {
+        "label": "Kontrak komersialisasi",
+        "typeLabel": "Kontrak komersialisasi",
+        "suggestion": {
+          "reason": "Jenis rekam menunjukkan kontrak bisnis untuk komersialisasi.",
+          "evidenceRule": "Tautan kontrak, para pihak, objek komersialisasi, dan periode pelaksanaan."
+        }
+      },
+      "national-research-proposal": {
+        "label": "Proposal riset nasional",
+        "typeLabel": "Proposal riset nasional",
+        "suggestion": {
+          "reason": "Jenis dan cakupan rekam menunjukkan proposal riset tingkat nasional.",
+          "evidenceRule": "Tautan bukti submit, skema, pengusul, dan tanggal pengajuan bila tersedia."
+        }
+      },
+      "international-research-proposal": {
+        "label": "Proposal riset internasional",
+        "typeLabel": "Proposal riset internasional",
+        "suggestion": {
+          "reason": "Jenis dan cakupan rekam menunjukkan proposal riset tingkat internasional.",
+          "evidenceRule": "Tautan bukti submit, skema internasional, pengusul, dan tanggal pengajuan."
+        }
+      },
+      "non-research-proposal": {
+        "label": "Proposal non-riset",
+        "typeLabel": "Proposal non-riset",
+        "suggestion": {
+          "reason": "Jenis rekam menunjukkan proposal pelatihan, transfer teknologi, konsultansi, hilirisasi, atau pengabdian.",
+          "evidenceRule": "Tautan bukti submit, bentuk proposal, pengusul/tim, dan tanggal pengajuan bila tersedia."
+        }
+      },
+      "doctoral-mentoring": {
+        "label": "Bimbingan doktor",
+        "typeLabel": "Bimbingan doktor",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan bimbingan doktor dengan topik riset CoE.",
+          "evidenceRule": "Tautan bukti bimbingan, peserta, pembimbing, program studi, dan keterkaitan topik dengan riset CoE."
+        }
+      },
+      "master-mentoring": {
+        "label": "Bimbingan magister",
+        "typeLabel": "Bimbingan magister",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan bimbingan magister dengan topik riset CoE.",
+          "evidenceRule": "Tautan bukti bimbingan, peserta, pembimbing, program studi, dan keterkaitan topik dengan riset CoE."
+        }
+      },
+      "student-internship": {
+        "label": "Magang mahasiswa",
+        "typeLabel": "Magang mahasiswa",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan kapasitas magang mahasiswa.",
+          "evidenceRule": "NIM, nama, fakultas, program studi, kegiatan, penyelenggara, pembimbing, durasi, tahun, dan tautan bukti. Satu rekam mewakili satu mahasiswa sebagai bukti operasional; nilai kapasitas diverifikasi terpisah sesuai definisi evaluasi."
+        }
+      },
+      "final-project": {
+        "label": "Riset tugas akhir D3/S1/S2",
+        "typeLabel": "Riset tugas akhir",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan riset tugas akhir mahasiswa.",
+          "evidenceRule": "Tautan bukti tugas akhir, peserta, pembimbing, program studi, dan topik riset."
+        }
+      },
+      "student-competition": {
+        "label": "Ide / inovasi kompetisi mahasiswa",
+        "typeLabel": "Kompetisi mahasiswa",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan ide atau inovasi untuk kompetisi mahasiswa.",
+          "evidenceRule": "Tautan bukti kompetisi, peserta/tim, pembimbing, dan deskripsi ide atau inovasi."
+        }
+      },
+      "invited-speaker": {
+        "label": "Pembicara undangan konferensi internasional",
+        "typeLabel": "Pembicara undangan internasional",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan peran sebagai pembicara undangan pada konferensi internasional.",
+          "evidenceRule": "Nama pembicara, nama acara, tanggal, tempat, dan tautan bukti undangan atau acara."
+        }
+      },
+      "international-institution-visit": {
+        "label": "Kunjungan lembaga internasional",
+        "typeLabel": "Kunjungan lembaga internasional",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan kunjungan lembaga internasional ke CoE.",
+          "evidenceRule": "Nama institusi, ketua rombongan, tanggal, tempat, dan tautan bukti kunjungan."
+        }
+      },
+      "business-unit": {
+        "label": "Keterlibatan unit bisnis",
+        "typeLabel": "Keterlibatan unit bisnis",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan keterlibatan unit bisnis yang melayani jasa sesuai kompetensi CoE.",
+          "evidenceRule": "Tautan bukti keterlibatan, unit bisnis, layanan, periode, dan peran CoE."
+        }
+      },
+      "community-coaching": {
+        "label": "Pembinaan UMKM / komunitas",
+        "typeLabel": "Pembinaan UMKM atau komunitas",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan pembinaan UMKM atau komunitas.",
+          "evidenceRule": "Nama dosen/pembina, nama UMKM atau komunitas, dan tautan bukti pembinaan."
+        }
+      },
+      "international-conference-management": {
+        "label": "Pengelolaan konferensi internasional",
+        "typeLabel": "Pengelolaan konferensi internasional",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan pengelolaan atau internasionalisasi seminar/konferensi.",
+          "evidenceRule": "Nama acara internasional, tanggal, tempat, dan tautan bukti pengelolaan."
+        }
+      },
+      "non-research-service": {
+        "label": "Layanan / kontrak non-riset",
+        "typeLabel": "Layanan non-riset",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan pelatihan, konsultansi, atau layanan non-riset.",
+          "evidenceRule": "Skema, dosen/tim pelaksana, judul, masyarakat sasaran, dana bila tersedia, dan tautan bukti."
+        }
+      },
+      "community-service": {
+        "label": "Community service / CSR",
+        "typeLabel": "Community service atau CSR",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan pengabdian masyarakat, kolaborasi, atau CSR.",
+          "evidenceRule": "Skema, dosen/tim pelaksana, judul, masyarakat sasaran, dana bila tersedia, dan tautan bukti."
+        }
+      },
+      "drtpm-proposal": {
+        "label": "Proposal abdimas DRTPM",
+        "typeLabel": "Proposal abdimas DRTPM",
+        "suggestion": {
+          "reason": "Jenis rekam menunjukkan proposal pengabdian DRTPM.",
+          "evidenceRule": "Tautan bukti submit, skema DRTPM, pengusul, mitra/sasaran, dan tanggal pengajuan."
+        }
+      },
+      "sdg-proposal": {
+        "label": "Proposal abdimas terkait SDGs",
+        "typeLabel": "Proposal abdimas terkait SDGs",
+        "suggestion": {
+          "reason": "Jenis rekam menunjukkan proposal pengabdian yang berkaitan dengan SDGs.",
+          "evidenceRule": "Tautan bukti submit, skema, SDG terkait, pengusul, dan mitra/sasaran."
+        }
+      },
+      "journal-accreditation": {
+        "label": "Pengelolaan akreditasi jurnal",
+        "typeLabel": "Pengelolaan akreditasi jurnal",
+        "suggestion": {
+          "reason": "Jenis kegiatan menunjukkan pengelolaan, peningkatan, atau internasionalisasi akreditasi jurnal.",
+          "evidenceRule": "Nama jurnal nasional terakreditasi, volume, ISSN, frekuensi terbit, dan tautan bukti."
+        },
+        "titleFieldLabel": "Nama jurnal nasional terakreditasi",
+        "titlePlaceholder": "Masukkan nama jurnal"
+      }
+    },
+    "fields": {
+      "authors": {
+        "label": "Daftar penulis",
+        "placeholder": "Pisahkan beberapa nama dengan titik koma"
+      },
+      "bhtMembers": {
+        "label": "Anggota BHT yang terlibat (opsional)",
+        "placeholder": "Nama penulis yang merupakan anggota CoE BHT"
+      },
+      "authorRole": {
+        "label": "Peran penulis BHT (opsional)",
+        "placeholder": "Contoh: penulis pertama atau corresponding author"
+      },
+      "externalCollaborators": {
+        "label": "Kolaborator eksternal (opsional)",
+        "placeholder": "Nama institusi atau penulis eksternal; pisahkan dengan titik koma"
+      },
+      "identifier": {
+        "label": "DOI / ISBN / pengenal resmi (opsional)",
+        "placeholder": "Contoh: 10.1109/ACCESS.2026.1234567"
+      },
+      "creatorsPatent": {
+        "label": "Inventor",
+        "placeholder": "Pisahkan beberapa nama dengan titik koma"
+      },
+      "creatorsNonPatent": {
+        "label": "Pencipta / pemilik",
+        "placeholder": "Pisahkan beberapa nama dengan titik koma"
+      },
+      "applicationNumberPatent": {
+        "label": "Nomor permohonan",
+        "placeholder": "Contoh: P00202601234",
+        "hint": "Opsional bila nomor belum diterbitkan."
+      },
+      "applicationNumberNonPatent": {
+        "label": "Nomor pencatatan / permohonan (opsional)",
+        "placeholder": "Masukkan nomor bila sudah diterbitkan"
+      },
+      "submissionDateRequired": {
+        "label": "Tanggal pengajuan"
+      },
+      "submissionDateOptionalIp": {
+        "label": "Tanggal pengajuan (opsional)",
+        "hint": "Boleh dikosongkan bila sumber hanya mencatat tahun pengajuan."
+      },
+      "submissionDateOptionalProposal": {
+        "label": "Tanggal pengajuan (opsional)",
+        "hint": "Boleh dikosongkan bila bukti submit hanya mencatat periode atau tahun."
+      },
+      "registrationYear": {
+        "label": "Tahun pencatatan / permohonan",
+        "placeholder": "Contoh: 2026"
+      },
+      "ownerUnit": {
+        "label": "Nama / unit terkait",
+        "placeholder": "Nama pihak, unit, atau penanggung jawab yang tercantum"
+      },
+      "schemeContract": {
+        "label": "Skema",
+        "placeholder": "Nama skema atau bentuk kontrak"
+      },
+      "schemeProgram": {
+        "label": "Skema",
+        "placeholder": "Nama skema atau bentuk program"
+      },
+      "schemeGrant": {
+        "label": "Skema / program hibah",
+        "placeholder": "Nama skema atau program"
+      },
+      "schemeProposal": {
+        "label": "Skema / bentuk proposal",
+        "placeholder": "Contoh: pelatihan, konsultansi, hilirisasi, atau pengabdian"
+      },
+      "partnerContract": {
+        "label": "Mitra (opsional)",
+        "placeholder": "Nama institusi mitra bila tercantum"
+      },
+      "partnerProposal": {
+        "label": "Mitra (opsional)",
+        "placeholder": "Nama mitra yang tercantum pada proposal"
+      },
+      "partnerCommercial": {
+        "label": "Pihak kontrak (opsional)",
+        "placeholder": "Nama pihak atau mitra bila tercantum"
+      },
+      "startDateOptional": {
+        "label": "Tanggal mulai kontrak (opsional)",
+        "hint": "Menentukan triwulan realisasi. Boleh dikosongkan bila belum tercatat."
+      },
+      "startDateRequired": {
+        "label": "Tanggal mulai kontrak"
+      },
+      "endDateRequired": {
+        "label": "Tanggal selesai kontrak"
+      },
+      "referenceNumberContract": {
+        "label": "Nomor kontrak (opsional)",
+        "placeholder": "Nomor dokumen resmi bila tersedia"
+      },
+      "referenceNumberService": {
+        "label": "Nomor kontrak / referensi (opsional)",
+        "placeholder": "Nomor dokumen resmi bila tersedia"
+      },
+      "referenceNumberProposal": {
+        "label": "Nomor proposal (opsional)",
+        "placeholder": "Nomor registrasi atau identitas pengajuan bila tersedia"
+      },
+      "applicants": {
+        "label": "Pengusul",
+        "placeholder": "Nama ketua dan anggota pengusul; pisahkan dengan titik koma"
+      },
+      "applicantsTeam": {
+        "label": "Pengusul / tim",
+        "placeholder": "Nama pengusul atau tim; pisahkan dengan titik koma"
+      },
+      "funderGrant": {
+        "label": "Instansi pemberi hibah",
+        "placeholder": "Nama lembaga pemberi hibah"
+      },
+      "funderProgram": {
+        "label": "Instansi tujuan / pemberi program (opsional)",
+        "placeholder": "Nama instansi bila sudah ditentukan"
+      },
+      "team": {
+        "label": "Dosen / tim pelaksana",
+        "placeholder": "Nama ketua dan anggota tim; pisahkan dengan titik koma"
+      },
+      "targetGroup": {
+        "label": "Mitra / masyarakat sasaran",
+        "placeholder": "Nama mitra atau kelompok sasaran"
+      },
+      "funding": {
+        "label": "Dana (Rp, opsional)",
+        "placeholder": "Contoh: 250000000",
+        "hint": "Masukkan angka tanpa pemisah ribuan. Boleh dikosongkan bila nominal belum ditetapkan atau dibatasi aksesnya."
+      },
+      "sdgAlignment": {
+        "label": "Keterkaitan SDGs (opsional)",
+        "placeholder": "Contoh: SDG 3 — Kehidupan Sehat dan Sejahtera",
+        "hint": "Isi bila nomor atau sasaran SDG tercantum pada proposal."
+      },
+      "participantRefMentoring": {
+        "label": "Mahasiswa",
+        "placeholder": "Nama atau kode mahasiswa yang sesuai kebijakan akses"
+      },
+      "participantRefInternship": {
+        "label": "Nama mahasiswa",
+        "placeholder": "Nama mahasiswa"
+      },
+      "programStudyExample": {
+        "label": "Program studi",
+        "placeholder": "Contoh: S2 Teknik Biomedis"
+      },
+      "programStudyName": {
+        "label": "Program studi",
+        "placeholder": "Nama program studi"
+      },
+      "mentorsMentoring": {
+        "label": "Pembimbing / penanggung jawab",
+        "placeholder": "Pisahkan beberapa nama dengan titik koma"
+      },
+      "mentorsInternship": {
+        "label": "Dosen pembimbing",
+        "placeholder": "Nama dosen pembimbing"
+      },
+      "studentNumber": {
+        "label": "NIM",
+        "placeholder": "Nomor induk mahasiswa"
+      },
+      "faculty": {
+        "label": "Fakultas",
+        "placeholder": "Nama fakultas"
+      },
+      "mbkmProgram": {
+        "label": "Program MBKM (opsional)",
+        "placeholder": "Nama program MBKM"
+      },
+      "organizer": {
+        "label": "Penyelenggara (opsional)",
+        "placeholder": "Nama unit atau institusi penyelenggara"
+      },
+      "mentorId": {
+        "label": "NIDN pembimbing",
+        "placeholder": "NIDN dosen pembimbing"
+      },
+      "duration": {
+        "label": "Lama kegiatan",
+        "placeholder": "Contoh: 5 bulan"
+      },
+      "activityYear": {
+        "label": "Tahun kegiatan",
+        "placeholder": "Contoh: 2026"
+      },
+      "lecturer": {
+        "label": "Dosen pembimbing",
+        "placeholder": "Nama dosen pembimbing"
+      },
+      "studentTeam": {
+        "label": "Mahasiswa / tim (opsional)",
+        "placeholder": "Nama atau kode peserta; pisahkan dengan titik koma"
+      },
+      "primaryPartyManager": {
+        "label": "Dosen / pengelola",
+        "placeholder": "Nama dosen atau pengelola"
+      },
+      "primaryPartyMentor": {
+        "label": "Dosen / pembina",
+        "placeholder": "Nama dosen atau pembina"
+      },
+      "primaryPartyJournal": {
+        "label": "Pengelola (opsional)",
+        "placeholder": "Nama dosen atau tim pengelola"
+      },
+      "role": {
+        "label": "Peran",
+        "placeholder": "Peran pada unit bisnis"
+      },
+      "organizationBusiness": {
+        "label": "Unit bisnis",
+        "placeholder": "Nama unit bisnis, LSP, atau start-up"
+      },
+      "organizationCommunity": {
+        "label": "UMKM / komunitas",
+        "placeholder": "Nama UMKM atau komunitas sasaran"
+      },
+      "eventDateActivity": {
+        "label": "Tanggal kegiatan"
+      },
+      "eventDateShort": {
+        "label": "Tanggal"
+      },
+      "locationVenue": {
+        "label": "Tempat",
+        "placeholder": "Kota, negara, atau kanal pelaksanaan"
+      },
+      "locationVisit": {
+        "label": "Tempat",
+        "placeholder": "Lokasi kunjungan"
+      },
+      "journalVolume": {
+        "label": "Volume jurnal",
+        "placeholder": "Contoh: Volume 8"
+      },
+      "issn": {
+        "label": "ISSN",
+        "placeholder": "Contoh: 1234-5678"
+      },
+      "publicationFrequency": {
+        "label": "Frekuensi terbit",
+        "placeholder": "Contoh: 2 kali per tahun"
+      },
+      "speakerName": {
+        "label": "Nama pembicara",
+        "placeholder": "Nama pembicara undangan"
+      },
+      "eventName": {
+        "label": "Nama acara",
+        "placeholder": "Nama konferensi internasional"
+      },
+      "institution": {
+        "label": "Institusi",
+        "placeholder": "Nama lembaga internasional"
+      },
+      "delegationLead": {
+        "label": "Ketua rombongan",
+        "placeholder": "Nama ketua rombongan"
+      },
+      "venueJournalNational": {
+        "label": "Nama jurnal",
+        "placeholder": "Nama jurnal nasional"
+      },
+      "venueJournalInternational": {
+        "label": "Nama jurnal",
+        "placeholder": "Nama jurnal internasional"
+      },
+      "venueConference": {
+        "label": "Nama konferensi",
+        "placeholder": "Nama forum atau prosiding internasional"
+      },
+      "venueOther": {
+        "label": "Penerbit / forum",
+        "placeholder": "Nama penerbit atau forum"
+      },
+      "publicationDate": {
+        "label": "Tanggal publikasi"
+      },
+      "sintaRank": {
+        "label": "Peringkat SINTA (opsional)"
+      },
+      "quartile": {
+        "label": "Kuartil yang dilaporkan"
+      },
+      "publicationYear": {
+        "label": "Tahun terbit",
+        "placeholder": "Contoh: 2026"
+      },
+      "publicationYearOptional": {
+        "label": "Tahun terbit (opsional)",
+        "placeholder": "Contoh: 2026"
+      },
+      "publisher": {
+        "label": "Penerbit (opsional)",
+        "placeholder": "Nama penerbit"
+      },
+      "reportedQuarter": {
+        "label": "Triwulan dilaporkan",
+        "hint": "Opsional. Dipakai bila tanggal kegiatan, terbit, atau pengajuan belum diketahui."
+      },
+      "recordType": {
+        "label": "Jenis {noun}"
+      },
+      "evaluationPeriod": {
+        "label": "Periode evaluasi",
+        "placeholder": "Pilih atau masukkan tahun",
+        "hint": "Periode pelaporan KM. Tahun atau tanggal data dicatat terpisah bila diperlukan oleh jenis rekam."
+      },
+      "evidenceUrl": {
+        "label": "URL sumber / bukti utama",
+        "placeholder": "https://drive.google.com/... atau https://doi.org/..."
+      },
+      "note": {
+        "label": "Catatan pendukung (opsional)",
+        "placeholder": "Informasi tambahan yang membantu proses verifikasi"
+      }
+    },
+    "choices": {
+      "sintaUnknown": "Belum diketahui dalam kelompok S1–S4",
+      "quartileUnknown": "Belum diketahui",
+      "reportedQuarter": {
+        "1": "TW1 · Januari–Maret",
+        "2": "TW2 · April–Juni",
+        "3": "TW3 · Juli–September",
+        "4": "TW4 · Oktober–Desember"
+      }
+    },
+    "categories": {
+      "activity_governance": "Kegiatan & tata kelola",
+      "academic_hr": "Akademik & SDM",
+      "innovation_ip": "HKI, paten & inovasi",
+      "publication_conference": "Publikasi & konferensi",
+      "research_business": "Riset & bisnis",
+      "community_service": "Pengabdian masyarakat"
+    },
+    "confidenceLabels": {
+      "medium": "Sedang",
+      "high": "Tinggi"
+    },
+    "validation": {
+      "chooseRecordType": "Pilih jenis {noun}.",
+      "fieldRequired": "{label} wajib diisi.",
+      "evaluationPeriodRequired": "Periode evaluasi wajib diisi.",
+      "evaluationPeriodRange": "Gunakan periode {earliest}–{latest}.",
+      "mustBeNumber": "{label} harus berupa angka.",
+      "minValue": "{label} minimal {min}.",
+      "evidenceRequired": "Tautan bukti utama wajib diisi.",
+      "evidenceHttps": "Gunakan tautan lengkap yang diawali https://.",
+      "endBeforeStart": "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.",
+      "samePeriod": "{label} harus berada pada periode evaluasi {year}.",
+      "dateFallbackLabel": "Tanggal",
+      "contractStartSamePeriod": "Tanggal mulai kontrak harus berada pada periode evaluasi {year}.",
+      "evaluationPeriodOverlap": "Periode evaluasi harus beririsan dengan masa berlaku kontrak."
+    },
+    "matches": {
+      "officialIdentifier": "Pengenal resmi",
+      "title": "Judul",
+      "year": "Tahun",
+      "same": "Sama",
+      "similar": "Mirip",
+      "different": "Berbeda",
+      "verdictSameIdentifier": "Pengenal resmi sama",
+      "verdictSameTitle": "Judul sama",
+      "verdictSimilarTitle": "Perlu periksa kemiripan judul",
+      "unknownManualSubtype": "Jenis rekam manual tidak dikenal.",
+      "invalidEvidenceUrl": "Tautan bukti manual tidak valid."
+    },
+    "presentation": {
+      "subtitle": "{subtypeLabel} · periode {period}",
+      "recordTypeLabel": "Jenis rekam",
+      "evaluationPeriodLabel": "Periode evaluasi",
+      "evidenceUrlLabel": "URL sumber / bukti utama",
+      "noteLabel": "Catatan pengaju",
+      "evidenceLabel": "Bukti utama pengajuan",
+      "evidenceSourceLabel": "Tautan pengajuan manual",
+      "historySubmitted": "Kandidat manual masuk ke antrean",
+      "signalSuggested": "{id} disarankan sistem",
+      "signalSuggestedSecondary": "Menunggu verifikasi reviewer",
+      "signalEmpty": "Belum ada saran indikator KM",
+      "signalEmptySecondary": "Kandidat tetap dapat ditinjau",
+      "sourceLabel": "Pengajuan manual",
+      "statusWaiting": "Menunggu tinjauan"
+    },
+    "page": {
+      "draftFromServer": "Draft dari server · {time}",
+      "autosavedLocal": "Otomatis tersimpan di perangkat ini · {time}",
+      "savedOnServer": "Tersimpan di server · {time}",
+      "draftSavedMessage": "Draft tersimpan di server dan dapat dibuka dari perangkat lain.",
+      "draftSaveError": "Draft belum dapat disimpan ke server.",
+      "confirmCancel": "Pengajuan ini belum dikirim. Tetap kembali ke Data Resmi? Perubahan yang belum disimpan sebagai draft akan hilang saat tab ditutup.",
+      "submitError": "Pengajuan belum dapat dikirim. Isian Anda tetap tersimpan; coba kirim lagi.",
+      "noAccessDescription": "Akun Anda belum dapat mengirim pengajuan ke Tinjauan. Hubungi pengurus CoE BHT bila capaian Anda perlu dicatat.",
+      "returnToOfficial": "Kembali ke {label}",
+      "noAccessTitle": "Pengajuan tidak tersedia untuk akun Anda",
+      "introPrimary": "Ajukan {noun} yang belum tercatat. Data akan masuk ke Tinjauan terlebih dahulu.",
+      "introSecondary": "Data baru akan menjadi Data Resmi setelah diverifikasi oleh reviewer.",
+      "draftRestoredNotice": "Draft tersimpan telah dipulihkan. Periksa kembali isinya sebelum mengirim ke Tinjauan.",
+      "sectionInfo": "Informasi {label}",
+      "selectRecordTypeFirst": "Pilih jenis rekam terlebih dahulu. Bidang yang sesuai dengan workbook KM akan ditampilkan setelahnya.",
+      "sectionPublicationInvolvement": "Penulis & Keterlibatan BHT",
+      "sectionOtherInvolvement": "Pelaku & Keterlibatan BHT",
+      "noExtraInvolvement": "Jenis rekam ini tidak memerlukan bidang pelaku tambahan.",
+      "selectForInvolvement": "Pilih jenis rekam untuk menampilkan pelaku, mitra, atau pihak terkait yang perlu dicatat.",
+      "sectionEvidence": "Sumber & Bukti",
+      "evidenceAccessLabel": "Akses bukti",
+      "evidenceAccessTitle": "Tautan dapat dibuka reviewer",
+      "evidenceAccessHint": "Drive, DOI, repositori, atau laman resmi",
+      "selectForEvidence": "Pilih jenis rekam untuk menambahkan tautan bukti yang tepat.",
+      "sectionEvaluation": "Keterkaitan Evaluasi",
+      "suggestedIndicator": "Saran indikator: {id} — {label}",
+      "verifiedInReview": "Akan diverifikasi pada Tinjauan",
+      "noKmSuggestion": "Belum ada saran indikator KM",
+      "stillSubmittable": "Tetap dapat dikirim ke Tinjauan",
+      "noKmSuggestionDetail": "Metadata saat ini belum cukup untuk saran yang aman. Reviewer dapat menentukan keterkaitan setelah memeriksa bukti.",
+      "selectForEvaluation": "Saran indikator tersedia setelah jenis rekam dipilih.",
+      "summaryTitle": "Ringkasan Pengajuan",
+      "draftLabel": "Draft",
+      "notSentToReview": "Belum dikirim ke Tinjauan",
+      "completenessLabel": "Kelengkapan data",
+      "completenessAria": "Kelengkapan data {percent}%",
+      "checklistTitle": "Checklist kelengkapan",
+      "checklistInfo": "Informasi {noun}",
+      "checklistPublicationInvolvement": "Penulis & keterlibatan BHT",
+      "checklistOtherInvolvement": "Pelaku & keterlibatan BHT",
+      "checklistEvidence": "Sumber & bukti",
+      "checklistEvaluation": "Keterkaitan evaluasi",
+      "reviewCardTitle": "Masuk ke Tinjauan setelah dikirim",
+      "reviewCardBeforeSubmit": "Setelah Anda klik ",
+      "reviewCardButtonName": "Kirim ke Tinjauan",
+      "reviewCardMiddle": ", data diteruskan ke reviewer untuk diverifikasi dan berstatus",
+      "reviewCardStatusName": " Menunggu Tinjauan",
+      "reviewCardEnd": ".",
+      "actionNoticeDefault": "Jika metadata belum lengkap, pengajuan tetap dapat dikirim selama bidang wajib dan bukti utama tersedia. Keterkaitan KM dapat ditentukan setelah verifikasi.",
+      "cancelButton": "Batal",
+      "savingDraft": "Menyimpan...",
+      "saveDraftButton": "Simpan draft",
+      "submitting": "Mengirim…",
+      "submitButton": "Kirim ke Tinjauan"
+    },
+    "success": {
+      "noEvidenceLink": "Belum ada tautan bukti",
+      "oneHttpsLinkWithHost": "1 tautan HTTPS · {host}",
+      "oneHttpsLink": "1 tautan HTTPS",
+      "noKmYet": "Belum tersedia — akan ditentukan reviewer",
+      "title": "Pengajuan berhasil dikirim",
+      "description": "Terima kasih. Pengajuan {noun} Anda sudah masuk ke antrean dan sedang menunggu tinjauan.",
+      "codeLabel": "Kode pengajuan",
+      "copyCodeAria": "Salin kode pengajuan {id}",
+      "copyCodeTitle": "Salin kode pengajuan",
+      "submittedAt": "Waktu pengajuan · {time}",
+      "copied": "Kode pengajuan berhasil disalin.",
+      "copyFailed": "Kode belum dapat disalin. Salin kode secara manual.",
+      "nextStepsTitle": "Apa yang terjadi selanjutnya?",
+      "step1Title": "Ditinjau oleh tim",
+      "step1Description": "Reviewer memeriksa kelengkapan metadata dan bukti.",
+      "step2Title": "Evaluasi & klarifikasi",
+      "step2Description": "Anda akan diminta melengkapi informasi bila diperlukan.",
+      "step3Title": "Hasil tinjauan",
+      "step3Description": "Keputusan reviewer akan tercatat di BHT Nexus.",
+      "summaryTitle": "Ringkasan pengajuan",
+      "typeLabel": "Jenis",
+      "evaluationPeriodLabel": "Periode evaluasi",
+      "evaluationPeriodUnset": "Belum ditetapkan",
+      "submittedByLabel": "Diajukan oleh",
+      "evidenceLabel": "Bukti pendukung",
+      "suggestedKmLabel": "Indikator KM yang disarankan",
+      "openInReview": "Buka di Tinjauan",
+      "returnToOfficial": "Kembali ke {label}",
+      "submitAnother": "Ajukan {noun} lain",
+      "hint": "Cari kandidat di Tinjauan menggunakan judul atau kode pengajuan."
+    }
+  },
+  "en": {
+    "domains": {
+      "publication": {
+        "buttonLabel": "Submit publication",
+        "description": "Record a publication that is not yet in Official Data. The system suggests a KM indicator from metadata; a reviewer verifies the link.",
+        "eyebrow": "Official Data · Publications",
+        "noun": "publication",
+        "officialLabel": "Publications",
+        "submitDescription": "Submit a publication for verification before it becomes Official Data in BHT Nexus.",
+        "title": "Submit Publication",
+        "titleFieldLabel": "Publication title",
+        "titlePlaceholder": "Enter the publication title"
+      },
+      "intellectual-property": {
+        "buttonLabel": "Submit intellectual property",
+        "description": "Submit a new IP right or patent with a verifiable evidence link. The KM classification remains the reviewer's decision.",
+        "eyebrow": "Official Data · Intellectual Property",
+        "noun": "intellectual property",
+        "officialLabel": "Intellectual Property",
+        "submitDescription": "Submit intellectual property for verification before it becomes Official Data in BHT Nexus.",
+        "title": "Submit Intellectual Property",
+        "titleFieldLabel": "Title of work / invention",
+        "titlePlaceholder": "Enter the title written on the application document"
+      },
+      "contract": {
+        "buttonLabel": "Submit contract / proposal",
+        "description": "Record a contract or proposal with its parties, period and primary evidence. The system suggests a KM indicator from the record type and scope.",
+        "eyebrow": "Official Data · Contracts & Proposals",
+        "noun": "contract or proposal",
+        "officialLabel": "Contracts & Proposals",
+        "submitDescription": "Submit a contract or proposal for verification before it becomes Official Data in BHT Nexus.",
+        "title": "Submit Contract & Proposal",
+        "titleFieldLabel": "Contract / proposal title",
+        "titlePlaceholder": "Enter the activity name or document title"
+      },
+      "academic": {
+        "buttonLabel": "Submit academic activity",
+        "description": "Record supervision, internships, final projects or student activities. Use a participant reference that follows the data access policy.",
+        "eyebrow": "Official Data · Academic",
+        "noun": "academic activity",
+        "officialLabel": "Academic",
+        "submitDescription": "Submit an academic activity for verification before it becomes Official Data in BHT Nexus.",
+        "title": "Submit Academic Activity",
+        "titleFieldLabel": "Research topic / activity name",
+        "titlePlaceholder": "Enter the academic topic or activity name"
+      },
+      "activity": {
+        "buttonLabel": "Submit activity / outreach",
+        "description": "Record business, community, conference, outreach or journal management activities with auditable evidence.",
+        "eyebrow": "Official Data · Activities & Outreach",
+        "noun": "activity or outreach",
+        "officialLabel": "Activities & Outreach",
+        "submitDescription": "Submit an activity or outreach record for verification before it becomes Official Data in BHT Nexus.",
+        "title": "Submit Activity & Outreach",
+        "titleFieldLabel": "Activity / programme name",
+        "titlePlaceholder": "Enter the activity or programme name"
+      }
+    },
+    "subtypes": {
+      "national-journal": {
+        "label": "National journal S1–S4",
+        "typeLabel": "National journal publication",
+        "suggestion": {
+          "reason": "The publication type points to a national journal in the SINTA S1–S4 group.",
+          "evidenceRule": "Journal name, publication date, author list and a verifiable link to the article or journal page."
+        }
+      },
+      "international-journal": {
+        "label": "Reputable international journal",
+        "typeLabel": "International journal publication",
+        "suggestionsByQuartile": {
+          "q1_q2": {
+            "reason": "The journal type and reported {quartile} quartile point to a publication equivalent to Q1/Q2.",
+            "evidenceRule": "Article/DOI link, authors, year and quartile evidence from an auditable source."
+          },
+          "q3_q4": {
+            "reason": "The journal type and reported {quartile} quartile point to a reputable journal outside Q1/Q2.",
+            "evidenceRule": "Article/DOI link, authors, year and the source of the journal quartile or standing."
+          }
+        }
+      },
+      "international-conference": {
+        "label": "International conference paper",
+        "typeLabel": "International conference paper",
+        "suggestion": {
+          "reason": "The record type indicates an international conference paper.",
+          "evidenceRule": "Proceedings or paper link, authors and the international conference identity."
+        }
+      },
+      "book": {
+        "label": "Book / monograph / reference",
+        "typeLabel": "Book or monograph",
+        "suggestion": {
+          "reason": "The record type indicates a book, monograph or reference work.",
+          "evidenceRule": "Catalogue/publisher link, authors, year and ISBN if available."
+        }
+      },
+      "other-publication": {
+        "label": "Other publication type",
+        "typeLabel": "Other publication"
+      },
+      "patent": {
+        "label": "Patent / simple patent",
+        "typeLabel": "Patent",
+        "suggestion": {
+          "reason": "The protection type indicates a patent with at least filed status.",
+          "evidenceRule": "Filing evidence link, filing date, creators/inventors and application number if available."
+        }
+      },
+      "copyright": {
+        "label": "Copyright",
+        "typeLabel": "Copyright",
+        "suggestion": {
+          "reason": "The protection type falls under non-patent intellectual property.",
+          "evidenceRule": "Registration or filing evidence link, creators/owners, year and IP type."
+        }
+      },
+      "industrial-design": {
+        "label": "Industrial design",
+        "typeLabel": "Industrial design",
+        "suggestion": {
+          "reason": "The protection type falls under non-patent intellectual property.",
+          "evidenceRule": "Registration or filing evidence link, creators/owners, year and IP type."
+        }
+      },
+      "trademark": {
+        "label": "Trademark",
+        "typeLabel": "Trademark",
+        "suggestion": {
+          "reason": "The protection type falls under non-patent intellectual property.",
+          "evidenceRule": "Registration or filing evidence link, creators/owners, year and IP type."
+        }
+      },
+      "other-ip": {
+        "label": "Other protection type",
+        "typeLabel": "Other intellectual property"
+      },
+      "national-research-contract": {
+        "label": "National research contract",
+        "typeLabel": "National research contract",
+        "suggestion": {
+          "reason": "The record type and scope indicate a national-level research contract.",
+          "evidenceRule": "Contract title, related name/unit, scheme and contract evidence link."
+        }
+      },
+      "international-research-contract": {
+        "label": "International research contract",
+        "typeLabel": "International research contract",
+        "suggestion": {
+          "reason": "The record type and scope indicate an international-level research contract.",
+          "evidenceRule": "Contract title, related name/unit, international scheme and contract evidence link."
+        }
+      },
+      "commercial-contract": {
+        "label": "Commercialisation contract",
+        "typeLabel": "Commercialisation contract",
+        "suggestion": {
+          "reason": "The record type indicates a business contract for commercialisation.",
+          "evidenceRule": "Contract link, parties, object of commercialisation and execution period."
+        }
+      },
+      "national-research-proposal": {
+        "label": "National research proposal",
+        "typeLabel": "National research proposal",
+        "suggestion": {
+          "reason": "The record type and scope indicate a national-level research proposal.",
+          "evidenceRule": "Submission evidence link, scheme, applicants and submission date if available."
+        }
+      },
+      "international-research-proposal": {
+        "label": "International research proposal",
+        "typeLabel": "International research proposal",
+        "suggestion": {
+          "reason": "The record type and scope indicate an international-level research proposal.",
+          "evidenceRule": "Submission evidence link, international scheme, applicants and submission date."
+        }
+      },
+      "non-research-proposal": {
+        "label": "Non-research proposal",
+        "typeLabel": "Non-research proposal",
+        "suggestion": {
+          "reason": "The record type indicates a training, technology transfer, consultancy, downstreaming or outreach proposal.",
+          "evidenceRule": "Submission evidence link, proposal form, applicants/team and submission date if available."
+        }
+      },
+      "doctoral-mentoring": {
+        "label": "Doctoral supervision",
+        "typeLabel": "Doctoral supervision",
+        "suggestion": {
+          "reason": "The activity type indicates doctoral supervision on a CoE research topic.",
+          "evidenceRule": "Supervision evidence link, participant, supervisors, study programme and topic link to CoE research."
+        }
+      },
+      "master-mentoring": {
+        "label": "Master supervision",
+        "typeLabel": "Master supervision",
+        "suggestion": {
+          "reason": "The activity type indicates master supervision on a CoE research topic.",
+          "evidenceRule": "Supervision evidence link, participant, supervisors, study programme and topic link to CoE research."
+        }
+      },
+      "student-internship": {
+        "label": "Student internship",
+        "typeLabel": "Student internship",
+        "suggestion": {
+          "reason": "The activity type indicates student internship capacity.",
+          "evidenceRule": "Student ID, name, faculty, study programme, activity, organiser, supervisor, duration, year and evidence link. One record represents one student as operational evidence; capacity figures are verified separately per evaluation definition."
+        }
+      },
+      "final-project": {
+        "label": "Final project research (D3/S1/S2)",
+        "typeLabel": "Final project research",
+        "suggestion": {
+          "reason": "The activity type indicates student final project research.",
+          "evidenceRule": "Final project evidence link, participant, supervisors, study programme and research topic."
+        }
+      },
+      "student-competition": {
+        "label": "Student competition idea / innovation",
+        "typeLabel": "Student competition",
+        "suggestion": {
+          "reason": "The activity type indicates an idea or innovation for a student competition.",
+          "evidenceRule": "Competition evidence link, participant/team, supervisor and description of the idea or innovation."
+        }
+      },
+      "invited-speaker": {
+        "label": "Invited speaker at international conference",
+        "typeLabel": "International invited speaker",
+        "suggestion": {
+          "reason": "The activity type indicates an invited speaker role at an international conference.",
+          "evidenceRule": "Speaker name, event name, date, venue and invitation or event evidence link."
+        }
+      },
+      "international-institution-visit": {
+        "label": "International institution visit",
+        "typeLabel": "International institution visit",
+        "suggestion": {
+          "reason": "The activity type indicates an international institution visit to the CoE.",
+          "evidenceRule": "Institution name, delegation lead, date, venue and visit evidence link."
+        }
+      },
+      "business-unit": {
+        "label": "Business unit involvement",
+        "typeLabel": "Business unit involvement",
+        "suggestion": {
+          "reason": "The activity type indicates involvement in a business unit delivering services in line with CoE expertise.",
+          "evidenceRule": "Involvement evidence link, business unit, service, period and CoE role."
+        }
+      },
+      "community-coaching": {
+        "label": "MSME / community coaching",
+        "typeLabel": "MSME or community coaching",
+        "suggestion": {
+          "reason": "The activity type indicates MSME or community coaching.",
+          "evidenceRule": "Lecturer/mentor name, MSME or community name and coaching evidence link."
+        }
+      },
+      "international-conference-management": {
+        "label": "International conference management",
+        "typeLabel": "International conference management",
+        "suggestion": {
+          "reason": "The activity type indicates management or internationalisation of a seminar or conference.",
+          "evidenceRule": "International event name, date, venue and management evidence link."
+        }
+      },
+      "non-research-service": {
+        "label": "Non-research service / contract",
+        "typeLabel": "Non-research service",
+        "suggestion": {
+          "reason": "The activity type indicates training, consultancy or non-research service.",
+          "evidenceRule": "Scheme, lecturer/implementing team, title, target community, funding if available and evidence link."
+        }
+      },
+      "community-service": {
+        "label": "Community service / CSR",
+        "typeLabel": "Community service or CSR",
+        "suggestion": {
+          "reason": "The activity type indicates community service, collaboration or CSR.",
+          "evidenceRule": "Scheme, lecturer/implementing team, title, target community, funding if available and evidence link."
+        }
+      },
+      "drtpm-proposal": {
+        "label": "DRTPM community service proposal",
+        "typeLabel": "DRTPM community service proposal",
+        "suggestion": {
+          "reason": "The record type indicates a DRTPM community service proposal.",
+          "evidenceRule": "Submission evidence link, DRTPM scheme, applicants, partner/target group and submission date."
+        }
+      },
+      "sdg-proposal": {
+        "label": "SDG-linked community service proposal",
+        "typeLabel": "SDG-linked community service proposal",
+        "suggestion": {
+          "reason": "The record type indicates a community service proposal linked to SDGs.",
+          "evidenceRule": "Submission evidence link, scheme, linked SDG, applicants and partner/target group."
+        }
+      },
+      "journal-accreditation": {
+        "label": "Journal accreditation management",
+        "typeLabel": "Journal accreditation management",
+        "suggestion": {
+          "reason": "The activity type indicates management, upgrading or internationalisation of journal accreditation.",
+          "evidenceRule": "Accredited national journal name, volume, ISSN, publication frequency and evidence link."
+        },
+        "titleFieldLabel": "Accredited national journal name",
+        "titlePlaceholder": "Enter the journal name"
+      }
+    },
+    "fields": {
+      "authors": {
+        "label": "Author list",
+        "placeholder": "Separate multiple names with semicolons"
+      },
+      "bhtMembers": {
+        "label": "Involved BHT members (optional)",
+        "placeholder": "Author names who are CoE BHT members"
+      },
+      "authorRole": {
+        "label": "BHT author role (optional)",
+        "placeholder": "Example: first author or corresponding author"
+      },
+      "externalCollaborators": {
+        "label": "External collaborators (optional)",
+        "placeholder": "External institution or author names; separate with semicolons"
+      },
+      "identifier": {
+        "label": "DOI / ISBN / official identifier (optional)",
+        "placeholder": "Example: 10.1109/ACCESS.2026.1234567"
+      },
+      "creatorsPatent": {
+        "label": "Inventors",
+        "placeholder": "Separate multiple names with semicolons"
+      },
+      "creatorsNonPatent": {
+        "label": "Creators / owners",
+        "placeholder": "Separate multiple names with semicolons"
+      },
+      "applicationNumberPatent": {
+        "label": "Application number",
+        "placeholder": "Example: P00202601234",
+        "hint": "Optional if the number has not been issued yet."
+      },
+      "applicationNumberNonPatent": {
+        "label": "Registration / application number (optional)",
+        "placeholder": "Enter the number if already issued"
+      },
+      "submissionDateRequired": {
+        "label": "Filing date"
+      },
+      "submissionDateOptionalIp": {
+        "label": "Filing date (optional)",
+        "hint": "May be left blank if the source only records the filing year."
+      },
+      "submissionDateOptionalProposal": {
+        "label": "Submission date (optional)",
+        "hint": "May be left blank if the submission proof only records the period or year."
+      },
+      "registrationYear": {
+        "label": "Registration / filing year",
+        "placeholder": "Example: 2026"
+      },
+      "ownerUnit": {
+        "label": "Related name / unit",
+        "placeholder": "Name of the listed party, unit or person in charge"
+      },
+      "schemeContract": {
+        "label": "Scheme",
+        "placeholder": "Scheme name or contract type"
+      },
+      "schemeProgram": {
+        "label": "Scheme",
+        "placeholder": "Scheme name or programme type"
+      },
+      "schemeGrant": {
+        "label": "Grant scheme / programme",
+        "placeholder": "Scheme or programme name"
+      },
+      "schemeProposal": {
+        "label": "Proposal scheme / type",
+        "placeholder": "Example: training, consultancy, downstreaming or outreach"
+      },
+      "partnerContract": {
+        "label": "Partner (optional)",
+        "placeholder": "Partner institution name if listed"
+      },
+      "partnerProposal": {
+        "label": "Partner (optional)",
+        "placeholder": "Partner name listed in the proposal"
+      },
+      "partnerCommercial": {
+        "label": "Contract party (optional)",
+        "placeholder": "Party or partner name if listed"
+      },
+      "startDateOptional": {
+        "label": "Contract start date (optional)",
+        "hint": "Determines the realisation quarter. May be left blank if not yet recorded."
+      },
+      "startDateRequired": {
+        "label": "Contract start date"
+      },
+      "endDateRequired": {
+        "label": "Contract end date"
+      },
+      "referenceNumberContract": {
+        "label": "Contract number (optional)",
+        "placeholder": "Official document number if available"
+      },
+      "referenceNumberService": {
+        "label": "Contract / reference number (optional)",
+        "placeholder": "Official document number if available"
+      },
+      "referenceNumberProposal": {
+        "label": "Proposal number (optional)",
+        "placeholder": "Registration number or submission ID if available"
+      },
+      "applicants": {
+        "label": "Applicants",
+        "placeholder": "Lead and co-applicant names; separate with semicolons"
+      },
+      "applicantsTeam": {
+        "label": "Applicants / team",
+        "placeholder": "Applicant or team names; separate with semicolons"
+      },
+      "funderGrant": {
+        "label": "Grant-giving institution",
+        "placeholder": "Name of the grant-giving body"
+      },
+      "funderProgram": {
+        "label": "Target institution / programme provider (optional)",
+        "placeholder": "Institution name if already determined"
+      },
+      "team": {
+        "label": "Lecturer / implementing team",
+        "placeholder": "Lead and team member names; separate with semicolons"
+      },
+      "targetGroup": {
+        "label": "Partner / target community",
+        "placeholder": "Partner or target group name"
+      },
+      "funding": {
+        "label": "Funding (IDR, optional)",
+        "placeholder": "Example: 250000000",
+        "hint": "Enter digits without thousands separators. May be left blank if the amount is not set or access-restricted."
+      },
+      "sdgAlignment": {
+        "label": "SDG alignment (optional)",
+        "placeholder": "Example: SDG 3 — Good Health and Well-Being",
+        "hint": "Fill in if an SDG number or target is listed in the proposal."
+      },
+      "participantRefMentoring": {
+        "label": "Student",
+        "placeholder": "Student name or code matching the access policy"
+      },
+      "participantRefInternship": {
+        "label": "Student name",
+        "placeholder": "Student name"
+      },
+      "programStudyExample": {
+        "label": "Study programme",
+        "placeholder": "Example: S2 Biomedical Engineering"
+      },
+      "programStudyName": {
+        "label": "Study programme",
+        "placeholder": "Study programme name"
+      },
+      "mentorsMentoring": {
+        "label": "Supervisor / person in charge",
+        "placeholder": "Separate multiple names with semicolons"
+      },
+      "mentorsInternship": {
+        "label": "Supervisor lecturer",
+        "placeholder": "Supervisor lecturer name"
+      },
+      "studentNumber": {
+        "label": "Student ID",
+        "placeholder": "Student identification number"
+      },
+      "faculty": {
+        "label": "Faculty",
+        "placeholder": "Faculty name"
+      },
+      "mbkmProgram": {
+        "label": "MBKM programme (optional)",
+        "placeholder": "MBKM programme name"
+      },
+      "organizer": {
+        "label": "Organiser (optional)",
+        "placeholder": "Organising unit or institution name"
+      },
+      "mentorId": {
+        "label": "Supervisor NIDN",
+        "placeholder": "Supervisor lecturer NIDN"
+      },
+      "duration": {
+        "label": "Activity duration",
+        "placeholder": "Example: 5 months"
+      },
+      "activityYear": {
+        "label": "Activity year",
+        "placeholder": "Example: 2026"
+      },
+      "lecturer": {
+        "label": "Supervisor lecturer",
+        "placeholder": "Supervisor lecturer name"
+      },
+      "studentTeam": {
+        "label": "Student / team (optional)",
+        "placeholder": "Participant names or codes; separate with semicolons"
+      },
+      "primaryPartyManager": {
+        "label": "Lecturer / manager",
+        "placeholder": "Lecturer or manager name"
+      },
+      "primaryPartyMentor": {
+        "label": "Lecturer / mentor",
+        "placeholder": "Lecturer or mentor name"
+      },
+      "primaryPartyJournal": {
+        "label": "Manager (optional)",
+        "placeholder": "Managing lecturer or team name"
+      },
+      "role": {
+        "label": "Role",
+        "placeholder": "Role in the business unit"
+      },
+      "organizationBusiness": {
+        "label": "Business unit",
+        "placeholder": "Business unit, LSP or start-up name"
+      },
+      "organizationCommunity": {
+        "label": "MSME / community",
+        "placeholder": "Target MSME or community name"
+      },
+      "eventDateActivity": {
+        "label": "Activity date"
+      },
+      "eventDateShort": {
+        "label": "Date"
+      },
+      "locationVenue": {
+        "label": "Venue",
+        "placeholder": "City, country or delivery channel"
+      },
+      "locationVisit": {
+        "label": "Venue",
+        "placeholder": "Visit location"
+      },
+      "journalVolume": {
+        "label": "Journal volume",
+        "placeholder": "Example: Volume 8"
+      },
+      "issn": {
+        "label": "ISSN",
+        "placeholder": "Example: 1234-5678"
+      },
+      "publicationFrequency": {
+        "label": "Publication frequency",
+        "placeholder": "Example: twice a year"
+      },
+      "speakerName": {
+        "label": "Speaker name",
+        "placeholder": "Invited speaker name"
+      },
+      "eventName": {
+        "label": "Event name",
+        "placeholder": "International conference name"
+      },
+      "institution": {
+        "label": "Institution",
+        "placeholder": "International institution name"
+      },
+      "delegationLead": {
+        "label": "Delegation lead",
+        "placeholder": "Delegation lead name"
+      },
+      "venueJournalNational": {
+        "label": "Journal name",
+        "placeholder": "National journal name"
+      },
+      "venueJournalInternational": {
+        "label": "Journal name",
+        "placeholder": "International journal name"
+      },
+      "venueConference": {
+        "label": "Conference name",
+        "placeholder": "International forum or proceedings name"
+      },
+      "venueOther": {
+        "label": "Publisher / forum",
+        "placeholder": "Publisher or forum name"
+      },
+      "publicationDate": {
+        "label": "Publication date"
+      },
+      "sintaRank": {
+        "label": "SINTA rank (optional)"
+      },
+      "quartile": {
+        "label": "Reported quartile"
+      },
+      "publicationYear": {
+        "label": "Publication year",
+        "placeholder": "Example: 2026"
+      },
+      "publicationYearOptional": {
+        "label": "Publication year (optional)",
+        "placeholder": "Example: 2026"
+      },
+      "publisher": {
+        "label": "Publisher (optional)",
+        "placeholder": "Publisher name"
+      },
+      "reportedQuarter": {
+        "label": "Reported quarter",
+        "hint": "Optional. Used when the activity, publication or submission date is not yet known."
+      },
+      "recordType": {
+        "label": "Type of {noun}"
+      },
+      "evaluationPeriod": {
+        "label": "Evaluation period",
+        "placeholder": "Choose or enter a year",
+        "hint": "KM reporting period. The data year or date is recorded separately where required by the record type."
+      },
+      "evidenceUrl": {
+        "label": "Source / primary evidence URL",
+        "placeholder": "https://drive.google.com/... or https://doi.org/..."
+      },
+      "note": {
+        "label": "Supporting note (optional)",
+        "placeholder": "Additional information that helps the verification process"
+      }
+    },
+    "choices": {
+      "sintaUnknown": "Not yet known within S1–S4",
+      "quartileUnknown": "Not yet known",
+      "reportedQuarter": {
+        "1": "Q1 · January–March",
+        "2": "Q2 · April–June",
+        "3": "Q3 · July–September",
+        "4": "Q4 · October–December"
+      }
+    },
+    "categories": {
+      "activity_governance": "Activities & governance",
+      "academic_hr": "Academic & HR",
+      "innovation_ip": "IP, patents & innovation",
+      "publication_conference": "Publications & conferences",
+      "research_business": "Research & business",
+      "community_service": "Community service"
+    },
+    "confidenceLabels": {
+      "medium": "Medium",
+      "high": "High"
+    },
+    "validation": {
+      "chooseRecordType": "Choose the type of {noun}.",
+      "fieldRequired": "{label} is required.",
+      "evaluationPeriodRequired": "Evaluation period is required.",
+      "evaluationPeriodRange": "Use a period between {earliest} and {latest}.",
+      "mustBeNumber": "{label} must be a number.",
+      "minValue": "{label} must be at least {min}.",
+      "evidenceRequired": "Primary evidence link is required.",
+      "evidenceHttps": "Use a complete link starting with https://.",
+      "endBeforeStart": "The end date cannot be earlier than the start date.",
+      "samePeriod": "{label} must fall within the {year} evaluation period.",
+      "dateFallbackLabel": "Date",
+      "contractStartSamePeriod": "The contract start date must fall within the {year} evaluation period.",
+      "evaluationPeriodOverlap": "The evaluation period must overlap with the contract validity period."
+    },
+    "matches": {
+      "officialIdentifier": "Official identifier",
+      "title": "Title",
+      "year": "Year",
+      "same": "Same",
+      "similar": "Similar",
+      "different": "Different",
+      "verdictSameIdentifier": "Same official identifier",
+      "verdictSameTitle": "Same title",
+      "verdictSimilarTitle": "Check title similarity",
+      "unknownManualSubtype": "Unknown manual record type.",
+      "invalidEvidenceUrl": "Manual evidence link is not valid."
+    },
+    "presentation": {
+      "subtitle": "{subtypeLabel} · period {period}",
+      "recordTypeLabel": "Record type",
+      "evaluationPeriodLabel": "Evaluation period",
+      "evidenceUrlLabel": "Source / primary evidence URL",
+      "noteLabel": "Submitter note",
+      "evidenceLabel": "Primary submission evidence",
+      "evidenceSourceLabel": "Manual submission link",
+      "historySubmitted": "Manual candidate entered the queue",
+      "signalSuggested": "{id} suggested by system",
+      "signalSuggestedSecondary": "Waiting for reviewer verification",
+      "signalEmpty": "No KM indicator suggestion yet",
+      "signalEmptySecondary": "The candidate can still be reviewed",
+      "sourceLabel": "Manual submission",
+      "statusWaiting": "Waiting for review"
+    },
+    "page": {
+      "draftFromServer": "Draft from server · {time}",
+      "autosavedLocal": "Automatically saved on this device · {time}",
+      "savedOnServer": "Saved on server · {time}",
+      "draftSavedMessage": "Draft saved on server and available from other devices.",
+      "draftSaveError": "The draft could not be saved to the server yet.",
+      "confirmCancel": "This submission has not been sent. Return to Official Data anyway? Unsaved draft changes will be lost when the tab closes.",
+      "submitError": "The submission could not be sent yet. Your entries remain saved; try sending again.",
+      "noAccessDescription": "Your account cannot send submissions to Review yet. Contact a CoE BHT manager if your output needs to be recorded.",
+      "returnToOfficial": "Back to {label}",
+      "noAccessTitle": "Submission is not available for your account",
+      "introPrimary": "Submit {noun} that has not been recorded yet. The data enters Review first.",
+      "introSecondary": "New data becomes Official Data only after verification by a reviewer.",
+      "draftRestoredNotice": "Saved draft restored. Check the entries again before sending to Review.",
+      "sectionInfo": "{label} Information",
+      "selectRecordTypeFirst": "Choose a record type first. The fields matching the KM workbook will appear next.",
+      "sectionPublicationInvolvement": "Authors & BHT Involvement",
+      "sectionOtherInvolvement": "Actors & BHT Involvement",
+      "noExtraInvolvement": "This record type does not require extra actor fields.",
+      "selectForInvolvement": "Choose a record type to show the actors, partners or related parties to record.",
+      "sectionEvidence": "Source & Evidence",
+      "evidenceAccessLabel": "Evidence access",
+      "evidenceAccessTitle": "Link openable by reviewers",
+      "evidenceAccessHint": "Drive, DOI, repository or official page",
+      "selectForEvidence": "Choose a record type to add the appropriate evidence link.",
+      "sectionEvaluation": "Evaluation Link",
+      "suggestedIndicator": "Suggested indicator: {id} — {label}",
+      "verifiedInReview": "To be verified in Review",
+      "noKmSuggestion": "No KM indicator suggestion yet",
+      "stillSubmittable": "Can still be sent to Review",
+      "noKmSuggestionDetail": "Current metadata is not yet enough for a safe suggestion. A reviewer can set the link after checking the evidence.",
+      "selectForEvaluation": "An indicator suggestion appears after a record type is chosen.",
+      "summaryTitle": "Submission Summary",
+      "draftLabel": "Draft",
+      "notSentToReview": "Not yet sent to Review",
+      "completenessLabel": "Data completeness",
+      "completenessAria": "Data completeness {percent}%",
+      "checklistTitle": "Completeness checklist",
+      "checklistInfo": "{noun} information",
+      "checklistPublicationInvolvement": "Authors & BHT involvement",
+      "checklistOtherInvolvement": "Actors & BHT involvement",
+      "checklistEvidence": "Source & evidence",
+      "checklistEvaluation": "Evaluation link",
+      "reviewCardTitle": "Enters Review after submission",
+      "reviewCardBeforeSubmit": "After you click ",
+      "reviewCardButtonName": "Send to Review",
+      "reviewCardMiddle": ", the data goes to a reviewer for verification with status",
+      "reviewCardStatusName": " Waiting for Review",
+      "reviewCardEnd": ".",
+      "actionNoticeDefault": "If metadata is not yet complete, the submission can still be sent as long as required fields and primary evidence are filled in. The KM link can be set after verification.",
+      "cancelButton": "Cancel",
+      "savingDraft": "Saving...",
+      "saveDraftButton": "Save draft",
+      "submitting": "Sending…",
+      "submitButton": "Send to Review"
+    },
+    "success": {
+      "noEvidenceLink": "No evidence link yet",
+      "oneHttpsLinkWithHost": "1 HTTPS link · {host}",
+      "oneHttpsLink": "1 HTTPS link",
+      "noKmYet": "Not yet available — to be decided by reviewer",
+      "title": "Submission sent",
+      "description": "Thank you. Your {noun} submission is now in the queue and waiting for review.",
+      "codeLabel": "Submission code",
+      "copyCodeAria": "Copy submission code {id}",
+      "copyCodeTitle": "Copy submission code",
+      "submittedAt": "Submission time · {time}",
+      "copied": "Submission code copied.",
+      "copyFailed": "Could not copy the code. Copy the code manually.",
+      "nextStepsTitle": "What happens next?",
+      "step1Title": "Reviewed by the team",
+      "step1Description": "Reviewers check metadata completeness and evidence.",
+      "step2Title": "Evaluation & clarification",
+      "step2Description": "You will be asked to complete information if needed.",
+      "step3Title": "Review result",
+      "step3Description": "The reviewer's decision is recorded in BHT Nexus.",
+      "summaryTitle": "Submission summary",
+      "typeLabel": "Type",
+      "evaluationPeriodLabel": "Evaluation period",
+      "evaluationPeriodUnset": "Not yet set",
+      "submittedByLabel": "Submitted by",
+      "evidenceLabel": "Supporting evidence",
+      "suggestedKmLabel": "Suggested KM indicator",
+      "openInReview": "Open in Review",
+      "returnToOfficial": "Back to {label}",
+      "submitAnother": "Submit another {noun}",
+      "hint": "Find the candidate in Review using its title or submission code."
+    }
+  }
+}

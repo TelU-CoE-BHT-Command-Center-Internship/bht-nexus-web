@@ -1,3 +1,4 @@
+import { NEXUS_BRAND } from "@configs/navigation";
 import {
   kmIndicator,
   type NexusKmIndicatorId,
@@ -13,7 +14,10 @@ import type {
   AuditReviewField,
   AuditReviewRecord,
 } from "@/features/audit-review/audit-review-content";
+import type { ManualSubmissionText } from "@/features/manual-submission/manual-submission-text";
 import type { NexusReviewActor } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 export type ManualSubmissionDomain =
   | "academic"
@@ -57,11 +61,56 @@ export type ManualFieldDefinition = {
   wide?: boolean;
 };
 
+type FieldTextKey = keyof ManualSubmissionText["fields"];
+type SubtypeId = keyof ManualSubmissionText["subtypes"];
+
+type ChoiceSpec = {
+  choiceKey?: "quartileUnknown" | "sintaUnknown";
+  label?: string;
+  value: string;
+};
+
+type FieldSpec = {
+  choices?: readonly ChoiceSpec[];
+  key: string;
+  min?: string;
+  required?: boolean;
+  textKey: FieldTextKey;
+  type: ManualFieldDefinition["type"];
+  wide?: boolean;
+};
+
 type KmSuggestionDefinition = {
-  confidence: "Sedang" | "Tinggi";
+  confidence: "high" | "medium";
   evidenceRule: string;
   indicatorId: NexusKmIndicatorId;
   reason: string;
+};
+
+type KmSuggestionSpec = {
+  confidence?: KmSuggestionDefinition["confidence"];
+  indicatorId: NexusKmIndicatorId;
+};
+
+type SubtypeSpec = {
+  category?: AuditReviewCategory;
+  fields: readonly FieldSpec[];
+  id: SubtypeId;
+  primaryFieldKey?: string;
+  suggestion?:
+    | KmSuggestionSpec
+    | ((
+        text: ManualSubmissionText,
+        values: ManualSubmissionValues,
+      ) => KmSuggestionDefinition | null);
+  titleOptional?: boolean;
+  titleRequired?: boolean;
+};
+
+type DomainSpec = {
+  category: AuditReviewCategory;
+  primaryFieldKey?: string;
+  subtypes: readonly SubtypeSpec[];
 };
 
 export type ManualKmSuggestion = KmSuggestionDefinition & {
@@ -71,7 +120,7 @@ export type ManualKmSuggestion = KmSuggestionDefinition & {
 export type ManualSubtypeDefinition = {
   category?: AuditReviewCategory;
   fields: readonly ManualFieldDefinition[];
-  id: string;
+  id: SubtypeId;
   label: string;
   primaryFieldKey?: string;
   suggestion?:
@@ -98,985 +147,660 @@ export type ManualDomainDefinition = {
   titlePlaceholder: string;
 };
 
+const EARLIEST_MANUAL_YEAR = 2000;
+const REPORTED_QUARTER_VALUES = ["1", "2", "3", "4"] as const;
+
 const textField = (
   key: string,
-  label: string,
-  placeholder: string,
-  options: Partial<ManualFieldDefinition> = {},
-): ManualFieldDefinition => ({
+  textKey: FieldTextKey,
+  options: Partial<FieldSpec> = {},
+): FieldSpec => ({
   key,
-  label,
-  placeholder,
   required: true,
+  textKey,
   type: "text",
   ...options,
 });
 
 const selectField = (
   key: string,
-  label: string,
-  choices: readonly ManualFieldChoice[],
-  options: Partial<ManualFieldDefinition> = {},
-): ManualFieldDefinition => ({
+  textKey: FieldTextKey,
+  choices: readonly ChoiceSpec[],
+  options: Partial<FieldSpec> = {},
+): FieldSpec => ({
   choices,
   key,
-  label,
   required: true,
+  textKey,
   type: "select",
   ...options,
 });
 
-const suggestion = (
-  indicatorId: NexusKmIndicatorId,
-  reason: string,
-  evidenceRule: string,
-  confidence: KmSuggestionDefinition["confidence"] = "Tinggi",
-): KmSuggestionDefinition => ({
-  confidence,
-  evidenceRule,
-  indicatorId,
-  reason,
+const publicationInvolvementFields: readonly FieldSpec[] = [
+  textField("authors", "authors", { wide: true }),
+  textField("bhtMembers", "bhtMembers", { required: false }),
+  textField("authorRole", "authorRole", { required: false }),
+  textField("externalCollaborators", "externalCollaborators", {
+    required: false,
+    wide: true,
+  }),
+];
+
+const publicationIdentifier = textField("identifier", "identifier", {
+  required: false,
 });
 
-const publicationInvolvementFields = [
-  textField(
-    "authors",
-    "Daftar penulis",
-    "Pisahkan beberapa nama dengan titik koma",
-    { wide: true },
-  ),
-  textField(
-    "bhtMembers",
-    "Anggota BHT yang terlibat (opsional)",
-    "Nama penulis yang merupakan anggota CoE BHT",
-    { required: false },
-  ),
-  textField(
-    "authorRole",
-    "Peran penulis BHT (opsional)",
-    "Contoh: penulis pertama atau corresponding author",
-    { required: false },
-  ),
-  textField(
-    "externalCollaborators",
-    "Kolaborator eksternal (opsional)",
-    "Nama institusi atau penulis eksternal; pisahkan dengan titik koma",
-    { required: false, wide: true },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
-
-const publicationIdentifier = textField(
-  "identifier",
-  "DOI / ISBN / pengenal resmi (opsional)",
-  "Contoh: 10.1109/ACCESS.2026.1234567",
-  {
-    required: false,
-  },
-);
-
-const patentFields = [
-  textField(
-    "creators",
-    "Inventor",
-    "Pisahkan beberapa nama dengan titik koma",
-    { wide: true },
-  ),
-  textField("applicationNumber", "Nomor permohonan", "Contoh: P00202601234", {
-    hint: "Opsional bila nomor belum diterbitkan.",
+const patentFields: readonly FieldSpec[] = [
+  textField("creators", "creatorsPatent", { wide: true }),
+  textField("applicationNumber", "applicationNumberPatent", {
     required: false,
   }),
   {
     key: "submissionDate",
-    label: "Tanggal pengajuan",
     required: true,
+    textKey: "submissionDateRequired",
     type: "date",
   },
-] as const satisfies readonly ManualFieldDefinition[];
+];
 
-const nonPatentIntellectualPropertyFields = [
-  textField(
-    "creators",
-    "Pencipta / pemilik",
-    "Pisahkan beberapa nama dengan titik koma",
-    { wide: true },
-  ),
+const nonPatentIntellectualPropertyFields: readonly FieldSpec[] = [
+  textField("creators", "creatorsNonPatent", { wide: true }),
   {
     key: "registrationYear",
-    label: "Tahun pencatatan / permohonan",
-    min: "2000",
-    placeholder: "Contoh: 2026",
+    min: String(EARLIEST_MANUAL_YEAR),
     required: true,
+    textKey: "registrationYear",
     type: "number",
   },
-  textField(
-    "applicationNumber",
-    "Nomor pencatatan / permohonan (opsional)",
-    "Masukkan nomor bila sudah diterbitkan",
-    { required: false },
-  ),
+  textField("applicationNumber", "applicationNumberNonPatent", {
+    required: false,
+  }),
   {
-    hint: "Boleh dikosongkan bila sumber hanya mencatat tahun pengajuan.",
     key: "submissionDate",
-    label: "Tanggal pengajuan (opsional)",
     required: false,
+    textKey: "submissionDateOptionalIp",
     type: "date",
   },
-] as const satisfies readonly ManualFieldDefinition[];
+];
 
-const researchContractFields = [
-  textField(
-    "ownerUnit",
-    "Nama / unit terkait",
-    "Nama pihak, unit, atau penanggung jawab yang tercantum",
-    { wide: true },
-  ),
-  textField("scheme", "Skema", "Nama skema atau bentuk kontrak"),
-  textField(
-    "partner",
-    "Mitra (opsional)",
-    "Nama institusi mitra bila tercantum",
-    { required: false },
-  ),
+const researchContractFields: readonly FieldSpec[] = [
+  textField("ownerUnit", "ownerUnit", { wide: true }),
+  textField("scheme", "schemeContract"),
+  textField("partner", "partnerContract", { required: false }),
   {
-    hint: "Menentukan triwulan realisasi. Boleh dikosongkan bila belum tercatat.",
     key: "startDate",
-    label: "Tanggal mulai kontrak (opsional)",
     required: false,
+    textKey: "startDateOptional",
     type: "date",
   },
-  textField(
-    "referenceNumber",
-    "Nomor kontrak (opsional)",
-    "Nomor dokumen resmi bila tersedia",
-    { required: false },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("referenceNumber", "referenceNumberContract", { required: false }),
+];
 
-const commercialContractFields = [
-  textField(
-    "partner",
-    "Pihak kontrak (opsional)",
-    "Nama pihak atau mitra bila tercantum",
-    { required: false, wide: true },
-  ),
+const commercialContractFields: readonly FieldSpec[] = [
+  textField("partner", "partnerCommercial", { required: false, wide: true }),
   {
     key: "startDate",
-    label: "Tanggal mulai kontrak",
     required: true,
+    textKey: "startDateRequired",
     type: "date",
   },
   {
     key: "endDate",
-    label: "Tanggal selesai kontrak",
     required: true,
+    textKey: "endDateRequired",
     type: "date",
   },
-  textField(
-    "referenceNumber",
-    "Nomor kontrak (opsional)",
-    "Nomor dokumen resmi bila tersedia",
-    { required: false },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("referenceNumber", "referenceNumberContract", { required: false }),
+];
 
-const proposalFields = [
-  textField(
-    "applicants",
-    "Pengusul",
-    "Nama ketua dan anggota pengusul; pisahkan dengan titik koma",
-    { wide: true },
-  ),
-  textField("scheme", "Skema / program hibah", "Nama skema atau program"),
-  textField(
-    "partner",
-    "Mitra (opsional)",
-    "Nama mitra yang tercantum pada proposal",
-    { required: false },
-  ),
-  textField("funder", "Instansi pemberi hibah", "Nama lembaga pemberi hibah"),
+const proposalFields: readonly FieldSpec[] = [
+  textField("applicants", "applicants", { wide: true }),
+  textField("scheme", "schemeGrant"),
+  textField("partner", "partnerProposal", { required: false }),
+  textField("funder", "funderGrant"),
   {
-    hint: "Boleh dikosongkan bila bukti submit hanya mencatat periode atau tahun.",
     key: "submissionDate",
-    label: "Tanggal pengajuan (opsional)",
     required: false,
+    textKey: "submissionDateOptionalProposal",
     type: "date",
   },
-  textField(
-    "referenceNumber",
-    "Nomor proposal (opsional)",
-    "Nomor registrasi atau identitas pengajuan bila tersedia",
-    { required: false },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("referenceNumber", "referenceNumberProposal", { required: false }),
+];
 
-const nonResearchProposalFields = [
-  textField(
-    "applicants",
-    "Pengusul / tim",
-    "Nama pengusul atau tim; pisahkan dengan titik koma",
-    { wide: true },
-  ),
-  textField(
-    "scheme",
-    "Skema / bentuk proposal",
-    "Contoh: pelatihan, konsultansi, hilirisasi, atau pengabdian",
-  ),
-  textField(
-    "funder",
-    "Instansi tujuan / pemberi program (opsional)",
-    "Nama instansi bila sudah ditentukan",
-    { required: false },
-  ),
-  textField(
-    "partner",
-    "Mitra (opsional)",
-    "Nama mitra bila tercantum pada proposal",
-    { required: false },
-  ),
+const nonResearchProposalFields: readonly FieldSpec[] = [
+  textField("applicants", "applicantsTeam", { wide: true }),
+  textField("scheme", "schemeProposal"),
+  textField("funder", "funderProgram", { required: false }),
+  textField("partner", "partnerProposal", { required: false }),
   {
-    hint: "Boleh dikosongkan bila bukti submit hanya mencatat periode atau tahun.",
     key: "submissionDate",
-    label: "Tanggal pengajuan (opsional)",
     required: false,
+    textKey: "submissionDateOptionalProposal",
     type: "date",
   },
-  textField(
-    "referenceNumber",
-    "Nomor proposal (opsional)",
-    "Nomor registrasi atau identitas pengajuan bila tersedia",
-    { required: false },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("referenceNumber", "referenceNumberProposal", { required: false }),
+];
 
-const nonResearchProgramCoreFields = [
-  textField("scheme", "Skema", "Nama skema atau bentuk program"),
-  textField(
-    "team",
-    "Dosen / tim pelaksana",
-    "Nama ketua dan anggota tim; pisahkan dengan titik koma",
-    { wide: true },
-  ),
-  textField(
-    "targetGroup",
-    "Mitra / masyarakat sasaran",
-    "Nama mitra atau kelompok sasaran",
-  ),
+const nonResearchProgramCoreFields: readonly FieldSpec[] = [
+  textField("scheme", "schemeProgram"),
+  textField("team", "team", { wide: true }),
+  textField("targetGroup", "targetGroup"),
   {
-    hint: "Masukkan angka tanpa pemisah ribuan. Boleh dikosongkan bila nominal belum ditetapkan atau dibatasi aksesnya.",
     key: "funding",
-    label: "Dana (Rp, opsional)",
     min: "0",
-    placeholder: "Contoh: 250000000",
     required: false,
+    textKey: "funding",
     type: "number",
   },
-] as const satisfies readonly ManualFieldDefinition[];
+];
 
-const nonResearchServiceFields = [
+const nonResearchServiceFields: readonly FieldSpec[] = [
   ...nonResearchProgramCoreFields,
-  textField(
-    "referenceNumber",
-    "Nomor kontrak / referensi (opsional)",
-    "Nomor dokumen resmi bila tersedia",
-    { required: false },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("referenceNumber", "referenceNumberService", { required: false }),
+];
 
-const communityServiceFields = [
+const communityServiceFields: readonly FieldSpec[] = [
   ...nonResearchProgramCoreFields,
-] as const satisfies readonly ManualFieldDefinition[];
+];
 
-const abdimasProposalFields = [
+const abdimasProposalFields: readonly FieldSpec[] = [
   ...nonResearchProgramCoreFields,
   {
-    hint: "Boleh dikosongkan bila bukti submit hanya mencatat periode atau tahun.",
     key: "submissionDate",
-    label: "Tanggal pengajuan (opsional)",
     required: false,
+    textKey: "submissionDateOptionalProposal",
     type: "date",
   },
-  textField(
-    "referenceNumber",
-    "Nomor proposal (opsional)",
-    "Nomor registrasi atau identitas pengajuan bila tersedia",
-    { required: false },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("referenceNumber", "referenceNumberProposal", { required: false }),
+];
 
-const sdgProposalFields = [
+const sdgProposalFields: readonly FieldSpec[] = [
   ...abdimasProposalFields,
-  textField(
-    "sdgAlignment",
-    "Keterkaitan SDGs (opsional)",
-    "Contoh: SDG 3 — Kehidupan Sehat dan Sejahtera",
-    {
-      hint: "Isi bila nomor atau sasaran SDG tercantum pada proposal.",
-      required: false,
-      wide: true,
-    },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("sdgAlignment", "sdgAlignment", { required: false, wide: true }),
+];
 
-const mentoringFields = [
-  textField(
-    "participantRef",
-    "Mahasiswa",
-    "Nama atau kode mahasiswa yang sesuai kebijakan akses",
-    { wide: true },
-  ),
-  textField("programStudy", "Program studi", "Contoh: S2 Teknik Biomedis"),
-  textField(
-    "mentors",
-    "Pembimbing / penanggung jawab",
-    "Pisahkan beberapa nama dengan titik koma",
-    { wide: true },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+const mentoringFields: readonly FieldSpec[] = [
+  textField("participantRef", "participantRefMentoring", { wide: true }),
+  textField("programStudy", "programStudyExample"),
+  textField("mentors", "mentorsMentoring", { wide: true }),
+];
 
-const internshipFields = [
-  textField("studentNumber", "NIM", "Nomor induk mahasiswa"),
-  textField("participantRef", "Nama mahasiswa", "Nama mahasiswa"),
-  textField("faculty", "Fakultas", "Nama fakultas"),
-  textField("programStudy", "Program studi", "Nama program studi"),
-  textField("mbkmProgram", "Program MBKM (opsional)", "Nama program MBKM", {
-    required: false,
-  }),
-  textField(
-    "organizer",
-    "Penyelenggara (opsional)",
-    "Nama unit atau institusi penyelenggara",
-    { required: false },
-  ),
-  textField("mentorId", "NIDN pembimbing", "NIDN dosen pembimbing", {
-    required: false,
-  }),
-  textField("mentors", "Dosen pembimbing", "Nama dosen pembimbing"),
-  textField("duration", "Lama kegiatan", "Contoh: 5 bulan"),
+const internshipFields: readonly FieldSpec[] = [
+  textField("studentNumber", "studentNumber"),
+  textField("participantRef", "participantRefInternship"),
+  textField("faculty", "faculty"),
+  textField("programStudy", "programStudyName"),
+  textField("mbkmProgram", "mbkmProgram", { required: false }),
+  textField("organizer", "organizer", { required: false }),
+  textField("mentorId", "mentorId", { required: false }),
+  textField("mentors", "mentorsInternship"),
+  textField("duration", "duration"),
   {
     key: "activityYear",
-    label: "Tahun kegiatan",
-    min: "2000",
-    placeholder: "Contoh: 2026",
+    min: String(EARLIEST_MANUAL_YEAR),
     required: true,
+    textKey: "activityYear",
     type: "number",
   },
-] as const satisfies readonly ManualFieldDefinition[];
+];
 
-const competitionFields = [
-  textField("lecturer", "Dosen pembimbing", "Nama dosen pembimbing"),
-  textField(
-    "studentTeam",
-    "Mahasiswa / tim (opsional)",
-    "Nama atau kode peserta; pisahkan dengan titik koma",
-    { required: false, wide: true },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+const competitionFields: readonly FieldSpec[] = [
+  textField("lecturer", "lecturer"),
+  textField("studentTeam", "studentTeam", { required: false, wide: true }),
+];
 
-const businessUnitFields = [
-  textField("primaryParty", "Dosen / pengelola", "Nama dosen atau pengelola"),
-  textField("role", "Peran", "Peran pada unit bisnis"),
-  textField(
-    "organization",
-    "Unit bisnis",
-    "Nama unit bisnis, LSP, atau start-up",
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+const businessUnitFields: readonly FieldSpec[] = [
+  textField("primaryParty", "primaryPartyManager"),
+  textField("role", "role"),
+  textField("organization", "organizationBusiness"),
+];
 
-const communityCoachingFields = [
-  textField("primaryParty", "Dosen / pembina", "Nama dosen atau pembina"),
-  textField(
-    "organization",
-    "UMKM / komunitas",
-    "Nama UMKM atau komunitas sasaran",
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+const communityCoachingFields: readonly FieldSpec[] = [
+  textField("primaryParty", "primaryPartyMentor"),
+  textField("organization", "organizationCommunity"),
+];
 
-const conferenceManagementFields = [
+const conferenceManagementFields: readonly FieldSpec[] = [
   {
     key: "eventDate",
-    label: "Tanggal kegiatan",
     required: true,
+    textKey: "eventDateActivity",
     type: "date",
   },
-  textField("location", "Tempat", "Kota, negara, atau kanal pelaksanaan"),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("location", "locationVenue"),
+];
 
-const journalAccreditationFields = [
-  textField("journalVolume", "Volume jurnal", "Contoh: Volume 8"),
-  textField("issn", "ISSN", "Contoh: 1234-5678"),
-  textField(
-    "publicationFrequency",
-    "Frekuensi terbit",
-    "Contoh: 2 kali per tahun",
-  ),
-  textField(
-    "primaryParty",
-    "Pengelola (opsional)",
-    "Nama dosen atau tim pengelola",
-    { required: false },
-  ),
-] as const satisfies readonly ManualFieldDefinition[];
+const journalAccreditationFields: readonly FieldSpec[] = [
+  textField("journalVolume", "journalVolume"),
+  textField("issn", "issn"),
+  textField("publicationFrequency", "publicationFrequency"),
+  textField("primaryParty", "primaryPartyJournal", { required: false }),
+];
 
-const invitedSpeakerFields = [
-  textField("speakerName", "Nama pembicara", "Nama pembicara undangan"),
-  textField("eventName", "Nama acara", "Nama konferensi internasional"),
+const invitedSpeakerFields: readonly FieldSpec[] = [
+  textField("speakerName", "speakerName"),
+  textField("eventName", "eventName"),
   {
     key: "eventDate",
-    label: "Tanggal",
     required: true,
+    textKey: "eventDateShort",
     type: "date",
   },
-  textField("location", "Tempat", "Kota, negara, atau kanal pelaksanaan"),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("location", "locationVenue"),
+];
 
-const institutionVisitFields = [
-  textField("institution", "Institusi", "Nama lembaga internasional"),
-  textField("delegationLead", "Ketua rombongan", "Nama ketua rombongan"),
+const institutionVisitFields: readonly FieldSpec[] = [
+  textField("institution", "institution"),
+  textField("delegationLead", "delegationLead"),
   {
     key: "eventDate",
-    label: "Tanggal",
     required: true,
+    textKey: "eventDateShort",
     type: "date",
   },
-  textField("location", "Tempat", "Lokasi kunjungan"),
-] as const satisfies readonly ManualFieldDefinition[];
+  textField("location", "locationVisit"),
+];
 
-export const manualSubmissionDefinitions: Record<
-  ManualSubmissionDomain,
-  ManualDomainDefinition
-> = {
+const domainSpecs: Record<ManualSubmissionDomain, DomainSpec> = {
   publication: {
-    buttonLabel: "Ajukan publikasi",
     category: "publication_conference",
-    description:
-      "Catat publikasi yang belum ada di Data Resmi. Sistem menyarankan indikator KM dari metadata; reviewer yang memverifikasi keterkaitannya.",
-    eyebrow: "Data Resmi · Publikasi",
-    noun: "publikasi",
     primaryFieldKey: "authors",
     subtypes: [
       {
         fields: [
           ...publicationInvolvementFields,
-          textField("venue", "Nama jurnal", "Nama jurnal nasional", {
-            wide: true,
-          }),
+          textField("venue", "venueJournalNational", { wide: true }),
           {
             key: "publicationDate",
-            label: "Tanggal publikasi",
             required: true,
+            textKey: "publicationDate",
             type: "date",
           },
           selectField(
             "sintaRank",
-            "Peringkat SINTA (opsional)",
+            "sintaRank",
             [
               { label: "S1", value: "S1" },
               { label: "S2", value: "S2" },
               { label: "S3", value: "S3" },
               { label: "S4", value: "S4" },
-              {
-                label: "Belum diketahui dalam kelompok S1–S4",
-                value: "unknown",
-              },
+              { choiceKey: "sintaUnknown", value: "unknown" },
             ],
-            {
-              hint: "Workbook KM-12 mengelompokkan jurnal S1–S4 tanpa selalu mencatat peringkat persis per baris.",
-              required: false,
-            },
+            { required: false },
           ),
           publicationIdentifier,
         ],
         id: "national-journal",
-        label: "Jurnal nasional S1–S4",
         primaryFieldKey: "venue",
-        suggestion: suggestion(
-          "KM-12",
-          "Jenis publikasi mengarah ke jurnal nasional dalam kelompok SINTA S1–S4.",
-          "Nama jurnal, tanggal publikasi, daftar penulis, dan tautan artikel atau laman jurnal yang dapat diverifikasi.",
-        ),
+        suggestion: { indicatorId: "KM-12" },
         titleOptional: true,
-        typeLabel: "Publikasi jurnal nasional",
       },
       {
         fields: [
           ...publicationInvolvementFields,
-          textField("venue", "Nama jurnal", "Nama jurnal internasional", {
-            wide: true,
-          }),
-          selectField("quartile", "Kuartil yang dilaporkan", [
+          textField("venue", "venueJournalInternational", { wide: true }),
+          selectField("quartile", "quartile", [
             { label: "Q1", value: "Q1" },
             { label: "Q2", value: "Q2" },
             { label: "Q3", value: "Q3" },
             { label: "Q4", value: "Q4" },
-            { label: "Belum diketahui", value: "unknown" },
+            { choiceKey: "quartileUnknown", value: "unknown" },
           ]),
           {
             key: "publicationYear",
-            label: "Tahun terbit",
-            min: "2000",
-            placeholder: "Contoh: 2026",
+            min: String(EARLIEST_MANUAL_YEAR),
             required: true,
+            textKey: "publicationYear",
             type: "number",
           },
           publicationIdentifier,
         ],
         id: "international-journal",
-        label: "Jurnal internasional bereputasi",
-        suggestion: (values) => {
+        suggestion: (text, values) => {
+          const byQuartile =
+            text.subtypes["international-journal"].suggestionsByQuartile;
           if (values.quartile === "Q1" || values.quartile === "Q2") {
-            return suggestion(
-              "KM-14",
-              `Jenis jurnal dan kuartil ${values.quartile} yang dilaporkan mengarah ke publikasi setara Q1/Q2.`,
-              "Tautan artikel/DOI, penulis, tahun, dan bukti kuartil dari sumber yang dapat diaudit.",
-            );
+            return {
+              confidence: "high",
+              evidenceRule: byQuartile.q1_q2.evidenceRule,
+              indicatorId: "KM-14",
+              reason: fill(byQuartile.q1_q2.reason, {
+                quartile: values.quartile,
+              }),
+            };
           }
           if (values.quartile === "Q3" || values.quartile === "Q4") {
-            return suggestion(
-              "KM-13",
-              `Jenis jurnal dan kuartil ${values.quartile} yang dilaporkan mengarah ke jurnal bereputasi selain Q1/Q2.`,
-              "Tautan artikel/DOI, penulis, tahun, serta sumber kuartil atau reputasi jurnal.",
-            );
+            return {
+              confidence: "high",
+              evidenceRule: byQuartile.q3_q4.evidenceRule,
+              indicatorId: "KM-13",
+              reason: fill(byQuartile.q3_q4.reason, {
+                quartile: values.quartile,
+              }),
+            };
           }
           return null;
         },
-        typeLabel: "Publikasi jurnal internasional",
       },
       {
         fields: [
           ...publicationInvolvementFields,
-          textField(
-            "venue",
-            "Nama konferensi",
-            "Nama forum atau prosiding internasional",
-            { wide: true },
-          ),
+          textField("venue", "venueConference", { wide: true }),
           publicationIdentifier,
         ],
         id: "international-conference",
-        label: "Makalah konferensi internasional",
-        suggestion: suggestion(
-          "KM-11",
-          "Jenis rekam menunjukkan makalah konferensi internasional.",
-          "Tautan prosiding atau makalah, penulis, dan identitas konferensi internasional.",
-        ),
-        typeLabel: "Makalah konferensi internasional",
+        suggestion: { indicatorId: "KM-11" },
       },
       {
         category: "academic_hr",
         fields: [
           ...publicationInvolvementFields,
-          textField("publisher", "Penerbit (opsional)", "Nama penerbit", {
-            required: false,
-          }),
+          textField("publisher", "publisher", { required: false }),
           {
             key: "publicationYear",
-            label: "Tahun terbit",
-            min: "2000",
-            placeholder: "Contoh: 2026",
+            min: String(EARLIEST_MANUAL_YEAR),
             required: true,
+            textKey: "publicationYear",
             type: "number",
           },
           publicationIdentifier,
         ],
         id: "book",
-        label: "Buku / monograf / referensi",
-        suggestion: suggestion(
-          "KM-33",
-          "Jenis rekam menunjukkan buku, monograf, atau referensi.",
-          "Tautan katalog/penerbit, penulis, tahun, dan ISBN bila tersedia.",
-        ),
-        typeLabel: "Buku atau monograf",
+        suggestion: { indicatorId: "KM-33" },
       },
       {
         fields: [
           ...publicationInvolvementFields,
-          textField("venue", "Penerbit / forum", "Nama penerbit atau forum", {
-            required: false,
-            wide: true,
-          }),
+          textField("venue", "venueOther", { required: false, wide: true }),
           {
             key: "publicationYear",
-            label: "Tahun terbit (opsional)",
-            min: "2000",
-            placeholder: "Contoh: 2026",
+            min: String(EARLIEST_MANUAL_YEAR),
             required: false,
+            textKey: "publicationYearOptional",
             type: "number",
           },
           publicationIdentifier,
         ],
         id: "other-publication",
-        label: "Jenis publikasi lainnya",
-        typeLabel: "Publikasi lainnya",
       },
     ],
-    title: "Ajukan Publikasi",
-    titleFieldLabel: "Judul publikasi",
-    titlePlaceholder: "Masukkan judul publikasi",
   },
   "intellectual-property": {
-    buttonLabel: "Ajukan kekayaan intelektual",
     category: "innovation_ip",
-    description:
-      "Ajukan HKI atau paten baru dengan tautan bukti yang dapat diperiksa. Klasifikasi KM tetap menjadi keputusan reviewer.",
-    eyebrow: "Data Resmi · Kekayaan Intelektual",
-    noun: "kekayaan intelektual",
     primaryFieldKey: "creators",
     subtypes: [
       {
         fields: patentFields,
         id: "patent",
-        label: "Paten / paten sederhana",
-        suggestion: suggestion(
-          "KM-16",
-          "Jenis perlindungan menunjukkan paten dengan status minimal diajukan.",
-          "Tautan bukti permohonan, tanggal pengajuan, pencipta/inventor, dan nomor permohonan bila tersedia.",
-        ),
-        typeLabel: "Paten",
+        suggestion: { indicatorId: "KM-16" },
       },
       {
         fields: nonPatentIntellectualPropertyFields,
         id: "copyright",
-        label: "Hak cipta",
-        suggestion: suggestion(
-          "KM-15",
-          "Jenis perlindungan termasuk kekayaan intelektual non-paten.",
-          "Tautan bukti pencatatan atau permohonan, pencipta/pemilik, tahun, dan jenis HKI.",
-        ),
-        typeLabel: "Hak cipta",
+        suggestion: { indicatorId: "KM-15" },
       },
       {
         fields: nonPatentIntellectualPropertyFields,
         id: "industrial-design",
-        label: "Desain industri",
-        suggestion: suggestion(
-          "KM-15",
-          "Jenis perlindungan termasuk kekayaan intelektual non-paten.",
-          "Tautan bukti pencatatan atau permohonan, pencipta/pemilik, tahun, dan jenis HKI.",
-        ),
-        typeLabel: "Desain industri",
+        suggestion: { indicatorId: "KM-15" },
       },
       {
         fields: nonPatentIntellectualPropertyFields,
         id: "trademark",
-        label: "Merek",
-        suggestion: suggestion(
-          "KM-15",
-          "Jenis perlindungan termasuk kekayaan intelektual non-paten.",
-          "Tautan bukti pencatatan atau permohonan, pencipta/pemilik, tahun, dan jenis HKI.",
-        ),
-        typeLabel: "Merek",
+        suggestion: { indicatorId: "KM-15" },
       },
       {
         fields: nonPatentIntellectualPropertyFields,
         id: "other-ip",
-        label: "Jenis perlindungan lainnya",
-        typeLabel: "Kekayaan intelektual lainnya",
       },
     ],
-    title: "Ajukan Kekayaan Intelektual",
-    titleFieldLabel: "Judul karya / invensi",
-    titlePlaceholder: "Masukkan judul yang tercantum pada dokumen permohonan",
   },
   contract: {
-    buttonLabel: "Ajukan kontrak / proposal",
     category: "research_business",
-    description:
-      "Catat kontrak atau proposal dengan pihak, periode, dan bukti utama. Sistem menyarankan KM dari jenis dan cakupan rekam.",
-    eyebrow: "Data Resmi · Kontrak & Proposal",
-    noun: "kontrak atau proposal",
     primaryFieldKey: "primaryParty",
     subtypes: [
       {
         fields: researchContractFields,
         id: "national-research-contract",
-        label: "Kontrak riset nasional",
         primaryFieldKey: "ownerUnit",
-        suggestion: suggestion(
-          "KM-17",
-          "Jenis dan cakupan rekam menunjukkan kontrak riset tingkat nasional.",
-          "Judul kontrak, nama/unit terkait, skema, dan tautan bukti kontrak.",
-        ),
-        typeLabel: "Kontrak riset nasional",
+        suggestion: { indicatorId: "KM-17" },
       },
       {
         fields: researchContractFields,
         id: "international-research-contract",
-        label: "Kontrak riset internasional",
         primaryFieldKey: "ownerUnit",
-        suggestion: suggestion(
-          "KM-18",
-          "Jenis dan cakupan rekam menunjukkan kontrak riset tingkat internasional.",
-          "Judul kontrak, nama/unit terkait, skema internasional, dan tautan bukti kontrak.",
-        ),
-        typeLabel: "Kontrak riset internasional",
+        suggestion: { indicatorId: "KM-18" },
       },
       {
         fields: commercialContractFields,
         id: "commercial-contract",
-        label: "Kontrak komersialisasi",
         primaryFieldKey: "partner",
-        suggestion: suggestion(
-          "KM-19",
-          "Jenis rekam menunjukkan kontrak bisnis untuk komersialisasi.",
-          "Tautan kontrak, para pihak, objek komersialisasi, dan periode pelaksanaan.",
-        ),
-        typeLabel: "Kontrak komersialisasi",
+        suggestion: { indicatorId: "KM-19" },
       },
       {
         fields: proposalFields,
         id: "national-research-proposal",
-        label: "Proposal riset nasional",
         primaryFieldKey: "applicants",
-        suggestion: suggestion(
-          "KM-37",
-          "Jenis dan cakupan rekam menunjukkan proposal riset tingkat nasional.",
-          "Tautan bukti submit, skema, pengusul, dan tanggal pengajuan bila tersedia.",
-        ),
-        typeLabel: "Proposal riset nasional",
+        suggestion: { indicatorId: "KM-37" },
       },
       {
         fields: proposalFields,
         id: "international-research-proposal",
-        label: "Proposal riset internasional",
         primaryFieldKey: "applicants",
-        suggestion: suggestion(
-          "KM-38",
-          "Jenis dan cakupan rekam menunjukkan proposal riset tingkat internasional.",
-          "Tautan bukti submit, skema internasional, pengusul, dan tanggal pengajuan.",
-        ),
-        typeLabel: "Proposal riset internasional",
+        suggestion: { indicatorId: "KM-38" },
       },
       {
         fields: nonResearchProposalFields,
         id: "non-research-proposal",
-        label: "Proposal non-riset",
         primaryFieldKey: "applicants",
-        suggestion: suggestion(
-          "KM-39",
-          "Jenis rekam menunjukkan proposal pelatihan, transfer teknologi, konsultansi, hilirisasi, atau pengabdian.",
-          "Tautan bukti submit, bentuk proposal, pengusul/tim, dan tanggal pengajuan bila tersedia.",
-        ),
-        typeLabel: "Proposal non-riset",
+        suggestion: { indicatorId: "KM-39" },
       },
     ],
-    title: "Ajukan Kontrak & Proposal",
-    titleFieldLabel: "Judul kontrak / proposal",
-    titlePlaceholder: "Masukkan nama kegiatan atau judul dokumen",
   },
   academic: {
-    buttonLabel: "Ajukan kegiatan akademik",
     category: "academic_hr",
-    description:
-      "Catat bimbingan, magang, tugas akhir, atau kegiatan mahasiswa. Gunakan referensi peserta yang sesuai kebijakan akses data.",
-    eyebrow: "Data Resmi · Akademik",
-    noun: "kegiatan akademik",
     primaryFieldKey: "participantRef",
     subtypes: [
       {
         fields: mentoringFields,
         id: "doctoral-mentoring",
-        label: "Bimbingan doktor",
-        suggestion: suggestion(
-          "KM-28",
-          "Jenis kegiatan menunjukkan bimbingan doktor dengan topik riset CoE.",
-          "Tautan bukti bimbingan, peserta, pembimbing, program studi, dan keterkaitan topik dengan riset CoE.",
-        ),
-        typeLabel: "Bimbingan doktor",
+        suggestion: { indicatorId: "KM-28" },
       },
       {
         fields: mentoringFields,
         id: "master-mentoring",
-        label: "Bimbingan magister",
-        suggestion: suggestion(
-          "KM-29",
-          "Jenis kegiatan menunjukkan bimbingan magister dengan topik riset CoE.",
-          "Tautan bukti bimbingan, peserta, pembimbing, program studi, dan keterkaitan topik dengan riset CoE.",
-        ),
-        typeLabel: "Bimbingan magister",
+        suggestion: { indicatorId: "KM-29" },
       },
       {
         fields: internshipFields,
         id: "student-internship",
-        label: "Magang mahasiswa",
-        suggestion: suggestion(
-          "KM-30",
-          "Jenis kegiatan menunjukkan kapasitas magang mahasiswa.",
-          "NIM, nama, fakultas, program studi, kegiatan, penyelenggara, pembimbing, durasi, tahun, dan tautan bukti. Satu rekam mewakili satu mahasiswa sebagai bukti operasional; nilai kapasitas diverifikasi terpisah sesuai definisi evaluasi.",
-        ),
-        typeLabel: "Magang mahasiswa",
+        suggestion: { indicatorId: "KM-30" },
       },
       {
         fields: mentoringFields,
         id: "final-project",
-        label: "Riset tugas akhir D3/S1/S2",
-        suggestion: suggestion(
-          "KM-31",
-          "Jenis kegiatan menunjukkan riset tugas akhir mahasiswa.",
-          "Tautan bukti tugas akhir, peserta, pembimbing, program studi, dan topik riset.",
-        ),
-        typeLabel: "Riset tugas akhir",
+        suggestion: { indicatorId: "KM-31" },
       },
       {
         fields: competitionFields,
         id: "student-competition",
-        label: "Ide / inovasi kompetisi mahasiswa",
         primaryFieldKey: "lecturer",
-        suggestion: suggestion(
-          "KM-32",
-          "Jenis kegiatan menunjukkan ide atau inovasi untuk kompetisi mahasiswa.",
-          "Tautan bukti kompetisi, peserta/tim, pembimbing, dan deskripsi ide atau inovasi.",
-        ),
-        typeLabel: "Kompetisi mahasiswa",
+        suggestion: { indicatorId: "KM-32" },
       },
     ],
-    title: "Ajukan Kegiatan Akademik",
-    titleFieldLabel: "Topik riset / nama kegiatan",
-    titlePlaceholder: "Masukkan topik atau nama kegiatan akademik",
   },
   activity: {
-    buttonLabel: "Ajukan kegiatan / pengabdian",
     category: "community_service",
-    description:
-      "Catat kegiatan bisnis, komunitas, konferensi, pengabdian, atau pengelolaan jurnal dengan bukti yang dapat diaudit.",
-    eyebrow: "Data Resmi · Kegiatan & Pengabdian",
-    noun: "kegiatan atau pengabdian",
     primaryFieldKey: "primaryParty",
     subtypes: [
       {
         category: "activity_governance",
         fields: invitedSpeakerFields,
         id: "invited-speaker",
-        label: "Pembicara undangan konferensi internasional",
         primaryFieldKey: "speakerName",
-        suggestion: suggestion(
-          "KM-9",
-          "Jenis kegiatan menunjukkan peran sebagai pembicara undangan pada konferensi internasional.",
-          "Nama pembicara, nama acara, tanggal, tempat, dan tautan bukti undangan atau acara.",
-        ),
+        suggestion: { indicatorId: "KM-9" },
         titleRequired: false,
-        typeLabel: "Pembicara undangan internasional",
       },
       {
         category: "activity_governance",
         fields: institutionVisitFields,
         id: "international-institution-visit",
-        label: "Kunjungan lembaga internasional",
         primaryFieldKey: "institution",
-        suggestion: suggestion(
-          "KM-10",
-          "Jenis kegiatan menunjukkan kunjungan lembaga internasional ke CoE.",
-          "Nama institusi, ketua rombongan, tanggal, tempat, dan tautan bukti kunjungan.",
-        ),
+        suggestion: { indicatorId: "KM-10" },
         titleRequired: false,
-        typeLabel: "Kunjungan lembaga internasional",
       },
       {
         category: "activity_governance",
         fields: businessUnitFields,
         id: "business-unit",
-        label: "Keterlibatan unit bisnis",
-        suggestion: suggestion(
-          "KM-20",
-          "Jenis kegiatan menunjukkan keterlibatan unit bisnis yang melayani jasa sesuai kompetensi CoE.",
-          "Tautan bukti keterlibatan, unit bisnis, layanan, periode, dan peran CoE.",
-        ),
+        suggestion: { indicatorId: "KM-20" },
         titleRequired: false,
-        typeLabel: "Keterlibatan unit bisnis",
       },
       {
         fields: communityCoachingFields,
         id: "community-coaching",
-        label: "Pembinaan UMKM / komunitas",
-        suggestion: suggestion(
-          "KM-21",
-          "Jenis kegiatan menunjukkan pembinaan UMKM atau komunitas.",
-          "Nama dosen/pembina, nama UMKM atau komunitas, dan tautan bukti pembinaan.",
-        ),
+        suggestion: { indicatorId: "KM-21" },
         titleRequired: false,
-        typeLabel: "Pembinaan UMKM atau komunitas",
       },
       {
         category: "activity_governance",
         fields: conferenceManagementFields,
         id: "international-conference-management",
-        label: "Pengelolaan konferensi internasional",
         primaryFieldKey: "title",
-        suggestion: suggestion(
-          "KM-22",
-          "Jenis kegiatan menunjukkan pengelolaan atau internasionalisasi seminar/konferensi.",
-          "Nama acara internasional, tanggal, tempat, dan tautan bukti pengelolaan.",
-        ),
-        typeLabel: "Pengelolaan konferensi internasional",
+        suggestion: { indicatorId: "KM-22" },
       },
       {
         fields: nonResearchServiceFields,
         id: "non-research-service",
-        label: "Layanan / kontrak non-riset",
         primaryFieldKey: "team",
-        suggestion: suggestion(
-          "KM-23",
-          "Jenis kegiatan menunjukkan pelatihan, konsultansi, atau layanan non-riset.",
-          "Skema, dosen/tim pelaksana, judul, masyarakat sasaran, dana bila tersedia, dan tautan bukti.",
-        ),
-        typeLabel: "Layanan non-riset",
+        suggestion: { indicatorId: "KM-23" },
       },
       {
         fields: communityServiceFields,
         id: "community-service",
-        label: "Community service / CSR",
         primaryFieldKey: "team",
-        suggestion: suggestion(
-          "KM-24",
-          "Jenis kegiatan menunjukkan pengabdian masyarakat, kolaborasi, atau CSR.",
-          "Skema, dosen/tim pelaksana, judul, masyarakat sasaran, dana bila tersedia, dan tautan bukti.",
-        ),
-        typeLabel: "Community service atau CSR",
+        suggestion: { indicatorId: "KM-24" },
       },
       {
         fields: abdimasProposalFields,
         id: "drtpm-proposal",
-        label: "Proposal abdimas DRTPM",
         primaryFieldKey: "team",
-        suggestion: suggestion(
-          "KM-25",
-          "Jenis rekam menunjukkan proposal pengabdian DRTPM.",
-          "Tautan bukti submit, skema DRTPM, pengusul, mitra/sasaran, dan tanggal pengajuan.",
-        ),
-        typeLabel: "Proposal abdimas DRTPM",
+        suggestion: { indicatorId: "KM-25" },
       },
       {
         fields: sdgProposalFields,
         id: "sdg-proposal",
-        label: "Proposal abdimas terkait SDGs",
         primaryFieldKey: "team",
-        suggestion: suggestion(
-          "KM-26",
-          "Jenis rekam menunjukkan proposal pengabdian yang berkaitan dengan SDGs.",
-          "Tautan bukti submit, skema, SDG terkait, pengusul, dan mitra/sasaran.",
-        ),
-        typeLabel: "Proposal abdimas terkait SDGs",
+        suggestion: { indicatorId: "KM-26" },
       },
       {
         category: "activity_governance",
         fields: journalAccreditationFields,
         id: "journal-accreditation",
-        label: "Pengelolaan akreditasi jurnal",
         primaryFieldKey: "primaryParty",
-        suggestion: suggestion(
-          "KM-27",
-          "Jenis kegiatan menunjukkan pengelolaan, peningkatan, atau internasionalisasi akreditasi jurnal.",
-          "Nama jurnal nasional terakreditasi, volume, ISSN, frekuensi terbit, dan tautan bukti.",
-        ),
-        titleFieldLabel: "Nama jurnal nasional terakreditasi",
-        titlePlaceholder: "Masukkan nama jurnal",
-        typeLabel: "Pengelolaan akreditasi jurnal",
+        suggestion: { indicatorId: "KM-27" },
       },
     ],
-    title: "Ajukan Kegiatan & Pengabdian",
-    titleFieldLabel: "Nama kegiatan / program",
-    titlePlaceholder: "Masukkan nama kegiatan atau program",
   },
 };
+
+function fieldFromSpec(
+  text: ManualSubmissionText,
+  spec: FieldSpec,
+): ManualFieldDefinition {
+  const copy = text.fields[spec.textKey] as {
+    hint?: string;
+    label: string;
+    placeholder?: string;
+  };
+  return {
+    choices: spec.choices?.map((choice) => ({
+      label: choice.choiceKey
+        ? text.choices[choice.choiceKey]
+        : (choice.label ?? choice.value),
+      value: choice.value,
+    })),
+    hint: copy.hint,
+    key: spec.key,
+    label: copy.label,
+    min: spec.min,
+    placeholder: copy.placeholder,
+    required: spec.required,
+    type: spec.type,
+    wide: spec.wide,
+  };
+}
+
+function subtypeFromSpec(
+  text: ManualSubmissionText,
+  spec: SubtypeSpec,
+): ManualSubtypeDefinition {
+  const copy = text.subtypes[spec.id] as {
+    label: string;
+    suggestion?: { evidenceRule: string; reason: string };
+    titleFieldLabel?: string;
+    titlePlaceholder?: string;
+    typeLabel: string;
+  };
+  let resolvedSuggestion: ManualSubtypeDefinition["suggestion"];
+  if (typeof spec.suggestion === "function") {
+    const fn = spec.suggestion;
+    resolvedSuggestion = (values) => fn(text, values);
+  } else if (spec.suggestion && copy.suggestion) {
+    resolvedSuggestion = {
+      confidence: spec.suggestion.confidence ?? "high",
+      evidenceRule: copy.suggestion.evidenceRule,
+      indicatorId: spec.suggestion.indicatorId,
+      reason: copy.suggestion.reason,
+    };
+  }
+
+  return {
+    category: spec.category,
+    fields: spec.fields.map((field) => fieldFromSpec(text, field)),
+    id: spec.id,
+    label: copy.label,
+    primaryFieldKey: spec.primaryFieldKey,
+    suggestion: resolvedSuggestion,
+    titleFieldLabel: copy.titleFieldLabel,
+    titleOptional: spec.titleOptional,
+    titlePlaceholder: copy.titlePlaceholder,
+    titleRequired: spec.titleRequired,
+    typeLabel: copy.typeLabel,
+  };
+}
+
+function domainDefinition(
+  text: ManualSubmissionText,
+  domain: ManualSubmissionDomain,
+): ManualDomainDefinition {
+  const spec = domainSpecs[domain];
+  const copy = text.domains[domain];
+  return {
+    buttonLabel: copy.buttonLabel,
+    category: spec.category,
+    description: copy.description,
+    eyebrow: copy.eyebrow,
+    noun: copy.noun,
+    primaryFieldKey: spec.primaryFieldKey,
+    subtypes: spec.subtypes.map((sub) => subtypeFromSpec(text, sub)),
+    title: copy.title,
+    titleFieldLabel: copy.titleFieldLabel,
+    titlePlaceholder: copy.titlePlaceholder,
+  };
+}
+
+export function manualSubmissionDefinitions(
+  text: ManualSubmissionText,
+): Record<ManualSubmissionDomain, ManualDomainDefinition> {
+  return {
+    publication: domainDefinition(text, "publication"),
+    "intellectual-property": domainDefinition(text, "intellectual-property"),
+    contract: domainDefinition(text, "contract"),
+    academic: domainDefinition(text, "academic"),
+    activity: domainDefinition(text, "activity"),
+  };
+}
 
 export function createEmptyManualSubmissionValues(): ManualSubmissionValues {
   return {
@@ -1094,27 +818,31 @@ export function createEmptyManualSubmissionValues(): ManualSubmissionValues {
  * no business date, and a filled date always wins. KM worksheets without a date column (for example
  * research contracts, proposals and supervision) need it to map achievement to Q1-Q4.
  */
-export const manualReportedQuarterField: ManualFieldDefinition = {
-  choices: [
-    { label: "TW1 · Januari–Maret", value: "1" },
-    { label: "TW2 · April–Juni", value: "2" },
-    { label: "TW3 · Juli–September", value: "3" },
-    { label: "TW4 · Oktober–Desember", value: "4" },
-  ],
-  hint: "Opsional. Dipakai bila tanggal kegiatan, terbit, atau pengajuan belum diketahui.",
-  key: "reportedQuarter",
-  label: "Triwulan dilaporkan",
-  required: false,
-  type: "select",
-};
+export function manualReportedQuarterField(
+  text: ManualSubmissionText,
+): ManualFieldDefinition {
+  return {
+    choices: REPORTED_QUARTER_VALUES.map((value) => ({
+      label: text.choices.reportedQuarter[value],
+      value,
+    })),
+    hint: text.fields.reportedQuarter.hint,
+    key: "reportedQuarter",
+    label: text.fields.reportedQuarter.label,
+    required: false,
+    type: "select",
+  };
+}
 
 export function manualSubtype(
+  text: ManualSubmissionText,
   domain: ManualSubmissionDomain,
   recordType: string,
 ) {
-  return manualSubmissionDefinitions[domain].subtypes.find(
+  const spec = domainSpecs[domain].subtypes.find(
     (item) => item.id === recordType,
   );
+  return spec ? subtypeFromSpec(text, spec) : undefined;
 }
 
 export function manualSubtypeFieldKeys(
@@ -1122,22 +850,26 @@ export function manualSubtypeFieldKeys(
   recordType: string,
 ) {
   return new Set(
-    manualSubtype(domain, recordType)?.fields.map((field) => field.key) ?? [],
+    domainSpecs[domain].subtypes
+      .find((item) => item.id === recordType)
+      ?.fields.map((field) => field.key) ?? [],
   );
 }
 
 export function manualSubtypeFields(
+  text: ManualSubmissionText,
   domain: ManualSubmissionDomain,
   recordType: string,
 ) {
-  return manualSubtype(domain, recordType)?.fields ?? [];
+  return manualSubtype(text, domain, recordType)?.fields ?? [];
 }
 
 export function manualKmSuggestion(
+  text: ManualSubmissionText,
   domain: ManualSubmissionDomain,
   values: ManualSubmissionValues,
 ): ManualKmSuggestion | null {
-  const subtype = manualSubtype(domain, values.recordType);
+  const subtype = manualSubtype(text, domain, values.recordType);
   if (!subtype?.suggestion) return null;
   const resolved =
     typeof subtype.suggestion === "function"
@@ -1157,33 +889,44 @@ function normalizeUrl(value: string) {
 }
 
 export function validateManualSubmissionFields(
+  text: ManualSubmissionText,
   domain: ManualSubmissionDomain,
   values: ManualSubmissionValues,
   scope: "details" | "identity" | "all",
 ) {
   const errors: Record<string, string> = {};
-  const definition = manualSubmissionDefinitions[domain];
-  const subtype = manualSubtype(domain, values.recordType);
+  const definition = manualSubmissionDefinitions(text)[domain];
+  const subtype = manualSubtype(text, domain, values.recordType);
 
   if (scope !== "details") {
-    if (!values.recordType.trim())
-      errors.recordType = `Pilih jenis ${definition.noun}.`;
+    if (!values.recordType.trim()) {
+      errors.recordType = fill(text.validation.chooseRecordType, {
+        noun: definition.noun,
+      });
+    }
     if (subtype) {
       if (
         subtype.titleRequired !== false &&
         !subtype.titleOptional &&
         !values.title.trim()
-      )
-        errors.title = `${subtype.titleFieldLabel ?? definition.titleFieldLabel} wajib diisi.`;
+      ) {
+        errors.title = fill(text.validation.fieldRequired, {
+          label: subtype.titleFieldLabel ?? definition.titleFieldLabel,
+        });
+      }
       const evaluationPeriod = Number(values.evaluationPeriod);
+      const latestYear = new Date().getFullYear() + 1;
       if (!values.evaluationPeriod.trim()) {
-        errors.evaluationPeriod = "Periode evaluasi wajib diisi.";
+        errors.evaluationPeriod = text.validation.evaluationPeriodRequired;
       } else if (
         !Number.isInteger(evaluationPeriod) ||
-        evaluationPeriod < 2000 ||
-        evaluationPeriod > new Date().getFullYear() + 1
+        evaluationPeriod < EARLIEST_MANUAL_YEAR ||
+        evaluationPeriod > latestYear
       ) {
-        errors.evaluationPeriod = `Gunakan periode 2000–${new Date().getFullYear() + 1}.`;
+        errors.evaluationPeriod = fill(text.validation.evaluationPeriodRange, {
+          earliest: EARLIEST_MANUAL_YEAR,
+          latest: latestYear,
+        });
       }
     }
   }
@@ -1192,25 +935,32 @@ export function validateManualSubmissionFields(
     for (const field of subtype.fields) {
       const value = values[field.key]?.trim() ?? "";
       if (field.required && !value) {
-        errors[field.key] = `${field.label} wajib diisi.`;
+        errors[field.key] = fill(text.validation.fieldRequired, {
+          label: field.label,
+        });
       }
       if (value && field.type === "number") {
         const numericValue = Number(value);
         if (!Number.isFinite(numericValue)) {
-          errors[field.key] = `${field.label} harus berupa angka.`;
+          errors[field.key] = fill(text.validation.mustBeNumber, {
+            label: field.label,
+          });
         } else if (
           field.min !== undefined &&
           numericValue < Number(field.min)
         ) {
-          errors[field.key] = `${field.label} minimal ${field.min}.`;
+          errors[field.key] = fill(text.validation.minValue, {
+            label: field.label,
+            min: field.min,
+          });
         }
       }
     }
 
     if (!values.evidenceUrl.trim()) {
-      errors.evidenceUrl = "Tautan bukti utama wajib diisi.";
+      errors.evidenceUrl = text.validation.evidenceRequired;
     } else if (!normalizeUrl(values.evidenceUrl)) {
-      errors.evidenceUrl = "Gunakan tautan lengkap yang diawali https://.";
+      errors.evidenceUrl = text.validation.evidenceHttps;
     }
 
     if (
@@ -1218,8 +968,7 @@ export function validateManualSubmissionFields(
       values.endDate &&
       values.endDate < values.startDate
     ) {
-      errors.endDate =
-        "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.";
+      errors.endDate = text.validation.endBeforeStart;
     }
 
     const selectedYear = Number(values.evaluationPeriod);
@@ -1237,8 +986,10 @@ export function validateManualSubmissionFields(
       const entityYear = Number(dateValue.slice(0, 4));
       if (entityYear !== selectedYear) {
         const label = subtype?.fields.find((field) => field.key === key)?.label;
-        errors[key] =
-          `${label ?? "Tanggal"} harus berada pada periode evaluasi ${selectedYear}.`;
+        errors[key] = fill(text.validation.samePeriod, {
+          label: label ?? text.validation.dateFallbackLabel,
+          year: selectedYear,
+        });
       }
     }
 
@@ -1248,15 +999,16 @@ export function validateManualSubmissionFields(
       Number.isInteger(selectedYear) &&
       Number(values.startDate.slice(0, 4)) !== selectedYear
     ) {
-      errors.startDate = `Tanggal mulai kontrak harus berada pada periode evaluasi ${selectedYear}.`;
+      errors.startDate = fill(text.validation.contractStartSamePeriod, {
+        year: selectedYear,
+      });
     }
 
     if (values.startDate && values.endDate && Number.isInteger(selectedYear)) {
       const startYear = Number(values.startDate.slice(0, 4));
       const endYear = Number(values.endDate.slice(0, 4));
       if (selectedYear < startYear || selectedYear > endYear) {
-        errors.evaluationPeriod =
-          "Periode evaluasi harus beririsan dengan masa berlaku kontrak.";
+        errors.evaluationPeriod = text.validation.evaluationPeriodOverlap;
       }
     }
   }
@@ -1276,8 +1028,8 @@ export function manualEntityYear(values: ManualSubmissionValues) {
   return Number.isInteger(numeric) ? numeric : undefined;
 }
 
-function comparisonStatusLabel(score: number) {
-  return score === 100 ? "Sama" : "Mirip";
+function comparisonStatusLabel(text: ManualSubmissionText, score: number) {
+  return score === 100 ? text.matches.same : text.matches.similar;
 }
 
 function titleSimilarity(left: string, right: string) {
@@ -1296,6 +1048,7 @@ function titleSimilarity(left: string, right: string) {
 }
 
 export function createManualOfficialMatches(
+  text: ManualSubmissionText,
   values: ManualSubmissionValues,
   candidates: readonly ManualRecordComparisonCandidate[],
 ): AuditOfficialMatch[] {
@@ -1342,12 +1095,14 @@ export function createManualOfficialMatches(
               {
                 candidateValue: candidateIdentifiers.join("; "),
                 fieldId: "identifier",
-                label: "Pengenal resmi",
+                label: text.matches.officialIdentifier,
                 officialValue: candidate.identifiers.join("; "),
                 status: sameIdentifier
                   ? ("same" as const)
                   : ("different" as const),
-                statusLabel: sameIdentifier ? "Sama" : "Berbeda",
+                statusLabel: sameIdentifier
+                  ? text.matches.same
+                  : text.matches.different,
               },
             ]
           : []),
@@ -1356,11 +1111,11 @@ export function createManualOfficialMatches(
               {
                 candidateValue: values.title,
                 fieldId: "title",
-                label: "Judul",
+                label: text.matches.title,
                 officialValue: candidate.title,
                 status:
                   titleScore === 100 ? ("same" as const) : ("similar" as const),
-                statusLabel: comparisonStatusLabel(titleScore),
+                statusLabel: comparisonStatusLabel(text, titleScore),
               },
             ]
           : []),
@@ -1369,7 +1124,7 @@ export function createManualOfficialMatches(
               {
                 candidateValue: String(manualEntityYear(values)),
                 fieldId: "year",
-                label: "Tahun",
+                label: text.matches.year,
                 officialValue: String(candidate.year),
                 status:
                   candidate.year === manualEntityYear(values)
@@ -1377,8 +1132,8 @@ export function createManualOfficialMatches(
                     : ("different" as const),
                 statusLabel:
                   candidate.year === manualEntityYear(values)
-                    ? "Sama"
-                    : "Berbeda",
+                    ? text.matches.same
+                    : text.matches.different,
               },
             ]
           : []),
@@ -1395,10 +1150,10 @@ export function createManualOfficialMatches(
           ? "strong"
           : "possible",
       verdictLabel: sameIdentifier
-        ? "Pengenal resmi sama"
+        ? text.matches.verdictSameIdentifier
         : titleScore === 100
-          ? "Judul sama"
-          : "Perlu periksa kemiripan judul",
+          ? text.matches.verdictSameTitle
+          : text.matches.verdictSimilarTitle,
     }));
 }
 
@@ -1419,7 +1174,7 @@ export function manualSubmissionIdentifiers(values: ManualSubmissionValues) {
 function normalizeIdentifier(value: string) {
   return value
     .trim()
-    .toLocaleLowerCase("id-ID")
+    .toLowerCase()
     .replace(/^https?:\/\/(?:dx\.)?doi\.org\//, "")
     .replace(/^doi:\s*/, "")
     .replace(/[^a-z0-9]/g, "");
@@ -1429,25 +1184,15 @@ function actorLabel(actor: NexusReviewActor) {
   return `${actor.name} · ${actor.roleLabel}`;
 }
 
-function manualCategoryLabel(category: AuditReviewCategory) {
-  if (category === "activity_governance") return "Kegiatan & tata kelola";
-  if (category === "academic_hr") return "Akademik & SDM";
-  if (category === "innovation_ip") return "HKI, paten & inovasi";
-  if (category === "publication_conference") {
-    return "Publikasi & konferensi";
-  }
-  if (category === "research_business") return "Riset & bisnis";
-  return "Pengabdian masyarakat";
-}
-
 export function manualSubmissionPresentation(
+  text: ManualSubmissionText,
   domain: ManualSubmissionDomain,
   values: ManualSubmissionValues,
   fallbackPerson: string,
 ) {
-  const definition = manualSubmissionDefinitions[domain];
-  const subtype = manualSubtype(domain, values.recordType);
-  if (!subtype) throw new Error("Jenis rekam manual tidak dikenal.");
+  const definition = manualSubmissionDefinitions(text)[domain];
+  const subtype = manualSubtype(text, domain, values.recordType);
+  if (!subtype) throw new Error(text.matches.unknownManualSubtype);
   const category = subtype.category ?? definition.category;
   const primaryFieldKey = subtype.primaryFieldKey ?? definition.primaryFieldKey;
   const primaryValue = primaryFieldKey ? values[primaryFieldKey]?.trim() : "";
@@ -1460,16 +1205,20 @@ export function manualSubmissionPresentation(
 
   return {
     category,
-    categoryLabel: manualCategoryLabel(category),
+    categoryLabel: text.categories[category],
     primaryPerson: primaryValue || fallbackPerson,
     subtype,
-    subtitle: `${subtype.label} · periode ${values.evaluationPeriod}`,
+    subtitle: fill(text.presentation.subtitle, {
+      period: values.evaluationPeriod,
+      subtypeLabel: subtype.label,
+    }),
     title,
     typeLabel: subtype.typeLabel,
   };
 }
 
 function reviewFields(
+  text: ManualSubmissionText,
   definition: ManualDomainDefinition,
   subtype: ManualSubtypeDefinition,
   values: ManualSubmissionValues,
@@ -1498,32 +1247,35 @@ function reviewFields(
         required: true,
         type: "select",
       },
-      label: "Jenis rekam",
+      label: text.presentation.recordTypeLabel,
       rawValue: subtype.id,
       value: subtype.label,
     },
     {
       id: "evaluationPeriod",
-      input: { min: "2000", required: true, type: "number" },
-      label: "Periode evaluasi",
+      input: {
+        min: String(EARLIEST_MANUAL_YEAR),
+        required: true,
+        type: "number",
+      },
+      label: text.presentation.evaluationPeriodLabel,
       rawValue: values.evaluationPeriod,
       value: values.evaluationPeriod,
     },
   );
+  const quarterField = manualReportedQuarterField(text);
   if (values.reportedQuarter) {
     fields.push({
       id: "reportedQuarter",
       input: {
-        choices: manualReportedQuarterField.choices
-          ? [...manualReportedQuarterField.choices]
-          : undefined,
+        choices: quarterField.choices ? [...quarterField.choices] : undefined,
         required: false,
         type: "select",
       },
-      label: manualReportedQuarterField.label,
+      label: quarterField.label,
       rawValue: values.reportedQuarter,
       value:
-        manualReportedQuarterField.choices?.find(
+        quarterField.choices?.find(
           (choice) => choice.value === values.reportedQuarter,
         )?.label ?? values.reportedQuarter,
     });
@@ -1552,7 +1304,7 @@ function reviewFields(
   fields.push({
     id: "evidenceUrl",
     input: { required: true, type: "url" },
-    label: "URL sumber / bukti utama",
+    label: text.presentation.evidenceUrlLabel,
     rawValue: values.evidenceUrl.trim(),
     value: values.evidenceUrl.trim(),
   });
@@ -1561,7 +1313,7 @@ function reviewFields(
     fields.push({
       id: "submitter_note",
       input: { required: false, type: "textarea" },
-      label: "Catatan pengaju",
+      label: text.presentation.noteLabel,
       rawValue: values.note.trim(),
       value: values.note.trim(),
     });
@@ -1575,24 +1327,37 @@ export function createManualSubmissionReviewRecord({
   comparisonCandidates,
   domain,
   id,
+  locale = "id",
+  text,
   values,
 }: {
   actor: NexusReviewActor;
   comparisonCandidates: readonly ManualRecordComparisonCandidate[];
   domain: ManualSubmissionDomain;
   id: string;
+  locale?: Locale;
+  text: ManualSubmissionText;
   values: ManualSubmissionValues;
 }): AuditReviewRecord {
   const now = new Date();
-  const km = manualKmSuggestion(domain, values);
+  const km = manualKmSuggestion(text, domain, values);
   const submitter = actorLabel(actor);
-  const presentation = manualSubmissionPresentation(domain, values, actor.name);
+  const presentation = manualSubmissionPresentation(
+    text,
+    domain,
+    values,
+    actor.name,
+  );
   const { subtype } = presentation;
-  const definition = manualSubmissionDefinitions[domain];
+  const definition = manualSubmissionDefinitions(text)[domain];
   const evidenceUrl = normalizeUrl(values.evidenceUrl);
-  if (!evidenceUrl) throw new Error("Tautan bukti manual tidak valid.");
-  const fields = reviewFields(definition, subtype, values);
-  const matches = createManualOfficialMatches(values, comparisonCandidates);
+  if (!evidenceUrl) throw new Error(text.matches.invalidEvidenceUrl);
+  const fields = reviewFields(text, definition, subtype, values);
+  const matches = createManualOfficialMatches(
+    text,
+    values,
+    comparisonCandidates,
+  );
 
   return {
     candidateKind: "new_record",
@@ -1601,14 +1366,14 @@ export function createManualSubmissionReviewRecord({
     correctionAssigneeActorId: actor.id,
     correctionAssigneeLabel: submitter,
     discoveredAt: now.toISOString(),
-    discoveredAtLabel: formatAuditTimestamp(now),
+    discoveredAtLabel: formatAuditTimestamp(now, locale),
     evidence: [
       {
         href: evidenceUrl.toString(),
         id: `${id}-evidence-main`,
-        label: "Bukti utama pengajuan",
+        label: text.presentation.evidenceLabel,
         reference: evidenceUrl.toString(),
-        sourceLabel: "Tautan pengajuan manual",
+        sourceLabel: text.presentation.evidenceSourceLabel,
       },
     ],
     evaluationPeriodLabel: values.evaluationPeriod,
@@ -1619,7 +1384,7 @@ export function createManualSubmissionReviewRecord({
         actorId: actor.id,
         id: `${id}-submitted`,
         kind: "submitted",
-        label: "Kandidat manual masuk ke antrean",
+        label: text.presentation.historySubmitted,
         occurredAt: now.toISOString(),
         version: 1,
       },
@@ -1653,28 +1418,30 @@ export function createManualSubmissionReviewRecord({
     },
     matchingStatus: "current",
     matchingVersion: 1,
-    owner: "CoE Biomedical and Healthcare Technology",
+    owner: NEXUS_BRAND.organization,
     primaryPerson: presentation.primaryPerson,
     provenance: {
-      parser: "Form pengajuan manual",
+      parser: "manual-submission-form",
       retrievedAt: now.toISOString(),
       sourceKey: `manual:${domain}:${id}`,
     },
     signal: km
       ? {
-          primary: `${km.indicator.id} disarankan sistem`,
-          secondary: "Menunggu verifikasi reviewer",
+          primary: fill(text.presentation.signalSuggested, {
+            id: km.indicator.id,
+          }),
+          secondary: text.presentation.signalSuggestedSecondary,
           tone: "waiting",
         }
       : {
-          primary: "Belum ada saran indikator KM",
-          secondary: "Kandidat tetap dapat ditinjau",
+          primary: text.presentation.signalEmpty,
+          secondary: text.presentation.signalEmptySecondary,
           tone: "neutral",
         },
     source: "manual",
-    sourceLabel: "Pengajuan manual",
+    sourceLabel: text.presentation.sourceLabel,
     status: "waiting",
-    statusLabel: "Menunggu tinjauan",
+    statusLabel: text.presentation.statusWaiting,
     submittedBy: submitter,
     submittedByActorId: actor.id,
     subtitle: presentation.subtitle,

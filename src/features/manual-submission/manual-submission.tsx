@@ -38,7 +38,11 @@ import {
   submitNexusManualSubmission,
 } from "@/features/manual-submission/manual-submission-server";
 import { NexusManualSubmissionSuccess } from "@/features/manual-submission/manual-submission-success";
+import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
 import { useNexusReviewSession } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   deleteManualSubmissionDraft,
@@ -132,11 +136,13 @@ function SendIcon() {
 function ManualField({
   error,
   field,
+  locale,
   onChange,
   value,
 }: {
   error?: string;
   field: ManualFieldDefinition;
+  locale: Locale;
   onChange: (
     event: ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -147,7 +153,7 @@ function ManualField({
   const controlId = `manual-${field.key}`;
   return (
     <NexusWorkspaceFormField
-      locale="id"
+      locale={locale}
       error={error}
       hint={field.hint}
       id={controlId}
@@ -211,9 +217,12 @@ function ChecklistItem({
 export function NexusManualSubmissionPage({
   domain,
 }: NexusManualSubmissionPageProps) {
+  const locale = useLocale();
+  const text = manualSubmissionText(locale);
+  const pageText = text.page;
   const router = useRouter();
-  const definition = manualSubmissionDefinitions[domain];
-  const route = manualSubmissionRoutes[domain];
+  const definition = manualSubmissionDefinitions(text)[domain];
+  const route = manualSubmissionRoutes(locale)[domain];
   const { actor, capabilities } = useNexusReviewSession();
   const [values, setValues] = useState<ManualSubmissionValues>(() =>
     createEmptyManualSubmissionValues(),
@@ -236,10 +245,14 @@ export function NexusManualSubmissionPage({
     serializedValues(createEmptyManualSubmissionValues()),
   );
   const submissionComplete = useRef(false);
-  const subtype = manualSubtype(domain, values.recordType);
+  const subtype = manualSubtype(text, domain, values.recordType);
   const kmSuggestion = useMemo(
-    () => manualKmSuggestion(domain, values),
-    [domain, values],
+    () => manualKmSuggestion(text, domain, values),
+    [domain, text, values],
+  );
+  const reportedQuarterField = useMemo(
+    () => manualReportedQuarterField(text),
+    [text],
   );
   const informationFields = (subtype?.fields ?? []).filter(
     (field) => !involvementFieldKeys.has(field.key),
@@ -334,7 +347,11 @@ export function NexusManualSubmissionPage({
             legacyValues.evaluationPeriod || legacyValues.year || "",
         };
         delete restoredValues.year;
-        const knownSubtype = manualSubtype(domain, restoredValues.recordType);
+        const knownSubtype = manualSubtype(
+          text,
+          domain,
+          restoredValues.recordType,
+        );
         if (knownSubtype || restoredValues.recordType === "") {
           setValues(restoredValues);
           setDraftSavedAt(draft.savedAt);
@@ -346,7 +363,7 @@ export function NexusManualSubmissionPage({
       }
     }
     setStorageReady(true);
-  }, [domain]);
+  }, [domain, text]);
 
   useEffect(() => {
     if (!storageReady) return;
@@ -359,15 +376,21 @@ export function NexusManualSubmissionPage({
           ...createEmptyManualSubmissionValues(),
           ...draft.values,
         };
-        const knownSubtype = manualSubtype(domain, restoredValues.recordType);
+        const knownSubtype = manualSubtype(
+          text,
+          domain,
+          restoredValues.recordType,
+        );
         if (!knownSubtype && restoredValues.recordType !== "") return;
         setValues(restoredValues);
         setSavedSnapshot(serializedValues(restoredValues));
         setDraftSavedAt(
-          `Draft dari server · ${new Intl.DateTimeFormat("id-ID", {
-            dateStyle: "medium",
-            timeStyle: "short",
-          }).format(new Date(draft.updatedAt))}`,
+          fill(pageText.draftFromServer, {
+            time: new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }).format(new Date(draft.updatedAt)),
+          }),
         );
         setDraftRestored(true);
       })
@@ -375,17 +398,19 @@ export function NexusManualSubmissionPage({
     return () => {
       cancelled = true;
     };
-  }, [domain, storageReady]);
+  }, [domain, locale, pageText.draftFromServer, storageReady, text]);
 
   useEffect(() => {
     if (!storageReady || submittedRecord) return;
 
     const persist = (updateUi = true) => {
       if (submissionComplete.current) return;
-      const savedAt = `Otomatis tersimpan di perangkat ini · ${new Intl.DateTimeFormat(
-        "id-ID",
-        { hour: "2-digit", minute: "2-digit" },
-      ).format(new Date())}`;
+      const savedAt = fill(pageText.autosavedLocal, {
+        time: new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(new Date()),
+      });
       sessionStorage.setItem(
         draftStorageKey(domain),
         JSON.stringify({ savedAt, values } satisfies StoredManualDraft),
@@ -401,7 +426,14 @@ export function NexusManualSubmissionPage({
       window.clearTimeout(timer);
       persist(false);
     };
-  }, [domain, storageReady, submittedRecord, values]);
+  }, [
+    domain,
+    locale,
+    pageText.autosavedLocal,
+    storageReady,
+    submittedRecord,
+    values,
+  ]);
 
   useEffect(() => {
     if (!storageReady || !isDirty) return;
@@ -436,11 +468,15 @@ export function NexusManualSubmissionPage({
       if (name !== "recordType") return { ...current, [name]: value };
 
       const previousSubtypeFields = manualSubtypeFields(
+        text,
         domain,
         current.recordType,
       );
       const nextSubtypeFields = new Map(
-        manualSubtypeFields(domain, value).map((field) => [field.key, field]),
+        manualSubtypeFields(text, domain, value).map((field) => [
+          field.key,
+          field,
+        ]),
       );
       const next: ManualSubmissionValues = { ...current, recordType: value };
       for (const previousField of previousSubtypeFields) {
@@ -479,10 +515,12 @@ export function NexusManualSubmissionPage({
     setDraftNotice(undefined);
     try {
       const saved = await saveManualSubmissionDraft(domain, values);
-      const savedAt = `Tersimpan di server · ${new Intl.DateTimeFormat(
-        "id-ID",
-        { hour: "2-digit", minute: "2-digit" },
-      ).format(new Date(saved.updatedAt))}`;
+      const savedAt = fill(pageText.savedOnServer, {
+        time: new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(new Date(saved.updatedAt)),
+      });
       sessionStorage.setItem(
         draftStorageKey(domain),
         JSON.stringify({ savedAt, values } satisfies StoredManualDraft),
@@ -491,16 +529,12 @@ export function NexusManualSubmissionPage({
       setDraftSavedAt(savedAt);
       setDraftRestored(false);
       setDraftNotice({
-        message:
-          "Draft tersimpan di server dan dapat dibuka dari perangkat lain.",
+        message: pageText.draftSavedMessage,
         tone: "success",
       });
     } catch (error) {
       setDraftNotice({
-        message: apiErrorMessage(
-          error,
-          "Draft belum dapat disimpan ke server.",
-        ),
+        message: apiErrorMessage(error, pageText.draftSaveError, locale),
         tone: "danger",
       });
     } finally {
@@ -509,12 +543,7 @@ export function NexusManualSubmissionPage({
   }
 
   function cancelSubmission() {
-    if (
-      isDirty &&
-      !window.confirm(
-        "Pengajuan ini belum dikirim. Tetap kembali ke Data Resmi? Perubahan yang belum disimpan sebagai draft akan hilang saat tab ditutup.",
-      )
-    ) {
+    if (isDirty && !window.confirm(pageText.confirmCancel)) {
       return;
     }
     router.push(route.officialHref);
@@ -532,7 +561,12 @@ export function NexusManualSubmissionPage({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
-    const nextErrors = validateManualSubmissionFields(domain, values, "all");
+    const nextErrors = validateManualSubmissionFields(
+      text,
+      domain,
+      values,
+      "all",
+    );
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       focusFirstError(nextErrors);
@@ -545,6 +579,7 @@ export function NexusManualSubmissionPage({
       const result = await submitNexusManualSubmission({
         actor,
         domain,
+        locale,
         values,
       });
       submissionComplete.current = true;
@@ -561,12 +596,7 @@ export function NexusManualSubmissionPage({
         setErrors(fieldErrors);
         focusFirstError(fieldErrors);
       }
-      setSubmitError(
-        apiErrorMessage(
-          error,
-          "Pengajuan belum dapat dikirim. Isian Anda tetap tersimpan; coba kirim lagi.",
-        ),
-      );
+      setSubmitError(apiErrorMessage(error, pageText.submitError, locale));
     } finally {
       setIsSubmitting(false);
     }
@@ -581,11 +611,13 @@ export function NexusManualSubmissionPage({
         titleId="manual-submission-no-access-title"
       >
         <NexusWorkspaceNoAccess
-          locale="id"
-          description="Akun Anda belum dapat mengirim pengajuan ke Tinjauan. Hubungi pengurus CoE BHT bila capaian Anda perlu dicatat."
+          locale={locale}
+          description={pageText.noAccessDescription}
           returnHref={route.officialHref}
-          returnLabel={`Kembali ke ${route.officialLabel}`}
-          title="Pengajuan tidak tersedia untuk akun Anda"
+          returnLabel={fill(pageText.returnToOfficial, {
+            label: route.officialLabel,
+          })}
+          title={pageText.noAccessTitle}
         />
       </NexusWorkspacePage>
     );
@@ -615,25 +647,22 @@ export function NexusManualSubmissionPage({
       <header className={styles.pageHeader}>
         <NexusWorkspaceBackLink
           href={route.officialHref}
-          label={`Kembali ke ${route.officialLabel}`}
+          label={fill(pageText.returnToOfficial, {
+            label: route.officialLabel,
+          })}
         />
         <h2 id="manual-submission-page-title">{definition.title}</h2>
         <p>
           <span className={styles.introLine}>
-            Ajukan {definition.noun} yang belum tercatat. Data akan masuk ke
-            Tinjauan terlebih dahulu.
+            {fill(pageText.introPrimary, { noun: definition.noun })}
           </span>
-          <span className={styles.introLine}>
-            Data baru akan menjadi Data Resmi setelah diverifikasi oleh
-            reviewer.
-          </span>
+          <span className={styles.introLine}>{pageText.introSecondary}</span>
         </p>
       </header>
 
       {draftRestored ? (
         <NexusWorkspaceNotice>
-          Draft tersimpan telah dipulihkan. Periksa kembali isinya sebelum
-          mengirim ke Tinjauan.
+          {pageText.draftRestoredNotice}
         </NexusWorkspaceNotice>
       ) : null}
 
@@ -646,7 +675,10 @@ export function NexusManualSubmissionPage({
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <div className={styles.contentGrid}>
           <div className={styles.sectionStack}>
-            <FormSection number={1} title={`Informasi ${route.officialLabel}`}>
+            <FormSection
+              number={1}
+              title={fill(pageText.sectionInfo, { label: route.officialLabel })}
+            >
               <div className={styles.fieldGrid}>
                 <ManualField
                   error={errors.recordType}
@@ -656,10 +688,13 @@ export function NexusManualSubmissionPage({
                       value: item.id,
                     })),
                     key: "recordType",
-                    label: `Jenis ${definition.noun}`,
+                    label: fill(text.fields.recordType.label, {
+                      noun: definition.noun,
+                    }),
                     required: true,
                     type: "select",
                   }}
+                  locale={locale}
                   onChange={changeValue}
                   value={values.recordType}
                 />
@@ -675,6 +710,7 @@ export function NexusManualSubmissionPage({
                           required: titleRequired,
                           type: "text",
                         }}
+                        locale={locale}
                         onChange={changeValue}
                         value={values.title}
                       />
@@ -686,6 +722,7 @@ export function NexusManualSubmissionPage({
                           ...firstPublicationInformationField,
                           wide: false,
                         }}
+                        locale={locale}
                         onChange={changeValue}
                         value={
                           values[firstPublicationInformationField.key] ?? ""
@@ -695,20 +732,22 @@ export function NexusManualSubmissionPage({
                     <ManualField
                       error={errors.evaluationPeriod}
                       field={{
-                        hint: "Periode pelaporan KM. Tahun atau tanggal data dicatat terpisah bila diperlukan oleh jenis rekam.",
+                        hint: text.fields.evaluationPeriod.hint,
                         key: "evaluationPeriod",
-                        label: "Periode evaluasi",
+                        label: text.fields.evaluationPeriod.label,
                         min: "2000",
-                        placeholder: "Pilih atau masukkan tahun",
+                        placeholder: text.fields.evaluationPeriod.placeholder,
                         required: true,
                         type: "number",
                       }}
+                      locale={locale}
                       onChange={changeValue}
                       value={values.evaluationPeriod}
                     />
                     <ManualField
                       error={errors.reportedQuarter}
-                      field={manualReportedQuarterField}
+                      field={reportedQuarterField}
+                      locale={locale}
                       onChange={changeValue}
                       value={values.reportedQuarter ?? ""}
                     />
@@ -717,6 +756,7 @@ export function NexusManualSubmissionPage({
                         error={errors[field.key]}
                         field={field}
                         key={field.key}
+                        locale={locale}
                         onChange={changeValue}
                         value={values[field.key] ?? ""}
                       />
@@ -724,8 +764,7 @@ export function NexusManualSubmissionPage({
                   </>
                 ) : (
                   <p className={styles.sectionPlaceholder}>
-                    Pilih jenis rekam terlebih dahulu. Bidang yang sesuai dengan
-                    workbook KM akan ditampilkan setelahnya.
+                    {pageText.selectRecordTypeFirst}
                   </p>
                 )}
               </div>
@@ -735,8 +774,8 @@ export function NexusManualSubmissionPage({
               number={2}
               title={
                 domain === "publication"
-                  ? "Penulis & Keterlibatan BHT"
-                  : "Pelaku & Keterlibatan BHT"
+                  ? pageText.sectionPublicationInvolvement
+                  : pageText.sectionOtherInvolvement
               }
             >
               {involvementFields.length > 0 ? (
@@ -746,6 +785,7 @@ export function NexusManualSubmissionPage({
                       error={errors[field.key]}
                       field={field}
                       key={field.key}
+                      locale={locale}
                       onChange={changeValue}
                       value={values[field.key] ?? ""}
                     />
@@ -754,37 +794,37 @@ export function NexusManualSubmissionPage({
               ) : (
                 <p className={styles.sectionPlaceholder}>
                   {subtype
-                    ? "Jenis rekam ini tidak memerlukan bidang pelaku tambahan."
-                    : "Pilih jenis rekam untuk menampilkan pelaku, mitra, atau pihak terkait yang perlu dicatat."}
+                    ? pageText.noExtraInvolvement
+                    : pageText.selectForInvolvement}
                 </p>
               )}
             </FormSection>
 
-            <FormSection number={3} title="Sumber & Bukti">
+            <FormSection number={3} title={pageText.sectionEvidence}>
               {subtype ? (
                 <div className={styles.fieldGrid}>
                   <ManualField
                     error={errors.evidenceUrl}
                     field={{
                       key: "evidenceUrl",
-                      label: "URL sumber / bukti utama",
-                      placeholder:
-                        "https://drive.google.com/... atau https://doi.org/...",
+                      label: text.fields.evidenceUrl.label,
+                      placeholder: text.fields.evidenceUrl.placeholder,
                       required: true,
                       type: "url",
                     }}
+                    locale={locale}
                     onChange={changeValue}
                     value={values.evidenceUrl}
                   />
                   <div className={styles.evidenceGuide}>
-                    <span>Akses bukti</span>
+                    <span>{pageText.evidenceAccessLabel}</span>
                     <div>
                       <span className={styles.evidenceGuideIcon}>
                         <LinkEvidenceIcon />
                       </span>
                       <p>
-                        <strong>Tautan dapat dibuka reviewer</strong>
-                        <small>Drive, DOI, repositori, atau laman resmi</small>
+                        <strong>{pageText.evidenceAccessTitle}</strong>
+                        <small>{pageText.evidenceAccessHint}</small>
                       </p>
                     </div>
                   </div>
@@ -792,25 +832,25 @@ export function NexusManualSubmissionPage({
                     error={errors.note}
                     field={{
                       key: "note",
-                      label: "Catatan pendukung (opsional)",
-                      placeholder:
-                        "Informasi tambahan yang membantu proses verifikasi",
+                      label: text.fields.note.label,
+                      placeholder: text.fields.note.placeholder,
                       required: false,
                       type: "textarea",
                       wide: true,
                     }}
+                    locale={locale}
                     onChange={changeValue}
                     value={values.note}
                   />
                 </div>
               ) : (
                 <p className={styles.sectionPlaceholder}>
-                  Pilih jenis rekam untuk menambahkan tautan bukti yang tepat.
+                  {pageText.selectForEvidence}
                 </p>
               )}
             </FormSection>
 
-            <FormSection number={4} title="Keterkaitan Evaluasi">
+            <FormSection number={4} title={pageText.sectionEvaluation}>
               {subtype ? (
                 <div
                   aria-live="polite"
@@ -824,28 +864,26 @@ export function NexusManualSubmissionPage({
                     {kmSuggestion ? (
                       <>
                         <span>
-                          Saran indikator: {kmSuggestion.indicator.id} —{" "}
-                          {kmSuggestion.indicator.label}
+                          {fill(pageText.suggestedIndicator, {
+                            id: kmSuggestion.indicator.id,
+                            label: kmSuggestion.indicator.label,
+                          })}
                         </span>
-                        <b>Akan diverifikasi pada Tinjauan</b>
+                        <b>{pageText.verifiedInReview}</b>
                         <p>{kmSuggestion.reason}</p>
                       </>
                     ) : (
                       <>
-                        <span>Belum ada saran indikator KM</span>
-                        <b>Tetap dapat dikirim ke Tinjauan</b>
-                        <p>
-                          Metadata saat ini belum cukup untuk saran yang aman.
-                          Reviewer dapat menentukan keterkaitan setelah
-                          memeriksa bukti.
-                        </p>
+                        <span>{pageText.noKmSuggestion}</span>
+                        <b>{pageText.stillSubmittable}</b>
+                        <p>{pageText.noKmSuggestionDetail}</p>
                       </>
                     )}
                   </div>
                 </div>
               ) : (
                 <p className={styles.sectionPlaceholder}>
-                  Saran indikator tersedia setelah jenis rekam dipilih.
+                  {pageText.selectForEvaluation}
                 </p>
               )}
             </FormSection>
@@ -853,17 +891,19 @@ export function NexusManualSubmissionPage({
 
           <aside className={styles.summaryRail}>
             <section className={styles.summaryCard}>
-              <h3>Ringkasan Pengajuan</h3>
+              <h3>{pageText.summaryTitle}</h3>
               <div className={styles.draftStatus}>
-                <span>Draft</span>
-                <p>{draftSavedAt ?? "Belum dikirim ke Tinjauan"}</p>
+                <span>{pageText.draftLabel}</span>
+                <p>{draftSavedAt ?? pageText.notSentToReview}</p>
               </div>
               <div className={styles.progressHeader}>
-                <span>Kelengkapan data</span>
+                <span>{pageText.completenessLabel}</span>
                 <strong>{completionPercentage}%</strong>
               </div>
               <div
-                aria-label={`Kelengkapan data ${completionPercentage}%`}
+                aria-label={fill(pageText.completenessAria, {
+                  percent: completionPercentage,
+                })}
                 aria-valuemax={100}
                 aria-valuemin={0}
                 aria-valuenow={completionPercentage}
@@ -873,12 +913,14 @@ export function NexusManualSubmissionPage({
                 <span style={{ width: `${completionPercentage}%` }} />
               </div>
               <div className={styles.summaryDivider} />
-              <h4>Checklist kelengkapan</h4>
+              <h4>{pageText.checklistTitle}</h4>
               <ul className={styles.checklist}>
                 <ChecklistItem
                   completed={completedInformationTotal}
                   current={completedInformationTotal === informationTotal}
-                  label={`Informasi ${definition.noun}`}
+                  label={fill(pageText.checklistInfo, {
+                    noun: definition.noun,
+                  })}
                   total={informationTotal}
                 />
                 <ChecklistItem
@@ -889,21 +931,21 @@ export function NexusManualSubmissionPage({
                   }
                   label={
                     domain === "publication"
-                      ? "Penulis & keterlibatan BHT"
-                      : "Pelaku & keterlibatan BHT"
+                      ? pageText.checklistPublicationInvolvement
+                      : pageText.checklistOtherInvolvement
                   }
                   total={requiredInvolvementFields.length}
                 />
                 <ChecklistItem
                   completed={evidenceCompleted}
                   current={evidenceCompleted === 1}
-                  label="Sumber & bukti"
+                  label={pageText.checklistEvidence}
                   total={1}
                 />
                 <ChecklistItem
                   completed={evaluationCompleted}
                   current={evaluationCompleted === 1}
-                  label="Keterkaitan evaluasi"
+                  label={pageText.checklistEvaluation}
                   total={1}
                 />
               </ul>
@@ -914,11 +956,13 @@ export function NexusManualSubmissionPage({
                 <ReviewIcon />
               </span>
               <div>
-                <h3>Masuk ke Tinjauan setelah dikirim</h3>
+                <h3>{pageText.reviewCardTitle}</h3>
                 <p>
-                  Setelah Anda klik <strong>Kirim ke Tinjauan</strong>, data
-                  diteruskan ke reviewer untuk diverifikasi dan berstatus
-                  <b> Menunggu Tinjauan</b>.
+                  {pageText.reviewCardBeforeSubmit}
+                  <strong>{pageText.reviewCardButtonName}</strong>
+                  {pageText.reviewCardMiddle}
+                  <b>{pageText.reviewCardStatusName}</b>
+                  {pageText.reviewCardEnd}
                 </p>
               </div>
             </section>
@@ -933,9 +977,7 @@ export function NexusManualSubmissionPage({
               </NexusWorkspaceNotice>
             ) : (
               <NexusWorkspaceNotice>
-                Jika metadata belum lengkap, pengajuan tetap dapat dikirim
-                selama bidang wajib dan bukti utama tersedia. Keterkaitan KM
-                dapat ditentukan setelah verifikasi.
+                {pageText.actionNoticeDefault}
               </NexusWorkspaceNotice>
             )}
           </div>
@@ -945,14 +987,14 @@ export function NexusManualSubmissionPage({
               onClick={cancelSubmission}
               type="button"
             >
-              Batal
+              {pageText.cancelButton}
             </button>
             <NexusWorkspaceButton
               disabled={isSavingDraft}
               onClick={saveDraft}
               type="button"
             >
-              {isSavingDraft ? "Menyimpan..." : "Simpan draft"}
+              {isSavingDraft ? pageText.savingDraft : pageText.saveDraftButton}
             </NexusWorkspaceButton>
             <NexusWorkspaceButton
               disabled={isSubmitting}
@@ -962,7 +1004,7 @@ export function NexusManualSubmissionPage({
               <span className={styles.sendIcon}>
                 <SendIcon />
               </span>
-              {isSubmitting ? "Mengirim…" : "Kirim ke Tinjauan"}
+              {isSubmitting ? pageText.submitting : pageText.submitButton}
             </NexusWorkspaceButton>
           </div>
         </footer>
