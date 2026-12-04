@@ -9,17 +9,24 @@ import {
   type MetadataCompletionProposal,
   type MetadataCompletionResolution,
   type MetadataCompletionResolutions,
+  metadataCompletionChoiceLabel,
   metadataCompletionFieldConfigs,
-  metadataCompletionFieldLabels,
   metadataCompletionResolutionChoices,
   metadataCompletionResolutionSetErrors,
   metadataCompletionValueError,
   normalizeMetadataCompletionResolution,
 } from "@/features/metadata-completion/metadata-completion-model";
 import {
+  type MetadataCompletionText,
+  metadataCompletionText,
+} from "@/features/metadata-completion/metadata-completion-text";
+import {
   initialAuditRuntimeState,
   useOptionalNexusReviewSession,
 } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type NexusMetadataCompletionFormProps = {
   /** Section number in the drawer where this form is mounted. */
@@ -35,24 +42,31 @@ type NexusMetadataCompletionFormProps = {
   recordId: string;
 };
 
-function getResolutionResult(resolution: MetadataCompletionResolution) {
+function getResolutionResult(
+  text: MetadataCompletionText,
+  resolution: MetadataCompletionResolution,
+) {
   if (resolution.status === "provided") return resolution.value;
   if (resolution.status === "not-available") {
-    return `Memang tidak tersedia · ${resolution.reason}`;
+    return fill(text.memangTidakTersediaReason, { reason: resolution.reason });
   }
-  return `Tidak berlaku · ${resolution.reason}`;
+  return fill(text.tidakBerlakuReason, { reason: resolution.reason });
 }
 
 function getEffectiveResolutionResult(
+  text: MetadataCompletionText,
   proposal: MetadataCompletionProposal,
   key: MetadataCompletionFieldKey,
   correctedResolutions?: MetadataCompletionResolutions,
 ) {
   const correctedResolution = correctedResolutions?.[key];
-  if (correctedResolution) return getResolutionResult(correctedResolution);
+  if (correctedResolution)
+    return getResolutionResult(text, correctedResolution);
 
   const resolution = proposal.resolutions[key];
-  return resolution ? getResolutionResult(resolution) : "Belum tersedia";
+  return resolution
+    ? getResolutionResult(text, resolution)
+    : text.belumTersedia;
 }
 
 function SuccessIcon() {
@@ -71,6 +85,9 @@ export function NexusMetadataCompletionForm({
   proposal,
   recordId,
 }: NexusMetadataCompletionFormProps) {
+  const locale = useLocale();
+  const text = metadataCompletionText(locale);
+  const fieldConfigs = metadataCompletionFieldConfigs(text);
   const reviewSession = useOptionalNexusReviewSession();
   const [resolutions, setResolutions] = useState<MetadataCompletionResolutions>(
     () =>
@@ -83,9 +100,7 @@ export function NexusMetadataCompletionForm({
   );
   const [sourceNote, setSourceNote] = useState("");
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const fields = missingFields.map(
-    (key) => metadataCompletionFieldConfigs[key],
-  );
+  const fields = missingFields.map((key) => fieldConfigs[key]);
   const normalizedResolutions = useMemo(
     () =>
       Object.fromEntries(
@@ -104,14 +119,14 @@ export function NexusMetadataCompletionForm({
       if (!resolution || resolution.status !== "provided") return [];
       if (resolution.value.length === 0) return [];
 
-      const error = metadataCompletionValueError(key, resolution.value);
+      const error = metadataCompletionValueError(text, key, resolution.value);
 
       return error ? [[key, error] as const] : [];
     }),
   ) as Partial<Record<MetadataCompletionFieldKey, string>>;
   Object.assign(
     fieldErrors,
-    metadataCompletionResolutionSetErrors(normalizedResolutions),
+    metadataCompletionResolutionSetErrors(text, normalizedResolutions),
   );
   const allFieldsResolved = missingFields.every((key) => {
     const resolution = normalizedResolutions[key];
@@ -120,7 +135,7 @@ export function NexusMetadataCompletionForm({
     if (resolution.status === "provided") {
       return (
         resolution.value.length > 0 &&
-        metadataCompletionValueError(key, resolution.value) === null
+        metadataCompletionValueError(text, key, resolution.value) === null
       );
     }
     return resolution.reason.length >= 8;
@@ -187,16 +202,16 @@ export function NexusMetadataCompletionForm({
     ) as MetadataCompletionFieldKey[];
     const resultStatus =
       reviewState?.status === "completed"
-        ? "Selesai Ditinjau"
+        ? text.reviewDone
         : reviewState?.status === "needs_fix"
-          ? "Perlu Perbaikan"
-          : "Menunggu Tinjauan";
+          ? text.reviewNeedsFix
+          : text.menungguTinjauan;
     const resultTitle =
       reviewState?.status === "completed"
-        ? "Usulan pelengkapan metadata selesai ditinjau"
+        ? text.reviewDoneTitle
         : reviewState?.status === "needs_fix"
-          ? "Usulan pelengkapan metadata perlu diperbaiki"
-          : "Usulan pelengkapan metadata sudah dikirim";
+          ? text.reviewNeedsFixTitle
+          : text.usulanPelengkapanMetadataSudahDikirim;
     const hasRemainingFields = missingFields.length > 0;
     const needsFollowUpProposal = Boolean(
       reviewState?.status === "completed" &&
@@ -204,12 +219,12 @@ export function NexusMetadataCompletionForm({
         hasRemainingFields,
     );
     const resultDescription = needsFollowUpProposal
-      ? `Bidang pada usulan ini sudah diputuskan, tetapi rekam resmi masih mempunyai ${missingFields.length} bidang yang perlu dilengkapi. Buat usulan lanjutan tanpa menghapus riwayat usulan sebelumnya.`
+      ? fill(text.bidangPadaUsulanIniSudah, { length: missingFields.length })
       : reviewState?.status === "completed"
-        ? "Keputusan pemeriksa sudah tercatat pada sesi ini. Riwayat, sumber, dan versi usulan tetap dapat dilihat di Tinjauan."
+        ? text.keputusanPemeriksaSudahTercatatPada
         : reviewState?.status === "needs_fix"
-          ? "Pemeriksa meminta perbaikan. Data resmi belum berubah dan rincian bidang yang perlu diperbaiki tersedia di Tinjauan."
-          : "Data resmi belum ditimpa. Status rekam tetap Perlu dilengkapi sampai pemeriksa menyetujui usulan dan memastikan seluruh bidang yang perlu diperiksa sudah diselesaikan.";
+          ? text.pemeriksaMemintaPerbaikanDataResmi
+          : text.dataResmiBelumDitimpaStatus;
     const canCreateReplacement = Boolean(
       reviewSession &&
         reviewState?.status === "completed" &&
@@ -230,18 +245,19 @@ export function NexusMetadataCompletionForm({
           <p>{resultDescription}</p>
           <dl>
             <div>
-              <dt>ID usulan</dt>
+              <dt>{text.idUsulan}</dt>
               <dd>{proposal.id}</dd>
             </div>
             <div>
-              <dt>Diajukan oleh</dt>
+              <dt>{text.diajukanOleh}</dt>
               <dd>{proposal.submittedBy}</dd>
             </div>
             {proposalFieldKeys.map((key) => (
               <div key={key}>
-                <dt>{metadataCompletionFieldLabels[key]}</dt>
+                <dt>{text.fieldLabels[key]}</dt>
                 <dd>
                   {getEffectiveResolutionResult(
+                    text,
                     proposal,
                     key,
                     reviewState?.correction?.resolutions,
@@ -250,16 +266,12 @@ export function NexusMetadataCompletionForm({
               </div>
             ))}
             <div className={styles.resultNote}>
-              <dt>
-                {reviewState?.correction
-                  ? "Dasar perubahan terbaru"
-                  : "Dasar perubahan"}
-              </dt>
+              <dt>{reviewState?.correction ? text.latestBasis : text.basis}</dt>
               <dd>{reviewState?.correction?.evidenceNote ?? proposal.note}</dd>
             </div>
             {reviewState?.decision ? (
               <div className={styles.resultNote}>
-                <dt>Keputusan pemeriksa</dt>
+                <dt>{text.keputusanPemeriksa}</dt>
                 <dd>
                   {reviewState.decision.label} · {reviewState.decision.note}
                 </dd>
@@ -267,34 +279,34 @@ export function NexusMetadataCompletionForm({
             ) : null}
             {reviewState?.fixRequest ? (
               <div className={styles.resultNote}>
-                <dt>Permintaan perbaikan</dt>
+                <dt>{text.permintaanPerbaikan}</dt>
                 <dd>{reviewState.fixRequest.reason}</dd>
               </div>
             ) : null}
           </dl>
           <p className={styles.resultFinish}>
             {reviewState?.status === "waiting" || !reviewState
-              ? "Pekerjaan pengusul selesai untuk saat ini. Usulan tidak perlu dikirim kembali selama masih menunggu tinjauan."
-              : "Buka rincian Tinjauan untuk melihat keputusan, bidang terkait, dan jejak pemeriksaannya."}
+              ? text.pekerjaanPengusulSelesaiUntukSaat
+              : text.bukaRincianTinjauanUntukMelihat}
           </p>
           <div className={styles.resultActions}>
             {canCreateReplacement ? (
               <button onClick={beginReplacementProposal} type="button">
                 {needsFollowUpProposal
-                  ? "Buat usulan lanjutan"
-                  : "Buat usulan baru"}
+                  ? text.followUpProposal
+                  : text.newProposal}
               </button>
             ) : null}
             <Link
-              href={`/nexus/tinjauan?record=${proposal.id}`}
+              href={`${workspaceHref(locale, "reviews")}?record=${proposal.id}`}
               prefetch={false}
             >
               {reviewState?.status === "waiting" || !reviewState
-                ? "Buka di Tinjauan"
-                : "Lihat status di Tinjauan"}
+                ? text.bukaDiTinjauan
+                : text.lihatStatusDiTinjauan}
             </Link>
             <button onClick={onClose} type="button">
-              Tutup rincian
+              {text.tutupRincian}
             </button>
           </div>
         </div>
@@ -310,19 +322,18 @@ export function NexusMetadataCompletionForm({
       <header className={styles.heading}>
         <div>
           <span className={styles.headingIndex}>{sectionIndex}</span>
-          <h3 id="completion-proposal-title">Ajukan pelengkapan metadata</h3>
+          <h3 id="completion-proposal-title">
+            {text.ajukanPelengkapanMetadata}
+          </h3>
         </div>
-        <p>{missingFields.length} bidang perlu diselesaikan</p>
+        <p>
+          {missingFields.length} {text.bidangPerluDiselesaikan}
+        </p>
       </header>
 
       <div className={styles.explanation}>
-        <strong>Perubahan tidak langsung menjadi data resmi</strong>
-        <p>
-          Isi nilai berdasarkan sumber yang dapat diperiksa. Jika nilai memang
-          tidak tersedia atau bidang tidak berlaku, ajukan pengecualian beserta
-          alasan dan sumbernya. Keduanya tetap harus ditinjau sebelum rekam
-          resmi dinyatakan lengkap.
-        </p>
+        <strong>{text.perubahanTidakLangsungMenjadiData}</strong>
+        <p>{text.isiNilaiBerdasarkanSumberYang}</p>
       </div>
 
       <form className={styles.form} onSubmit={prepareSubmission}>
@@ -339,12 +350,12 @@ export function NexusMetadataCompletionForm({
             return (
               <fieldset className={styles.resolutionField} key={field.key}>
                 <legend>
-                  {metadataCompletionFieldLabels[field.key]}{" "}
-                  <em>perlu diselesaikan</em>
+                  {text.fieldLabels[field.key]}{" "}
+                  <em>{text.perluDiselesaikan}</em>
                 </legend>
 
                 <div className={styles.resolutionOptions}>
-                  {metadataCompletionResolutionChoices(field.key).map(
+                  {metadataCompletionResolutionChoices(text, field.key).map(
                     (option) => (
                       <label
                         data-selected={
@@ -376,7 +387,7 @@ export function NexusMetadataCompletionForm({
 
                 {resolution.status === "provided" ? (
                   <label className={styles.valueField} htmlFor={fieldId}>
-                    <span>Nilai yang diajukan</span>
+                    <span>{text.nilaiYangDiajukan}</span>
                     {field.type === "choice" ? (
                       <select
                         aria-describedby={helpId}
@@ -392,7 +403,7 @@ export function NexusMetadataCompletionForm({
                         <option value="">{field.placeholder}</option>
                         {field.choices?.map((choice) => (
                           <option key={choice} value={choice}>
-                            {choice}
+                            {metadataCompletionChoiceLabel(text, choice)}
                           </option>
                         ))}
                       </select>
@@ -433,7 +444,7 @@ export function NexusMetadataCompletionForm({
                   </label>
                 ) : (
                   <label className={styles.valueField} htmlFor={reasonId}>
-                    <span>Alasan pengecualian</span>
+                    <span>{text.alasanPengecualian}</span>
                     <textarea
                       id={reasonId}
                       maxLength={320}
@@ -445,18 +456,14 @@ export function NexusMetadataCompletionForm({
                       }
                       placeholder={
                         resolution.status === "not-available"
-                          ? "Jelaskan sumber yang sudah diperiksa dan mengapa nilai memang tidak tersedia."
-                          : "Jelaskan mengapa bidang ini tidak berlaku untuk karya tersebut."
+                          ? text.jelaskanSumberYangSudahDiperiksa
+                          : text.jelaskanMengapaBidangIniTidak
                       }
                       required
                       rows={3}
                       value={resolution.reason}
                     />
-                    <small>
-                      “Belum ditemukan” belum cukup untuk pengecualian. Jelaskan
-                      bukti yang menunjukkan nilai memang tidak tersedia atau
-                      bidang tidak berlaku.
-                    </small>
+                    <small>{text.belumDitemukanBelumCukupUntuk}</small>
                   </label>
                 )}
               </fieldset>
@@ -466,7 +473,7 @@ export function NexusMetadataCompletionForm({
 
         <label className={styles.sourceField}>
           <span className={styles.fieldLabel}>
-            Sumber atau dasar perubahan <em>wajib</em>
+            {text.sumberAtauDasarPerubahan} <em>{text.wajib}</em>
           </span>
           <textarea
             maxLength={600}
@@ -475,25 +482,24 @@ export function NexusMetadataCompletionForm({
               setSourceNote(event.currentTarget.value);
               setShowConfirmation(false);
             }}
-            placeholder="Contoh: Nilai diperiksa pada dokumen sumber berikut dan sesuai dengan berkas aslinya: …"
+            placeholder={text.contohNilaiDiperiksaPadaDokumen}
             required
             rows={4}
             value={sourceNote}
           />
           <small>
-            Cantumkan tautan, nama dokumen, atau alasan yang dapat diperiksa ·{" "}
-            {sourceNote.length} / 600 karakter
+            {fill(text.cantumkanTautanNamaDokumenAtau, {
+              count: sourceNote.length,
+              max: 600,
+            })}
           </small>
         </label>
 
         {showConfirmation ? (
           <div aria-live="polite" className={styles.confirmation}>
             <div>
-              <strong>Kirim usulan pelengkapan metadata?</strong>
-              <p>
-                Usulan akan menunggu pemeriksa. Nilai atau pengecualian yang
-                diajukan belum mengubah data resmi maupun status kelengkapannya.
-              </p>
+              <strong>{text.kirimUsulanPelengkapanMetadata}</strong>
+              <p>{text.usulanAkanMenungguPemeriksaNilai}</p>
             </div>
             <div>
               <button
@@ -501,29 +507,26 @@ export function NexusMetadataCompletionForm({
                 onClick={() => setShowConfirmation(false)}
                 type="button"
               >
-                Kembali periksa
+                {text.kembaliPeriksa}
               </button>
               <button
                 className={styles.primaryButton}
                 onClick={confirmSubmission}
                 type="button"
               >
-                Ya, kirim usulan
+                {text.yaKirimUsulan}
               </button>
             </div>
           </div>
         ) : (
           <div className={styles.submitRow}>
-            <p>
-              Semua nilai dan dasar perubahan akan ditampilkan kepada pemeriksa
-              sebelum keputusan.
-            </p>
+            <p>{text.semuaNilaiDanDasarPerubahan}</p>
             <button
               className={styles.primaryButton}
               disabled={!canPrepareSubmission}
               type="submit"
             >
-              Periksa sebelum kirim
+              {text.periksaSebelumKirim}
             </button>
           </div>
         )}

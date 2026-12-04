@@ -21,6 +21,7 @@ import { contractProposalsText } from "@/features/contract-proposals/contract-pr
 import type { NexusIntellectualPropertyView } from "@/features/intellectual-property/intellectual-property-content";
 import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import { metadataCompletionAvailabilityLabel } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import {
   type NexusMonitoringSourceFamily,
   type NexusMonitoringSourceHouse,
@@ -301,7 +302,7 @@ function activityRecord(activity: NexusActivityView): NexusMonitoringRecord {
       ? [{ id: `${activity.id}-pihak`, name: activity.primaryParty }]
       : [],
     evaluationPeriod: activity.evaluationPeriod,
-    evidenceLabel: activityEvidenceLabel(activitiesText("id"), activity),
+    evidenceLabel: activityEvidenceLabel("id", activity),
     evidenceState: activity.evidenceStatus,
     family: "activities",
     house: nexusMonitoringSourceHouses.activities,
@@ -334,6 +335,7 @@ function intellectualPropertyRecord(
     })),
     evaluationPeriod: record.evaluationPeriod,
     evidenceLabel: metadataCompletionAvailabilityLabel(
+      metadataCompletionText("id"),
       record.resolvedMetadata,
       "documentUrl",
       record.missingFields.includes("documentUrl"),
@@ -390,10 +392,7 @@ function contractRecord(
     contract,
     contributors: party ? [{ id: `${contract.id}-pihak`, name: party }] : [],
     evaluationPeriod: contract.evaluationPeriod,
-    evidenceLabel: contractProposalEvidenceLabel(
-      contractProposalsText("id"),
-      contract,
-    ),
+    evidenceLabel: contractProposalEvidenceLabel("id", contract),
     evidenceState: contract.evidenceStatus,
     family: "contracts",
     house: nexusMonitoringSourceHouses.contracts,
@@ -425,7 +424,7 @@ function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
       name: mentor.name,
     })),
     evaluationPeriod: academic.evaluationPeriod,
-    evidenceLabel: academicEvidenceLabel(academicText("id"), academic),
+    evidenceLabel: academicEvidenceLabel("id", academic),
     evidenceState: academic.evidenceStatus,
     family: "academic",
     house: nexusMonitoringSourceHouses.academic,

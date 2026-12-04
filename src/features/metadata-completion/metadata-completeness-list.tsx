@@ -1,10 +1,17 @@
+"use client";
+
 import detail from "@/components/workspace/workspace-detail.module.css";
 import type {
   MetadataCompletionFieldKey,
   MetadataCompletionFieldState,
   MetadataCompletionProposal,
 } from "@/features/metadata-completion/metadata-completion-model";
-import { metadataCompletionFieldStateLabels } from "@/features/metadata-completion/metadata-completion-model";
+import {
+  type MetadataCompletionText,
+  metadataCompletionText,
+} from "@/features/metadata-completion/metadata-completion-text";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 export type NexusMetadataCompletenessItem = {
   fieldState?: MetadataCompletionFieldState;
@@ -15,6 +22,7 @@ export type NexusMetadataCompletenessItem = {
 };
 
 function proposalSummary(
+  text: MetadataCompletionText,
   proposal: MetadataCompletionProposal | undefined,
   key: MetadataCompletionFieldKey,
 ) {
@@ -22,9 +30,13 @@ function proposalSummary(
   if (!resolution) return null;
   if (resolution.status === "provided") return resolution.value;
   if (resolution.status === "not-available") {
-    return `Diajukan sebagai memang tidak tersedia · ${resolution.reason}`;
+    return fill(text.diajukanSebagaiMemangTidakTersedia, {
+      reason: resolution.reason,
+    });
   }
-  return `Diajukan sebagai tidak berlaku · ${resolution.reason}`;
+  return fill(text.diajukanSebagaiTidakBerlakuReason, {
+    reason: resolution.reason,
+  });
 }
 
 const markerByState = {
@@ -42,6 +54,7 @@ export function NexusMetadataCompletenessList({
   items: readonly NexusMetadataCompletenessItem[];
   proposal?: MetadataCompletionProposal;
 }) {
+  const text = metadataCompletionText(useLocale());
   return (
     <ul className={detail.completenessList}>
       {items.map((item) => {
@@ -49,7 +62,7 @@ export function NexusMetadataCompletenessList({
         const isPending = Boolean(item.missingFieldKey && proposal);
         const status = isPending ? "pending" : fieldState;
         const summary = item.missingFieldKey
-          ? proposalSummary(proposal, item.missingFieldKey)
+          ? proposalSummary(text, proposal, item.missingFieldKey)
           : null;
 
         return (
@@ -63,8 +76,8 @@ export function NexusMetadataCompletenessList({
             </span>
             <span className={detail.completenessStatus}>
               {status === "pending"
-                ? "Menunggu Tinjauan"
-                : metadataCompletionFieldStateLabels[fieldState]}
+                ? text.menungguTinjauan
+                : text.stateLabels[fieldState]}
             </span>
           </li>
         );

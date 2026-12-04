@@ -18,6 +18,7 @@ import {
   metadataCompletionFieldState,
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import { parseBusinessDate } from "@/features/monitoring/monitoring-quarter";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
 import { officialRecordsText } from "@/features/official-records/official-records-text";
@@ -35,7 +36,6 @@ import {
   type PublicationCompletionResolutions,
   type PublicationMetadataProposal,
   publicationAuthorNames,
-  publicationCompletionFieldLabels,
   publicationDisplayTitle,
   publicationQuartileLabel,
 } from "@/features/publications/publications-content";
@@ -118,6 +118,7 @@ function getMetadataItems(
     publication.missingFields.includes(key);
   const resolved = (key: PublicationCompletionFieldKey, fallback: string) =>
     metadataCompletionResolvedValue(
+      metadataCompletionText(locale),
       publication.resolvedMetadata,
       key,
       fallback,
@@ -139,7 +140,7 @@ function getMetadataItems(
       return [
         {
           key,
-          label: publicationCompletionFieldLabels[key],
+          label: metadataCompletionText(locale).fieldLabels[key],
           missingFieldKey: isMissing(key) ? key : undefined,
           value: resolved(key, value || text.belumTersedia),
         },
@@ -346,7 +347,9 @@ export function NexusPublicationDetail({
             <p>
               {text.bidangYangBelumSelesai}{" "}
               {publication.missingFields
-                .map((field) => publicationCompletionFieldLabels[field])
+                .map(
+                  (field) => metadataCompletionText(locale).fieldLabels[field],
+                )
                 .join(", ")}
               .
             </p>

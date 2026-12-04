@@ -38,13 +38,14 @@ import {
   createEmptyMetadataCompletionResolution,
   isMetadataCompletionFieldKey,
   type MetadataCompletionResolutions,
+  metadataCompletionChoiceLabel,
   metadataCompletionFieldConfigs,
   metadataCompletionResolutionChoices,
-  metadataCompletionResolutionLabels,
   metadataCompletionResolutionSetErrors,
   metadataCompletionValueError,
   normalizeMetadataCompletionResolution,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import {
   type NexusMonitoringSourceFamily,
   nexusEvaluations,
@@ -55,6 +56,9 @@ import {
   reviewPeople,
 } from "@/features/review-session/member-person-binding";
 import { auditMatchingIsCurrent } from "@/features/review-session/review-session";
+
+/** Words of the metadata completion flow; the language follows once Review is converted. */
+const mcText = metadataCompletionText("id");
 
 const familyByManualDomain: Record<
   ReturnType<typeof manualDomainForReviewRecord>,
@@ -328,7 +332,7 @@ export function AuditReviewDecisionSection({
       if (resolution && resolution.status !== "provided") return [];
       if (value.length === 0) return [];
 
-      const error = metadataCompletionValueError(item.id, value);
+      const error = metadataCompletionValueError(mcText, item.id, value);
       return error ? [[item.id, error] as const] : [];
     }),
   ) as Record<string, string>;
@@ -408,6 +412,7 @@ export function AuditReviewDecisionSection({
   }
   if (isCompletionCorrection) {
     const relationalErrors = metadataCompletionResolutionSetErrors(
+      mcText,
       effectiveCorrectionResolutions,
     );
     const correctsContractEnd = correctionFields.some(
@@ -715,7 +720,7 @@ export function AuditReviewDecisionSection({
           {correctionFields.map((item) => {
             const fieldId = `correction-${record.id}-${item.id}`;
             const metadataConfig = isMetadataCompletionFieldKey(item.id)
-              ? metadataCompletionFieldConfigs[item.id]
+              ? metadataCompletionFieldConfigs(mcText)[item.id]
               : undefined;
             const inputConfig = item.input;
             const error = correctionErrors[item.id];
@@ -801,11 +806,13 @@ export function AuditReviewDecisionSection({
                     }
                     value={resolution.status}
                   >
-                    {metadataCompletionResolutionChoices(key).map((option) => (
-                      <option key={option.status} value={option.status}>
-                        {option.label}
-                      </option>
-                    ))}
+                    {metadataCompletionResolutionChoices(mcText, key).map(
+                      (option) => (
+                        <option key={option.status} value={option.status}>
+                          {option.label}
+                        </option>
+                      ),
+                    )}
                   </select>
                   {resolution.status === "provided" ? (
                     metadataConfig?.type === "choice" ? (
@@ -823,7 +830,7 @@ export function AuditReviewDecisionSection({
                         <option value="">{metadataConfig.placeholder}</option>
                         {metadataConfig.choices?.map((choice) => (
                           <option key={choice} value={choice}>
-                            {choice}
+                            {metadataCompletionChoiceLabel(mcText, choice)}
                           </option>
                         ))}
                       </select>
@@ -852,7 +859,7 @@ export function AuditReviewDecisionSection({
                       onChange={(event) =>
                         updateResolution({ reason: event.currentTarget.value })
                       }
-                      placeholder={`Alasan ${metadataCompletionResolutionLabels[resolution.status].toLocaleLowerCase("id-ID")}`}
+                      placeholder={`Alasan ${mcText.resolutionLabels[resolution.status].toLocaleLowerCase("id-ID")}`}
                       rows={3}
                       value={resolution.reason}
                     />
@@ -977,7 +984,7 @@ export function AuditReviewDecisionSection({
                       item.id,
                       resolution.status === "provided"
                         ? resolution.value
-                        : `${metadataCompletionResolutionLabels[resolution.status]} · ${resolution.reason}`,
+                        : `${mcText.resolutionLabels[resolution.status]} · ${resolution.reason}`,
                     ];
                   }),
                 );

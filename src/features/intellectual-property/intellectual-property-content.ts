@@ -5,11 +5,10 @@ import {
 import { officialKpiEmptyCopy } from "@/components/workspace/official-kpi";
 import type { IntellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import type { NexusMemberId } from "@/features/members/member-identity";
-import {
-  type MetadataCompletionFieldKey,
-  type MetadataCompletionProposal,
-  type MetadataCompletionResolutions,
-  metadataCompletionFieldLabels,
+import type {
+  MetadataCompletionFieldKey,
+  MetadataCompletionProposal,
+  MetadataCompletionResolutions,
 } from "@/features/metadata-completion/metadata-completion-model";
 import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
 import type { Locale } from "@/i18n/locales";
@@ -23,8 +22,6 @@ export type IntellectualPropertyProtection =
 type IntellectualPropertyQuality = OfficialRecordQuality;
 
 export type IntellectualPropertyCompletionFieldKey = MetadataCompletionFieldKey;
-
-export const intellectualPropertyFieldLabels = metadataCompletionFieldLabels;
 
 export type IntellectualPropertyProposal = MetadataCompletionProposal;
 

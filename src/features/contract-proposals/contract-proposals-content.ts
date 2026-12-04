@@ -12,8 +12,8 @@ import {
   type MetadataCompletionProposal,
   type MetadataCompletionResolutions,
   metadataCompletionAvailabilityLabel,
-  metadataCompletionFieldLabels,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
@@ -27,7 +27,6 @@ type ContractProposalQuality = OfficialRecordQuality;
 type ContractProposalEvidenceStatus = "internal" | "public" | "unrecorded";
 
 export type ContractProposalCompletionFieldKey = MetadataCompletionFieldKey;
-export const contractProposalFieldLabels = metadataCompletionFieldLabels;
 export type ContractProposalProposal = MetadataCompletionProposal;
 
 type ContractProposalProvenance = {
@@ -118,14 +117,16 @@ export function contractProposalDisplayTitle(
 }
 
 export function contractProposalEvidenceLabel(
-  text: ContractProposalsText,
+  locale: Locale,
   record: NexusContractProposalView,
 ) {
+  const text = contractProposalsText(locale);
   const availableLabel =
     record.evidenceStatus === "internal"
       ? text.tersimpanInternal
       : text.tautanTersedia;
   return metadataCompletionAvailabilityLabel(
+    metadataCompletionText(locale),
     record.resolvedMetadata,
     "evidenceUrl",
     record.missingFields.includes("evidenceUrl"),

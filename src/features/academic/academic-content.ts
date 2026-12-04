@@ -5,14 +5,15 @@ import {
 import { officialKpiEmptyCopy } from "@/components/workspace/official-kpi";
 import type { NexusOfficialSourceMetadataItem } from "@/components/workspace/official-source-metadata";
 import type { AcademicText } from "@/features/academic/academic-text";
+import { academicText } from "@/features/academic/academic-text";
 import type { NexusMemberId } from "@/features/members/member-identity";
 import {
   type MetadataCompletionFieldKey,
   type MetadataCompletionProposal,
   type MetadataCompletionResolutions,
   metadataCompletionAvailabilityLabel,
-  metadataCompletionFieldLabels,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
@@ -23,8 +24,6 @@ export type AcademicActivity = AcademicSummary["activityType"];
 type AcademicQuality = OfficialRecordQuality;
 
 export type AcademicCompletionFieldKey = MetadataCompletionFieldKey;
-
-export const academicFieldLabels = metadataCompletionFieldLabels;
 
 export type AcademicProposal = MetadataCompletionProposal;
 
@@ -123,14 +122,16 @@ export function academicMentorNames(
 }
 
 export function academicEvidenceLabel(
-  text: AcademicText,
+  locale: Locale,
   record: NexusAcademicView,
 ) {
+  const text = academicText(locale);
   const availableLabel =
     record.evidenceStatus === "internal"
       ? text.tersimpanInternal
       : text.tautanTersedia;
   return metadataCompletionAvailabilityLabel(
+    metadataCompletionText(locale),
     record.resolvedMetadata,
     "evidenceUrl",
     record.missingFields.includes("evidenceUrl"),

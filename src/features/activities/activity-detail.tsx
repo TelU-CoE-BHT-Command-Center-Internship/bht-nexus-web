@@ -11,7 +11,6 @@ import {
   type ActivityProposal,
   activityDisplayTitle,
   activityEvidenceLabel,
-  activityFieldLabels,
   activityKmLabel,
   type NexusActivityView,
 } from "@/features/activities/activities-content";
@@ -31,6 +30,7 @@ import {
   metadataCompletionFieldState,
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
 import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
@@ -93,7 +93,12 @@ function getMetadataItems(
   const isMissing = (key: ActivityCompletionFieldKey) =>
     record.missingFields.includes(key);
   const resolved = (key: ActivityCompletionFieldKey, fallback: string) =>
-    metadataCompletionResolvedValue(record.resolvedMetadata, key, fallback);
+    metadataCompletionResolvedValue(
+      metadataCompletionText(locale),
+      record.resolvedMetadata,
+      key,
+      fallback,
+    );
   const field = (
     key: ActivityCompletionFieldKey,
     label: string,
@@ -178,7 +183,7 @@ function getMetadataItems(
       key: "evidenceUrl",
       label: text.dokumenBukti,
       missingFieldKey: isMissing("evidenceUrl") ? "evidenceUrl" : undefined,
-      value: resolved("evidenceUrl", activityEvidenceLabel(text, record)),
+      value: resolved("evidenceUrl", activityEvidenceLabel(locale, record)),
       wide: true,
     },
     {
@@ -309,7 +314,9 @@ export function NexusActivityDetail({
             <p>
               {text.bidangYangBelumSelesai}{" "}
               {record.missingFields
-                .map((field) => activityFieldLabels[field])
+                .map(
+                  (field) => metadataCompletionText(locale).fieldLabels[field],
+                )
                 .join(", ")}
               .
             </p>

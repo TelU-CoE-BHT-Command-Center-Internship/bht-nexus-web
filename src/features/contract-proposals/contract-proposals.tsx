@@ -405,7 +405,7 @@ export function NexusContractProposals({
         ),
         evidence: (
           <NexusWorkspaceTableText>
-            {contractProposalEvidenceLabel(text, record)}
+            {contractProposalEvidenceLabel(locale, record)}
           </NexusWorkspaceTableText>
         ),
         kind: (
@@ -484,7 +484,7 @@ export function NexusContractProposals({
               </div>
               <div>
                 <dt>{text.bukti}</dt>
-                <dd>{contractProposalEvidenceLabel(text, record)}</dd>
+                <dd>{contractProposalEvidenceLabel(locale, record)}</dd>
               </div>
             </dl>
           }

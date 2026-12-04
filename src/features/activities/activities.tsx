@@ -416,7 +416,7 @@ export function NexusActivities({
         context: <NexusWorkspaceTableText>{context}</NexusWorkspaceTableText>,
         evidence: (
           <NexusWorkspaceTableText>
-            {activityEvidenceLabel(text, record)}
+            {activityEvidenceLabel(locale, record)}
           </NexusWorkspaceTableText>
         ),
         kind: (
@@ -482,7 +482,7 @@ export function NexusActivities({
               </div>
               <div>
                 <dt>{text.bukti}</dt>
-                <dd>{activityEvidenceLabel(text, record)}</dd>
+                <dd>{activityEvidenceLabel(locale, record)}</dd>
               </div>
             </dl>
           }

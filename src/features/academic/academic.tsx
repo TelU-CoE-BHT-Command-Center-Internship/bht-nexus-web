@@ -435,7 +435,7 @@ export function NexusAcademic({
         ),
         evidence: (
           <NexusWorkspaceTableText>
-            {academicEvidenceLabel(text, record)}
+            {academicEvidenceLabel(locale, record)}
           </NexusWorkspaceTableText>
         ),
         participant: (
@@ -502,7 +502,7 @@ export function NexusAcademic({
               </div>
               <div>
                 <dt>{text.bukti}</dt>
-                <dd>{academicEvidenceLabel(text, record)}</dd>
+                <dd>{academicEvidenceLabel(locale, record)}</dd>
               </div>
             </dl>
           }

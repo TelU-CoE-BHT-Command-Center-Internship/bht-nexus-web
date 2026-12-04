@@ -11,7 +11,6 @@ import {
   type AcademicProposal,
   academicDisplayTitle,
   academicEvidenceLabel,
-  academicFieldLabels,
   academicMentorNames,
   type NexusAcademicView,
 } from "@/features/academic/academic-content";
@@ -31,6 +30,7 @@ import {
   metadataCompletionFieldState,
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
 import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
@@ -98,7 +98,12 @@ function getMetadataItems(
   const isMissing = (key: AcademicCompletionFieldKey) =>
     record.missingFields.includes(key);
   const resolved = (key: AcademicCompletionFieldKey, fallback: string) =>
-    metadataCompletionResolvedValue(record.resolvedMetadata, key, fallback);
+    metadataCompletionResolvedValue(
+      metadataCompletionText(locale),
+      record.resolvedMetadata,
+      key,
+      fallback,
+    );
 
   const items: MetadataItem[] = [
     {
@@ -169,7 +174,7 @@ function getMetadataItems(
     missingFieldKey: isMissing("evidenceUrl") ? "evidenceUrl" : undefined,
     value: resolved(
       "evidenceUrl",
-      record.evidenceUrl ?? academicEvidenceLabel(text, record),
+      record.evidenceUrl ?? academicEvidenceLabel(locale, record),
     ),
     wide: true,
   });
@@ -280,7 +285,9 @@ export function NexusAcademicDetail({
             <p>
               {text.bidangYangBelumSelesai}{" "}
               {record.missingFields
-                .map((field) => academicFieldLabels[field])
+                .map(
+                  (field) => metadataCompletionText(locale).fieldLabels[field],
+                )
                 .join(", ")}
               .
             </p>

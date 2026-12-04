@@ -1,4 +1,7 @@
 import { EARLIEST_RECORD_YEAR } from "@configs/limits";
+import type { MetadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
+import { fill } from "@/i18n/fill";
+
 /**
  * Vocabulary of metadata fields that may be proposed through the completion flow. One vocabulary is
  * shared by all official data homes so the proposal shape, exception rules and display do not
@@ -73,19 +76,108 @@ export type MetadataCompletionProposal = {
   submittedByActorId?: string;
 };
 
-export type MetadataCompletionFieldConfig = {
-  /** Fixed options for fields of type `choice`. */
+/** How a field is entered; its words come from the text, see `metadataCompletionFieldConfigs`. */
+type MetadataCompletionFieldStructure = {
+  /** Fixed options for fields of type `choice`; these are the values the server accepts. */
   choices?: readonly string[];
-  help: string;
   /** Numeric keypad on touch devices. */
   inputMode?: "numeric";
-  key: MetadataCompletionFieldKey;
   maxLength?: number;
-  placeholder: string;
   type: "choice" | "text" | "url";
 };
 
-/** Earliest year that is still plausible for any CoE record. */
+export type MetadataCompletionFieldConfig = MetadataCompletionFieldStructure & {
+  help: string;
+  key: MetadataCompletionFieldKey;
+  placeholder: string;
+};
+
+/**
+ * Forms of intellectual property protection that may be chosen. These are the values the server
+ * accepts for the proposal, so they stay as they are in every page language; the words shown come
+ * from `choiceLabels` in the text.
+ */
+export const metadataCompletionProtectionChoices = [
+  "Hak Cipta",
+  "Paten",
+  "Merek",
+  "Desain Industri",
+] as const;
+
+/** Forms of work that may be chosen as the final value; server values, like the protection forms. */
+export const metadataCompletionTypeChoices = [
+  "Artikel Jurnal",
+  "Makalah Konferensi",
+  "Buku / Book Chapter",
+] as const;
+
+const fieldStructures: Record<
+  MetadataCompletionFieldKey,
+  MetadataCompletionFieldStructure
+> = {
+  applicant: { type: "text" },
+  contractEnd: { maxLength: 10, type: "text" },
+  contractStart: { maxLength: 10, type: "text" },
+  doi: { type: "text" },
+  duration: { type: "text" },
+  evidenceUrl: { type: "url" },
+  eventDate: { maxLength: 10, type: "text" },
+  funder: { type: "text" },
+  funding: { type: "text" },
+  issue: { type: "text" },
+  issn: { type: "text" },
+  journalVolume: { type: "text" },
+  location: { type: "text" },
+  organization: { type: "text" },
+  pages: { type: "text" },
+  primaryParty: { type: "text" },
+  documentUrl: { type: "url" },
+  programStudy: { type: "text" },
+  protectionType: {
+    choices: metadataCompletionProtectionChoices,
+    type: "choice",
+  },
+  publicationFrequency: { type: "text" },
+  registrationNumber: { type: "text" },
+  role: { type: "text" },
+  scheme: { type: "text" },
+  targetGroup: { type: "text" },
+  team: { type: "text" },
+  publisherUrl: { type: "url" },
+  quartile: { choices: ["Q1", "Q2", "Q3", "Q4"], type: "choice" },
+  title: { type: "text" },
+  type: { choices: metadataCompletionTypeChoices, type: "choice" },
+  year: { inputMode: "numeric", maxLength: 4, type: "text" },
+};
+
+/** Field settings with their words, in the language of `text`. */
+export function metadataCompletionFieldConfigs(
+  text: MetadataCompletionText,
+): Record<MetadataCompletionFieldKey, MetadataCompletionFieldConfig> {
+  return Object.fromEntries(
+    (Object.keys(fieldStructures) as MetadataCompletionFieldKey[]).map(
+      (key) => [
+        key,
+        {
+          ...fieldStructures[key],
+          help: text.fieldHelp[key],
+          key,
+          placeholder: text.fieldPlaceholders[key],
+        },
+      ],
+    ),
+  ) as Record<MetadataCompletionFieldKey, MetadataCompletionFieldConfig>;
+}
+
+/** Word shown for a choice value; the value itself is what the server accepts. */
+export function metadataCompletionChoiceLabel(
+  text: MetadataCompletionText,
+  choice: string,
+) {
+  return (
+    (text.choiceLabels as Record<string, string | undefined>)[choice] ?? choice
+  );
+}
 
 /** An evidence link is only accepted when complete and using HTTPS. */
 function isHttpsUrl(value: string) {
@@ -128,23 +220,25 @@ export function normalizeMetadataCompletionValue(
  * wrong values never reach the Review queue.
  */
 export function metadataCompletionValueError(
+  text: MetadataCompletionText,
   key: MetadataCompletionFieldKey,
   value: string,
 ): string | null {
   const trimmed = normalizeMetadataCompletionValue(key, value);
 
-  if (trimmed.length === 0) return "Nilai belum diisi.";
+  if (trimmed.length === 0) return text.errors.required;
 
   if (key === "year") {
-    if (!/^\d{4}$/.test(trimmed)) {
-      return "Tahun harus berupa empat digit angka, contoh 2026.";
-    }
+    if (!/^\d{4}$/.test(trimmed)) return text.errors.yearFormat;
 
     const year = Number(trimmed);
     const latest = new Date().getFullYear() + 1;
 
     if (year < EARLIEST_RECORD_YEAR || year > latest) {
-      return `Tahun harus antara ${EARLIEST_RECORD_YEAR} dan ${latest}.`;
+      return fill(text.errors.yearRange, {
+        earliest: EARLIEST_RECORD_YEAR,
+        latest,
+      });
     }
   }
 
@@ -152,36 +246,33 @@ export function metadataCompletionValueError(
     (key === "contractStart" || key === "contractEnd" || key === "eventDate") &&
     !isIsoDate(trimmed)
   ) {
-    return "Tanggal harus memakai format YYYY-MM-DD, contoh 2026-08-17.";
+    return text.errors.dateFormat;
   }
 
-  if (
-    metadataCompletionFieldConfigs[key].type === "url" &&
-    !isHttpsUrl(trimmed)
-  ) {
-    return "Tautan harus lengkap dan diawali https://.";
+  if (fieldStructures[key].type === "url" && !isHttpsUrl(trimmed)) {
+    return text.errors.url;
   }
 
   if (key === "quartile" && !/^Q[1-4]$/.test(trimmed)) {
-    return "Pilih salah satu kuartil Q1 sampai Q4.";
+    return text.errors.quartile;
   }
 
   if (key === "doi" && !/^10\.\d{4,9}\/\S+$/i.test(trimmed)) {
-    return "DOI harus berbentuk 10.xxxx/xxxxx, tanpa spasi.";
+    return text.errors.doi;
   }
 
   if (
     key === "protectionType" &&
     !metadataCompletionProtectionChoices.some((choice) => choice === trimmed)
   ) {
-    return "Pilih salah satu bentuk perlindungan yang tersedia.";
+    return text.errors.protection;
   }
 
   if (
     key === "type" &&
     !metadataCompletionTypeChoices.some((choice) => choice === trimmed)
   ) {
-    return "Pilih salah satu bentuk karya yang tersedia.";
+    return text.errors.type;
   }
 
   return null;
@@ -192,6 +283,7 @@ export function metadataCompletionValueError(
  * form and the fix flow use the same contract date rule.
  */
 export function metadataCompletionResolutionSetErrors(
+  text: MetadataCompletionText,
   resolutions: MetadataCompletionResolutions,
 ) {
   const errors: Partial<Record<MetadataCompletionFieldKey, string>> = {};
@@ -205,8 +297,7 @@ export function metadataCompletionResolutionSetErrors(
     isIsoDate(end.value) &&
     end.value < start.value
   ) {
-    errors.contractEnd =
-      "Tanggal selesai tidak boleh lebih awal dari tanggal mulai kontrak.";
+    errors.contractEnd = text.errors.dateOrder;
   }
 
   return errors;
@@ -219,275 +310,21 @@ export function metadataCompletionResolutionSetErrors(
 export function isMetadataCompletionFieldKey(
   value: string,
 ): value is MetadataCompletionFieldKey {
-  return Object.hasOwn(metadataCompletionFieldConfigs, value);
+  return Object.hasOwn(fieldStructures, value);
 }
 
-export const metadataCompletionFieldLabels: Record<
-  MetadataCompletionFieldKey,
-  string
-> = {
-  applicant: "Nama / unit terkait",
-  contractEnd: "Tanggal selesai kontrak",
-  contractStart: "Tanggal mulai kontrak",
-  doi: "DOI",
-  duration: "Lama kegiatan",
-  evidenceUrl: "Tautan bukti kegiatan",
-  eventDate: "Tanggal kegiatan",
-  funder: "Instansi pemberi hibah",
-  funding: "Dana tercatat",
-  issue: "Nomor terbit",
-  issn: "ISSN",
-  journalVolume: "Nomor volume",
-  location: "Tempat kegiatan",
-  organization: "Unit bisnis / komunitas",
-  pages: "Halaman / nomor artikel",
-  primaryParty: "Pihak utama",
-  programStudy: "Program studi",
-  documentUrl: "Tautan dokumen pendaftaran",
-  protectionType: "Jenis perlindungan",
-  publicationFrequency: "Frekuensi terbit",
-  publisherUrl: "Tautan penerbit",
-  registrationNumber: "Nomor pencatatan",
-  role: "Bentuk keterlibatan",
-  scheme: "Skema / program",
-  targetGroup: "Masyarakat / mitra sasaran",
-  team: "Tim pelaksana",
-  quartile: "Kuartil jurnal",
-  title: "Judul",
-  type: "Jenis publikasi",
-  year: "Tahun",
-};
-
-/** Forms of intellectual property protection that may be chosen. */
-export const metadataCompletionProtectionChoices = [
-  "Hak Cipta",
-  "Paten",
-  "Merek",
-  "Desain Industri",
-] as const;
-
-/** Forms of work that may be chosen as the final value. */
-export const metadataCompletionTypeChoices = [
-  "Artikel Jurnal",
-  "Makalah Konferensi",
-  "Buku / Book Chapter",
-] as const;
-
-export const metadataCompletionFieldConfigs: Record<
-  MetadataCompletionFieldKey,
-  MetadataCompletionFieldConfig
-> = {
-  applicant: {
-    help: "Gunakan nama orang, tim, atau unit persis seperti yang tercatat pada dokumen sumber.",
-    key: "applicant",
-    placeholder: "Nama orang, tim, atau unit terkait",
-    type: "text",
-  },
-  contractEnd: {
-    help: "Gunakan tanggal selesai yang tertulis pada kontrak dengan format YYYY-MM-DD.",
-    key: "contractEnd",
-    maxLength: 10,
-    placeholder: "2026-12-31",
-    type: "text",
-  },
-  contractStart: {
-    help: "Gunakan tanggal mulai yang tertulis pada kontrak dengan format YYYY-MM-DD.",
-    key: "contractStart",
-    maxLength: 10,
-    placeholder: "2026-01-01",
-    type: "text",
-  },
-  doi: {
-    help: "Masukkan DOI tanpa https://doi.org/. DOI dipakai untuk mengenali publikasi yang sama dari sumber berbeda.",
-    key: "doi",
-    placeholder: "10.xxxx/xxxxx",
-    type: "text",
-  },
-  duration: {
-    help: "Gunakan lama kegiatan yang tercatat pada sumber akademik, misalnya 4 bulan.",
-    key: "duration",
-    placeholder: "Contoh: 4 bulan",
-    type: "text",
-  },
-  evidenceUrl: {
-    help: "Gunakan tautan bukti yang dapat dibuka oleh pemeriksa, misalnya kontrak, proposal, surat tugas, lembar pengesahan, atau berkas laporan.",
-    key: "evidenceUrl",
-    placeholder: "https://penyimpanan.example/bukti",
-    type: "url",
-  },
-  eventDate: {
-    help: "Gunakan tanggal pelaksanaan kegiatan dengan format YYYY-MM-DD.",
-    key: "eventDate",
-    maxLength: 10,
-    placeholder: "2026-09-18",
-    type: "text",
-  },
-  funder: {
-    help: "Gunakan nama instansi pemberi hibah sebagaimana tercatat pada proposal atau surat pengumuman.",
-    key: "funder",
-    placeholder: "Nama instansi pemberi hibah",
-    type: "text",
-  },
-  funding: {
-    help: "Gunakan nilai dana persis seperti yang tercatat pada dokumen sumber.",
-    key: "funding",
-    placeholder: "Contoh: Rp25.000.000",
-    type: "text",
-  },
-  issue: {
-    help: "Gunakan volume atau nomor terbit yang ditulis oleh jurnal atau penerbit.",
-    key: "issue",
-    placeholder: "Contoh: Vol. 31 No. 3",
-    type: "text",
-  },
-  issn: {
-    help: "Gunakan ISSN yang tercatat untuk jurnal yang dikelola.",
-    key: "issn",
-    placeholder: "Contoh: 1234-5678",
-    type: "text",
-  },
-  journalVolume: {
-    help: "Gunakan nomor volume jurnal pada periode sumber.",
-    key: "journalVolume",
-    placeholder: "Contoh: Volume 1",
-    type: "text",
-  },
-  location: {
-    help: "Gunakan tempat pelaksanaan yang tercatat pada sumber kegiatan.",
-    key: "location",
-    placeholder: "Tempat kegiatan",
-    type: "text",
-  },
-  organization: {
-    help: "Gunakan nama unit bisnis, UMKM, atau komunitas sesuai jenis rekam.",
-    key: "organization",
-    placeholder: "Nama unit bisnis atau komunitas",
-    type: "text",
-  },
-  pages: {
-    help: "Gunakan rentang halaman atau nomor artikel dari penerbit.",
-    key: "pages",
-    placeholder: "Contoh: 115–128 atau e10452",
-    type: "text",
-  },
-  primaryParty: {
-    help: "Gunakan nama dosen, pembina, pengelola, atau pihak utama yang tercatat pada sumber.",
-    key: "primaryParty",
-    placeholder: "Nama pihak utama",
-    type: "text",
-  },
-  documentUrl: {
-    help: "Gunakan tautan dokumen pendaftaran atau penerimaan yang dapat dibuka oleh pemeriksa. Dokumen yang hanya tersimpan pada penyimpanan internal tidak perlu ditautkan di sini.",
-    key: "documentUrl",
-    placeholder: "https://penyimpanan.example/dokumen",
-    type: "url",
-  },
-  programStudy: {
-    help: "Tulis nama program studi seperti yang tercatat pada data akademik mahasiswa, contoh S2 Teknik Elektro.",
-    key: "programStudy",
-    placeholder: "Contoh: S1 Teknik Komputer",
-    type: "text",
-  },
-  protectionType: {
-    choices: metadataCompletionProtectionChoices,
-    help: "Tentukan bentuk perlindungan sesuai dokumen pendaftarannya.",
-    key: "protectionType",
-    placeholder: "Pilih jenis perlindungan",
-    type: "choice",
-  },
-  publicationFrequency: {
-    help: "Gunakan frekuensi terbit jurnal yang tercatat pada sumber.",
-    key: "publicationFrequency",
-    placeholder: "Contoh: 2 kali per tahun",
-    type: "text",
-  },
-  registrationNumber: {
-    help: "Gunakan nomor yang tertera pada bukti pencatatan atau pendaftaran. Indikator KM baru menghitung pengajuan yang sudah memperoleh nomor registrasi.",
-    key: "registrationNumber",
-    placeholder: "Contoh: REG-2026-001",
-    type: "text",
-  },
-  role: {
-    help: "Gunakan bentuk keterlibatan dosen pada unit bisnis sesuai sumber.",
-    key: "role",
-    placeholder: "Contoh: Anggota",
-    type: "text",
-  },
-  scheme: {
-    help: "Gunakan nama skema atau program persis seperti yang tercantum pada kontrak atau proposal.",
-    key: "scheme",
-    placeholder: "Nama skema atau program",
-    type: "text",
-  },
-  targetGroup: {
-    help: "Gunakan masyarakat atau mitra sasaran yang tercatat pada sumber kegiatan.",
-    key: "targetGroup",
-    placeholder: "Masyarakat atau mitra sasaran",
-    type: "text",
-  },
-  team: {
-    help: "Gunakan nama dosen dan tim pelaksana sebagaimana tercatat pada sumber.",
-    key: "team",
-    placeholder: "Nama tim pelaksana",
-    type: "text",
-  },
-  publisherUrl: {
-    help: "Gunakan tautan langsung menuju karya pada situs penerbit. Jika tautan penerbit memang tidak tersedia, gunakan pilihan “Memang tidak tersedia” dan cantumkan sumber alternatif seperti Scopus pada “Sumber atau dasar perubahan”.",
-    key: "publisherUrl",
-    placeholder: "https://penerbit.example/artikel",
-    type: "url",
-  },
-  quartile: {
-    choices: ["Q1", "Q2", "Q3", "Q4"],
-    help: "Kuartil tidak tersedia di Google Scholar. Periksa di SCImago (SJR) atau Scopus, lalu cantumkan tautannya pada dasar perubahan.",
-    key: "quartile",
-    placeholder: "Pilih kuartil",
-    type: "choice",
-  },
-  title: {
-    help: "Salin judul persis seperti yang tertulis pada sumber resminya.",
-    key: "title",
-    placeholder: "Judul lengkap rekam",
-    type: "text",
-  },
-  type: {
-    choices: metadataCompletionTypeChoices,
-    help: "Tentukan bentuk karya berdasarkan wadah terbitnya. Seri buku yang memuat makalah konferensi perlu diperiksa halaman penerbitnya lebih dulu.",
-    key: "type",
-    placeholder: "Pilih jenis publikasi",
-    type: "choice",
-  },
-  year: {
-    help: "Gunakan tahun yang melekat pada rekam ini, bukan tahun periode evaluasi KM. Isi empat digit angka.",
-    inputMode: "numeric",
-    key: "year",
-    maxLength: 4,
-    placeholder: "Contoh: 2026",
-    type: "text",
-  },
-};
-
-export const metadataCompletionResolutionOptions: readonly {
+/** The three ways a field can be answered, with their words. */
+export function metadataCompletionResolutionOptions(
+  text: MetadataCompletionText,
+): readonly {
   description: string;
   label: string;
   status: MetadataCompletionResolutionStatus;
-}[] = [
-  {
-    description: "Nilai tersedia pada sumber yang dapat diperiksa.",
-    label: "Isi nilai",
-    status: "provided",
-  },
-  {
-    description: "Sumber sudah diperiksa dan memang tidak menyediakan nilai.",
-    label: "Memang tidak tersedia",
-    status: "not-available",
-  },
-  {
-    description: "Bidang ini tidak relevan untuk karya tersebut.",
-    label: "Tidak berlaku",
-    status: "not-applicable",
-  },
-];
+}[] {
+  return (["provided", "not-available", "not-applicable"] as const).map(
+    (status) => ({ ...text.resolutionOptions[status], status }),
+  );
+}
 
 /**
  * Core identity fields always belong to the record type that uses them. Their value may not be
@@ -524,33 +361,14 @@ const alwaysApplicableFields: readonly MetadataCompletionFieldKey[] = [
 ];
 
 export function metadataCompletionResolutionChoices(
+  text: MetadataCompletionText,
   key: MetadataCompletionFieldKey,
 ) {
+  const options = metadataCompletionResolutionOptions(text);
   return alwaysApplicableFields.includes(key)
-    ? metadataCompletionResolutionOptions.filter(
-        (option) => option.status !== "not-applicable",
-      )
-    : metadataCompletionResolutionOptions;
+    ? options.filter((option) => option.status !== "not-applicable")
+    : options;
 }
-
-export const metadataCompletionResolutionLabels: Record<
-  MetadataCompletionResolutionStatus,
-  string
-> = {
-  "not-applicable": "Tidak berlaku",
-  "not-available": "Memang tidak tersedia",
-  provided: "Nilai diajukan",
-};
-
-export const metadataCompletionFieldStateLabels: Record<
-  MetadataCompletionFieldState,
-  string
-> = {
-  available: "Tersedia",
-  "not-applicable": "Tidak berlaku",
-  "not-available": "Tidak tersedia",
-  unresolved: "Belum diselesaikan",
-};
 
 /**
  * Completion status is not a synonym of availability. An approved exception still means
@@ -572,15 +390,14 @@ export function metadataCompletionFieldState(
  * exception must not show again as "not recorded" just because its raw property is empty.
  */
 export function metadataCompletionAvailabilityLabel(
+  text: MetadataCompletionText,
   resolutions: MetadataCompletionResolutions | undefined,
   key: MetadataCompletionFieldKey,
   isMissing: boolean,
   availableLabel: string,
 ) {
   const state = metadataCompletionFieldState(resolutions, key, isMissing);
-  return state === "available"
-    ? availableLabel
-    : metadataCompletionFieldStateLabels[state];
+  return state === "available" ? availableLabel : text.stateLabels[state];
 }
 
 /**
@@ -588,6 +405,7 @@ export function metadataCompletionAvailabilityLabel(
  * value is still used for old records without a structured completion result.
  */
 export function metadataCompletionResolvedValue(
+  text: MetadataCompletionText,
   resolutions: MetadataCompletionResolutions | undefined,
   key: MetadataCompletionFieldKey,
   fallback: string,
@@ -596,7 +414,7 @@ export function metadataCompletionResolvedValue(
   if (!resolution) return fallback;
   if (resolution.status === "provided") return resolution.value || fallback;
 
-  return `${metadataCompletionResolutionLabels[resolution.status]} · ${resolution.reason}`;
+  return `${text.resolutionLabels[resolution.status]} · ${resolution.reason}`;
 }
 
 export function createEmptyMetadataCompletionResolution(): MetadataCompletionResolution {

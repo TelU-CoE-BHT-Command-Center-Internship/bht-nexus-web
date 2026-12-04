@@ -10,7 +10,6 @@ import {
   type IntellectualPropertyCompletionFieldKey,
   type IntellectualPropertyProposal,
   intellectualPropertyCreatorNames,
-  intellectualPropertyFieldLabels,
   type NexusIntellectualPropertyView,
 } from "@/features/intellectual-property/intellectual-property-content";
 import { NexusIntellectualPropertyIcon } from "@/features/intellectual-property/intellectual-property-icons";
@@ -29,6 +28,7 @@ import {
   metadataCompletionFieldState,
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
 import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
@@ -107,7 +107,13 @@ function getMetadataItems(
   const resolved = (
     key: IntellectualPropertyCompletionFieldKey,
     fallback: string,
-  ) => metadataCompletionResolvedValue(record.resolvedMetadata, key, fallback);
+  ) =>
+    metadataCompletionResolvedValue(
+      metadataCompletionText(locale),
+      record.resolvedMetadata,
+      key,
+      fallback,
+    );
 
   const items: MetadataItem[] = [
     {
@@ -276,7 +282,9 @@ export function NexusIntellectualPropertyDetail({
             <p>
               {text.bidangYangBelumSelesai}{" "}
               {record.missingFields
-                .map((field) => intellectualPropertyFieldLabels[field])
+                .map(
+                  (field) => metadataCompletionText(locale).fieldLabels[field],
+                )
                 .join(", ")}
               .
             </p>

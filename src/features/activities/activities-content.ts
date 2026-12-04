@@ -13,8 +13,8 @@ import {
   type MetadataCompletionProposal,
   type MetadataCompletionResolutions,
   metadataCompletionAvailabilityLabel,
-  metadataCompletionFieldLabels,
 } from "@/features/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
@@ -42,7 +42,6 @@ type ActivityQuality = OfficialRecordQuality;
 type ActivityEvidenceStatus = "internal" | "public" | "unrecorded";
 
 export type ActivityCompletionFieldKey = MetadataCompletionFieldKey;
-export const activityFieldLabels = metadataCompletionFieldLabels;
 export type ActivityProposal = MetadataCompletionProposal;
 
 type ActivityProvenance = {
@@ -146,14 +145,16 @@ export function activityDisplayTitle(
 }
 
 export function activityEvidenceLabel(
-  text: ActivitiesText,
+  locale: Locale,
   record: NexusActivityView,
 ) {
+  const text = activitiesText(locale);
   const availableLabel =
     record.evidenceStatus === "internal"
       ? text.tersimpanInternal
       : text.tautanTersedia;
   return metadataCompletionAvailabilityLabel(
+    metadataCompletionText(locale),
     record.resolvedMetadata,
     "evidenceUrl",
     record.missingFields.includes("evidenceUrl"),

@@ -64,6 +64,7 @@ import {
   metadataCompletionAvailabilityLabel,
 } from "@/features/metadata-completion/metadata-completion-model";
 import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
 import {
   type OfficialRecordsText,
   officialRecordsText,
@@ -159,6 +160,7 @@ function pageSizeConfig(text: IntellectualPropertyText): NexusSelectConfig {
 
 /** An internal document is not missing metadata, so its tone is not a warning. */
 function documentLabel(
+  locale: Locale,
   text: IntellectualPropertyText,
   record: NexusIntellectualPropertyView,
 ) {
@@ -167,6 +169,7 @@ function documentLabel(
       ? text.internalStorage
       : text.tautanTersedia;
   return metadataCompletionAvailabilityLabel(
+    metadataCompletionText(locale),
     record.resolvedMetadata,
     "documentUrl",
     record.missingFields.includes("documentUrl"),
@@ -430,7 +433,7 @@ export function NexusIntellectualProperty({
         ),
         document: (
           <NexusWorkspaceTableText>
-            {documentLabel(text, record)}
+            {documentLabel(locale, text, record)}
           </NexusWorkspaceTableText>
         ),
         primary: (
@@ -497,7 +500,7 @@ export function NexusIntellectualProperty({
               </div>
               <div>
                 <dt>{text.dokumen}</dt>
-                <dd>{documentLabel(text, record)}</dd>
+                <dd>{documentLabel(locale, text, record)}</dd>
               </div>
             </dl>
           }

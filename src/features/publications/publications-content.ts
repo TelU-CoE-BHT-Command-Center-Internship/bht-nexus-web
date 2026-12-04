@@ -6,7 +6,6 @@ import {
   type MetadataCompletionFieldKey,
   type MetadataCompletionProposal,
   type MetadataCompletionResolutions,
-  metadataCompletionFieldLabels,
   metadataCompletionFieldState,
 } from "@/features/metadata-completion/metadata-completion-model";
 import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
@@ -43,11 +42,6 @@ type PublicationQuality = OfficialRecordQuality;
 
 export type PublicationCompletionFieldKey = MetadataCompletionFieldKey;
 export type PublicationCompletionResolutions = MetadataCompletionResolutions;
-
-export const publicationCompletionFieldLabels: Record<
-  PublicationCompletionFieldKey,
-  string
-> = metadataCompletionFieldLabels;
 
 export type PublicationMetadataProposal = MetadataCompletionProposal;
 
