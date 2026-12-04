@@ -6,13 +6,12 @@ import { NexusMembers } from "@/features/members/members";
 import { getNexusMembersContent } from "@/features/members/members-content";
 import { membersText } from "@/features/members/members-text";
 import { pageLocale } from "@/i18n/page-locale";
-import { pageText } from "@/i18n/page-text";
+import { pageMetadata } from "@/i18n/page-metadata";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/nexus/members">): Promise<Metadata> {
-  const { title, description } = pageText(await pageLocale(params)).members;
-  return { title, description, robots: { follow: false, index: false } };
+  return pageMetadata(params, "members");
 }
 
 export default async function NexusMembersPage({

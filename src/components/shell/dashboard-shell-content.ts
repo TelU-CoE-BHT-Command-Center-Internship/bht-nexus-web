@@ -1,5 +1,11 @@
+import {
+  NEXUS_BRAND,
+  NEXUS_NAVIGATION,
+  NEXUS_NAVIGATION_GROUPS,
+} from "@configs/navigation";
 import { COE_BHT_LINKS } from "@data/content/coe-bht";
 import type { ImageProps } from "next/image";
+import { shellText } from "@/components/shell/shell-text";
 import {
   type NexusWorkspaceAccess,
   type NexusWorkspaceNavigationId,
@@ -9,8 +15,9 @@ import {
 import type { NexusMemberAvatarPosition } from "@/features/members/member-avatar";
 import { nexusMonitoringRoutes } from "@/features/monitoring/monitoring-evaluation";
 import type { NexusReviewCapabilities } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
-import { workspaceHref } from "@/lib/nexus-routes";
+import { isEnglishReady, workspaceHref } from "@/lib/nexus-routes";
 
 export type DashboardShellIconName =
   | "academic"
@@ -118,176 +125,27 @@ export type NexusDashboardShellContent = {
   viewer: DashboardViewer;
 };
 
-type NavigationGroupId = "administration" | "main" | "official" | "pipeline";
-
-type NavigationDefinition = {
-  activeHrefs?: Record<Locale, string[]>;
-  implemented: Record<Locale, boolean>;
-  group: NavigationGroupId;
-  href: Record<Locale, string>;
-  icon: DashboardShellIconName;
-  id: NexusWorkspaceNavigationId;
-  label: Record<Locale, string>;
-};
-
 /**
  * BHT Nexus data flow: Collection and Documents supply candidates, Review decides, and the result
- * lands in one official data home. Pages that are built are marked; the rest are marked unavailable
- * so the structure stays readable without empty pages.
+ * lands in one official data home. The structure is in configs/navigation.ts; an English page is
+ * built once its feature is in NEXUS_ENGLISH_READY.
  */
-const navigationDefinitions: NavigationDefinition[] = [
-  {
-    implemented: { en: false, id: true },
-    group: "main",
-    href: { en: "/en/nexus", id: "/nexus/dashboard" },
-    icon: "dashboard",
-    id: "dashboard",
-    label: { en: "Dashboard", id: "Dashboard" },
-  },
-  {
-    activeHrefs: {
-      en: ["/en/nexus/monitoring"],
-      id: [...nexusMonitoringRoutes],
-    },
-    implemented: { en: false, id: true },
-    group: "main",
-    href: { en: "/en/nexus/monitoring", id: "/nexus/monitoring" },
-    icon: "monitoring",
-    id: "monitoring",
-    label: { en: "KM Monitoring", id: "Monitoring KM" },
-  },
-  {
-    implemented: { en: false, id: true },
-    group: "main",
-    href: { en: "/en/nexus/broadcast", id: "/nexus/broadcast" },
-    icon: "broadcast",
-    id: "broadcast",
-    label: { en: "Broadcast / Newsletter", id: "Broadcast / Newsletter" },
-  },
-  {
-    implemented: { en: true, id: true },
-    group: "pipeline",
-    href: { en: "/en/nexus/collection", id: "/nexus/pengumpulan" },
-    icon: "search",
-    id: "collection",
-    label: { en: "Collection", id: "Pengumpulan" },
-  },
-  {
-    activeHrefs: {
-      en: [
-        "/en/nexus/documents",
-        "/en/nexus/ask-documents",
-        "/en/nexus/extraction",
-      ],
-      id: ["/nexus/dokumen", "/nexus/tanya-dokumen", "/nexus/ekstraksi"],
-    },
-    implemented: { en: true, id: true },
-    group: "pipeline",
-    href: { en: "/en/nexus/documents", id: "/nexus/dokumen" },
-    icon: "documents",
-    id: "documents",
-    label: { en: "Documents", id: "Dokumen" },
-  },
-  {
-    implemented: { en: false, id: true },
-    group: "pipeline",
-    href: { en: "/en/nexus/reviews", id: "/nexus/tinjauan" },
-    icon: "reviews",
-    id: "reviews",
-    label: { en: "Reviews", id: "Tinjauan" },
-  },
-  {
-    activeHrefs: {
-      en: ["/en/nexus/publications"],
-      id: ["/nexus/publikasi", "/nexus/ajukan/publikasi"],
-    },
-    implemented: { en: false, id: true },
-    group: "official",
-    href: { en: "/en/nexus/publications", id: "/nexus/publikasi" },
-    icon: "publications",
-    id: "publications",
-    label: { en: "Publications", id: "Publikasi" },
-  },
-  {
-    activeHrefs: {
-      en: ["/en/nexus/intellectual-property"],
-      id: ["/nexus/kekayaan-intelektual", "/nexus/ajukan/kekayaan-intelektual"],
-    },
-    implemented: { en: false, id: true },
-    group: "official",
-    href: {
-      en: "/en/nexus/intellectual-property",
-      id: "/nexus/kekayaan-intelektual",
-    },
-    icon: "intellectualProperty",
-    id: "intellectual-property",
-    label: {
-      en: "Intellectual Property",
-      id: "Kekayaan Intelektual",
-    },
-  },
-  {
-    activeHrefs: {
-      en: ["/en/nexus/contracts"],
-      id: ["/nexus/kontrak-proposal", "/nexus/ajukan/kontrak-proposal"],
-    },
-    implemented: { en: false, id: true },
-    group: "official",
-    href: { en: "/en/nexus/contracts", id: "/nexus/kontrak-proposal" },
-    icon: "contracts",
-    id: "contracts",
-    label: { en: "Contracts & Proposals", id: "Kontrak & Proposal" },
-  },
-  {
-    activeHrefs: {
-      en: ["/en/nexus/academic"],
-      id: ["/nexus/akademik", "/nexus/ajukan/akademik"],
-    },
-    implemented: { en: false, id: true },
-    group: "official",
-    href: { en: "/en/nexus/academic", id: "/nexus/akademik" },
-    icon: "academic",
-    id: "academic",
-    label: { en: "Academic", id: "Akademik" },
-  },
-  {
-    activeHrefs: {
-      en: ["/en/nexus/activities"],
-      id: ["/nexus/kegiatan", "/nexus/ajukan/kegiatan"],
-    },
-    implemented: { en: false, id: true },
-    group: "official",
-    href: { en: "/en/nexus/activities", id: "/nexus/kegiatan" },
-    icon: "activities",
-    id: "activities",
-    label: { en: "Activities & Outreach", id: "Kegiatan & Pengabdian" },
-  },
-  {
-    implemented: { en: false, id: true },
-    group: "administration",
-    href: { en: "/en/nexus/members", id: "/nexus/anggota" },
-    icon: "members",
-    id: "members",
-    label: { en: "Members", id: "Anggota" },
-  },
-  {
-    activeHrefs: {
-      en: ["/en/nexus/administration"],
-      id: [
-        "/nexus/administrasi",
-        "/nexus/administrasi/peran",
-        "/nexus/administrasi/akses",
-        "/nexus/administrasi/audit",
-      ],
-    },
-    implemented: { en: false, id: true },
-    group: "administration",
-    href: { en: "/en/nexus/administration", id: "/nexus/administrasi" },
-    icon: "administration",
-    id: "administration",
-    label: { en: "Administration", id: "Administrasi" },
-  },
-];
+const isBuilt = (locale: Locale, address: string) =>
+  locale === "id" || isEnglishReady(address.split("/")[0] as string);
+
+/** Monitoring has one page per domain and indicator; the Indonesian list comes from its feature. */
+function activeHrefsOf(
+  item: (typeof NEXUS_NAVIGATION)[number],
+  locale: Locale,
+): string[] {
+  if (item.id === "monitoring" && locale === "id") {
+    return [...nexusMonitoringRoutes];
+  }
+  const also = "alsoActive" in item ? item.alsoActive : [];
+  return [item.address, ...also].map((address) =>
+    workspaceHref(locale, address),
+  );
+}
 
 /**
  * The dashboard is not mature: its code stays and opens by its address, but it is not in the
@@ -305,108 +163,68 @@ export function nexusFirstAccessibleHref(
   access: NexusWorkspaceAccess,
   locale: Locale = "id",
 ): string {
-  return (
-    navigationDefinitions.find(
-      (item) =>
-        item.implemented[locale] &&
-        !hiddenFromNavigation.has(item.id) &&
-        nexusWorkspaceCanOpen(access, item.id),
-    )?.href[locale] ?? workspaceHref(locale, "profile")
+  const first = NEXUS_NAVIGATION.find(
+    (item) =>
+      isBuilt(locale, item.address) &&
+      !hiddenFromNavigation.has(item.id) &&
+      nexusWorkspaceCanOpen(access, item.id),
   );
+  return workspaceHref(locale, first?.address ?? "profile");
 }
-
-const groupLabels = {
-  id: {
-    administration: "Administrasi",
-    main: "Utama",
-    official: "Data Resmi",
-    pipeline: "Alur Data",
-  },
-  en: {
-    administration: "Administration",
-    main: "Main",
-    official: "Official Data",
-    pipeline: "Data Pipeline",
-  },
-} satisfies Record<Locale, Record<NavigationGroupId, string>>;
-
-/**
- * Initial identity in the header; the workspace layout always replaces it with the signed-in
- * account from the server session.
- */
-const signedOutViewer: DashboardViewer = {
-  email: "",
-  fullName: "Pengguna BHT Nexus",
-  id: "",
-  initials: "—",
-  name: "Pengguna BHT Nexus",
-  roleLabel: "Belum ditetapkan",
-};
 
 export function getNexusDashboardShellPreviewContent(
   locale: Locale = "id",
   access: NexusWorkspaceAccess = nexusPreviewWorkspaceAccess,
 ): NexusDashboardShellContent {
-  const isId = locale === "id";
-  const routeAccess = navigationDefinitions.map((item) => ({
-    activeHrefs: item.activeHrefs?.[locale] ?? [item.href[locale]],
+  const text = shellText(locale);
+  const routeAccess = NEXUS_NAVIGATION.map((item) => ({
+    activeHrefs: activeHrefsOf(item, locale),
     allowed: nexusWorkspaceCanOpen(access, item.id),
-    implemented: item.implemented[locale],
-    label: item.label[locale],
+    implemented: isBuilt(locale, item.address),
+    label: text.navigation[item.id],
   }));
 
   /*
    * My Profile is a personal action in the user menu, not main navigation; this entry only gives
    * the page a title in the workspace frame.
    */
-  if (isId) {
-    routeAccess.push({
-      activeHrefs: ["/nexus/profil"],
-      allowed: true,
-      implemented: true,
-      label: "Profil Saya",
-    });
-  }
-  const firstAllowedHref = nexusFirstAccessibleHref(access, locale);
-  const navigationGroups = (
-    ["main", "pipeline", "official", "administration"] as const
-  )
-    .map((group) => ({
-      id: group,
-      items: navigationDefinitions
-        .filter(
-          (item) =>
-            item.group === group &&
-            !hiddenFromNavigation.has(item.id) &&
-            nexusWorkspaceCanOpen(access, item.id),
-        )
-        .map((item) => ({
-          activeHrefs: item.activeHrefs?.[locale] ?? [item.href[locale]],
-          implemented: item.implemented[locale],
-          href: item.href[locale],
-          icon: item.icon,
-          id: item.id,
-          label: item.label[locale],
-        })),
-      label: groupLabels[locale][group],
-    }))
-    .filter((group) => group.items.length > 0);
+  routeAccess.push({
+    activeHrefs: [workspaceHref(locale, "profile")],
+    allowed: true,
+    implemented: true,
+    label: text.profileMenuLabel,
+  });
+  const navigationGroups = NEXUS_NAVIGATION_GROUPS.map((group) => ({
+    id: group,
+    items: NEXUS_NAVIGATION.filter(
+      (item) =>
+        item.group === group &&
+        !hiddenFromNavigation.has(item.id) &&
+        nexusWorkspaceCanOpen(access, item.id),
+    ).map((item) => ({
+      activeHrefs: activeHrefsOf(item, locale),
+      href: workspaceHref(locale, item.address),
+      icon: item.icon,
+      id: item.id,
+      implemented: isBuilt(locale, item.address),
+      label: text.navigation[item.id],
+    })),
+    label: text.groups[group],
+  })).filter((group) => group.items.length > 0);
   const supportMessage = [
-    isId ? "Halo Tim Dukungan BHT Nexus," : "Hello BHT Nexus Support Team,",
+    text.support.greeting,
     "",
-    isId
-      ? "Saya ingin meminta bantuan terkait penggunaan BHT Nexus."
-      : "I would like help using BHT Nexus.",
+    text.support.request,
     "",
-    isId ? "Halaman/fitur:" : "Page/feature:",
-    isId ? "Uraian kendala:" : "Issue description:",
-    isId ? "Waktu kejadian:" : "Time of occurrence:",
+    text.support.page,
+    text.support.issue,
+    text.support.time,
   ].join("\n");
   const searchItems: DashboardSearchItem[] = navigationGroups.flatMap((group) =>
     group.items
       .filter((item) => item.implemented)
       .map((item) => ({
-        description: isId ? `Buka halaman ${item.label}` : `Open ${item.label}`,
+        description: fill(text.searchDescription, { label: item.label }),
         href: item.href,
         id: item.id,
         label: item.label,
@@ -414,70 +232,48 @@ export function getNexusDashboardShellPreviewContent(
   );
 
   return {
-    accessDeniedDescription: isId
-      ? "Akun Anda belum memiliki izin untuk membuka halaman ini. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan."
-      : "Your account cannot open this page. Return to the workspace or contact an administrator if you need access.",
-    accessDeniedEyebrow: isId ? "Akses dibatasi" : "Access restricted",
-    accessDeniedReturnLabel: isId
-      ? "Kembali ke ruang kerja"
-      : "Return to workspace",
-    accessDeniedTitle: isId
-      ? "Halaman ini tidak tersedia untuk akun Anda"
-      : "This page is not available to your account",
-    brandInstitutionLabel: "Telkom University, Indonesia",
-    brandLabel: "BHT Nexus",
-    brandOrganizationLabel: "CoE Biomedical & Healthcare Technology",
-    closeMenuLabel: isId ? "Tutup navigasi" : "Close navigation",
-    collapseMenuLabel: isId ? "Ciutkan navigasi" : "Collapse navigation",
-    defaultPageTitle: "BHT Nexus",
-    expandMenuLabel: isId ? "Perluas navigasi" : "Expand navigation",
-    helpHref: `${COE_BHT_LINKS.email}?subject=${isId ? "Bantuan%20BHT%20Nexus" : "BHT%20Nexus%20help"}`,
-    helpLabel: isId ? "Bantuan BHT Nexus" : "BHT Nexus help",
-    homeHref: firstAllowedHref,
-    languageLabel: isId
-      ? "Pilih bahasa ruang kerja"
-      : "Choose workspace language",
+    accessDeniedDescription: text.accessDeniedDescription,
+    accessDeniedEyebrow: text.accessDeniedEyebrow,
+    accessDeniedReturnLabel: text.accessDeniedReturnLabel,
+    accessDeniedTitle: text.accessDeniedTitle,
+    brandInstitutionLabel: NEXUS_BRAND.institution,
+    brandLabel: NEXUS_BRAND.name,
+    brandOrganizationLabel: NEXUS_BRAND.organization,
+    closeMenuLabel: text.closeMenuLabel,
+    collapseMenuLabel: text.collapseMenuLabel,
+    defaultPageTitle: NEXUS_BRAND.name,
+    expandMenuLabel: text.expandMenuLabel,
+    helpHref: `${COE_BHT_LINKS.email}?subject=${encodeURIComponent(text.helpSubject)}`,
+    helpLabel: text.helpLabel,
+    homeHref: nexusFirstAccessibleHref(access, locale),
+    languageLabel: text.languageLabel,
     locale,
-    mainNavigationLabel: isId ? "Navigasi ruang kerja" : "Workspace navigation",
+    mainNavigationLabel: text.mainNavigationLabel,
     navigationGroups,
+    notificationLabel: text.notificationLabel,
+    notifications: [],
+    notificationsEmptyDescription: text.notificationsEmptyDescription,
+    notificationsEmptyLabel: text.notificationsEmptyLabel,
+    notificationsTitle: text.notificationsTitle,
+    openMenuLabel: text.openMenuLabel,
+    plannedBadgeLabel: text.plannedBadgeLabel,
+    plannedFeatureLabel: text.plannedFeatureLabel,
+    profileHref: workspaceHref(locale, "profile"),
+    profileLabel: text.profileLabel,
+    profileMenuLabel: text.profileMenuLabel,
     reviewCapabilities: access.reviewCapabilities,
     routeAccess,
-    notificationLabel: isId ? "Buka notifikasi" : "Open notifications",
-    notifications: [],
-    notificationsEmptyDescription: isId
-      ? "Pemberitahuan untuk akun Anda akan tampil di sini."
-      : "Notices for your account will appear here.",
-    notificationsEmptyLabel: isId
-      ? "Belum ada notifikasi"
-      : "No notifications yet",
-    notificationsTitle: isId ? "Notifikasi" : "Notifications",
-    openMenuLabel: isId ? "Buka navigasi" : "Open navigation",
-    plannedBadgeLabel: isId ? "Segera" : "Coming soon",
-    plannedFeatureLabel: isId
-      ? "Layanan ini akan segera tersedia"
-      : "This service will be available soon",
-    profileHref: workspaceHref(locale, "profile"),
-    profileLabel: isId ? "Buka menu pengguna" : "Open user menu",
-    profileMenuLabel: isId ? "Profil Saya" : "My profile",
-    searchEmptyLabel: isId
-      ? "Tidak ada halaman yang cocok."
-      : "No matching page.",
+    searchEmptyLabel: text.searchEmptyLabel,
     searchItems,
-    searchLabel: isId ? "Cari di BHT Nexus" : "Search BHT Nexus",
-    searchPlaceholder: isId
-      ? "Cari anggota, pengumpulan, tinjauan, data resmi, atau dokumen"
-      : "Search collection, reviews, publications, or documents",
-    signOutErrorLabel: isId
-      ? "Belum dapat keluar dari akun. Coba lagi."
-      : "Could not sign out yet. Please try again.",
-    signOutHref: isId ? "/nexus/masuk" : "/en/nexus/sign-in",
-    signOutLabel: isId ? "Keluar" : "Sign out",
-    signingOutLabel: isId ? "Keluar…" : "Signing out…",
-    supportDescription: isId
-      ? "Hubungi Dukungan BHT Nexus"
-      : "Contact BHT Nexus Support",
+    searchLabel: text.searchLabel,
+    searchPlaceholder: text.searchPlaceholder,
+    signOutErrorLabel: text.signOutErrorLabel,
+    signOutHref: workspaceHref(locale, "sign-in"),
+    signOutLabel: text.signOutLabel,
+    signingOutLabel: text.signingOutLabel,
+    supportDescription: text.supportDescription,
     supportHref: `${COE_BHT_LINKS.whatsapp}?text=${encodeURIComponent(supportMessage)}`,
-    supportTitle: isId ? "Butuh bantuan?" : "Need help?",
-    viewer: { ...signedOutViewer },
+    supportTitle: text.supportTitle,
+    viewer: { email: "", id: "", initials: "—", ...text.viewer },
   };
 }

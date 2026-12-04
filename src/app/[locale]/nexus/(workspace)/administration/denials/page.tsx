@@ -6,14 +6,14 @@ import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
 import { NexusAuditDenials } from "@/features/audit-denials/audit-denials";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { pageText } from "@/i18n/page-text";
 import { workspaceHref } from "@/lib/nexus-routes";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/nexus/administration/denials">): Promise<Metadata> {
-  const { title, description } = pageText(await pageLocale(params)).denials;
-  return { title, description, robots: { follow: false, index: false } };
+  return pageMetadata(params, "denials");
 }
 
 export default async function NexusAuditDenialsPage({

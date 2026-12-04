@@ -1,25 +1,8 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { NexusWorkspaceError } from "@/components/workspace/workspace-error";
-import type { Locale } from "@/i18n/locales";
-
-const copy = {
-  id: {
-    description:
-      "Ruang kerja tidak dapat dimuat saat ini. Data resmi tidak berubah. Coba muat kembali bagian ini.",
-    referenceLabel: "Referensi kendala",
-    retryLabel: "Coba lagi",
-    title: "Terjadi kendala saat memuat ruang kerja",
-  },
-  en: {
-    description:
-      "The workspace cannot be loaded right now. Official data remains unchanged. Try loading this section again.",
-    referenceLabel: "Error reference",
-    retryLabel: "Try again",
-    title: "We could not load the workspace",
-  },
-} satisfies Record<Locale, Record<string, string>>;
+import { pageText } from "@/i18n/page-text";
+import { useLocale } from "@/i18n/use-locale";
 
 export default function WorkspaceErrorBoundary({
   error,
@@ -28,12 +11,15 @@ export default function WorkspaceErrorBoundary({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  const { locale } = useParams<{ locale: Locale }>();
+  const { common, workspaceError } = pageText(useLocale());
   return (
     <NexusWorkspaceError
-      {...copy[locale]}
+      description={workspaceError.description}
       errorReference={error.digest}
+      referenceLabel={common.referenceLabel}
       retry={retry}
+      retryLabel={common.retry}
+      title={workspaceError.title}
     />
   );
 }

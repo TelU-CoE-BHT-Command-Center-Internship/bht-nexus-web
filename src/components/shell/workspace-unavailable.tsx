@@ -2,44 +2,7 @@ import { LANDING_URL } from "@configs/site";
 import styles from "@/components/shell/workspace-unavailable.module.css";
 import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
 import type { Locale } from "@/i18n/locales";
-
-const rateLimitedCopy = {
-  en: {
-    description:
-      "BHT Nexus is limiting requests from your network for a moment. Your data is unchanged. Please wait a little and try again.",
-    eyebrow: "Please wait",
-    home: "Back to CoE BHT site",
-    retry: "Try again",
-    title: "Too many requests right now",
-  },
-  id: {
-    description:
-      "BHT Nexus sedang membatasi permintaan dari jaringan Anda untuk sementara. Data Anda tidak berubah. Tunggu sebentar lalu coba lagi.",
-    eyebrow: "Tunggu sebentar",
-    home: "Kembali ke situs CoE BHT",
-    retry: "Coba lagi",
-    title: "Terlalu banyak permintaan saat ini",
-  },
-} satisfies Record<Locale, Record<string, string>>;
-
-const copy = {
-  en: {
-    description:
-      "The workspace needs the BHT Nexus service, which cannot be reached right now. Your data is unchanged. Please try again in a moment.",
-    eyebrow: "Service unavailable",
-    home: "Back to CoE BHT site",
-    retry: "Try again",
-    title: "BHT Nexus cannot be reached right now",
-  },
-  id: {
-    description:
-      "Ruang kerja membutuhkan layanan BHT Nexus yang saat ini belum dapat dihubungi. Data Anda tidak berubah. Coba lagi beberapa saat lagi.",
-    eyebrow: "Layanan belum tersedia",
-    home: "Kembali ke situs CoE BHT",
-    retry: "Coba lagi",
-    title: "BHT Nexus belum dapat dihubungi",
-  },
-} satisfies Record<Locale, Record<string, string>>;
+import { pageText } from "@/i18n/page-text";
 
 /**
  * State when the server does not answer (or limits requests) while the session is checked. The user
@@ -54,7 +17,9 @@ export function NexusWorkspaceUnavailable({
   reason?: "rate-limited" | "unavailable";
   retryHref: string;
 }) {
-  const text = (reason === "rate-limited" ? rateLimitedCopy : copy)[locale];
+  const words = pageText(locale);
+  const text =
+    reason === "rate-limited" ? words.rateLimited : words.unavailable;
 
   return (
     <main className={styles.page}>

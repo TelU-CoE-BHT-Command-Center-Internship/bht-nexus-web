@@ -5,24 +5,13 @@ import type { NexusCollectionRequest } from "@/features/scraper-search/scraper-s
 import { NexusScraperSearch } from "@/features/scraper-search/scraper-search";
 import { getNexusScraperSearchContent } from "@/features/scraper-search/scraper-search-content";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { isEnglishReady } from "@/lib/nexus-routes";
-
-const meta = {
-  id: {
-    title: "Pengumpulan Data",
-    description: "Kelola pekerjaan pengumpulan profil publik untuk BHT Nexus.",
-  },
-  en: {
-    title: "Data Collection",
-    description: "Manage public profile collection jobs in BHT Nexus.",
-  },
-};
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/nexus/collection">): Promise<Metadata> {
-  const locale = await pageLocale(params);
-  return { ...meta[locale], robots: { follow: false, index: false } };
+  return pageMetadata(params, "collection");
 }
 
 function firstValue(value?: string | string[]) {

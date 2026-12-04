@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
 import { NexusLogin } from "@/features/login/login";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { safeWorkspaceReturnPath } from "@/lib/nexus-request-path";
-
-const meta = {
-  id: {
-    title: "Masuk",
-    description: "Masuk ke ruang kerja digital internal BHT Nexus.",
-  },
-  en: {
-    title: "Sign in",
-    description: "Sign in to the internal BHT Nexus digital workspace.",
-  },
-};
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/nexus/sign-in">): Promise<Metadata> {
-  const locale = await pageLocale(params);
-  return { ...meta[locale], robots: { follow: false, index: false } };
+  return pageMetadata(params, "signIn");
 }
 
 export default async function NexusLoginPage({

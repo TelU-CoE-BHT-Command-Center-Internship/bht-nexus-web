@@ -8,14 +8,14 @@ import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
 import { NexusRoleManagement } from "@/features/access-policy/role-management";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { pageText } from "@/i18n/page-text";
 import { workspaceHref } from "@/lib/nexus-routes";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/nexus/administration/roles">): Promise<Metadata> {
-  const { title, description } = pageText(await pageLocale(params)).roles;
-  return { title, description, robots: { follow: false, index: false } };
+  return pageMetadata(params, "roles");
 }
 
 export default async function NexusRolePage({

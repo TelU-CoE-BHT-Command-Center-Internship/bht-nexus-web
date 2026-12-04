@@ -119,3 +119,7 @@ export function workspaceHref(locale: Language, enAddress: string): string {
   const found = translate("en", "id", split(enAddress));
   return found ? join("/nexus", found.address) : "/nexus";
 }
+
+/** Entry address of the workspace in one language. */
+export const workspaceHome = (locale: Language) =>
+  locale === "en" ? "/en/nexus" : "/nexus";

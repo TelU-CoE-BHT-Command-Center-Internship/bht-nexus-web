@@ -12,15 +12,13 @@ import { getNexusAdministrationContent } from "@/features/administration/adminis
 import { NexusAdministrationLive } from "@/features/administration/administration-server";
 import { administrationText } from "@/features/administration/administration-text";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { pageText } from "@/i18n/page-text";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/nexus/administration">): Promise<Metadata> {
-  const { title, description } = pageText(
-    await pageLocale(params),
-  ).administration;
-  return { title, description, robots: { follow: false, index: false } };
+  return pageMetadata(params, "administration");
 }
 
 function firstSearchParam(value?: string | string[]) {

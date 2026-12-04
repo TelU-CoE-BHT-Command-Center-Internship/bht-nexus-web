@@ -4,34 +4,37 @@ import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-eleme
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
+import { pageText } from "@/i18n/page-text";
 
-export const metadata: Metadata = {
-  title: "BHT Nexus in English",
-  description:
-    "BHT Nexus is currently available in Indonesian. The English version will be available soon.",
-  robots: { follow: false, index: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/coming-soon">): Promise<Metadata> {
+  return pageMetadata(params, "comingSoon");
+}
 
 export default async function EnglishWorkspaceComingSoonPage({
   params,
 }: PageProps<"/[locale]/nexus/coming-soon">) {
-  if ((await pageLocale(params)) !== "en") notFound();
+  const locale = await pageLocale(params);
+  if (locale !== "en") notFound();
+  const text = pageText(locale).comingSoon;
   return (
     <NexusWorkspacePage
-      description="BHT Nexus is currently available in Indonesian."
+      description={text.pageDescription}
       descriptionId="english-workspace-description"
-      title="BHT Nexus in English"
+      title={text.title}
       titleId="english-workspace-title"
     >
       <NexusWorkspaceState
         actions={
           <NexusWorkspaceLinkButton href="/nexus" tone="primary">
-            Continue in Indonesian
+            {text.button}
           </NexusWorkspaceLinkButton>
         }
-        description="Please continue in Indonesian to access BHT Nexus services and information. Thank you for your patience."
-        eyebrow="Coming soon"
-        title="The English version will be available soon"
+        description={text.stateDescription}
+        eyebrow={text.eyebrow}
+        title={text.stateTitle}
       />
     </NexusWorkspacePage>
   );

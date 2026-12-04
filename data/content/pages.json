@@ -60,6 +60,53 @@
         "errorTitle": "Peran & Hak Akses tidak dapat dimuat",
         "errorDescription": "Daftar peran dan hak akses tidak dapat dimuat saat ini. Coba muat kembali halaman ini."
       }
+    },
+    "collection": {
+      "title": "Pengumpulan Data",
+      "description": "Kelola pekerjaan pengumpulan profil publik untuk BHT Nexus."
+    },
+    "documents": {
+      "title": "Dokumen",
+      "description": "Kelola dokumen yang diizinkan di BHT Nexus."
+    },
+    "askDocuments": {
+      "title": "Tanya Jawab Dokumen",
+      "description": "Ajukan pertanyaan dengan jawaban bersitasi di BHT Nexus."
+    },
+    "extraction": {
+      "title": "Ekstraksi Dokumen",
+      "description": "Periksa kandidat isian yang diekstrak dari dokumen BHT Nexus."
+    },
+    "signIn": {
+      "title": "Masuk",
+      "description": "Masuk ke ruang kerja digital internal BHT Nexus."
+    },
+    "comingSoon": {
+      "title": "BHT Nexus dalam Bahasa Inggris",
+      "description": "BHT Nexus saat ini tersedia dalam Bahasa Indonesia. Versi Bahasa Inggris segera tersedia.",
+      "pageDescription": "BHT Nexus saat ini tersedia dalam Bahasa Indonesia.",
+      "eyebrow": "Segera hadir",
+      "stateTitle": "Versi Bahasa Inggris segera tersedia",
+      "stateDescription": "Silakan lanjutkan dalam Bahasa Indonesia untuk mengakses layanan dan informasi BHT Nexus. Terima kasih atas kesabaran Anda.",
+      "button": "Lanjutkan dalam Bahasa Indonesia"
+    },
+    "workspaceError": {
+      "title": "Terjadi kendala saat memuat ruang kerja",
+      "description": "Ruang kerja tidak dapat dimuat saat ini. Data resmi tidak berubah. Coba muat kembali bagian ini."
+    },
+    "unavailable": {
+      "eyebrow": "Layanan belum tersedia",
+      "title": "BHT Nexus belum dapat dihubungi",
+      "home": "Kembali ke situs CoE BHT",
+      "retry": "Coba lagi",
+      "description": "Ruang kerja membutuhkan layanan BHT Nexus yang saat ini belum dapat dihubungi. Data Anda tidak berubah. Coba lagi beberapa saat lagi."
+    },
+    "rateLimited": {
+      "eyebrow": "Tunggu sebentar",
+      "title": "Terlalu banyak permintaan saat ini",
+      "home": "Kembali ke situs CoE BHT",
+      "retry": "Coba lagi",
+      "description": "BHT Nexus sedang membatasi permintaan dari jaringan Anda untuk sementara. Data Anda tidak berubah. Tunggu sebentar lalu coba lagi."
     }
   },
   "en": {
@@ -123,6 +170,53 @@
         "errorTitle": "Roles & Access could not be loaded",
         "errorDescription": "The role and permission list cannot be loaded right now. Try loading this page again."
       }
+    },
+    "collection": {
+      "title": "Data Collection",
+      "description": "Manage public profile collection jobs in BHT Nexus."
+    },
+    "documents": {
+      "title": "Documents",
+      "description": "Manage authorised documents in BHT Nexus."
+    },
+    "askDocuments": {
+      "title": "Document Q&A",
+      "description": "Ask source-grounded questions in BHT Nexus."
+    },
+    "extraction": {
+      "title": "Document Extraction",
+      "description": "Review candidate fields extracted from BHT Nexus documents."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "description": "Sign in to the internal BHT Nexus digital workspace."
+    },
+    "comingSoon": {
+      "title": "BHT Nexus in English",
+      "description": "BHT Nexus is currently available in Indonesian. The English version will be available soon.",
+      "pageDescription": "BHT Nexus is currently available in Indonesian.",
+      "eyebrow": "Coming soon",
+      "stateTitle": "The English version will be available soon",
+      "stateDescription": "Please continue in Indonesian to access BHT Nexus services and information. Thank you for your patience.",
+      "button": "Continue in Indonesian"
+    },
+    "workspaceError": {
+      "title": "We could not load the workspace",
+      "description": "The workspace cannot be loaded right now. Official data remains unchanged. Try loading this section again."
+    },
+    "unavailable": {
+      "eyebrow": "Service unavailable",
+      "title": "BHT Nexus cannot be reached right now",
+      "home": "Back to CoE BHT site",
+      "retry": "Try again",
+      "description": "The workspace needs the BHT Nexus service, which cannot be reached right now. Your data is unchanged. Please try again in a moment."
+    },
+    "rateLimited": {
+      "eyebrow": "Please wait",
+      "title": "Too many requests right now",
+      "home": "Back to CoE BHT site",
+      "retry": "Try again",
+      "description": "BHT Nexus is limiting requests from your network for a moment. Your data is unchanged. Please wait a little and try again."
     }
   }
 }

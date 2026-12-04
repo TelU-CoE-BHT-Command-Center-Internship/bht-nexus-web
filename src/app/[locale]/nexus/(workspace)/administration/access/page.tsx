@@ -5,14 +5,14 @@ import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
 import { NexusUserAccessLive } from "@/features/access-policy/user-access-server";
 import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { pageText } from "@/i18n/page-text";
 import { workspaceHref } from "@/lib/nexus-routes";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/nexus/administration/access">): Promise<Metadata> {
-  const { title, description } = pageText(await pageLocale(params)).access;
-  return { title, description, robots: { follow: false, index: false } };
+  return pageMetadata(params, "access");
 }
 
 export default async function NexusUserAccessPage({
