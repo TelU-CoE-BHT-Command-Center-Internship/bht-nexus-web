@@ -1,7 +1,10 @@
 import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import type { NexusActivityView } from "@/features/activities/activities-content";
 import type { NexusIntellectualPropertyView } from "@/features/intellectual-property/intellectual-property-content";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import type { NexusPublicationView } from "@/features/publications/publications-content";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 
 export type OfficialRecordQuarter = 1 | 2 | 3 | 4;
 
@@ -32,19 +35,9 @@ export type OfficialRecordCorrectionChange = {
   label: string;
 };
 
-export const officialRecordCorrectionLabels: Record<
-  OfficialRecordCorrectionField,
-  string
-> = {
-  businessDate: "Tanggal bisnis",
-  kmIds: "Kaitan indikator KM",
-  protection: "Bentuk perlindungan",
-  publicationType: "Bentuk karya",
-  quartile: "Kuartil jurnal",
-  registrationNumber: "Nomor pencatatan",
-  reportedQuarter: "Triwulan dilaporkan",
-  year: "Tahun",
-};
+/** Label of each correctable field, in the page language. */
+export const officialRecordCorrectionLabels = (locale: Locale) =>
+  officialRecordsText(locale).correctionFields;
 
 /**
  * A community service proposal records its submission date, other activities their implementation
@@ -58,16 +51,20 @@ export function activityUsesSubmissionDate(activity: NexusActivityView) {
  * "Reported quarter" detail row for the Official Data home. Shown only when the record carries a
  * reported quarter, with its origin.
  */
-export function officialReportedQuarterItems(record: {
-  reportedQuarter?: OfficialRecordQuarter;
-  reportedQuarterSource?: string;
-}) {
+export function officialReportedQuarterItems(
+  record: {
+    reportedQuarter?: OfficialRecordQuarter;
+    reportedQuarterSource?: string;
+  },
+  locale: Locale,
+) {
   if (!record.reportedQuarter) return [];
+  const text = officialRecordsText(locale);
   return [
     {
       key: "reportedQuarter",
-      label: "Triwulan dilaporkan",
-      value: `TW${record.reportedQuarter}${record.reportedQuarterSource ? ` · ${record.reportedQuarterSource}` : ""}`,
+      label: text.reportedQuarter,
+      value: `${fill(text.quarter, { value: record.reportedQuarter })}${record.reportedQuarterSource ? ` · ${record.reportedQuarterSource}` : ""}`,
     },
   ];
 }

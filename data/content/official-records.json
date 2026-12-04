@@ -1,0 +1,148 @@
+{
+  "id": {
+    "sources": {
+      "document": "Dokumen",
+      "google_scholar": "Google Scholar",
+      "manual": "Manual",
+      "sinta": "SINTA",
+      "workbook": "Workbook KM 2026"
+    },
+    "sourceNotes": {
+      "google_scholar": "Dikumpulkan dari profil Google Scholar peneliti.",
+      "manual": "Diajukan melalui formulir pengajuan BHT Nexus.",
+      "sinta": "Dikumpulkan dari profil SINTA peneliti."
+    },
+    "receipt": "Tanda terima {id}",
+    "notRecorded": "Tidak tercatat",
+    "decisions": {
+      "completion": "Pelengkapan metadata disetujui",
+      "promotion": "Disetujui sebagai data baru",
+      "linked": "Dihubungkan ke rekam resmi"
+    },
+    "decisionNotes": {
+      "completion": "Usulan pelengkapan metadata diperiksa dan disetujui.",
+      "approval": "Kandidat diperiksa dan disetujui menjadi rekam resmi."
+    },
+    "correctionLabels": {
+      "contractStart": "Tanggal mulai kontrak",
+      "eventDate": "Tanggal kegiatan",
+      "kmIndicators": "Kaitan indikator KM",
+      "protectionType": "Bentuk perlindungan",
+      "publicationDate": "Tanggal terbit",
+      "quartile": "Kuartil jurnal",
+      "registrationNumber": "Nomor pencatatan",
+      "reportedQuarter": "Triwulan dilaporkan",
+      "submissionDate": "Tanggal pengajuan",
+      "workType": "Bentuk karya",
+      "year": "Tahun"
+    },
+    "workTypes": {
+      "book": "Buku",
+      "book_chapter": "Book chapter",
+      "conference_paper": "Makalah konferensi",
+      "journal_article": "Artikel jurnal",
+      "other": "Belum diklasifikasikan"
+    },
+    "noKmIndicator": "Tidak terkait indikator KM",
+    "emptied": "Dikosongkan",
+    "quarter": "TW{value}",
+    "sourcesLoading": "Memuat sumber pembentuk rekam ini…",
+    "sourcesError": "Sumber pembentuk rekam ini belum dapat dimuat. Tutup lalu buka kembali rinciannya untuk mencoba lagi.",
+    "sourcesNone": "Rekam ini tidak berasal dari kandidat Tinjauan, misalnya data awal sistem, sehingga tidak mempunyai sumber pembentuk.",
+    "reviewLoading": "Memuat keputusan tinjauan…",
+    "reviewError": "Keputusan tinjauan rekam ini belum dapat dimuat. Tutup lalu buka kembali rinciannya untuk mencoba lagi.",
+    "reviewNone": "Belum ada keputusan tinjauan yang tertaut ke rekam ini.",
+    "correctionHistory": "Riwayat koreksi",
+    "directCorrection": "Koreksi langsung oleh petugas",
+    "changedTo": "{label} menjadi {value}",
+    "correctionFields": {
+      "businessDate": "Tanggal bisnis",
+      "kmIds": "Kaitan indikator KM",
+      "protection": "Bentuk perlindungan",
+      "publicationType": "Bentuk karya",
+      "quartile": "Kuartil jurnal",
+      "registrationNumber": "Nomor pencatatan",
+      "reportedQuarter": "Triwulan dilaporkan",
+      "year": "Tahun"
+    },
+    "reportedQuarter": "Triwulan dilaporkan",
+    "quality": {
+      "complete": "Lengkap",
+      "incomplete": "Perlu dilengkapi"
+    },
+    "loadError": "Rekam resmi belum dapat dimuat."
+  },
+  "en": {
+    "sources": {
+      "document": "Document",
+      "google_scholar": "Google Scholar",
+      "manual": "Manual",
+      "sinta": "SINTA",
+      "workbook": "Workbook KM 2026"
+    },
+    "sourceNotes": {
+      "google_scholar": "Collected from the researcher's Google Scholar profile.",
+      "manual": "Submitted through the BHT Nexus submission form.",
+      "sinta": "Collected from the researcher's SINTA profile."
+    },
+    "receipt": "Receipt {id}",
+    "notRecorded": "Not recorded",
+    "decisions": {
+      "completion": "Metadata completion approved",
+      "promotion": "Approved as new data",
+      "linked": "Linked to an official record"
+    },
+    "decisionNotes": {
+      "completion": "The metadata completion proposal was checked and approved.",
+      "approval": "The candidate was checked and approved as an official record."
+    },
+    "correctionLabels": {
+      "contractStart": "Contract start date",
+      "eventDate": "Activity date",
+      "kmIndicators": "KM indicator links",
+      "protectionType": "Type of protection",
+      "publicationDate": "Publication date",
+      "quartile": "Journal quartile",
+      "registrationNumber": "Registration number",
+      "reportedQuarter": "Reported quarter",
+      "submissionDate": "Submission date",
+      "workType": "Type of work",
+      "year": "Year"
+    },
+    "workTypes": {
+      "book": "Book",
+      "book_chapter": "Book chapter",
+      "conference_paper": "Conference paper",
+      "journal_article": "Journal article",
+      "other": "Unclassified"
+    },
+    "noKmIndicator": "Not linked to a KM indicator",
+    "emptied": "Cleared",
+    "quarter": "Q{value}",
+    "sourcesLoading": "Loading the sources of this record…",
+    "sourcesError": "The sources of this record could not be loaded. Close and reopen its details to try again.",
+    "sourcesNone": "This record does not come from a Review candidate, for example initial system data, so it has no source records.",
+    "reviewLoading": "Loading the review decision…",
+    "reviewError": "The review decision of this record could not be loaded. Close and reopen its details to try again.",
+    "reviewNone": "No review decision is linked to this record yet.",
+    "correctionHistory": "Correction history",
+    "directCorrection": "Direct correction by staff",
+    "changedTo": "{label} changed to {value}",
+    "correctionFields": {
+      "businessDate": "Business date",
+      "kmIds": "KM indicator links",
+      "protection": "Type of protection",
+      "publicationType": "Type of work",
+      "quartile": "Journal quartile",
+      "registrationNumber": "Registration number",
+      "reportedQuarter": "Reported quarter",
+      "year": "Year"
+    },
+    "reportedQuarter": "Reported quarter",
+    "quality": {
+      "complete": "Complete",
+      "incomplete": "Needs completing"
+    },
+    "loadError": "Official records could not be loaded."
+  }
+}

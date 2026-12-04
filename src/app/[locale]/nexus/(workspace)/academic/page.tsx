@@ -3,25 +3,24 @@ import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusAcademic } from "@/features/academic/academic";
 import { getNexusAcademicContent } from "@/features/academic/academic-content";
-import {
-  memberIdFromSearchParams,
-  type NexusMemberFilteredPageProps,
-} from "@/features/members/member-route";
+import { academicText } from "@/features/academic/academic-text";
+import { memberIdFromSearchParams } from "@/features/members/member-route";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Akademik",
-  description: "Kegiatan akademik resmi CoE BHT pada BHT Nexus.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/academic">): Promise<Metadata> {
+  return pageMetadata(params, "academic");
+}
 
 export default async function NexusAcademicPage({
+  params,
   searchParams,
-}: NexusMemberFilteredPageProps) {
+}: PageProps<"/[locale]/nexus/academic">) {
+  const locale = await pageLocale(params);
   const access = await getNexusWorkspaceAccess();
-  const content = getNexusAcademicContent();
+  const content = getNexusAcademicContent(academicText(locale));
   const initialMemberId = await memberIdFromSearchParams(searchParams);
 
   return (

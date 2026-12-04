@@ -3,25 +3,26 @@ import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusContractProposals } from "@/features/contract-proposals/contract-proposals";
 import { getNexusContractProposalContent } from "@/features/contract-proposals/contract-proposals-content";
-import {
-  memberIdFromSearchParams,
-  type NexusMemberFilteredPageProps,
-} from "@/features/members/member-route";
+import { contractProposalsText } from "@/features/contract-proposals/contract-proposals-text";
+import { memberIdFromSearchParams } from "@/features/members/member-route";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Kontrak & Proposal",
-  description: "Kontrak dan proposal resmi CoE BHT pada BHT Nexus.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/contracts">): Promise<Metadata> {
+  return pageMetadata(params, "contracts");
+}
 
 export default async function NexusContractProposalPage({
+  params,
   searchParams,
-}: NexusMemberFilteredPageProps) {
+}: PageProps<"/[locale]/nexus/contracts">) {
+  const locale = await pageLocale(params);
   const access = await getNexusWorkspaceAccess();
-  const content = getNexusContractProposalContent();
+  const content = getNexusContractProposalContent(
+    contractProposalsText(locale),
+  );
   const initialMemberId = await memberIdFromSearchParams(searchParams);
 
   return (

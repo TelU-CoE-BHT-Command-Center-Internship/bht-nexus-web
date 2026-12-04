@@ -18,6 +18,10 @@ import {
 } from "@/features/contract-proposals/contract-proposals-content";
 import { NexusContractProposalIcon } from "@/features/contract-proposals/contract-proposals-icons";
 import {
+  type ContractProposalsText,
+  contractProposalsText,
+} from "@/features/contract-proposals/contract-proposals-text";
+import {
   type NexusMetadataCompletenessItem,
   NexusMetadataCompletenessList,
 } from "@/features/metadata-completion/metadata-completeness-list";
@@ -29,6 +33,7 @@ import {
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
   nexusRecordTrailCorrectionCount,
   nexusRecordTrailReviewMessage,
@@ -36,6 +41,10 @@ import {
   useNexusRecordTrail,
 } from "@/features/official-records/record-trail";
 import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type NexusContractProposalDetailProps = {
   onClose: () => void;
@@ -66,7 +75,11 @@ function ArrowIcon() {
   );
 }
 
-function getMetadataItems(record: NexusContractProposalView): MetadataItem[] {
+function getMetadataItems(
+  locale: Locale,
+  text: ContractProposalsText,
+  record: NexusContractProposalView,
+): MetadataItem[] {
   const isMissing = (key: ContractProposalCompletionFieldKey) =>
     record.missingFields.includes(key);
   const resolved = (
@@ -76,72 +89,72 @@ function getMetadataItems(record: NexusContractProposalView): MetadataItem[] {
   const items: MetadataItem[] = [
     {
       key: "title",
-      label: "Judul kontrak / proposal",
+      label: text.judulKontrakProposal,
       missingFieldKey: isMissing("title") ? "title" : undefined,
-      value: resolved("title", record.title || "Belum tercatat pada sumber"),
+      value: resolved("title", record.title || text.belumTercatatPadaSumber),
       wide: true,
     },
     {
       key: "kind",
-      label: "Jenis rekam",
-      value: record.kind,
+      label: text.jenisRekam,
+      value: text.kinds[record.kind],
     },
     {
       key: "partner",
-      label: "Mitra",
-      value: record.partner ?? "Tidak tercatat; bukan bidang wajib",
+      label: text.mitra,
+      value: record.partner ?? text.tidakTercatatBukanBidangWajib,
     },
   ];
 
-  if (record.kind !== "Kontrak Bisnis Komersialisasi") {
+  if (record.kind !== "commercialization_business_contract") {
     items.splice(2, 0, {
       key: "applicant",
-      label: "Nama / unit terkait",
+      label: text.namaUnitTerkait,
       missingFieldKey: isMissing("applicant") ? "applicant" : undefined,
-      value: resolved("applicant", record.applicant || "Belum tercatat"),
+      value: resolved("applicant", record.applicant || text.belumTercatat),
     });
   }
 
-  if (record.kind !== "Kontrak Bisnis Komersialisasi") {
+  if (record.kind !== "commercialization_business_contract") {
     items.push({
       key: "scheme",
-      label: "Skema / program",
+      label: text.skemaProgram,
       missingFieldKey: isMissing("scheme") ? "scheme" : undefined,
-      value: resolved("scheme", record.scheme ?? "Belum tercatat"),
+      value: resolved("scheme", record.scheme ?? text.belumTercatat),
       wide: true,
     });
   }
 
-  if (record.group === "Proposal") {
+  if (record.group === "proposal") {
     items.push({
       key: "funder",
-      label: "Instansi pemberi hibah",
+      label: text.instansiPemberiHibah,
       missingFieldKey: isMissing("funder") ? "funder" : undefined,
-      value: resolved("funder", record.funder ?? "Belum tercatat"),
+      value: resolved("funder", record.funder ?? text.belumTercatat),
       wide: true,
     });
   }
 
-  if (record.kind === "Kontrak Bisnis Komersialisasi") {
+  if (record.kind === "commercialization_business_contract") {
     items.push(
       {
         key: "contractStart",
-        label: "Tanggal mulai kontrak",
+        label: text.tanggalMulaiKontrak,
         missingFieldKey: isMissing("contractStart")
           ? "contractStart"
           : undefined,
         value: resolved(
           "contractStart",
-          formatContractProposalDate(record.contractStart),
+          formatContractProposalDate(locale, record.contractStart),
         ),
       },
       {
         key: "contractEnd",
-        label: "Tanggal selesai kontrak",
+        label: text.tanggalSelesaiKontrak,
         missingFieldKey: isMissing("contractEnd") ? "contractEnd" : undefined,
         value: resolved(
           "contractEnd",
-          formatContractProposalDate(record.contractEnd),
+          formatContractProposalDate(locale, record.contractEnd),
         ),
       },
     );
@@ -150,16 +163,17 @@ function getMetadataItems(record: NexusContractProposalView): MetadataItem[] {
   if (record.referenceNumber) {
     items.push({
       key: "referenceNumber",
-      label: record.group === "Proposal" ? "Nomor proposal" : "Nomor kontrak",
+      label:
+        record.group === "proposal" ? text.proposalNumber : text.nomorKontrak,
       value: record.referenceNumber,
     });
   }
 
-  if (record.group === "Proposal" && record.submittedOn) {
+  if (record.group === "proposal" && record.submittedOn) {
     items.push({
       key: "submittedOn",
-      label: "Tanggal pengajuan",
-      value: formatContractProposalDate(record.submittedOn),
+      label: text.tanggalPengajuan,
+      value: formatContractProposalDate(locale, record.submittedOn),
     });
   }
 
@@ -168,14 +182,17 @@ function getMetadataItems(record: NexusContractProposalView): MetadataItem[] {
       href:
         record.evidenceStatus !== "internal" ? record.evidenceUrl : undefined,
       key: "evidenceUrl",
-      label: "Dokumen bukti",
+      label: text.dokumenBukti,
       missingFieldKey: isMissing("evidenceUrl") ? "evidenceUrl" : undefined,
-      value: resolved("evidenceUrl", contractProposalEvidenceLabel(record)),
+      value: resolved(
+        "evidenceUrl",
+        contractProposalEvidenceLabel(text, record),
+      ),
       wide: true,
     },
     {
       key: "evaluationPeriod",
-      label: "Periode evaluasi KM",
+      label: text.periodeEvaluasiKm,
       value: record.evaluationPeriod,
     },
   );
@@ -187,7 +204,7 @@ function getMetadataItems(record: NexusContractProposalView): MetadataItem[] {
     })),
   );
 
-  items.push(...officialReportedQuarterItems(record));
+  items.push(...officialReportedQuarterItems(record, locale));
   return items.map((item) => ({
     ...item,
     fieldState: isMetadataCompletionFieldKey(item.key)
@@ -206,26 +223,28 @@ export function NexusContractProposalDetail({
   proposal,
   record,
 }: NexusContractProposalDetailProps) {
+  const locale = useLocale();
+  const text = contractProposalsText(locale);
   const trail = useNexusRecordTrail("contracts-proposals", record.publicId);
   const provenance: typeof record.provenance =
     trail.state === "ready" ? trail.provenance : record.provenance;
   const review: typeof record.review =
     trail.state === "ready" ? trail.review : record.review;
-  const metadataItems = getMetadataItems(record);
-  const displayTitle = contractProposalDisplayTitle(record);
+  const metadataItems = getMetadataItems(locale, text, record);
+  const displayTitle = contractProposalDisplayTitle(text, record);
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup rincian kontrak atau proposal"
-      description="Telusuri pihak terkait, klasifikasi KM, kelengkapan dokumen, sumber pembentuk, dan keputusan tinjauannya."
+      closeLabel={text.tutupRincianKontrakAtauProposal}
+      description={text.telusuriPihakTerkaitKlasifikasiKm}
       eyebrow={displayRecordId(record.publicId)}
       onClose={onClose}
       steps={[
-        { active: true, complete: true, label: "Metadata", number: 1 },
-        { active: true, complete: true, label: "Sumber", number: 2 },
-        { active: true, label: "Tinjauan", number: 3 },
+        { active: true, complete: true, label: text.metadata, number: 1 },
+        { active: true, complete: true, label: text.sumber, number: 2 },
+        { active: true, label: text.tinjauan, number: 3 },
       ]}
-      title="Rincian kontrak & proposal"
+      title={text.rincianKontrakProposal}
     >
       <section
         aria-labelledby="contract-proposal-overview-title"
@@ -235,16 +254,18 @@ export function NexusContractProposalDetail({
           <div>
             <span className={badgeStyles.officialBadge}>
               <NexusContractProposalIcon name="check" />
-              Data resmi
+              {text.dataResmi}
             </span>
             <span
               className={badgeStyles.qualityBadge}
               data-quality={record.quality}
             >
-              {record.quality}
+              {officialRecordsText(locale).quality[record.quality]}
             </span>
           </div>
-          <time>Diperbarui {record.updatedAt}</time>
+          <time>
+            {text.diperbarui} {record.updatedAt}
+          </time>
         </div>
         <h3 id="contract-proposal-overview-title">{displayTitle}</h3>
         <p>
@@ -254,19 +275,19 @@ export function NexusContractProposalDetail({
 
         <dl className={detail.metaGrid}>
           <div className={detail.metaItem}>
-            <dt>Kelompok</dt>
-            <dd>{record.group}</dd>
+            <dt>{text.kelompok}</dt>
+            <dd>{text.groups[record.group]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Status rekam</dt>
-            <dd>{record.recordStatus}</dd>
+            <dt>{text.statusRekam}</dt>
+            <dd>{text.statuses[record.recordStatus]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Jenis</dt>
-            <dd>{record.kind}</dd>
+            <dt>{text.jenis}</dt>
+            <dd>{text.kinds[record.kind]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Indikator KM</dt>
+            <dt>{text.indikatorKm}</dt>
             <dd>
               {record.kmLinks.map((link) => link.indicator.id).join(", ")}
             </dd>
@@ -278,9 +299,9 @@ export function NexusContractProposalDetail({
         <aside className={detail.completenessNotice}>
           <NexusContractProposalIcon name="alert" />
           <div>
-            <strong>Metadata resmi masih perlu dilengkapi</strong>
+            <strong>{text.metadataResmiMasihPerluDilengkapi}</strong>
             <p>
-              Bidang yang belum selesai:{" "}
+              {text.bidangYangBelumSelesai}{" "}
               {record.missingFields
                 .map((field) => contractProposalFieldLabels[field])
                 .join(", ")}
@@ -297,9 +318,9 @@ export function NexusContractProposalDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>01</span>
-            <h3 id="contract-proposal-metadata-title">Metadata rekam</h3>
+            <h3 id="contract-proposal-metadata-title">{text.metadataRekam}</h3>
           </div>
-          <p>Bidang mengikuti jenis kontrak atau proposal</p>
+          <p>{text.bidangMengikutiJenisKontrakAtau}</p>
         </div>
         <dl className={detail.metadataDetails}>
           {metadataItems.map((item) => (
@@ -332,24 +353,25 @@ export function NexusContractProposalDetail({
           <div>
             <span className={detail.sectionIndex}>02</span>
             <h3 id="contract-proposal-classification-title">
-              Klasifikasi pelaporan
+              {text.klasifikasiPelaporan}
             </h3>
           </div>
-          <p>Keterkaitan indikator KM</p>
+          <p>{text.keterkaitanIndikatorKm}</p>
         </div>
         <p className={detail.explanation}>
-          Proposal tetap dicatat sebagai pengajuan, sedangkan kontrak dicatat
-          sebagai hubungan yang sudah terbentuk. Keduanya tidak saling
-          menggantikan walaupun berasal dari program yang sama.
+          {text.proposalTetapDicatatSebagaiPengajuan}
         </p>
         <ul className={detail.kmLinkList}>
           {record.kmLinks.length === 0 ? (
             <li data-empty="true">
               <strong>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).label}
+                {officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label}
               </strong>
               <small>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).detail}
+                {
+                  officialKpiEmptyCopy(locale, record.kpiResolutionStatus)
+                    .detail
+                }
               </small>
             </li>
           ) : (
@@ -375,19 +397,19 @@ export function NexusContractProposalDetail({
           <div>
             <span className={detail.sectionIndex}>03</span>
             <h3 id="contract-proposal-completeness-title">
-              Kelengkapan metadata
+              {text.kelengkapanMetadata}
             </h3>
           </div>
           <p>
             {record.missingFields.length > 0
-              ? `${record.missingFields.length} bidang belum selesai`
-              : "Semua bidang pada pemeriksaan ini selesai"}
+              ? fill(text.lengthBidangBelumSelesai, {
+                  length: record.missingFields.length,
+                })
+              : text.semuaBidangPadaPemeriksaanIni}
           </p>
         </div>
         <p className={detail.explanation}>
-          Dokumen yang tersimpan internal bukan bidang yang hilang. Rekam baru
-          dianggap perlu dilengkapi ketika nilai atau lokasi bukti memang belum
-          tercatat pada sumber.
+          {text.dokumenYangTersimpanInternalBukan}
         </p>
         <NexusMetadataCompletenessList
           items={metadataItems}
@@ -402,13 +424,15 @@ export function NexusContractProposalDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>04</span>
-            <h3 id="contract-proposal-sources-title">Sumber dan jejak data</h3>
+            <h3 id="contract-proposal-sources-title">
+              {text.sumberDanJejakData}
+            </h3>
           </div>
-          <p>Asal-usul rekam tetap dapat diaudit</p>
+          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
-            {nexusRecordTrailSourcesMessage(trail)}
+            {nexusRecordTrailSourcesMessage(trail, locale)}
           </p>
         ) : null}
         <div className={detail.provenanceGrid}>
@@ -421,17 +445,17 @@ export function NexusContractProposalDetail({
                 <div>
                   <strong>{source.source}</strong>
                   <span className={badgeStyles.sourceBadge}>
-                    Sumber pembentuk
+                    {text.sumberPembentuk}
                   </span>
                 </div>
               </header>
               <dl>
                 <div>
-                  <dt>Lokasi sumber</dt>
+                  <dt>{text.lokasiSumber}</dt>
                   <dd>{source.identifier}</dd>
                 </div>
                 <div>
-                  <dt>Diambil</dt>
+                  <dt>{text.diambil}</dt>
                   <dd>{source.capturedAt}</dd>
                 </div>
               </dl>
@@ -450,9 +474,11 @@ export function NexusContractProposalDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>05</span>
-            <h3 id="contract-proposal-review-title">Keputusan tinjauan</h3>
+            <h3 id="contract-proposal-review-title">
+              {text.keputusanTinjauan}
+            </h3>
           </div>
-          <p>Riwayat keputusan tersimpan</p>
+          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>
@@ -469,15 +495,15 @@ export function NexusContractProposalDetail({
           </div>
         ) : (
           <p className={detail.explanation}>
-            {nexusRecordTrailReviewMessage(trail)}
+            {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
         <Link
           className={detail.reviewLink}
-          href="/nexus/tinjauan"
+          href={workspaceHref(locale, "reviews")}
           prefetch={false}
         >
-          Buka antrean Tinjauan <ArrowIcon />
+          {text.bukaAntreanTinjauan} <ArrowIcon />
         </Link>
       </section>
 

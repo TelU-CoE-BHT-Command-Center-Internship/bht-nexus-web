@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import {
   formatAuditTimestamp,
   personInitials,
@@ -9,6 +10,7 @@ import {
   type NexusIntellectualPropertyView,
   normalizeProjectedIntellectualProperty,
 } from "@/features/intellectual-property/intellectual-property-content";
+import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import {
   useNexusHouseCatalog,
   useNexusHouseDetail,
@@ -17,6 +19,8 @@ import {
   formatRecordDate,
   kmLinksFromCodes,
 } from "@/features/official-records/record-metadata";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import type {
   IntellectualPropertyDetail,
   IntellectualPropertySummary,
@@ -27,29 +31,18 @@ import type {
  * registration number, submission date, registry, document link and creators as separate fields.
  */
 
-type Protection = NexusIntellectualPropertyView["protection"];
-
-const protectionLabels: Record<
-  IntellectualPropertySummary["protection"],
-  Protection
-> = {
-  copyright: "Hak Cipta",
-  industrial_design: "Desain Industri",
-  patent: "Paten",
-  trademark: "Merek",
-  unclassified: "Belum diklasifikasikan",
-};
-
-const documentNotes = {
-  public: "Dokumen pendaftaran dapat dibuka melalui tautan yang tercatat.",
-  unrecorded: "Sumber belum mencatat dokumen pendaftaran untuk rekam ini.",
+const documentNoteKeys = {
+  public: "dokumenPendaftaranDapatDibukaMelalui",
+  unrecorded: "sumberBelumMencatatDokumenPendaftaran",
 } as const;
 
 export function nexusIntellectualPropertyFromServer(
+  locale: Locale,
   summary: IntellectualPropertySummary,
   detail?: IntellectualPropertyDetail,
 ): NexusIntellectualPropertyView {
-  const protection = protectionLabels[summary.protection];
+  const text = intellectualPropertyText(locale);
+  const protection = summary.protection;
   const year = summary.year ?? undefined;
   const registrationNumber = summary.registrationNumber ?? undefined;
   const documentUrl = summary.evidenceUrl ?? undefined;
@@ -63,21 +56,21 @@ export function nexusIntellectualPropertyFromServer(
       name: creator.creatorNameRaw,
     }));
   const missingFields: IntellectualPropertyCompletionFieldKey[] = [
-    ...(protection === "Belum diklasifikasikan"
-      ? (["protectionType"] as const)
-      : []),
+    ...(protection === "unclassified" ? (["protectionType"] as const) : []),
     ...(year === undefined ? (["year"] as const) : []),
     ...(registrationNumber ? [] : (["registrationNumber"] as const)),
     ...(documentAccess === "unrecorded" ? (["documentUrl"] as const) : []),
   ];
 
-  return normalizeProjectedIntellectualProperty({
+  return normalizeProjectedIntellectualProperty(text, {
     creators,
     documentAccess,
-    documentNote: documentNotes[documentAccess],
+    documentNote: text[documentNoteKeys[documentAccess]],
     documentUrl,
     evaluationPeriod: year ? String(year) : "",
-    filedOn: summary.filedOn ? formatRecordDate(summary.filedOn) : undefined,
+    filedOn: summary.filedOn
+      ? formatRecordDate(summary.filedOn, locale)
+      : undefined,
     id: summary.publicId,
     kmLinks: kmLinksFromCodes(summary.kmIndicators),
     missingFields,
@@ -85,40 +78,46 @@ export function nexusIntellectualPropertyFromServer(
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    quality: missingFields.length > 0 ? "Perlu dilengkapi" : "Lengkap",
+    quality: missingFields.length > 0 ? "incomplete" : "complete",
     registrationNumber,
-    registry: summary.registry || "Belum tercatat",
+    registry: summary.registry || text.belumTercatat,
     title: summary.title,
-    updatedAt: formatAuditTimestamp(summary.updatedAt ?? summary.createdAt),
+    updatedAt: formatAuditTimestamp(
+      summary.updatedAt ?? summary.createdAt,
+      locale,
+    ),
     year,
   });
 }
 
-function fromSummary(summary: IntellectualPropertySummary) {
-  return nexusIntellectualPropertyFromServer(summary);
-}
-
-function fromDetail(detail: IntellectualPropertyDetail) {
-  return nexusIntellectualPropertyFromServer(detail, detail);
-}
-
-const catalogError = "Kekayaan intelektual resmi belum dapat dimuat.";
-const detailError = "Rincian kekayaan intelektual belum dapat dimuat.";
-
 export function useNexusIntellectualPropertyCatalog(memberPublicId?: string) {
+  const locale = useLocale();
+  const text = intellectualPropertyText(locale);
+  const toView = useCallback(
+    (summary: IntellectualPropertySummary) =>
+      nexusIntellectualPropertyFromServer(locale, summary),
+    [locale],
+  );
   return useNexusHouseCatalog(
     "intellectual-properties",
-    fromSummary,
-    catalogError,
+    toView,
+    text.kekayaanIntelektualResmiBelumDapat,
     memberPublicId,
   );
 }
 
 export function useNexusIntellectualPropertyDetail(publicId: string | null) {
+  const locale = useLocale();
+  const text = intellectualPropertyText(locale);
+  const toView = useCallback(
+    (detail: IntellectualPropertyDetail) =>
+      nexusIntellectualPropertyFromServer(locale, detail, detail),
+    [locale],
+  );
   return useNexusHouseDetail(
     "intellectual-properties",
     publicId,
-    fromDetail,
-    detailError,
+    toView,
+    text.rincianKekayaanIntelektualBelumDapat,
   );
 }

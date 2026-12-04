@@ -3,25 +3,26 @@ import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusIntellectualProperty } from "@/features/intellectual-property/intellectual-property";
 import { getNexusIntellectualPropertyContent } from "@/features/intellectual-property/intellectual-property-content";
-import {
-  memberIdFromSearchParams,
-  type NexusMemberFilteredPageProps,
-} from "@/features/members/member-route";
+import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
+import { memberIdFromSearchParams } from "@/features/members/member-route";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Kekayaan Intelektual",
-  description: "Kekayaan intelektual resmi CoE BHT pada BHT Nexus.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/intellectual-property">): Promise<Metadata> {
+  return pageMetadata(params, "intellectualProperty");
+}
 
 export default async function NexusIntellectualPropertyPage({
+  params,
   searchParams,
-}: NexusMemberFilteredPageProps) {
+}: PageProps<"/[locale]/nexus/intellectual-property">) {
+  const locale = await pageLocale(params);
   const access = await getNexusWorkspaceAccess();
-  const content = getNexusIntellectualPropertyContent();
+  const content = getNexusIntellectualPropertyContent(
+    intellectualPropertyText(locale),
+  );
   const initialMemberId = await memberIdFromSearchParams(searchParams);
 
   return (

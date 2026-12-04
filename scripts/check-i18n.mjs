@@ -39,7 +39,7 @@ const converted = readdirSync("src/features").filter((name) =>
 );
 const marker = /locale="id"|\bisId\b|\(\s*"id"\s*[,)]/;
 const indonesian =
-  /"[^"\n]*\b(dan|yang|untuk|tidak|belum|akan|dari|pada|atau|dengan|sudah|Memuat|Kembali)\b[^"\n]*"/;
+  /"[^"\n]*\b(dan|yang|untuk|tidak|belum|akan|dari|pada|atau|dengan|sudah|Memuat|Kembali|Nomor|Dana|Tanggal|Nama|Jenis|Judul|Pihak|Kegiatan|Rekam|Sumber|Bukti|Masyarakat|Mitra|Lihat|Buka|Tutup|Cari|Pilih|Simpan|Batal|Hapus|Ubah|Tambah|Semua|Halaman|Daftar|Periode|Tahun|Lengkap)\b[^"\n]*"/;
 
 for (const name of converted) {
   for (const file of walk(join("src/features", name)).filter((f) =>

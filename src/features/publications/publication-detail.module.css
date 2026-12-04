@@ -34,12 +34,12 @@
   background: #f8fafc;
 }
 
-.metadataSummary > div[data-quality="Perlu dilengkapi"] {
+.metadataSummary > div[data-quality="incomplete"] {
   border-color: #f0d7b1;
   background: #fffaf2;
 }
 
-.metadataSummary > div[data-quality="Perlu dilengkapi"] dd {
+.metadataSummary > div[data-quality="incomplete"] dd {
   color: #8a5900;
 }
 

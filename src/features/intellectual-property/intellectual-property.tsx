@@ -53,6 +53,10 @@ import {
   useNexusIntellectualPropertyCatalog,
   useNexusIntellectualPropertyDetail,
 } from "@/features/intellectual-property/intellectual-property-server";
+import {
+  type IntellectualPropertyText,
+  intellectualPropertyText,
+} from "@/features/intellectual-property/intellectual-property-text";
 import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
 import { NexusMemberContextFilter } from "@/features/members/member-context";
 import {
@@ -60,10 +64,18 @@ import {
   metadataCompletionAvailabilityLabel,
 } from "@/features/metadata-completion/metadata-completion-model";
 import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+import {
+  type OfficialRecordsText,
+  officialRecordsText,
+} from "@/features/official-records/official-records-text";
 import { useNexusMemberName } from "@/features/publications/publication-server";
 import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import { requestHouseRecordCompletion } from "@/lib/api-house-records";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 const NexusIntellectualPropertyDetail = dynamic(() =>
   import("@/features/intellectual-property/intellectual-property-detail").then(
@@ -80,15 +92,19 @@ type NexusIntellectualPropertyProps = {
 type FilterId = "completeness" | "indicator" | "protection" | "sort";
 type FilterValues = Record<FilterId, string>;
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Kekayaan intelektual", primary: true },
-  { id: "signal", label: "Indikator KM" },
-  { id: "registration", label: "Nomor pencatatan" },
-  { id: "year", label: "Tahun" },
-  { id: "document", label: "Dokumen" },
-  { id: "status", label: "Kelengkapan" },
-  { id: "action", label: "Aksi" },
-];
+function ipColumns(
+  text: IntellectualPropertyText,
+): readonly NexusWorkspaceRecordColumn[] {
+  return [
+    { id: "primary", label: text.kekayaanIntelektual2, primary: true },
+    { id: "signal", label: text.indikatorKm },
+    { id: "registration", label: text.nomorPencatatan },
+    { id: "year", label: text.tahun },
+    { id: "document", label: text.dokumen },
+    { id: "status", label: text.kelengkapan },
+    { id: "action", label: text.aksi },
+  ];
+}
 
 const defaultFilterValues: FilterValues = {
   completeness: "all",
@@ -99,45 +115,57 @@ const defaultFilterValues: FilterValues = {
 
 const unlinkedIndicatorValue = "unlinked";
 
-const completenessConfig: NexusSelectConfig = {
-  defaultValue: "all",
-  id: "completeness",
-  label: "Filter kelengkapan metadata",
-  options: [
-    { label: "Semua kelengkapan", value: "all" },
-    { label: "Lengkap", tone: "completed", value: "Lengkap" },
-    { label: "Perlu dilengkapi", tone: "needs-fix", value: "Perlu dilengkapi" },
-  ],
-};
+function completenessConfig(
+  text: IntellectualPropertyText,
+  quality: OfficialRecordsText["quality"],
+): NexusSelectConfig {
+  return {
+    defaultValue: "all",
+    id: "completeness",
+    label: text.filterKelengkapanMetadata,
+    options: [
+      { label: text.semuaKelengkapan, value: "all" },
+      { label: quality.complete, tone: "completed", value: "complete" },
+      { label: quality.incomplete, tone: "needs-fix", value: "incomplete" },
+    ],
+  };
+}
 
-const sortConfig: NexusSelectConfig = {
-  defaultValue: "newest",
-  id: "sort",
-  label: "Urutkan kekayaan intelektual",
-  options: [
-    { label: "Urutan: Tahun terbaru", value: "newest" },
-    { label: "Urutan: Tahun terlama", value: "oldest" },
-    { label: "Urutan: Judul A–Z", value: "title" },
-  ],
-};
+function sortConfig(text: IntellectualPropertyText): NexusSelectConfig {
+  return {
+    defaultValue: "newest",
+    id: "sort",
+    label: text.urutkanKekayaanIntelektual,
+    options: [
+      { label: text.urutanTahunTerbaru, value: "newest" },
+      { label: text.urutanTahunTerlama, value: "oldest" },
+      { label: text.urutanJudulAZ, value: "title" },
+    ],
+  };
+}
 
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "10",
-  id: "intellectual-property-page-size",
-  label: "Jumlah data per halaman",
-  options: [
-    { label: "10 per halaman", value: "10" },
-    { label: "20 per halaman", value: "20" },
-    { label: "50 per halaman", value: "50" },
-  ],
-};
+function pageSizeConfig(text: IntellectualPropertyText): NexusSelectConfig {
+  return {
+    defaultValue: "10",
+    id: "intellectual-property-page-size",
+    label: text.jumlahDataPerHalaman,
+    options: [
+      { label: text.t10PerHalaman, value: "10" },
+      { label: text.t20PerHalaman, value: "20" },
+      { label: text.t50PerHalaman, value: "50" },
+    ],
+  };
+}
 
 /** An internal document is not missing metadata, so its tone is not a warning. */
-function documentLabel(record: NexusIntellectualPropertyView) {
+function documentLabel(
+  text: IntellectualPropertyText,
+  record: NexusIntellectualPropertyView,
+) {
   const availableLabel =
     record.documentAccess === "internal"
-      ? "Penyimpanan internal"
-      : "Tautan tersedia";
+      ? text.internalStorage
+      : text.tautanTersedia;
   return metadataCompletionAvailabilityLabel(
     record.resolvedMetadata,
     "documentUrl",
@@ -146,13 +174,16 @@ function documentLabel(record: NexusIntellectualPropertyView) {
   );
 }
 
-function searchableText(record: NexusIntellectualPropertyView) {
+function searchableText(
+  text: IntellectualPropertyText,
+  record: NexusIntellectualPropertyView,
+) {
   return normalizeWorkspaceSearch(
     [
       record.title,
       record.publicId,
       intellectualPropertyCreatorNames(record),
-      record.protection,
+      text.protections[record.protection],
       record.registrationNumber ?? "",
       record.kmLinks.flatMap((link) => [
         link.indicator.id,
@@ -165,6 +196,7 @@ function searchableText(record: NexusIntellectualPropertyView) {
 }
 
 function createIndicatorConfig(
+  text: IntellectualPropertyText,
   records: readonly NexusIntellectualPropertyView[],
 ): NexusSelectConfig {
   const indicators = records
@@ -177,34 +209,38 @@ function createIndicatorConfig(
     .toSorted((first, second) => first.number - second.number);
   const hasUnlinked = records.some((record) => record.kmLinks.length === 0);
   const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-    { label: "Semua indikator KM", value: "all" },
+    { label: text.semuaIndikatorKm, value: "all" },
     ...indicators.map((indicator) => ({
       label: `${indicator.id} · ${indicator.label}`,
       value: indicator.id,
     })),
     ...(hasUnlinked
-      ? [{ label: "Belum dikaitkan", value: unlinkedIndicatorValue }]
+      ? [{ label: text.belumDikaitkan, value: unlinkedIndicatorValue }]
       : []),
   ];
 
   return {
     defaultValue: "all",
     id: "indicator",
-    label: "Filter indikator KM",
+    label: text.filterIndikatorKm,
     options,
   };
 }
 
 function createProtectionConfig(
+  text: IntellectualPropertyText,
+  locale: Locale,
   records: readonly NexusIntellectualPropertyView[],
 ): NexusSelectConfig {
   const protections = Array.from(
     new Set(records.map((record) => record.protection)),
-  ).toSorted((first, second) => first.localeCompare(second, "id-ID"));
+  ).toSorted((first, second) =>
+    text.protections[first].localeCompare(text.protections[second], locale),
+  );
   const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-    { label: "Semua jenis perlindungan", value: "all" },
+    { label: text.semuaJenisPerlindungan, value: "all" },
     ...protections.map((protection) => ({
-      label: protection,
+      label: text.protections[protection],
       value: protection,
     })),
   ];
@@ -212,7 +248,7 @@ function createProtectionConfig(
   return {
     defaultValue: "all",
     id: "protection",
-    label: "Filter jenis perlindungan",
+    label: text.filterJenisPerlindungan,
     options,
   };
 }
@@ -222,6 +258,10 @@ export function NexusIntellectualProperty({
   content,
   initialMemberId,
 }: NexusIntellectualPropertyProps) {
+  const locale = useLocale();
+  const text = intellectualPropertyText(locale);
+  const recordsText = officialRecordsText(locale);
+  const columns = ipColumns(text);
   const catalog = useNexusIntellectualPropertyCatalog(initialMemberId);
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
   const reviewSession = useOptionalNexusReviewSession();
@@ -241,12 +281,12 @@ export function NexusIntellectualProperty({
   const contextRecords = records;
 
   const indicatorConfig = useMemo(
-    () => createIndicatorConfig(contextRecords),
-    [contextRecords],
+    () => createIndicatorConfig(text, contextRecords),
+    [contextRecords, text],
   );
   const protectionConfig = useMemo(
-    () => createProtectionConfig(contextRecords),
-    [contextRecords],
+    () => createProtectionConfig(text, locale, contextRecords),
+    [contextRecords, locale, text],
   );
 
   const filtered = useMemo(() => {
@@ -263,12 +303,12 @@ export function NexusIntellectualProperty({
           record.protection === filterValues.protection) &&
         (filterValues.completeness === "all" ||
           record.quality === filterValues.completeness) &&
-        (needle.length === 0 || searchableText(record).includes(needle)),
+        (needle.length === 0 || searchableText(text, record).includes(needle)),
     );
 
     return matching.toSorted((first, second) => {
       if (filterValues.sort === "title") {
-        return first.title.localeCompare(second.title, "id-ID");
+        return first.title.localeCompare(second.title, locale);
       }
       // Records without a submission year are always placed last.
       if (first.year === undefined || second.year === undefined) {
@@ -281,13 +321,13 @@ export function NexusIntellectualProperty({
         ? first.year - second.year
         : second.year - first.year;
     });
-  }, [contextRecords, deferredSearchQuery, filterValues]);
+  }, [contextRecords, deferredSearchQuery, filterValues, locale, text]);
 
   const registeredCount = contextRecords.filter(
     (record) => record.registrationNumber,
   ).length;
   const needsCompletionCount = contextRecords.filter(
-    (record) => record.quality === "Perlu dilengkapi",
+    (record) => record.quality === "incomplete",
   ).length;
   const pageSize = Number(pageSizeValue);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -316,11 +356,16 @@ export function NexusIntellectualProperty({
     .toSorted()
     .join(", ");
   const resultSummary = [
-    ...(evaluationPeriods ? [`Periode evaluasi ${evaluationPeriods}`] : []),
-    `${filtered.length} dari ${contextRecords.length} rekam sesuai filter`,
+    ...(evaluationPeriods
+      ? [fill(text.periodeEvaluasiEvaluationperiods, { evaluationPeriods })]
+      : []),
+    fill(text.lengthDariLength2RekamSesuai, {
+      length: filtered.length,
+      length2: contextRecords.length,
+    }),
     activeFilterCount > 0
-      ? `${activeFilterCount} filter aktif`
-      : "tanpa filter tambahan",
+      ? fill(text.activeFilters, { count: activeFilterCount })
+      : text.tanpaFilterTambahan,
   ].join(" · ");
 
   const resetFilters = () => {
@@ -350,7 +395,7 @@ export function NexusIntellectualProperty({
       })
       .catch((error: unknown) => {
         setCompletionError(
-          apiErrorMessage(error, "Usulan pelengkapan belum dapat dikirim."),
+          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
         );
       });
   };
@@ -360,14 +405,14 @@ export function NexusIntellectualProperty({
     const qualityBadge = (
       <NexusWorkspaceTableBadge
         key={`${record.id}-quality`}
-        tone={record.quality === "Lengkap" ? "success" : "danger"}
+        tone={record.quality === "complete" ? "success" : "danger"}
       >
-        {record.quality}
+        {recordsText.quality[record.quality]}
       </NexusWorkspaceTableBadge>
     );
     const protectionBadge = (
       <NexusWorkspaceTableBadge key={`${record.id}-protection`} tone="info">
-        {record.protection}
+        {text.protections[record.protection]}
       </NexusWorkspaceTableBadge>
     );
 
@@ -375,43 +420,45 @@ export function NexusIntellectualProperty({
       cells: {
         action: (
           <NexusWorkspaceTableAction
-            label={`Lihat rincian kekayaan intelektual: ${record.title}`}
+            label={fill(text.lihatRincianKekayaanIntelektualTitle, {
+              title: record.title,
+            })}
             onClick={open}
           >
-            Rincian
+            {text.rincian}
           </NexusWorkspaceTableAction>
         ),
         document: (
           <NexusWorkspaceTableText>
-            {documentLabel(record)}
+            {documentLabel(text, record)}
           </NexusWorkspaceTableText>
         ),
         primary: (
           <NexusWorkspaceTablePrimary
             onClick={open}
-            subtitle={`${intellectualPropertyCreatorNames(record)} · ${record.protection}`}
+            subtitle={`${intellectualPropertyCreatorNames(record)} · ${text.protections[record.protection]}`}
             title={record.title}
           />
         ),
         registration: (
           <NexusWorkspaceTableText>
-            {record.registrationNumber ?? "Belum tercatat"}
+            {record.registrationNumber ?? text.belumTercatat}
           </NexusWorkspaceTableText>
         ),
         signal: (
           <NexusWorkspaceTableSignal
             {...officialKpiTableSignal(
-              "id",
+              locale,
               record.kmLinks,
               record.kpiResolutionStatus,
             )}
-            secondary={record.protection}
+            secondary={text.protections[record.protection]}
           />
         ),
         status: qualityBadge,
         year: (
           <NexusWorkspaceTableText>
-            {record.year ?? "Belum tercatat"}
+            {record.year ?? text.belumTercatat}
           </NexusWorkspaceTableText>
         ),
       },
@@ -420,10 +467,12 @@ export function NexusIntellectualProperty({
         <NexusWorkspaceMobileCard
           action={
             <NexusWorkspaceMobileAction
-              label={`Lihat rincian kekayaan intelektual: ${record.title}`}
+              label={fill(text.lihatRincianKekayaanIntelektualTitle, {
+                title: record.title,
+              })}
               onClick={open}
             >
-              Lihat rincian
+              {text.lihatRincian}
             </NexusWorkspaceMobileAction>
           }
           eyebrow={
@@ -435,20 +484,20 @@ export function NexusIntellectualProperty({
           meta={
             <dl>
               <div>
-                <dt>Indikator</dt>
-                <dd>{intellectualPropertyKmLabel(record)}</dd>
+                <dt>{text.indikator}</dt>
+                <dd>{intellectualPropertyKmLabel(locale, record)}</dd>
               </div>
               <div>
-                <dt>Nomor</dt>
-                <dd>{record.registrationNumber ?? "Belum tercatat"}</dd>
+                <dt>{text.nomor}</dt>
+                <dd>{record.registrationNumber ?? text.belumTercatat}</dd>
               </div>
               <div>
-                <dt>Tahun</dt>
-                <dd>{record.year ?? "Belum tercatat"}</dd>
+                <dt>{text.tahun}</dt>
+                <dd>{record.year ?? text.belumTercatat}</dd>
               </div>
               <div>
-                <dt>Dokumen</dt>
-                <dd>{documentLabel(record)}</dd>
+                <dt>{text.dokumen}</dt>
+                <dd>{documentLabel(text, record)}</dd>
               </div>
             </dl>
           }
@@ -468,7 +517,7 @@ export function NexusIntellectualProperty({
       actions={
         <NexusManualSubmissionLink
           domain="intellectual-property"
-          label="Ajukan kekayaan intelektual"
+          label={text.ajukanKekayaanIntelektual}
         />
       }
       description={content.description}
@@ -485,35 +534,35 @@ export function NexusIntellectualProperty({
         </NexusWorkspaceNotice>
       ) : null}
       <NexusMemberContextFilter
-        clearHref="/nexus/kekayaan-intelektual"
+        clearHref={workspaceHref(locale, "intellectual-property")}
         memberId={initialMemberId}
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
-        locale="id"
+        locale={locale}
         metrics={[
           {
             icon: <NexusIntellectualPropertyIcon name="shield" />,
             id: "official-records",
-            label: "Rekam Resmi",
+            label: text.rekamResmi,
             tone: "completed",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : contextRecords.length,
           },
           {
             icon: <NexusIntellectualPropertyIcon name="certificate" />,
             id: "registered",
-            label: "Bernomor Registrasi",
+            label: text.bernomorRegistrasi,
             tone: "waiting",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : registeredCount,
           },
           {
             icon: <NexusIntellectualPropertyIcon name="alert" />,
             id: "needs-completion",
-            label: "Perlu Dilengkapi",
+            label: text.perluDilengkapi2,
             tone: "needs-fix",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : needsCompletionCount,
           },
         ]}
@@ -526,20 +575,20 @@ export function NexusIntellectualProperty({
       >
         <NexusWorkspaceToolbar>
           <NexusWorkspaceSearch
-            label="Cari kekayaan intelektual resmi"
+            label={text.cariKekayaanIntelektualResmi}
             name="intellectual-property-search"
             onValueChange={(value) => {
               setSearchQuery(value);
               setCurrentPage(1);
             }}
-            placeholder="Cari judul, pencipta, nomor, atau indikator"
+            placeholder={text.cariJudulPenciptaNomorAtau}
             value={searchQuery}
           />
           {[
             indicatorConfig,
             protectionConfig,
-            completenessConfig,
-            sortConfig,
+            completenessConfig(text, recordsText.quality),
+            sortConfig(text),
           ].map((config) => (
             <NexusWorkspaceSelect
               config={config}
@@ -564,54 +613,54 @@ export function NexusIntellectualProperty({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
-            locale="id"
+            locale={locale}
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
-            resultLabel={`${filtered.length} rekam ditemukan`}
-            updatingLabel="Memperbarui hasil pencarian"
+            resultLabel={fill(text.resultsFound, { count: filtered.length })}
+            updatingLabel={text.memperbaruiHasilPencarian}
           />
         )}
 
         <NexusWorkspaceTableSection
           guidance={content.officialNote}
           summary={catalog.state === "error" ? undefined : resultSummary}
-          title="Daftar kekayaan intelektual resmi"
+          title={text.daftarKekayaanIntelektualResmi}
           titleId="official-intellectual-property-title"
         >
           <NexusWorkspaceRecordTable
-            locale="id"
-            caption="Kekayaan intelektual resmi CoE BHT beserta nomor pencatatan dan keterkaitan indikator KM"
+            locale={locale}
+            caption={text.kekayaanIntelektualResmiCoeBht}
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
-                locale="id"
+                locale={locale}
                 description={
                   records.length > 0
-                    ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
+                    ? text.ubahKataKunciAtauFilter
                     : initialMemberId
-                      ? "Anggota ini belum tercatat sebagai pencipta pada kekayaan intelektual resmi."
-                      : "Rekam akan muncul setelah pengajuan disetujui melalui proses Tinjauan."
+                      ? text.anggotaIniBelumTercatatSebagai
+                      : text.rekamAkanMunculSetelahPengajuan
                 }
                 onResetFilters={hasActiveFilters ? resetFilters : undefined}
                 title={
                   records.length > 0
-                    ? "Tidak ada rekam yang cocok"
+                    ? text.tidakAdaRekamYangCocok
                     : initialMemberId
-                      ? "Belum ada kekayaan intelektual untuk anggota ini"
-                      : "Belum ada kekayaan intelektual resmi"
+                      ? text.belumAdaKekayaanIntelektualUntuk
+                      : text.belumAdaKekayaanIntelektualResmi
                 }
               />
             }
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
-                  locale="id"
+                  locale={locale}
                   description={
                     catalog.errorMessage ??
-                    "Kekayaan intelektual resmi belum dapat dimuat."
+                    text.kekayaanIntelektualResmiBelumDapat
                   }
                   onRetry={catalog.retry}
-                  title="Kekayaan intelektual resmi belum dapat dimuat"
+                  title={text.kekayaanIntelektualResmiBelumDapat2}
                 />
               ) : undefined
             }
@@ -620,19 +669,19 @@ export function NexusIntellectualProperty({
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filtered.length}
-                navigationLabel="Navigasi halaman kekayaan intelektual"
-                nextPageLabel="Halaman berikutnya"
+                navigationLabel={text.navigasiHalamanKekayaanIntelektual}
+                nextPageLabel={text.halamanBerikutnya}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel="Halaman"
-                pageSizeConfig={pageSizeConfig}
+                pageLabel={text.halaman}
+                pageSizeConfig={pageSizeConfig(text)}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel="Halaman sebelumnya"
-                rangePrefix="Menampilkan"
-                totalUnit="data"
+                previousPageLabel={text.halamanSebelumnya}
+                rangePrefix={text.showing}
+                totalUnit={text.data}
               />
             }
             rows={rows}

@@ -107,6 +107,26 @@
       "home": "Kembali ke situs CoE BHT",
       "retry": "Coba lagi",
       "description": "BHT Nexus sedang membatasi permintaan dari jaringan Anda untuk sementara. Data Anda tidak berubah. Tunggu sebentar lalu coba lagi."
+    },
+    "academic": {
+      "title": "Akademik",
+      "description": "Kegiatan akademik resmi CoE BHT pada BHT Nexus."
+    },
+    "activities": {
+      "title": "Kegiatan & Pengabdian",
+      "description": "Kegiatan dan pengabdian resmi CoE BHT pada BHT Nexus."
+    },
+    "intellectualProperty": {
+      "title": "Kekayaan Intelektual",
+      "description": "Kekayaan intelektual resmi CoE BHT pada BHT Nexus."
+    },
+    "contracts": {
+      "title": "Kontrak & Proposal",
+      "description": "Kontrak dan proposal resmi CoE BHT pada BHT Nexus."
+    },
+    "publications": {
+      "title": "Publikasi",
+      "description": "Koleksi publikasi resmi BHT Nexus."
     }
   },
   "en": {
@@ -217,6 +237,26 @@
       "home": "Back to CoE BHT site",
       "retry": "Try again",
       "description": "BHT Nexus is limiting requests from your network for a moment. Your data is unchanged. Please wait a little and try again."
+    },
+    "academic": {
+      "title": "Academic",
+      "description": "Official CoE BHT academic activities in BHT Nexus."
+    },
+    "activities": {
+      "title": "Activities & Outreach",
+      "description": "Official CoE BHT activities and outreach in BHT Nexus."
+    },
+    "intellectualProperty": {
+      "title": "Intellectual Property",
+      "description": "Official CoE BHT intellectual property in BHT Nexus."
+    },
+    "contracts": {
+      "title": "Contracts & Proposals",
+      "description": "Official CoE BHT contracts and proposals in BHT Nexus."
+    },
+    "publications": {
+      "title": "Publications",
+      "description": "The official publication collection of BHT Nexus."
     }
   }
 }

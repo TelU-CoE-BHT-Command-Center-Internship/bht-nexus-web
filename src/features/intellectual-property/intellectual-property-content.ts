@@ -3,6 +3,7 @@ import {
   type NexusKmIndicator,
 } from "@data/content/nexus-km-indicators";
 import { officialKpiEmptyCopy } from "@/components/workspace/official-kpi";
+import type { IntellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import type { NexusMemberId } from "@/features/members/member-identity";
 import {
   type MetadataCompletionFieldKey,
@@ -10,17 +11,16 @@ import {
   type MetadataCompletionResolutions,
   metadataCompletionFieldLabels,
 } from "@/features/metadata-completion/metadata-completion-model";
+import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
+import type { Locale } from "@/i18n/locales";
+import type { IntellectualPropertySummary } from "@/lib/api-house-records";
 
 type IntellectualPropertyIndicatorId = "KM-15" | "KM-16";
 
-type IntellectualPropertyProtection =
-  | "Belum diklasifikasikan"
-  | "Desain Industri"
-  | "Hak Cipta"
-  | "Merek"
-  | "Paten";
+export type IntellectualPropertyProtection =
+  IntellectualPropertySummary["protection"];
 
-type IntellectualPropertyQuality = "Lengkap" | "Perlu dilengkapi";
+type IntellectualPropertyQuality = OfficialRecordQuality;
 
 export type IntellectualPropertyCompletionFieldKey = MetadataCompletionFieldKey;
 
@@ -77,11 +77,7 @@ export type OfficialIntellectualProperty = {
   resolvedMetadata?: MetadataCompletionResolutions;
   review: {
     candidateId: string;
-    decision:
-      | "Dihubungkan ke rekam resmi"
-      | "Disetujui sebagai data baru"
-      | "Rekam resmi diperbarui"
-      | "Pelengkapan metadata disetujui";
+    decision: string;
     note: string;
     reviewedAt: string;
     reviewer: string;
@@ -109,13 +105,6 @@ export type NexusIntellectualPropertyContent = {
   title: string;
 };
 
-const kmLinkNotes: Record<IntellectualPropertyIndicatorId, string> = {
-  "KM-15":
-    "Pengajuan HKI tahun berjalan sampai pendaftaran ke Kemenkumham melalui klinik HKI, dihitung setelah memperoleh nomor registrasi.",
-  "KM-16":
-    "Pengajuan paten tahun berjalan sampai pendaftaran ke Kemenkumham, dihitung setelah memperoleh nomor registrasi.",
-};
-
 /**
  * The KM link is only made once the completion decision gives a clear protection type and a
  * registration number that really exists. An exception for the registration number still completes
@@ -123,10 +112,10 @@ const kmLinkNotes: Record<IntellectualPropertyIndicatorId, string> = {
  */
 export function normalizeProjectedIntellectualProperty<
   Record extends NexusIntellectualPropertyView,
->(record: Record): Record {
+>(text: IntellectualPropertyText, record: Record): Record {
   if (record.kmLinks.length > 0) return record;
   if (
-    record.protection === "Belum diklasifikasikan" ||
+    record.protection === "unclassified" ||
     !record.registrationNumber ||
     record.missingFields.includes("protectionType") ||
     record.missingFields.includes("registrationNumber")
@@ -135,13 +124,16 @@ export function normalizeProjectedIntellectualProperty<
   }
 
   const indicatorId: IntellectualPropertyIndicatorId =
-    record.protection === "Paten" ? "KM-16" : "KM-15";
+    record.protection === "patent" ? "KM-16" : "KM-15";
   return {
     ...record,
     kmLinks: [
       {
         indicator: kmIndicator(indicatorId),
-        note: kmLinkNotes[indicatorId],
+        note:
+          indicatorId === "KM-16"
+            ? text.pengajuanPatenTahunBerjalanSampai
+            : text.pengajuanHkiTahunBerjalanSampai,
       },
     ],
   };
@@ -154,20 +146,21 @@ export function intellectualPropertyCreatorNames(
 }
 
 export function intellectualPropertyKmLabel(
+  locale: Locale,
   record: NexusIntellectualPropertyView,
 ) {
   if (record.kmLinks.length === 0)
-    return officialKpiEmptyCopy("id", record.kpiResolutionStatus).label;
+    return officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label;
   return record.kmLinks.map((link) => link.indicator.id).join(", ");
 }
 
 /** Adapter boundary that a server service can replace without changing the page. */
-export function getNexusIntellectualPropertyContent(): NexusIntellectualPropertyContent {
+export function getNexusIntellectualPropertyContent(
+  text: IntellectualPropertyText,
+): NexusIntellectualPropertyContent {
   return {
-    description:
-      "Seluruh kekayaan intelektual resmi CoE BHT yang sudah lolos Tinjauan, mulai dari hak cipta sampai paten, beserta nomor pencatatan dan dokumen pendaftarannya.",
-    officialNote:
-      "Daftar ini hanya memuat rekam resmi. Pengajuan yang belum selesai diperiksa tetap berada di Tinjauan.",
-    title: "Kekayaan Intelektual",
+    description: text.seluruhKekayaanIntelektualResmiCoe,
+    officialNote: text.daftarIniHanyaMemuatRekam,
+    title: text.kekayaanIntelektual,
   };
 }

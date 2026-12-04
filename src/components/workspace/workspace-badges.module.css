@@ -31,11 +31,13 @@
   color: var(--color-nexus-text-soft);
 }
 
+.qualityBadge[data-quality="complete"],
 .qualityBadge[data-quality="Lengkap"] {
   background: #eaf1fc;
   color: #315ca8;
 }
 
+.qualityBadge[data-quality="incomplete"],
 .qualityBadge[data-quality="Perlu dilengkapi"] {
   background: #fff0e8;
   color: #b1461b;

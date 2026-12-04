@@ -4,25 +4,26 @@ import {
 } from "@data/content/nexus-km-indicators";
 import type { NexusOfficialSourceMetadataItem } from "@/components/workspace/official-source-metadata";
 import {
+  type ContractProposalsText,
+  contractProposalsText,
+} from "@/features/contract-proposals/contract-proposals-text";
+import {
   type MetadataCompletionFieldKey,
   type MetadataCompletionProposal,
   type MetadataCompletionResolutions,
   metadataCompletionAvailabilityLabel,
   metadataCompletionFieldLabels,
 } from "@/features/metadata-completion/metadata-completion-model";
+import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import type { ContractProposalSummary } from "@/lib/api-house-records";
 
-export type ContractProposalGroup = "Kontrak" | "Proposal";
+export type ContractProposalGroup = ContractProposalSummary["group"];
 
-export type ContractProposalKind =
-  | "Kontrak Riset Nasional"
-  | "Kontrak Riset Internasional"
-  | "Kontrak Bisnis Komersialisasi"
-  | "Proposal Riset Nasional"
-  | "Proposal Riset Internasional"
-  | "Proposal Non-Riset"
-  | "Belum diklasifikasikan";
+export type ContractProposalKind = ContractProposalSummary["kind"];
 
-type ContractProposalQuality = "Lengkap" | "Perlu dilengkapi";
+type ContractProposalQuality = OfficialRecordQuality;
 type ContractProposalEvidenceStatus = "internal" | "public" | "unrecorded";
 
 export type ContractProposalCompletionFieldKey = MetadataCompletionFieldKey;
@@ -71,15 +72,11 @@ export type OfficialContractProposalRecord = {
   quality: ContractProposalQuality;
   relatedMemberIds: string[];
   referenceNumber?: string;
-  recordStatus: "Aktif" | "Diajukan" | "Tercatat";
+  recordStatus: ContractProposalSummary["recordStatus"];
   resolvedMetadata?: MetadataCompletionResolutions;
   review: {
     candidateId: string;
-    decision:
-      | "Dihubungkan ke rekam resmi"
-      | "Disetujui sebagai data baru"
-      | "Rekam resmi diperbarui"
-      | "Pelengkapan metadata disetujui";
+    decision: string;
     note: string;
     reviewedAt: string;
     reviewer: string;
@@ -111,18 +108,23 @@ export type NexusContractProposalContent = {
 };
 
 export function contractProposalDisplayTitle(
+  text: ContractProposalsText,
   record: NexusContractProposalView,
 ) {
-  return record.title || `${record.kind} · judul belum tercatat`;
+  return (
+    record.title ||
+    fill(text.kindJudulBelumTercatat, { kind: text.kinds[record.kind] })
+  );
 }
 
 export function contractProposalEvidenceLabel(
+  text: ContractProposalsText,
   record: NexusContractProposalView,
 ) {
   const availableLabel =
     record.evidenceStatus === "internal"
-      ? "Tersimpan internal"
-      : "Tautan tersedia";
+      ? text.tersimpanInternal
+      : text.tautanTersedia;
   return metadataCompletionAvailabilityLabel(
     record.resolvedMetadata,
     "evidenceUrl",
@@ -141,9 +143,9 @@ export function contractProposalPrimaryParty(
   return record.applicant || record.partner || record.ownerUnit;
 }
 
-export function formatContractProposalDate(value?: string) {
-  if (!value) return "Belum tercatat";
-  return new Intl.DateTimeFormat("id-ID", {
+export function formatContractProposalDate(locale: Locale, value?: string) {
+  if (!value) return contractProposalsText(locale).belumTercatat;
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
@@ -156,12 +158,12 @@ export const contractProposalIndicatorScope: readonly NexusKmIndicator[] = (
 ).map(kmIndicator);
 
 /** Adapter boundary that a server response can replace without changing the page. */
-export function getNexusContractProposalContent(): NexusContractProposalContent {
+export function getNexusContractProposalContent(
+  text: ContractProposalsText,
+): NexusContractProposalContent {
   return {
-    description:
-      "Seluruh kontrak dan proposal resmi CoE BHT yang sudah lolos Tinjauan, beserta pihak terkait, skema, bukti, dan keterkaitan indikator KM.",
-    officialNote:
-      "Kontrak dan proposal tetap menjadi dua jenis rekam berbeda. Keduanya ditampilkan pada satu rumah data agar pemeriksaan konsisten tanpa menyatakan hubungan antar-rekam yang belum disediakan sumber.",
-    title: "Kontrak & Proposal",
+    description: text.seluruhKontrakDanProposalResmi,
+    officialNote: text.kontrakDanProposalTetapMenjadi,
+    title: text.kontrakProposal,
   };
 }

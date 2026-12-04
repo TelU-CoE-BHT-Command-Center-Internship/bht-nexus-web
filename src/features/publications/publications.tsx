@@ -46,23 +46,30 @@ import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-s
 import { NexusMemberContextFilter } from "@/features/members/member-context";
 import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
 import {
+  type OfficialRecordsText,
+  officialRecordsText,
+} from "@/features/official-records/official-records-text";
+import {
   useNexusMemberName,
   useNexusPublicationCatalog,
   useNexusPublicationDetail,
 } from "@/features/publications/publication-server";
 import styles from "@/features/publications/publications.module.css";
+import type { PublicationSourceCode } from "@/features/publications/publications-content";
 import {
   type NexusPublicationsContent,
   type NexusPublicationView,
   type PublicationCompletionResolutions,
-  type PublicationIndicatorId,
   publicationAuthorNames,
   publicationDisplayTitle,
-  publicationIndicatorShortLabels,
   publicationQuartileLabel,
   publicationQuartileState,
 } from "@/features/publications/publications-content";
 import { NexusPublicationsIcon } from "@/features/publications/publications-icons";
+import {
+  type PublicationsText,
+  publicationsText,
+} from "@/features/publications/publications-text";
 import {
   getPublicationSourceId,
   getPublicationSourceTabs,
@@ -70,8 +77,11 @@ import {
   publicationHasSource,
 } from "@/features/publications/publications-utils";
 import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import { requestPublicationCompletion } from "@/lib/api-publications";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 const NexusPublicationDetail = dynamic(() =>
   import("@/features/publications/publication-detail").then(
@@ -99,16 +109,20 @@ type PublicationFilterId =
   | "year";
 type PublicationFilterValues = Record<PublicationFilterId, string>;
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Publikasi", primary: true },
-  { id: "signal", label: "Indikator KM" },
-  { id: "quartile", label: "Kuartil" },
-  { id: "year", label: "Tahun" },
-  { id: "source", label: "Sumber" },
-  { id: "citations", label: "Sitasi" },
-  { id: "status", label: "Kelengkapan" },
-  { id: "action", label: "Aksi" },
-];
+function publicationColumns(
+  text: PublicationsText,
+): readonly NexusWorkspaceRecordColumn[] {
+  return [
+    { id: "primary", label: text.publikasi, primary: true },
+    { id: "signal", label: text.indikatorKm },
+    { id: "quartile", label: text.kuartil },
+    { id: "year", label: text.tahun },
+    { id: "source", label: text.sumber },
+    { id: "citations", label: text.sitasi },
+    { id: "status", label: text.kelengkapan },
+    { id: "action", label: text.aksi },
+  ];
+}
 
 const defaultFilterValues: PublicationFilterValues = {
   completeness: "all",
@@ -121,63 +135,78 @@ const defaultFilterValues: PublicationFilterValues = {
 const unknownYearValue = "unknown";
 const unlinkedIndicatorValue = "unlinked";
 
-const quartileConfig: NexusSelectConfig = {
-  defaultValue: "all",
-  id: "quartile",
-  label: "Filter kuartil jurnal",
-  options: [
-    { label: "Semua kuartil", value: "all" },
-    { label: "Setara Q1/Q2", tone: "completed", value: "q1-q2" },
-    { label: "Q1", value: "Q1" },
-    { label: "Q2", value: "Q2" },
-    { label: "Q3", value: "Q3" },
-    { label: "Q4", value: "Q4" },
-    { label: "Tidak tersedia", value: "not-available" },
-    { label: "Belum diverifikasi", tone: "needs-fix", value: "unverified" },
-    { label: "Tidak berlaku / belum dapat dinilai", value: "not-applicable" },
-  ],
-};
+function quartileConfig(text: PublicationsText): NexusSelectConfig {
+  return {
+    defaultValue: "all",
+    id: "quartile",
+    label: text.filterKuartilJurnal,
+    options: [
+      { label: text.semuaKuartil, value: "all" },
+      { label: text.setaraQ1Q2, tone: "completed", value: "q1-q2" },
+      { label: "Q1", value: "Q1" },
+      { label: "Q2", value: "Q2" },
+      { label: "Q3", value: "Q3" },
+      { label: "Q4", value: "Q4" },
+      { label: text.tidakTersedia, value: "not-available" },
+      {
+        label: text.belumDiverifikasi2,
+        tone: "needs-fix",
+        value: "unverified",
+      },
+      { label: text.tidakBerlakuBelumDapatDinilai, value: "not-applicable" },
+    ],
+  };
+}
 
-const completenessConfig: NexusSelectConfig = {
-  defaultValue: "all",
-  id: "completeness",
-  label: "Filter kelengkapan metadata",
-  options: [
-    { label: "Semua kelengkapan", value: "all" },
-    { label: "Lengkap", tone: "completed", value: "Lengkap" },
-    { label: "Perlu dilengkapi", tone: "needs-fix", value: "Perlu dilengkapi" },
-  ],
-};
+function completenessConfig(
+  text: PublicationsText,
+  quality: OfficialRecordsText["quality"],
+): NexusSelectConfig {
+  return {
+    defaultValue: "all",
+    id: "completeness",
+    label: text.filterKelengkapanMetadata,
+    options: [
+      { label: text.semuaKelengkapan, value: "all" },
+      { label: quality.complete, tone: "completed", value: "complete" },
+      { label: quality.incomplete, tone: "needs-fix", value: "incomplete" },
+    ],
+  };
+}
 
-const sortConfig: NexusSelectConfig = {
-  defaultValue: "newest",
-  id: "sort",
-  label: "Urutkan publikasi",
-  options: [
-    { label: "Urutan: Tahun terbaru", value: "newest" },
-    { label: "Urutan: Tahun terlama", value: "oldest" },
-    { label: "Urutan: Kuartil tertinggi", value: "quartile" },
-    { label: "Urutan: Judul A–Z", value: "title" },
-  ],
-};
+function sortConfig(text: PublicationsText): NexusSelectConfig {
+  return {
+    defaultValue: "newest",
+    id: "sort",
+    label: text.urutkanPublikasi,
+    options: [
+      { label: text.urutanTahunTerbaru, value: "newest" },
+      { label: text.urutanTahunTerlama, value: "oldest" },
+      { label: text.urutanKuartilTertinggi, value: "quartile" },
+      { label: text.urutanJudulAZ, value: "title" },
+    ],
+  };
+}
 
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "10",
-  id: "publication-page-size",
-  label: "Jumlah data per halaman",
-  options: [
-    { label: "10 per halaman", value: "10" },
-    { label: "20 per halaman", value: "20" },
-    { label: "50 per halaman", value: "50" },
-  ],
-};
+function pageSizeConfig(text: PublicationsText): NexusSelectConfig {
+  return {
+    defaultValue: "10",
+    id: "publication-page-size",
+    label: text.jumlahDataPerHalaman,
+    options: [
+      { label: text.t10PerHalaman, value: "10" },
+      { label: text.t20PerHalaman, value: "20" },
+      { label: text.t50PerHalaman, value: "50" },
+    ],
+  };
+}
 
 const quartileRank: Record<string, number> = { Q1: 1, Q2: 2, Q3: 3, Q4: 4 };
 
-function sourceTone(source: string) {
-  if (source === "SINTA") return "success" as const;
-  if (source === "Google Scholar") return "info" as const;
-  if (source === "Workbook KM 2026") return "waiting" as const;
+function sourceTone(source: PublicationSourceCode) {
+  if (source === "sinta") return "success" as const;
+  if (source === "google_scholar") return "info" as const;
+  if (source === "workbook") return "waiting" as const;
   return "neutral" as const;
 }
 
@@ -214,14 +243,17 @@ function matchesYearFilter(publication: NexusPublicationView, value: string) {
   return publication.year === Number(value);
 }
 
-function searchableText(publication: NexusPublicationView) {
+function searchableText(
+  text: PublicationsText,
+  publication: NexusPublicationView,
+) {
   return normalizeWorkspaceSearch(
     [
-      publicationDisplayTitle(publication),
+      publicationDisplayTitle(text, publication),
       publication.publicId,
       publicationAuthorNames(publication),
       publication.venue,
-      publication.type,
+      text.types[publication.type],
       publication.doi ?? "",
       publication.quartile ?? "",
       publication.kmLinks.flatMap((link) => [
@@ -236,6 +268,7 @@ function searchableText(publication: NexusPublicationView) {
 }
 
 function createIndicatorConfig(
+  text: PublicationsText,
   publications: readonly NexusPublicationView[],
 ): NexusSelectConfig {
   const indicators = publications
@@ -250,29 +283,30 @@ function createIndicatorConfig(
     (publication) => publication.kmLinks.length === 0,
   );
   const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-    { label: "Semua indikator KM", value: "all" },
+    { label: text.semuaIndikatorKm, value: "all" },
     ...indicators.map((indicator) => ({
       label: `${indicator.id} · ${
-        publicationIndicatorShortLabels[
-          indicator.id as PublicationIndicatorId
+        text.indicatorLabels[
+          indicator.id as keyof PublicationsText["indicatorLabels"]
         ] ?? indicator.label
       }`,
       value: indicator.id,
     })),
     ...(hasUnlinked
-      ? [{ label: "Belum dikaitkan", value: unlinkedIndicatorValue }]
+      ? [{ label: text.belumDikaitkan, value: unlinkedIndicatorValue }]
       : []),
   ];
 
   return {
     defaultValue: "all",
     id: "indicator",
-    label: "Filter indikator KM",
+    label: text.filterIndikatorKm,
     options,
   };
 }
 
 function createYearConfig(
+  text: PublicationsText,
   publications: readonly NexusPublicationView[],
 ): NexusSelectConfig {
   const years = Array.from(
@@ -286,12 +320,12 @@ function createYearConfig(
     (publication) => publication.year === undefined,
   );
   const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-    { label: "Semua tahun terbit", value: "all" },
+    { label: text.semuaTahunTerbit, value: "all" },
     ...years.map((year) => ({ label: String(year), value: String(year) })),
     ...(hasUnknownYear
       ? [
           {
-            label: "Tahun belum tercatat",
+            label: text.tahunBelumTercatat,
             tone: "needs-fix" as const,
             value: unknownYearValue,
           },
@@ -302,7 +336,7 @@ function createYearConfig(
   return {
     defaultValue: "all",
     id: "year",
-    label: "Filter tahun terbit",
+    label: text.filterTahunTerbit,
     options,
   };
 }
@@ -312,18 +346,20 @@ function createYearConfig(
  * classification so it must not look heavier than the identity of the work itself.
  */
 function KmLinkCell({ publication }: { publication: NexusPublicationView }) {
+  const locale = useLocale();
+  const text = publicationsText(locale);
   const [firstLink, ...otherLinks] = publication.kmLinks;
 
   if (!firstLink) {
     /* This column is narrow: a compact marker in the table, a full sentence in the detail. */
     const emptyCopy = officialKpiEmptyCopy(
-      "id",
+      locale,
       publication.kpiResolutionStatus,
     );
     return (
       <span className={styles.kmCell} title={emptyCopy.label}>
         <strong data-empty="true">{emptyCopy.shortLabel}</strong>
-        <small>{publication.type}</small>
+        <small>{text.types[publication.type]}</small>
       </span>
     );
   }
@@ -335,24 +371,25 @@ function KmLinkCell({ publication }: { publication: NexusPublicationView }) {
           ? `${firstLink.indicator.id} +${otherLinks.length}`
           : firstLink.indicator.id}
       </strong>
-      <small>{publication.type}</small>
+      <small>{text.types[publication.type]}</small>
     </span>
   );
 }
 
 function QuartileCell({ publication }: { publication: NexusPublicationView }) {
+  const text = publicationsText(useLocale());
   const state = publicationQuartileState(publication);
   if (state !== "available" && state !== "unresolved") {
     return (
       <NexusWorkspaceTableText>
-        {publicationQuartileLabel(publication)}
+        {publicationQuartileLabel(text, publication)}
       </NexusWorkspaceTableText>
     );
   }
   if (state === "unresolved") {
     return (
       <NexusWorkspaceTableBadge tone="danger">
-        Belum diverifikasi
+        {text.belumDiverifikasi2}
       </NexusWorkspaceTableBadge>
     );
   }
@@ -372,6 +409,10 @@ export function NexusPublications({
   content,
   initialMemberId,
 }: NexusPublicationsProps) {
+  const locale = useLocale();
+  const text = publicationsText(locale);
+  const recordsText = officialRecordsText(locale);
+  const columns = publicationColumns(text);
   const catalog = useNexusPublicationCatalog(initialMemberId);
   const reviewSession = useOptionalNexusReviewSession();
   const [completionError, setCompletionError] = useState("");
@@ -395,16 +436,16 @@ export function NexusPublications({
   const contextRecords = records;
 
   const sourceTabs = useMemo(
-    () => getPublicationSourceTabs(contextRecords),
-    [contextRecords],
+    () => getPublicationSourceTabs(text, recordsText.sources, contextRecords),
+    [contextRecords, recordsText.sources, text],
   );
   const indicatorConfig = useMemo(
-    () => createIndicatorConfig(contextRecords),
-    [contextRecords],
+    () => createIndicatorConfig(text, contextRecords),
+    [contextRecords, text],
   );
   const yearConfig = useMemo(
-    () => createYearConfig(contextRecords),
-    [contextRecords],
+    () => createYearConfig(text, contextRecords),
+    [contextRecords, text],
   );
   const activeSource =
     sourceTabs.find((source) => source.id === activeSourceId) ?? sourceTabs[0];
@@ -422,14 +463,15 @@ export function NexusPublications({
         matchesYearFilter(publication, filterValues.year) &&
         (filterValues.completeness === "all" ||
           publication.quality === filterValues.completeness) &&
-        (needle.length === 0 || searchableText(publication).includes(needle)),
+        (needle.length === 0 ||
+          searchableText(text, publication).includes(needle)),
     );
 
     return matching.toSorted((first, second) => {
       if (filterValues.sort === "title") {
-        return publicationDisplayTitle(first).localeCompare(
-          publicationDisplayTitle(second),
-          "id-ID",
+        return publicationDisplayTitle(text, first).localeCompare(
+          publicationDisplayTitle(text, second),
+          locale,
         );
       }
       if (filterValues.sort === "quartile") {
@@ -449,7 +491,14 @@ export function NexusPublications({
         ? first.year - second.year
         : second.year - first.year;
     });
-  }, [activeSource.id, contextRecords, deferredSearchQuery, filterValues]);
+  }, [
+    activeSource.id,
+    contextRecords,
+    deferredSearchQuery,
+    filterValues,
+    locale,
+    text,
+  ]);
 
   const evaluationPeriods = Array.from(
     new Set(
@@ -462,7 +511,7 @@ export function NexusPublications({
     .join(", ");
   const topQuartileCount = contextRecords.filter(isTopQuartile).length;
   const needsCompletionCount = contextRecords.filter(
-    (publication) => publication.quality === "Perlu dilengkapi",
+    (publication) => publication.quality === "incomplete",
   ).length;
   const pageSize = Number(pageSizeValue);
   const totalPages = Math.max(
@@ -486,12 +535,17 @@ export function NexusPublications({
   // REQ-FUNC-026: the active filter, period, unit, source and update time must be readable in the
   // result, not only on the controls.
   const resultSummary = [
-    `Sumber ${activeSource.label}`,
-    ...(evaluationPeriods ? [`periode evaluasi ${evaluationPeriods}`] : []),
-    `${filteredPublications.length} dari ${activeSource.count} publikasi sesuai filter`,
+    fill(text.sumberLabel, { label: activeSource.label }),
+    ...(evaluationPeriods
+      ? [fill(text.periodeEvaluasiEvaluationperiods, { evaluationPeriods })]
+      : []),
+    fill(text.lengthDariCountPublikasiSesuai, {
+      length: filteredPublications.length,
+      count: activeSource.count,
+    }),
     activeFilterCount > 0
-      ? `${activeFilterCount} filter aktif`
-      : "tanpa filter tambahan",
+      ? fill(text.activeFilters, { count: activeFilterCount })
+      : text.tanpaFilterTambahan,
   ].join(" · ");
 
   const hasActiveFilters =
@@ -538,17 +592,18 @@ export function NexusPublications({
       })
       .catch((error: unknown) => {
         setCompletionError(
-          apiErrorMessage(error, "Usulan pelengkapan belum dapat dikirim."),
+          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
         );
       });
   };
 
   const rows = visiblePublications.map((publication) => {
-    const title = publicationDisplayTitle(publication);
-    const primarySource =
+    const title = publicationDisplayTitle(text, publication);
+    const primary =
       publication.provenance.find(
-        (item) => getPublicationSourceId(item.source) === activeSource.id,
-      )?.source ?? publication.provenance[0]?.source;
+        (item) => getPublicationSourceId(item.sourceCode) === activeSource.id,
+      ) ?? publication.provenance[0];
+    const primarySource = primary?.source;
     const subtitle = [publicationAuthorNames(publication), publication.venue]
       .filter(Boolean)
       .join(" · ");
@@ -560,22 +615,22 @@ export function NexusPublications({
     const sourceBadge = primarySource ? (
       <NexusWorkspaceTableBadge
         key={`${publication.id}-source`}
-        tone={sourceTone(primarySource)}
+        tone={sourceTone(primary?.sourceCode ?? "manual")}
       >
         {primarySource}
         {extraSourceCount > 0 ? ` +${extraSourceCount}` : ""}
       </NexusWorkspaceTableBadge>
     ) : (
       <NexusWorkspaceTableBadge key={`${publication.id}-source`}>
-        Belum tercatat
+        {text.belumTercatat}
       </NexusWorkspaceTableBadge>
     );
     const qualityBadge = (
       <NexusWorkspaceTableBadge
         key={`${publication.id}-quality`}
-        tone={publication.quality === "Lengkap" ? "success" : "danger"}
+        tone={publication.quality === "complete" ? "success" : "danger"}
       >
-        {publication.quality}
+        {recordsText.quality[publication.quality]}
       </NexusWorkspaceTableBadge>
     );
 
@@ -583,10 +638,10 @@ export function NexusPublications({
       cells: {
         action: (
           <NexusWorkspaceTableAction
-            label={`Lihat rincian publikasi: ${title}`}
+            label={fill(text.lihatRincianPublikasiTitle, { title })}
             onClick={open}
           >
-            Rincian
+            {text.rincian}
           </NexusWorkspaceTableAction>
         ),
         citations: (
@@ -594,7 +649,7 @@ export function NexusPublications({
             primary={publication.citations ?? "—"}
             secondary={
               publication.citations === null
-                ? "belum tersinkron"
+                ? text.belumTersinkron
                 : publication.citationProvider
                   ? `${publication.citationProvider} · berkala`
                   : "sitasi tercatat"
@@ -615,7 +670,7 @@ export function NexusPublications({
         status: qualityBadge,
         year: (
           <NexusWorkspaceTableText>
-            {publication.year ?? "Belum tercatat"}
+            {publication.year ?? text.belumTercatat}
           </NexusWorkspaceTableText>
         ),
       },
@@ -624,10 +679,10 @@ export function NexusPublications({
         <NexusWorkspaceMobileCard
           action={
             <NexusWorkspaceMobileAction
-              label={`Lihat rincian publikasi: ${title}`}
+              label={fill(text.lihatRincianPublikasiTitle, { title })}
               onClick={open}
             >
-              Lihat rincian
+              {text.lihatRincian}
             </NexusWorkspaceMobileAction>
           }
           eyebrow={
@@ -640,32 +695,32 @@ export function NexusPublications({
           meta={
             <dl>
               <div>
-                <dt>Indikator</dt>
+                <dt>{text.indikator}</dt>
                 <dd>
                   {publication.kmLinks.length === 0
                     ? officialKpiEmptyCopy(
-                        "id",
+                        locale,
                         publication.kpiResolutionStatus,
                       ).label
                     : publication.kmLinks
                         .map((link) => link.indicator.id)
                         .join(", ")}{" "}
-                  · {publication.type}
+                  · {text.types[publication.type]}
                 </dd>
               </div>
               <div>
-                <dt>Kuartil</dt>
-                <dd>{publicationQuartileLabel(publication)}</dd>
+                <dt>{text.kuartil}</dt>
+                <dd>{publicationQuartileLabel(text, publication)}</dd>
               </div>
               <div>
-                <dt>Tahun</dt>
-                <dd>{publication.year ?? "Belum tercatat"}</dd>
+                <dt>{text.tahun}</dt>
+                <dd>{publication.year ?? text.belumTercatat}</dd>
               </div>
               <div>
-                <dt>Sitasi</dt>
+                <dt>{text.sitasi}</dt>
                 <dd>
                   {publication.citations === null
-                    ? "Belum tersinkron"
+                    ? text.belumTersinkron2
                     : publication.citationProvider
                       ? `${publication.citations} · ${publication.citationProvider}`
                       : publication.citations}
@@ -691,7 +746,7 @@ export function NexusPublications({
       actions={
         <NexusManualSubmissionLink
           domain="publication"
-          label="Ajukan publikasi"
+          label={text.ajukanPublikasi}
         />
       }
       description={content.description}
@@ -708,35 +763,35 @@ export function NexusPublications({
         </NexusWorkspaceNotice>
       ) : null}
       <NexusMemberContextFilter
-        clearHref="/nexus/publikasi"
+        clearHref={workspaceHref(locale, "publications")}
         memberId={initialMemberId}
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
-        locale="id"
+        locale={locale}
         metrics={[
           {
             icon: <NexusPublicationsIcon name="book" />,
             id: "official-publications",
-            label: "Publikasi Resmi",
+            label: text.publikasiResmi,
             tone: "completed",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : contextRecords.length,
           },
           {
             icon: <NexusPublicationsIcon name="quartile" />,
             id: "top-quartile",
-            label: "Setara Q1/Q2",
+            label: text.setaraQ1Q2,
             tone: "waiting",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : topQuartileCount,
           },
           {
             icon: <NexusPublicationsIcon name="alert" />,
             id: "needs-completion",
-            label: "Perlu Dilengkapi",
+            label: text.perluDilengkapi2,
             tone: "needs-fix",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : needsCompletionCount,
           },
         ]}
@@ -749,7 +804,7 @@ export function NexusPublications({
       >
         <NexusWorkspaceTabs
           activeId={activeSource.id}
-          label="Filter publikasi berdasarkan sumber pembentuk"
+          label={text.filterPublikasiBerdasarkanSumberPembentuk}
           onActiveChange={(sourceId) => {
             setActiveSourceId(sourceId as PublicationSourceId);
             setCurrentPage(1);
@@ -760,21 +815,21 @@ export function NexusPublications({
 
         <NexusWorkspaceToolbar id="publication-source-panel" role="tabpanel">
           <NexusWorkspaceSearch
-            label="Cari publikasi resmi"
+            label={text.cariPublikasiResmi}
             name="publication-search"
             onValueChange={(value) => {
               setSearchQuery(value);
               setCurrentPage(1);
             }}
-            placeholder="Cari judul, penulis, jurnal, DOI, atau indikator"
+            placeholder={text.cariJudulPenulisJurnalDoi}
             value={searchQuery}
           />
           {[
             indicatorConfig,
-            quartileConfig,
+            quartileConfig(text),
             yearConfig,
-            completenessConfig,
-            sortConfig,
+            completenessConfig(text, recordsText.quality),
+            sortConfig(text),
           ].map((config) => (
             <NexusWorkspaceSelect
               config={config}
@@ -796,54 +851,55 @@ export function NexusPublications({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
-            locale="id"
+            locale={locale}
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
-            resultLabel={`${filteredPublications.length} publikasi ditemukan`}
-            updatingLabel="Memperbarui hasil pencarian"
+            resultLabel={fill(text.lengthPublikasiDitemukan, {
+              length: filteredPublications.length,
+            })}
+            updatingLabel={text.memperbaruiHasilPencarian}
           />
         )}
 
         <NexusWorkspaceTableSection
           guidance={content.officialNote}
           summary={catalog.state === "error" ? undefined : resultSummary}
-          title="Daftar publikasi resmi"
+          title={text.daftarPublikasiResmi}
           titleId="official-publications-title"
         >
           <NexusWorkspaceRecordTable
-            locale="id"
-            caption="Publikasi resmi CoE BHT beserta metadata karya, kuartil, dan keterkaitan indikator KM"
+            locale={locale}
+            caption={text.publikasiResmiCoeBhtBeserta}
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
-                locale="id"
+                locale={locale}
                 description={
                   records.length > 0
-                    ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
+                    ? text.ubahKataKunciAtauFilter
                     : initialMemberId
-                      ? "Anggota ini belum tercatat sebagai penulis pada publikasi resmi."
-                      : "Publikasi akan muncul setelah kandidat disetujui melalui proses Tinjauan."
+                      ? text.anggotaIniBelumTercatatSebagai
+                      : text.publikasiAkanMunculSetelahKandidat
                 }
                 onResetFilters={hasActiveFilters ? resetFilters : undefined}
                 title={
                   records.length > 0
-                    ? "Tidak ada publikasi yang cocok"
+                    ? text.tidakAdaPublikasiYangCocok
                     : initialMemberId
-                      ? "Belum ada publikasi untuk anggota ini"
-                      : "Belum ada publikasi resmi"
+                      ? text.belumAdaPublikasiUntukAnggota
+                      : text.belumAdaPublikasiResmi
                 }
               />
             }
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
-                  locale="id"
+                  locale={locale}
                   description={
-                    catalog.errorMessage ??
-                    "Publikasi resmi belum dapat dimuat."
+                    catalog.errorMessage ?? text.publikasiResmiBelumDapatDimuat
                   }
                   onRetry={catalog.retry}
-                  title="Publikasi resmi belum dapat dimuat"
+                  title={text.publikasiResmiBelumDapatDimuat2}
                 />
               ) : undefined
             }
@@ -852,19 +908,19 @@ export function NexusPublications({
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filteredPublications.length}
-                navigationLabel="Navigasi halaman publikasi"
-                nextPageLabel="Halaman berikutnya"
+                navigationLabel={text.navigasiHalamanPublikasi}
+                nextPageLabel={text.halamanBerikutnya}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel="Halaman"
-                pageSizeConfig={pageSizeConfig}
+                pageLabel={text.halaman}
+                pageSizeConfig={pageSizeConfig(text)}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel="Halaman sebelumnya"
-                rangePrefix="Menampilkan"
-                totalUnit="data"
+                previousPageLabel={text.halamanSebelumnya}
+                rangePrefix={text.showing}
+                totalUnit={text.data}
               />
             }
             rows={rows}

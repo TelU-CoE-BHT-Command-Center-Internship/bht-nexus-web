@@ -126,7 +126,8 @@
     "unitUtama": "Unit utama",
     "profilPublik": "Profil publik",
     "bidangKeahlian": "Bidang Keahlian",
-    "keamanan": "Keamanan"
+    "keamanan": "Keamanan",
+    "nomorHpMaksimal50Karakter": "Nomor HP maksimal 50 karakter."
   },
   "en": {
     "batal": "Cancel",
@@ -255,6 +256,7 @@
     "unitUtama": "Main unit",
     "profilPublik": "Public profile",
     "bidangKeahlian": "Expertise",
-    "keamanan": "Security"
+    "keamanan": "Security",
+    "nomorHpMaksimal50Karakter": "The phone number can have at most 50 characters."
   }
 }

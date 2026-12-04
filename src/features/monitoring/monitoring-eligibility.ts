@@ -1,4 +1,5 @@
 import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
+import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import type { NexusMonitoringRecord } from "@/features/monitoring/monitoring-sources";
 
 /**
@@ -45,7 +46,7 @@ type EligibilityRule = (
 
 /** Work form condition for indicators that require one form. */
 function requirePublicationType(
-  expected: "Artikel Jurnal" | "Buku / Book Chapter" | "Makalah Konferensi",
+  expected: "book" | "conference_paper" | "journal_article",
   mismatch: (actual: string) => string,
 ): EligibilityRule {
   return (record) => {
@@ -53,8 +54,7 @@ function requirePublicationType(
 
     const { type } = record.publication;
     if (type === expected) return eligible;
-    if (type === "Belum diklasifikasikan")
-      return undetermined(UNCLASSIFIED_WORK);
+    if (type === "unclassified") return undetermined(UNCLASSIFIED_WORK);
 
     return ineligible(mismatch(type));
   };
@@ -148,14 +148,14 @@ const registeredPatent: EligibilityRule = (record) => {
   }
 
   const { protection, registrationNumber } = record.intellectualProperty;
-  if (protection === "Belum diklasifikasikan") {
+  if (protection === "unclassified") {
     return undetermined(
       "Bentuk perlindungan rekam ini belum diklasifikasikan, sehingga belum dapat dipastikan sebagai paten. Lengkapi bentuk perlindungannya pada rumah Data Resmi.",
     );
   }
-  if (protection !== "Paten") {
+  if (protection !== "patent") {
     return ineligible(
-      `Bentuk perlindungannya ${protection}, sedangkan indikator ini menghitung pengajuan paten.`,
+      `Bentuk perlindungannya ${intellectualPropertyText("id").protections[protection]}, sedangkan indikator ini menghitung pengajuan paten.`,
     );
   }
 
@@ -169,12 +169,12 @@ const registeredPatent: EligibilityRule = (record) => {
  */
 const eligibilityRules: Partial<Record<NexusKmIndicatorId, EligibilityRule>> = {
   "KM-11": requirePublicationType(
-    "Makalah Konferensi",
+    "conference_paper",
     (actual) =>
       `Bentuk karyanya ${actual}, sedangkan indikator ini menghitung makalah konferensi internasional terindeks.`,
   ),
   "KM-12": requirePublicationType(
-    "Artikel Jurnal",
+    "journal_article",
     (actual) =>
       `Bentuk karyanya ${actual}, sedangkan indikator ini menghitung publikasi pada jurnal nasional terakreditasi.`,
   ),
@@ -183,7 +183,7 @@ const eligibilityRules: Partial<Record<NexusKmIndicatorId, EligibilityRule>> = {
   "KM-15": registeredIntellectualProperty,
   "KM-16": registeredPatent,
   "KM-33": requirePublicationType(
-    "Buku / Book Chapter",
+    "book",
     (actual) =>
       `Bentuk karyanya ${actual}, sedangkan indikator ini menghitung buku, book chapter, monograf, dan referensi.`,
   ),

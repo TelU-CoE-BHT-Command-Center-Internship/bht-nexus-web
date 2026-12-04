@@ -6,6 +6,13 @@ import {
   formatAuditTimestamp,
 } from "@/components/workspace/workspace-format";
 import {
+  type OfficialRecordsText,
+  officialRecordsText,
+} from "@/features/official-records/official-records-text";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import {
   getRecordTrail,
   type RecordTrail,
   type RecordTrailCorrection,
@@ -13,6 +20,7 @@ import {
   type RecordTrailHouse,
   type RecordTrailSource,
 } from "@/lib/api-record-trail";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 /**
  * Trail of one official record from the server: the sources that formed it and the last review
@@ -24,21 +32,17 @@ export type NexusRecordTrailProvenance = {
   capturedAt: string;
   identifier: string;
   note?: string;
-  source:
-    | "Dokumen"
-    | "Google Scholar"
-    | "Manual"
-    | "SINTA"
-    | "Workbook KM 2026";
+  /** Name of the source, in the page language. */
+  source: string;
+  /** Which source system, independent of the language. */
+  sourceCode: keyof OfficialRecordsText["sources"];
   sourceUrl?: string;
 };
 
 export type NexusRecordTrailReview = {
   candidateId: string;
-  decision:
-    | "Dihubungkan ke rekam resmi"
-    | "Disetujui sebagai data baru"
-    | "Pelengkapan metadata disetujui";
+  /** The decision, in the page language. */
+  decision: string;
   note: string;
   reviewedAt: string;
   reviewer: string;
@@ -62,38 +66,41 @@ export type NexusRecordTrailState =
       state: "ready";
     };
 
-const sourceLabels: Record<string, NexusRecordTrailProvenance["source"]> = {
-  document: "Dokumen",
-  google_scholar: "Google Scholar",
-  manual: "Manual",
-  rag: "Dokumen",
-  sinta: "SINTA",
+/** Source names the server may send, as keys of `sources` in the words file. */
+const sourceCodes: Record<string, keyof OfficialRecordsText["sources"]> = {
+  document: "document",
+  google_scholar: "google_scholar",
+  manual: "manual",
+  rag: "document",
+  sinta: "sinta",
 };
 
-const sourceNotes: Partial<
-  Record<NexusRecordTrailProvenance["source"], string>
-> = {
-  "Google Scholar": "Dikumpulkan dari profil Google Scholar peneliti.",
-  Manual: "Diajukan melalui formulir pengajuan BHT Nexus.",
-  SINTA: "Dikumpulkan dari profil SINTA peneliti.",
-};
-
-function provenanceOf(source: RecordTrailSource): NexusRecordTrailProvenance {
-  const label = sourceLabels[source.source] ?? "Manual";
+function provenanceOf(
+  text: OfficialRecordsText,
+  locale: Locale,
+  source: RecordTrailSource,
+): NexusRecordTrailProvenance {
+  const code = sourceCodes[source.source] ?? "manual";
   const reference = source.reference?.trim();
   return {
-    capturedAt: formatAuditTimestamp(source.capturedAt),
+    capturedAt: formatAuditTimestamp(source.capturedAt, locale),
     identifier:
-      label === "Manual" && reference
-        ? `Tanda terima ${displayRecordId(reference)}`
-        : (source.sourceUrl ?? reference ?? "Tidak tercatat"),
-    note: sourceNotes[label],
-    source: label,
+      code === "manual" && reference
+        ? fill(text.receipt, { id: displayRecordId(reference) })
+        : (source.sourceUrl ?? reference ?? text.notRecorded),
+    note:
+      code in text.sourceNotes
+        ? text.sourceNotes[code as keyof OfficialRecordsText["sourceNotes"]]
+        : undefined,
+    source: text.sources[code],
+    sourceCode: code,
     sourceUrl: source.sourceUrl ?? undefined,
   };
 }
 
 function reviewOf(
+  text: OfficialRecordsText,
+  locale: Locale,
   decisions: readonly RecordTrailDecision[],
 ): NexusRecordTrailReview | undefined {
   const approvals = decisions.filter(
@@ -104,73 +111,65 @@ function reviewOf(
   const firstPromotion = approvals.findLast(
     (decision) => decision.purpose === "promotion",
   );
-  const decision: NexusRecordTrailReview["decision"] =
+  const decision =
     latest.purpose === "completion"
-      ? "Pelengkapan metadata disetujui"
+      ? text.decisions.completion
       : latest === firstPromotion
-        ? "Disetujui sebagai data baru"
-        : "Dihubungkan ke rekam resmi";
+        ? text.decisions.promotion
+        : text.decisions.linked;
   return {
     candidateId: displayRecordId(latest.reviewCasePublicId),
     decision,
     note:
       latest.reason?.trim() ||
       (latest.purpose === "completion"
-        ? "Usulan pelengkapan metadata diperiksa dan disetujui."
-        : "Kandidat diperiksa dan disetujui menjadi rekam resmi."),
-    reviewedAt: formatAuditTimestamp(latest.decidedAt),
+        ? text.decisionNotes.completion
+        : text.decisionNotes.approval),
+    reviewedAt: formatAuditTimestamp(latest.decidedAt, locale),
     reviewer: latest.reviewerName,
   };
 }
 
-const correctionLabels: Record<string, string> = {
-  contractStart: "Tanggal mulai kontrak",
-  eventDate: "Tanggal kegiatan",
-  kmIndicators: "Kaitan indikator KM",
-  protectionType: "Bentuk perlindungan",
-  publicationDate: "Tanggal terbit",
-  quartile: "Kuartil jurnal",
-  registrationNumber: "Nomor pencatatan",
-  reportedQuarter: "Triwulan dilaporkan",
-  submissionDate: "Tanggal pengajuan",
-  workType: "Bentuk karya",
-  year: "Tahun",
-};
-
-const workTypeLabels: Record<string, string> = {
-  book: "Buku",
-  book_chapter: "Book chapter",
-  conference_paper: "Makalah konferensi",
-  journal_article: "Artikel jurnal",
-  other: "Belum diklasifikasikan",
-};
-
-const dateFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-  year: "numeric",
-});
-
-function correctionValue(key: string, value: string): string {
+function correctionValue(
+  text: OfficialRecordsText,
+  locale: Locale,
+  key: string,
+  value: string,
+): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return dateFormatter.format(new Date(`${value}T00:00:00Z`));
+    return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+      year: "numeric",
+    }).format(new Date(`${value}T00:00:00Z`));
   }
-  if (key === "kmIndicators") return value || "Tidak terkait indikator KM";
-  if (key === "reportedQuarter") return value ? `TW${value}` : "Dikosongkan";
-  if (key === "workType") return workTypeLabels[value] ?? value;
+  if (key === "kmIndicators") return value || text.noKmIndicator;
+  if (key === "reportedQuarter") {
+    return value ? fill(text.quarter, { value }) : text.emptied;
+  }
+  if (key === "workType") {
+    return (
+      text.workTypes[value as keyof OfficialRecordsText["workTypes"]] ?? value
+    );
+  }
   return value;
 }
 
 function correctionOf(
+  text: OfficialRecordsText,
+  locale: Locale,
   correction: RecordTrailCorrection,
 ): NexusRecordTrailCorrection {
   return {
     changes: Object.entries(correction.changes).map(([key, value]) => ({
-      label: correctionLabels[key] ?? key,
-      value: correctionValue(key, value),
+      label:
+        text.correctionLabels[
+          key as keyof OfficialRecordsText["correctionLabels"]
+        ] ?? key,
+      value: correctionValue(text, locale, key, value),
     })),
-    correctedAt: formatAuditTimestamp(correction.correctedAt),
+    correctedAt: formatAuditTimestamp(correction.correctedAt, locale),
     corrector: correction.correctorName,
     id: correction.correctionPublicId,
     reason: correction.reason,
@@ -178,23 +177,36 @@ function correctionOf(
 }
 
 export function nexusRecordTrailView(
+  locale: Locale,
   trail: RecordTrail,
 ): NexusRecordTrailState {
+  const text = officialRecordsText(locale);
   return {
-    corrections: trail.corrections.map(correctionOf),
-    provenance: trail.sources.map(provenanceOf),
-    review: reviewOf(trail.decisions),
+    corrections: trail.corrections.map((correction) =>
+      correctionOf(text, locale, correction),
+    ),
+    provenance: trail.sources.map((source) =>
+      provenanceOf(text, locale, source),
+    ),
+    review: reviewOf(text, locale, trail.decisions),
     state: "ready",
   };
 }
 
-const housesByHref: Record<string, RecordTrailHouse> = {
-  "/nexus/akademik": "academics",
-  "/nexus/kegiatan": "activities",
-  "/nexus/kekayaan-intelektual": "intellectual-properties",
-  "/nexus/kontrak-proposal": "contracts-proposals",
-  "/nexus/publikasi": "publications",
+const houseAddresses: Record<string, RecordTrailHouse> = {
+  academic: "academics",
+  activities: "activities",
+  "intellectual-property": "intellectual-properties",
+  contracts: "contracts-proposals",
+  publications: "publications",
 };
+
+/** Official Data home link in either language, to the trail house. */
+const housesByHref: Record<string, RecordTrailHouse> = Object.fromEntries(
+  Object.entries(houseAddresses).flatMap(([address, house]) =>
+    LOCALES.map((locale) => [workspaceHref(locale, address), house] as const),
+  ),
+);
 
 /** Trail data home from an Official Data home link, e.g. from Monitoring. */
 export function nexusRecordTrailHouse(
@@ -219,6 +231,7 @@ export function useNexusRecordTrail(
   publicId: string | undefined,
   revision?: string,
 ): NexusRecordTrailState {
+  const locale = useLocale();
   const [trail, setTrail] = useState<NexusRecordTrailState>({
     state: house && publicId ? "loading" : "idle",
   });
@@ -237,7 +250,7 @@ export function useNexusRecordTrail(
     setTrail({ state: "loading" });
     getRecordTrail(request.house, request.publicId)
       .then((result) => {
-        if (!cancelled) setTrail(nexusRecordTrailView(result));
+        if (!cancelled) setTrail(nexusRecordTrailView(locale, result));
       })
       .catch(() => {
         if (!cancelled) setTrail({ state: "error" });
@@ -245,7 +258,7 @@ export function useNexusRecordTrail(
     return () => {
       cancelled = true;
     };
-  }, [request]);
+  }, [request, locale]);
 
   return trail;
 }
@@ -253,21 +266,21 @@ export function useNexusRecordTrail(
 /** Note of the Source section when there is no source card to show. */
 export function nexusRecordTrailSourcesMessage(
   trail: NexusRecordTrailState,
+  locale: Locale,
 ): string {
-  if (trail.state === "loading") return "Memuat sumber pembentuk rekam ini…";
-  if (trail.state === "error") {
-    return "Sumber pembentuk rekam ini belum dapat dimuat. Tutup lalu buka kembali rinciannya untuk mencoba lagi.";
-  }
-  return "Rekam ini tidak berasal dari kandidat Tinjauan, misalnya data awal sistem, sehingga tidak mempunyai sumber pembentuk.";
+  const text = officialRecordsText(locale);
+  if (trail.state === "loading") return text.sourcesLoading;
+  if (trail.state === "error") return text.sourcesError;
+  return text.sourcesNone;
 }
 
 /** Note of the Review decision section when no decision has been approved. */
 export function nexusRecordTrailReviewMessage(
   trail: NexusRecordTrailState,
+  locale: Locale,
 ): string {
-  if (trail.state === "loading") return "Memuat keputusan tinjauan…";
-  if (trail.state === "error") {
-    return "Keputusan tinjauan rekam ini belum dapat dimuat. Tutup lalu buka kembali rinciannya untuk mencoba lagi.";
-  }
-  return "Belum ada keputusan tinjauan yang tertaut ke rekam ini.";
+  const text = officialRecordsText(locale);
+  if (trail.state === "loading") return text.reviewLoading;
+  if (trail.state === "error") return text.reviewError;
+  return text.reviewNone;
 }

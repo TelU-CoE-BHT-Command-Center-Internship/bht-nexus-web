@@ -3,25 +3,26 @@ import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusActivities } from "@/features/activities/activities";
 import { getNexusActivitiesContent } from "@/features/activities/activities-content";
-import {
-  memberIdFromSearchParams,
-  type NexusMemberFilteredPageProps,
-} from "@/features/members/member-route";
+import { activitiesText } from "@/features/activities/activities-text";
+import { memberIdFromSearchParams } from "@/features/members/member-route";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Kegiatan & Pengabdian",
-  description: "Kegiatan dan pengabdian resmi CoE BHT pada BHT Nexus.",
-  robots: {
-    follow: false,
-    index: false,
-  },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/nexus/activities">): Promise<Metadata> {
+  return pageMetadata(params, "activities");
+}
 
 export default async function NexusActivitiesPage({
+  params,
   searchParams,
-}: NexusMemberFilteredPageProps) {
+}: PageProps<"/[locale]/nexus/activities">) {
+  const locale = await pageLocale(params);
   const access = await getNexusWorkspaceAccess();
-  const { description, officialNote, title } = getNexusActivitiesContent();
+  const { description, officialNote, title } = getNexusActivitiesContent(
+    activitiesText(locale),
+  );
   const initialMemberId = await memberIdFromSearchParams(searchParams);
 
   return (

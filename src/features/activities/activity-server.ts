@@ -9,14 +9,17 @@ import type {
   ActivityKind,
   NexusActivityView,
 } from "@/features/activities/activities-content";
+import { activitiesText } from "@/features/activities/activities-text";
 import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
 import {
   belongsToActivityHouse,
   metadataText,
 } from "@/features/official-records/record-metadata";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type ActivityDetail,
-  type ActivityStatus,
   type ActivitySummary,
   getActivity,
   listAllActivities,
@@ -31,44 +34,36 @@ import { useLoadEffect } from "@/lib/use-load-effect";
  */
 
 const kindByIndicator: Record<string, ActivityKind> = {
-  "KM-9": "Pembicara Undangan Internasional",
-  "KM-10": "Kunjungan Lembaga Internasional",
-  "KM-20": "Keterlibatan Unit Bisnis",
-  "KM-21": "Pembinaan UMKM / Komunitas",
-  "KM-22": "Pengelolaan Konferensi Internasional",
-  "KM-23": "Kontrak Non-Riset",
-  "KM-24": "Community Services",
-  "KM-25": "Proposal Abdimas DRTPM",
-  "KM-26": "Proposal Abdimas SDGs",
-  "KM-27": "Pengelolaan Jurnal Ilmiah",
+  "KM-9": "invited_speaker",
+  "KM-10": "international_visit",
+  "KM-20": "business_unit",
+  "KM-21": "community_development",
+  "KM-22": "conference_management",
+  "KM-23": "non_research_contract",
+  "KM-24": "community_services",
+  "KM-25": "proposal_drtpm",
+  "KM-26": "proposal_sdgs",
+  "KM-27": "journal_management",
 };
 
 const groupByKind: Record<ActivityKind, ActivityGroup> = {
-  "Community Services": "Pengabdian masyarakat",
-  "Keterlibatan Unit Bisnis": "Bisnis",
-  "Kegiatan Lainnya": "Riset & jejaring",
-  "Kontrak Non-Riset": "Pengabdian masyarakat",
-  "Kunjungan Lembaga Internasional": "Riset & jejaring",
-  "Pembicara Undangan Internasional": "Riset & jejaring",
-  "Pembinaan UMKM / Komunitas": "Bisnis",
-  "Pengelolaan Jurnal Ilmiah": "Pengabdian masyarakat",
-  "Pengelolaan Konferensi Internasional": "Pengabdian masyarakat",
-  "Proposal Abdimas DRTPM": "Pengabdian masyarakat",
-  "Proposal Abdimas SDGs": "Pengabdian masyarakat",
+  community_services: "community_service",
+  business_unit: "business",
+  other: "research_network",
+  non_research_contract: "community_service",
+  international_visit: "research_network",
+  invited_speaker: "research_network",
+  community_development: "business",
+  journal_management: "community_service",
+  conference_management: "community_service",
+  proposal_drtpm: "community_service",
+  proposal_sdgs: "community_service",
 };
 
-const statusLabels: Record<ActivityStatus, NexusActivityView["recordStatus"]> =
-  {
-    cancelled: "Dibatalkan",
-    closed: "Selesai",
-    ongoing: "Berjalan",
-    planned: "Direncanakan",
-  };
-
-function formatDate(value: string) {
+function formatDate(locale: Locale, value: string) {
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
@@ -76,16 +71,16 @@ function formatDate(value: string) {
   }).format(date);
 }
 
-function periodLabel(summary: ActivitySummary) {
-  const start = formatDate(summary.periodStart);
+function periodLabel(locale: Locale, summary: ActivitySummary) {
+  const start = formatDate(locale, summary.periodStart);
   return summary.periodEnd
-    ? `${start} – ${formatDate(summary.periodEnd)}`
-    : `Mulai ${start}`;
+    ? `${start} – ${formatDate(locale, summary.periodEnd)}`
+    : fill(activitiesText(locale).startsOn, { start });
 }
 
-function funding(amount: number | null | undefined) {
+function funding(locale: Locale, amount: number | null | undefined) {
   if (amount === null || amount === undefined) return undefined;
-  return new Intl.NumberFormat("id-ID", {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     currency: "IDR",
     maximumFractionDigits: 0,
     style: "currency",
@@ -93,15 +88,17 @@ function funding(amount: number | null | undefined) {
 }
 
 export function nexusActivityFromServer(
+  locale: Locale,
   summary: ActivitySummary,
   detail?: ActivityDetail,
   memberNames: readonly string[] = [],
 ): NexusActivityView {
   const metadata = summary.metadata ?? {};
-  const text = (key: string) => metadataText(metadata, key);
-  const evidenceUrl = text("evidenceUrl");
+  const text = activitiesText(locale);
+  const meta = (key: string) => metadataText(metadata, key);
+  const evidenceUrl = meta("evidenceUrl");
   const team =
-    text("team") ??
+    meta("team") ??
     (memberNames.length > 0 ? memberNames.join("; ") : undefined);
   const teamLeader = team?.split(";")[0]?.trim();
   const kmLinks = (summary.kmIndicators ?? []).flatMap((id) => {
@@ -111,9 +108,7 @@ export function nexusActivityFromServer(
   const firstIndicator = kmLinks[0]?.indicator.id;
   const kind: ActivityKind =
     (firstIndicator ? kindByIndicator[firstIndicator] : undefined) ??
-    (summary.type === "community_service"
-      ? "Community Services"
-      : "Kegiatan Lainnya");
+    (summary.type === "community_service" ? "community_services" : "other");
   const missingFields: ActivityCompletionFieldKey[] = [
     ...(summary.title.trim() === "" ? (["title"] as const) : []),
     ...(evidenceUrl ? [] : (["evidenceUrl"] as const)),
@@ -121,44 +116,47 @@ export function nexusActivityFromServer(
 
   return {
     evaluationPeriod: String(new Date(summary.periodStart).getUTCFullYear()),
-    eventDate: (text("eventDate") ?? summary.periodStart).slice(0, 10),
+    eventDate: (meta("eventDate") ?? summary.periodStart).slice(0, 10),
     evidenceNote: evidenceUrl
-      ? "Dokumen sumber dapat dibuka melalui tautan yang tercatat."
-      : "Sumber belum mencatat tautan atau lokasi dokumen untuk rekam ini.",
+      ? text.dokumenSumberDapatDibukaMelalui
+      : text.sumberBelumMencatatTautanAtau,
     evidenceStatus: evidenceUrl ? "public" : "unrecorded",
     evidenceUrl,
-    funding: funding(summary.amount),
+    funding: funding(locale, summary.amount),
     group: groupByKind[kind],
     id: summary.publicId,
-    issn: text("issn"),
-    journalVolume: text("journalVolume"),
+    issn: meta("issn"),
+    journalVolume: meta("journalVolume"),
     kind,
     kmLinks,
-    location: text("location"),
+    location: meta("location"),
     missingFields,
-    organization: text("organization") ?? text("institution"),
+    organization: meta("organization") ?? meta("institution"),
     ownerUnit: "",
-    periodLabel: periodLabel(summary),
+    periodLabel: periodLabel(locale, summary),
     primaryParty:
-      text("primaryParty") ?? text("speakerName") ?? teamLeader ?? "",
+      meta("primaryParty") ?? meta("speakerName") ?? teamLeader ?? "",
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    publicationFrequency: text("publicationFrequency"),
-    quality: missingFields.length > 0 ? "Perlu dilengkapi" : "Lengkap",
-    recordStatus: statusLabels[summary.status],
-    recordedAt: formatAuditTimestamp(summary.createdAt),
-    referenceNumber: text("referenceNumber"),
+    publicationFrequency: meta("publicationFrequency"),
+    quality: missingFields.length > 0 ? "incomplete" : "complete",
+    recordStatus: summary.status,
+    recordedAt: formatAuditTimestamp(summary.createdAt, locale),
+    referenceNumber: meta("referenceNumber"),
     relatedMemberIds: (detail?.participants ?? []).flatMap((participant) =>
       participant.memberPublicId ? [participant.memberPublicId] : [],
     ),
-    role: text("role"),
-    scheme: text("scheme"),
-    submittedOn: text("submissionDate")?.slice(0, 10),
-    targetGroup: text("targetGroup"),
+    role: meta("role"),
+    scheme: meta("scheme"),
+    submittedOn: meta("submissionDate")?.slice(0, 10),
+    targetGroup: meta("targetGroup"),
     team,
     title: summary.title,
-    updatedAt: formatAuditTimestamp(summary.updatedAt ?? summary.createdAt),
+    updatedAt: formatAuditTimestamp(
+      summary.updatedAt ?? summary.createdAt,
+      locale,
+    ),
   };
 }
 
@@ -177,6 +175,8 @@ async function participantNames(activity: ActivityDetail) {
 }
 
 export function useNexusActivityCatalog() {
+  const locale = useLocale();
+  const text = activitiesText(locale);
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<NexusActivityView[]>([]);
   const [state, setState] = useState<NexusLoadState>("loading");
@@ -195,7 +195,7 @@ export function useNexusActivityCatalog() {
             .filter(
               (activity) => !belongsToActivityHouse(activity.metadata ?? {}),
             )
-            .map((activity) => nexusActivityFromServer(activity)),
+            .map((activity) => nexusActivityFromServer(locale, activity)),
         );
         setLoadedAt(new Date());
         setState("ready");
@@ -203,11 +203,11 @@ export function useNexusActivityCatalog() {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, "Kegiatan resmi belum dapat dimuat."),
+          apiErrorMessage(error, text.kegiatanResmiBelumDapatDimuat),
         );
         setState("error");
       });
-  }, [divisionPublicId]);
+  }, [divisionPublicId, locale, text]);
 
   useLoadEffect(load);
 
@@ -216,6 +216,8 @@ export function useNexusActivityCatalog() {
 
 /** Detail of one activity, kept while the page is open. */
 export function useNexusActivityDetail(publicId: string | null) {
+  const locale = useLocale();
+  const text = activitiesText(locale);
   const cache = useRef(new Map<string, NexusActivityView>());
   const latestRequest = useRef(0);
   const [detail, setDetail] = useState<{
@@ -225,38 +227,46 @@ export function useNexusActivityDetail(publicId: string | null) {
     state: NexusLoadState | "idle";
   }>({ state: "idle" });
 
-  const load = useCallback((id: string | null) => {
-    const request = ++latestRequest.current;
-    if (!id) {
-      setDetail({ state: "idle" });
-      return;
-    }
-    const cached = cache.current.get(id);
-    if (cached) {
-      setDetail({ record: cached, state: "ready" });
-      return;
-    }
-    setDetail({ state: "loading" });
-    getActivity(id)
-      .then(async (activity) => {
-        const names = await participantNames(activity);
-        if (request !== latestRequest.current) return;
-        const record = nexusActivityFromServer(activity, activity, names);
-        cache.current.set(id, record);
-        setDetail({ record, state: "ready" });
-      })
-      .catch((error: unknown) => {
-        if (request !== latestRequest.current) return;
-        setDetail({
-          errorMessage: apiErrorMessage(
-            error,
-            "Rincian kegiatan belum dapat dimuat.",
-          ),
-          notFound: apiErrorKind(error) === "not-found",
-          state: "error",
+  const load = useCallback(
+    (id: string | null) => {
+      const request = ++latestRequest.current;
+      if (!id) {
+        setDetail({ state: "idle" });
+        return;
+      }
+      const cached = cache.current.get(id);
+      if (cached) {
+        setDetail({ record: cached, state: "ready" });
+        return;
+      }
+      setDetail({ state: "loading" });
+      getActivity(id)
+        .then(async (activity) => {
+          const names = await participantNames(activity);
+          if (request !== latestRequest.current) return;
+          const record = nexusActivityFromServer(
+            locale,
+            activity,
+            activity,
+            names,
+          );
+          cache.current.set(id, record);
+          setDetail({ record, state: "ready" });
+        })
+        .catch((error: unknown) => {
+          if (request !== latestRequest.current) return;
+          setDetail({
+            errorMessage: apiErrorMessage(
+              error,
+              text.rincianKegiatanBelumDapatDimuat,
+            ),
+            notFound: apiErrorKind(error) === "not-found",
+            state: "error",
+          });
         });
-      });
-  }, []);
+    },
+    [locale, text],
+  );
 
   useEffect(() => {
     load(publicId);

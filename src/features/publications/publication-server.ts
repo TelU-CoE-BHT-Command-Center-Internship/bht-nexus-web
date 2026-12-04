@@ -11,6 +11,9 @@ import type {
   NexusPublicationView,
   PublicationCompletionFieldKey,
 } from "@/features/publications/publications-content";
+import { publicationsText } from "@/features/publications/publications-text";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import { getMember } from "@/lib/api-members";
 import {
@@ -29,12 +32,12 @@ import { useLoadEffect } from "@/lib/use-load-effect";
  */
 
 const publicationTypes: Record<WorkType, NexusPublicationView["type"]> = {
-  book: "Buku / Book Chapter",
-  book_chapter: "Buku / Book Chapter",
-  conference_paper: "Makalah Konferensi",
-  journal_article: "Artikel Jurnal",
-  other: "Belum diklasifikasikan",
-  patent: "Belum diklasifikasikan",
+  book: "book",
+  book_chapter: "book",
+  conference_paper: "conference_paper",
+  journal_article: "journal_article",
+  other: "unclassified",
+  patent: "unclassified",
 };
 
 function kmLinks(ids: readonly string[] | undefined) {
@@ -49,21 +52,22 @@ function missingFields(
   summary: PublicationSummary,
   type: NexusPublicationView["type"],
 ): PublicationCompletionFieldKey[] {
-  const quartileApplies = type === "Artikel Jurnal";
+  const quartileApplies = type === "journal_article";
   return [
     ...(summary.title.trim() === "" ? (["title"] as const) : []),
-    ...(type === "Belum diklasifikasikan" ? (["type"] as const) : []),
+    ...(type === "unclassified" ? (["type"] as const) : []),
     ...(quartileApplies && !summary.quartile ? (["quartile"] as const) : []),
     ...(summary.doi || summary.evidenceUrl ? [] : (["publisherUrl"] as const)),
   ];
 }
 
 export function nexusPublicationFromServer(
+  locale: Locale,
   summary: PublicationSummary,
   detail?: PublicationDetail,
 ): NexusPublicationView {
   const type = publicationTypes[summary.workType];
-  const quartileApplies = type === "Artikel Jurnal";
+  const quartileApplies = type === "journal_article";
   const missing = missingFields(summary, type);
   const doi = summary.doi?.trim() || undefined;
   const evidenceUrl = summary.evidenceUrl?.trim() || undefined;
@@ -88,15 +92,18 @@ export function nexusPublicationFromServer(
     publicId: summary.publicId,
     publishedOn: summary.publishedOn ?? undefined,
     publisherUrl: doi ? `https://doi.org/${doi}` : evidenceUrl,
-    quality: missing.length > 0 ? "Perlu dilengkapi" : "Lengkap",
+    quality: missing.length > 0 ? "incomplete" : "complete",
     quartile: quartileApplies ? (summary.quartile ?? undefined) : undefined,
     quartileApplies,
-    recordedAt: formatAuditTimestamp(summary.createdAt),
+    recordedAt: formatAuditTimestamp(summary.createdAt, locale),
     reportedQuarter: summary.reportedQuarter ?? undefined,
     sourceReportedQuartile: summary.quartile ?? undefined,
     title: summary.title,
     type,
-    updatedAt: formatAuditTimestamp(summary.updatedAt ?? summary.createdAt),
+    updatedAt: formatAuditTimestamp(
+      summary.updatedAt ?? summary.createdAt,
+      locale,
+    ),
     venue: summary.venue?.trim() ?? "",
     year: summary.year,
   };
@@ -106,6 +113,8 @@ export type NexusLoadState = "error" | "loading" | "ready";
 
 /** Official publication catalogue from the server; the server applies the member filter. */
 export function useNexusPublicationCatalog(memberPublicId?: string) {
+  const locale = useLocale();
+  const text = publicationsText(locale);
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<NexusPublicationView[]>([]);
   const [state, setState] = useState<NexusLoadState>("loading");
@@ -121,7 +130,7 @@ export function useNexusPublicationCatalog(memberPublicId?: string) {
         if (request !== latestRequest.current) return;
         setRecords(
           publications.map((publication) =>
-            nexusPublicationFromServer(publication),
+            nexusPublicationFromServer(locale, publication),
           ),
         );
         setLoadedAt(new Date());
@@ -130,11 +139,11 @@ export function useNexusPublicationCatalog(memberPublicId?: string) {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, "Publikasi resmi belum dapat dimuat."),
+          apiErrorMessage(error, text.publikasiResmiBelumDapatDimuat),
         );
         setState("error");
       });
-  }, [divisionPublicId, memberPublicId]);
+  }, [divisionPublicId, locale, memberPublicId, text]);
 
   useLoadEffect(load);
 
@@ -143,6 +152,8 @@ export function useNexusPublicationCatalog(memberPublicId?: string) {
 
 /** Detail of one publication (with authors), kept while the page is open. */
 export function useNexusPublicationDetail(publicId: string | null) {
+  const locale = useLocale();
+  const text = publicationsText(locale);
   const cache = useRef(new Map<string, NexusPublicationView>());
   const latestRequest = useRef(0);
   const [detail, setDetail] = useState<{
@@ -152,37 +163,44 @@ export function useNexusPublicationDetail(publicId: string | null) {
     state: NexusLoadState | "idle";
   }>({ state: "idle" });
 
-  const load = useCallback((id: string | null) => {
-    const request = ++latestRequest.current;
-    if (!id) {
-      setDetail({ state: "idle" });
-      return;
-    }
-    const cached = cache.current.get(id);
-    if (cached) {
-      setDetail({ record: cached, state: "ready" });
-      return;
-    }
-    setDetail({ state: "loading" });
-    getPublication(id)
-      .then((publication) => {
-        if (request !== latestRequest.current) return;
-        const record = nexusPublicationFromServer(publication, publication);
-        cache.current.set(id, record);
-        setDetail({ record, state: "ready" });
-      })
-      .catch((error: unknown) => {
-        if (request !== latestRequest.current) return;
-        setDetail({
-          errorMessage: apiErrorMessage(
-            error,
-            "Rincian publikasi belum dapat dimuat.",
-          ),
-          notFound: apiErrorKind(error) === "not-found",
-          state: "error",
+  const load = useCallback(
+    (id: string | null) => {
+      const request = ++latestRequest.current;
+      if (!id) {
+        setDetail({ state: "idle" });
+        return;
+      }
+      const cached = cache.current.get(id);
+      if (cached) {
+        setDetail({ record: cached, state: "ready" });
+        return;
+      }
+      setDetail({ state: "loading" });
+      getPublication(id)
+        .then((publication) => {
+          if (request !== latestRequest.current) return;
+          const record = nexusPublicationFromServer(
+            locale,
+            publication,
+            publication,
+          );
+          cache.current.set(id, record);
+          setDetail({ record, state: "ready" });
+        })
+        .catch((error: unknown) => {
+          if (request !== latestRequest.current) return;
+          setDetail({
+            errorMessage: apiErrorMessage(
+              error,
+              text.rincianPublikasiBelumDapatDimuat,
+            ),
+            notFound: apiErrorKind(error) === "not-found",
+            state: "error",
+          });
         });
-      });
-  }, []);
+    },
+    [locale, text],
+  );
 
   useEffect(() => {
     load(publicId);

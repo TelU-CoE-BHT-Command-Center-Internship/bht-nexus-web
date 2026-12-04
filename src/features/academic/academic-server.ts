@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import {
   formatAuditTimestamp,
   personInitials,
@@ -8,11 +9,14 @@ import type {
   AcademicCompletionFieldKey,
   NexusAcademicView,
 } from "@/features/academic/academic-content";
+import { academicText } from "@/features/academic/academic-text";
 import {
   useNexusHouseCatalog,
   useNexusHouseDetail,
 } from "@/features/official-records/house-records";
 import { kmLinksFromCodes } from "@/features/official-records/record-metadata";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import type { AcademicDetail, AcademicSummary } from "@/lib/api-house-records";
 
 /**
@@ -20,31 +24,21 @@ import type { AcademicDetail, AcademicSummary } from "@/lib/api-house-records";
  * replaced by the participant code from the server.
  */
 
-type Activity = NexusAcademicView["activity"];
-
-const activityLabels: Record<AcademicSummary["activityType"], Activity> = {
-  doctoral_supervision: "Bimbingan Doktor",
-  masters_supervision: "Bimbingan Magister",
-  other_academic_activity: "Kegiatan Akademik Lainnya",
-  student_competition: "Kompetisi Mahasiswa",
-  student_internship: "Magang Mahasiswa",
-  thesis_research: "Riset Tugas Akhir",
-};
-
-const evidenceNotes = {
-  public: "Dokumen sumber dapat dibuka melalui tautan yang tercatat.",
-  unrecorded:
-    "Sumber belum mencatat tautan atau lokasi dokumen untuk rekam ini.",
+const evidenceNoteKeys = {
+  public: "dokumenSumberDapatDibukaMelalui",
+  unrecorded: "sumberBelumMencatatTautanAtau",
 } as const;
 
 export function nexusAcademicFromServer(
+  locale: Locale,
   summary: AcademicSummary,
   detail?: AcademicDetail,
 ): NexusAcademicView {
-  const activity = activityLabels[summary.activityType];
-  const isInternship = activity === "Magang Mahasiswa";
+  const text = academicText(locale);
+  const activity = summary.activityType;
+  const isInternship = activity === "student_internship";
   /* Student competitions are recorded per team, without a single study program. */
-  const programStudyApplies = activity !== "Kompetisi Mahasiswa";
+  const programStudyApplies = activity !== "student_competition";
   const year = summary.year ?? undefined;
   const title = summary.title.trim();
   const programStudy = summary.programStudy ?? undefined;
@@ -73,7 +67,7 @@ export function nexusAcademicFromServer(
     activity,
     duration,
     evaluationPeriod: year ? String(year) : "",
-    evidenceNote: evidenceNotes[evidenceStatus],
+    evidenceNote: text[evidenceNoteKeys[evidenceStatus]],
     evidenceStatus,
     evidenceUrl,
     id: summary.publicId,
@@ -86,33 +80,42 @@ export function nexusAcademicFromServer(
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    quality: missingFields.length > 0 ? "Perlu dilengkapi" : "Lengkap",
+    quality: missingFields.length > 0 ? "incomplete" : "complete",
     title: summary.title,
-    updatedAt: formatAuditTimestamp(summary.updatedAt ?? summary.createdAt),
+    updatedAt: formatAuditTimestamp(
+      summary.updatedAt ?? summary.createdAt,
+      locale,
+    ),
     year,
   };
 }
 
-function fromSummary(summary: AcademicSummary) {
-  return nexusAcademicFromServer(summary);
-}
-
-function fromDetail(detail: AcademicDetail) {
-  return nexusAcademicFromServer(detail, detail);
-}
-
-const catalogError = "Kegiatan akademik resmi belum dapat dimuat.";
-const detailError = "Rincian kegiatan akademik belum dapat dimuat.";
-
 export function useNexusAcademicCatalog(memberPublicId?: string) {
+  const locale = useLocale();
+  const text = academicText(locale);
+  const toView = useCallback(
+    (summary: AcademicSummary) => nexusAcademicFromServer(locale, summary),
+    [locale],
+  );
   return useNexusHouseCatalog(
     "academics",
-    fromSummary,
-    catalogError,
+    toView,
+    text.kegiatanAkademikResmiBelumDapat,
     memberPublicId,
   );
 }
 
 export function useNexusAcademicDetail(publicId: string | null) {
-  return useNexusHouseDetail("academics", publicId, fromDetail, detailError);
+  const locale = useLocale();
+  const text = academicText(locale);
+  const toView = useCallback(
+    (detail: AcademicDetail) => nexusAcademicFromServer(locale, detail, detail),
+    [locale],
+  );
+  return useNexusHouseDetail(
+    "academics",
+    publicId,
+    toView,
+    text.rincianKegiatanAkademikBelumDapat,
+  );
 }

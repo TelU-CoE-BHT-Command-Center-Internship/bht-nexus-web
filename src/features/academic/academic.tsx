@@ -56,14 +56,25 @@ import {
   useNexusAcademicCatalog,
   useNexusAcademicDetail,
 } from "@/features/academic/academic-server";
+import {
+  type AcademicText,
+  academicText,
+} from "@/features/academic/academic-text";
 import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
 import { NexusMemberContextFilter } from "@/features/members/member-context";
 import type { MetadataCompletionResolutions } from "@/features/metadata-completion/metadata-completion-model";
 import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+import {
+  type OfficialRecordsText,
+  officialRecordsText,
+} from "@/features/official-records/official-records-text";
 import { useNexusMemberName } from "@/features/publications/publication-server";
 import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import { requestHouseRecordCompletion } from "@/lib/api-house-records";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 const NexusAcademicDetail = dynamic(() =>
   import("@/features/academic/academic-detail").then(
@@ -80,15 +91,19 @@ type NexusAcademicProps = {
 type FilterId = "activity" | "completeness" | "indicator" | "sort";
 type FilterValues = Record<FilterId, string>;
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Topik riset / kegiatan", primary: true },
-  { id: "signal", label: "Indikator KM" },
-  { id: "participant", label: "Mahasiswa" },
-  { id: "programStudy", label: "Program studi" },
-  { id: "evidence", label: "Bukti" },
-  { id: "status", label: "Kelengkapan" },
-  { id: "action", label: "Aksi" },
-];
+function academicColumns(
+  text: AcademicText,
+): readonly NexusWorkspaceRecordColumn[] {
+  return [
+    { id: "primary", label: text.topikRisetKegiatan, primary: true },
+    { id: "signal", label: text.indikatorKm },
+    { id: "participant", label: text.mahasiswa },
+    { id: "programStudy", label: text.programStudi },
+    { id: "evidence", label: text.bukti },
+    { id: "status", label: text.kelengkapan },
+    { id: "action", label: text.aksi },
+  ];
+}
 
 const defaultFilterValues: FilterValues = {
   activity: "all",
@@ -100,59 +115,69 @@ const defaultFilterValues: FilterValues = {
 const unlinkedIndicatorValue = "unlinked";
 
 /** Ordered by level, not alphabetically. */
-const activityOrder: Record<string, number> = {
-  "Bimbingan Doktor": 0,
-  "Bimbingan Magister": 1,
-  "Magang Mahasiswa": 2,
-  "Riset Tugas Akhir": 3,
-  "Kompetisi Mahasiswa": 4,
+const activityOrder: Record<NexusAcademicView["activity"], number> = {
+  doctoral_supervision: 0,
+  masters_supervision: 1,
+  student_internship: 2,
+  thesis_research: 3,
+  student_competition: 4,
+  other_academic_activity: 5,
 };
 
-const completenessConfig: NexusSelectConfig = {
-  defaultValue: "all",
-  id: "completeness",
-  label: "Filter kelengkapan metadata",
-  options: [
-    { label: "Semua kelengkapan", value: "all" },
-    { label: "Lengkap", tone: "completed", value: "Lengkap" },
-    { label: "Perlu dilengkapi", tone: "needs-fix", value: "Perlu dilengkapi" },
-  ],
-};
+function completenessConfig(
+  text: AcademicText,
+  quality: OfficialRecordsText["quality"],
+): NexusSelectConfig {
+  return {
+    defaultValue: "all",
+    id: "completeness",
+    label: text.filterKelengkapanMetadata,
+    options: [
+      { label: text.semuaKelengkapan, value: "all" },
+      { label: quality.complete, tone: "completed", value: "complete" },
+      { label: quality.incomplete, tone: "needs-fix", value: "incomplete" },
+    ],
+  };
+}
 
 /**
  * Most supervision activities have no year column in the workbook, so the default order is level,
  * then title.
  */
-const sortConfig: NexusSelectConfig = {
-  defaultValue: "activity",
-  id: "sort",
-  label: "Urutkan kegiatan akademik",
-  options: [
-    { label: "Urutan: Jenjang", value: "activity" },
-    { label: "Urutan: Judul A–Z", value: "title" },
-    { label: "Urutan: Pembimbing A–Z", value: "mentor" },
-  ],
-};
+function sortConfig(text: AcademicText): NexusSelectConfig {
+  return {
+    defaultValue: "activity",
+    id: "sort",
+    label: text.urutkanKegiatanAkademik,
+    options: [
+      { label: text.urutanJenjang, value: "activity" },
+      { label: text.urutanJudulAZ, value: "title" },
+      { label: text.urutanPembimbingAZ, value: "mentor" },
+    ],
+  };
+}
 
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "10",
-  id: "academic-page-size",
-  label: "Jumlah data per halaman",
-  options: [
-    { label: "10 per halaman", value: "10" },
-    { label: "20 per halaman", value: "20" },
-    { label: "50 per halaman", value: "50" },
-  ],
-};
+function pageSizeConfig(text: AcademicText): NexusSelectConfig {
+  return {
+    defaultValue: "10",
+    id: "academic-page-size",
+    label: text.jumlahDataPerHalaman,
+    options: [
+      { label: text.t10PerHalaman, value: "10" },
+      { label: text.t20PerHalaman, value: "20" },
+      { label: text.t50PerHalaman, value: "50" },
+    ],
+  };
+}
 
-function searchableText(record: NexusAcademicView) {
+function searchableText(text: AcademicText, record: NexusAcademicView) {
   return normalizeWorkspaceSearch(
     [
       record.title,
       record.publicId,
       record.participantCode,
-      academicMentorNames(record),
-      record.activity,
+      academicMentorNames(text, record),
+      text.activities[record.activity],
       record.programStudy ?? "",
       record.kmLinks.flatMap((link) => [
         link.indicator.id,
@@ -165,6 +190,7 @@ function searchableText(record: NexusAcademicView) {
 }
 
 function createIndicatorConfig(
+  text: AcademicText,
   records: readonly NexusAcademicView[],
 ): NexusSelectConfig {
   const indicators = records
@@ -177,25 +203,26 @@ function createIndicatorConfig(
     .toSorted((first, second) => first.number - second.number);
   const hasUnlinked = records.some((record) => record.kmLinks.length === 0);
   const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-    { label: "Semua indikator KM", value: "all" },
+    { label: text.semuaIndikatorKm, value: "all" },
     ...indicators.map((indicator) => ({
       label: `${indicator.id} · ${indicator.label}`,
       value: indicator.id,
     })),
     ...(hasUnlinked
-      ? [{ label: "Belum dikaitkan", value: unlinkedIndicatorValue }]
+      ? [{ label: text.belumDikaitkan, value: unlinkedIndicatorValue }]
       : []),
   ];
 
   return {
     defaultValue: "all",
     id: "indicator",
-    label: "Filter indikator KM",
+    label: text.filterIndikatorKm,
     options,
   };
 }
 
 function createActivityConfig(
+  text: AcademicText,
   records: readonly NexusAcademicView[],
 ): NexusSelectConfig {
   const activities = Array.from(
@@ -205,14 +232,17 @@ function createActivityConfig(
       (activityOrder[first] ?? 0) - (activityOrder[second] ?? 0),
   );
   const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-    { label: "Semua kegiatan", value: "all" },
-    ...activities.map((activity) => ({ label: activity, value: activity })),
+    { label: text.semuaKegiatan, value: "all" },
+    ...activities.map((activity) => ({
+      label: text.activities[activity],
+      value: activity,
+    })),
   ];
 
   return {
     defaultValue: "all",
     id: "activity",
-    label: "Filter bentuk kegiatan",
+    label: text.filterBentukKegiatan,
     options,
   };
 }
@@ -222,6 +252,10 @@ export function NexusAcademic({
   content,
   initialMemberId,
 }: NexusAcademicProps) {
+  const locale = useLocale();
+  const text = academicText(locale);
+  const recordsText = officialRecordsText(locale);
+  const columns = academicColumns(text);
   const catalog = useNexusAcademicCatalog(initialMemberId);
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
   const reviewSession = useOptionalNexusReviewSession();
@@ -241,12 +275,12 @@ export function NexusAcademic({
   const contextRecords = records;
 
   const indicatorConfig = useMemo(
-    () => createIndicatorConfig(contextRecords),
-    [contextRecords],
+    () => createIndicatorConfig(text, contextRecords),
+    [contextRecords, text],
   );
   const activityConfig = useMemo(
-    () => createActivityConfig(contextRecords),
-    [contextRecords],
+    () => createActivityConfig(text, contextRecords),
+    [contextRecords, text],
   );
 
   const filtered = useMemo(() => {
@@ -263,20 +297,20 @@ export function NexusAcademic({
           record.activity === filterValues.activity) &&
         (filterValues.completeness === "all" ||
           record.quality === filterValues.completeness) &&
-        (needle.length === 0 || searchableText(record).includes(needle)),
+        (needle.length === 0 || searchableText(text, record).includes(needle)),
     );
 
     return matching.toSorted((first, second) => {
       if (filterValues.sort === "mentor") {
-        return academicMentorNames(first).localeCompare(
-          academicMentorNames(second),
-          "id-ID",
+        return academicMentorNames(text, first).localeCompare(
+          academicMentorNames(text, second),
+          locale,
         );
       }
       if (filterValues.sort === "title") {
-        return academicDisplayTitle(first).localeCompare(
-          academicDisplayTitle(second),
-          "id-ID",
+        return academicDisplayTitle(text, first).localeCompare(
+          academicDisplayTitle(text, second),
+          locale,
         );
       }
       const byActivity =
@@ -284,12 +318,12 @@ export function NexusAcademic({
         (activityOrder[second.activity] ?? 0);
       return byActivity !== 0
         ? byActivity
-        : academicDisplayTitle(first).localeCompare(
-            academicDisplayTitle(second),
-            "id-ID",
+        : academicDisplayTitle(text, first).localeCompare(
+            academicDisplayTitle(text, second),
+            locale,
           );
     });
-  }, [contextRecords, deferredSearchQuery, filterValues]);
+  }, [contextRecords, deferredSearchQuery, filterValues, locale, text]);
 
   const coveredIndicatorCount = academicIndicatorScope.filter((indicator) =>
     contextRecords.some((record) =>
@@ -297,7 +331,7 @@ export function NexusAcademic({
     ),
   ).length;
   const needsCompletionCount = contextRecords.filter(
-    (record) => record.quality === "Perlu dilengkapi",
+    (record) => record.quality === "incomplete",
   ).length;
   const pageSize = Number(pageSizeValue);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -326,11 +360,16 @@ export function NexusAcademic({
     .toSorted()
     .join(", ");
   const resultSummary = [
-    ...(evaluationPeriods ? [`Periode evaluasi ${evaluationPeriods}`] : []),
-    `${filtered.length} dari ${contextRecords.length} rekam sesuai filter`,
+    ...(evaluationPeriods
+      ? [fill(text.periodeEvaluasiEvaluationperiods, { evaluationPeriods })]
+      : []),
+    fill(text.lengthDariLength2RekamSesuai, {
+      length: filtered.length,
+      length2: contextRecords.length,
+    }),
     activeFilterCount > 0
-      ? `${activeFilterCount} filter aktif`
-      : "tanpa filter tambahan",
+      ? fill(text.activeFilters, { count: activeFilterCount })
+      : text.tanpaFilterTambahan,
   ].join(" · ");
 
   const resetFilters = () => {
@@ -360,25 +399,25 @@ export function NexusAcademic({
       })
       .catch((error: unknown) => {
         setCompletionError(
-          apiErrorMessage(error, "Usulan pelengkapan belum dapat dikirim."),
+          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
         );
       });
   };
 
   const rows = visible.map((record) => {
     const open = () => setSelectedId(record.id);
-    const displayTitle = academicDisplayTitle(record);
+    const displayTitle = academicDisplayTitle(text, record);
     const qualityBadge = (
       <NexusWorkspaceTableBadge
         key={`${record.id}-quality`}
-        tone={record.quality === "Lengkap" ? "success" : "danger"}
+        tone={record.quality === "complete" ? "success" : "danger"}
       >
-        {record.quality}
+        {recordsText.quality[record.quality]}
       </NexusWorkspaceTableBadge>
     );
     const activityBadge = (
       <NexusWorkspaceTableBadge key={`${record.id}-activity`} tone="info">
-        {record.activity}
+        {text.activities[record.activity]}
       </NexusWorkspaceTableBadge>
     );
 
@@ -386,15 +425,17 @@ export function NexusAcademic({
       cells: {
         action: (
           <NexusWorkspaceTableAction
-            label={`Lihat rincian kegiatan akademik: ${displayTitle}`}
+            label={fill(text.lihatRincianKegiatanAkademikDisplaytitle, {
+              displayTitle,
+            })}
             onClick={open}
           >
-            Rincian
+            {text.rincian}
           </NexusWorkspaceTableAction>
         ),
         evidence: (
           <NexusWorkspaceTableText>
-            {academicEvidenceLabel(record)}
+            {academicEvidenceLabel(text, record)}
           </NexusWorkspaceTableText>
         ),
         participant: (
@@ -405,23 +446,23 @@ export function NexusAcademic({
         primary: (
           <NexusWorkspaceTablePrimary
             onClick={open}
-            subtitle={academicMentorNames(record)}
+            subtitle={academicMentorNames(text, record)}
             title={displayTitle}
           />
         ),
         programStudy: (
           <NexusWorkspaceTableText>
-            {record.programStudy ?? "Belum tercatat"}
+            {record.programStudy ?? text.belumTercatat}
           </NexusWorkspaceTableText>
         ),
         signal: (
           <NexusWorkspaceTableSignal
             {...officialKpiTableSignal(
-              "id",
+              locale,
               record.kmLinks,
               record.kpiResolutionStatus,
             )}
-            secondary={record.activity}
+            secondary={text.activities[record.activity]}
           />
         ),
         status: qualityBadge,
@@ -431,10 +472,12 @@ export function NexusAcademic({
         <NexusWorkspaceMobileCard
           action={
             <NexusWorkspaceMobileAction
-              label={`Lihat rincian kegiatan akademik: ${displayTitle}`}
+              label={fill(text.lihatRincianKegiatanAkademikDisplaytitle, {
+                displayTitle,
+              })}
               onClick={open}
             >
-              Lihat rincian
+              {text.lihatRincian}
             </NexusWorkspaceMobileAction>
           }
           eyebrow={
@@ -446,27 +489,27 @@ export function NexusAcademic({
           meta={
             <dl>
               <div>
-                <dt>Indikator</dt>
-                <dd>{academicKmLabel(record)}</dd>
+                <dt>{text.indikator}</dt>
+                <dd>{academicKmLabel(locale, record)}</dd>
               </div>
               <div>
-                <dt>Mahasiswa</dt>
+                <dt>{text.mahasiswa}</dt>
                 <dd>{record.participantCode}</dd>
               </div>
               <div>
-                <dt>Program studi</dt>
-                <dd>{record.programStudy ?? "Belum tercatat"}</dd>
+                <dt>{text.programStudi}</dt>
+                <dd>{record.programStudy ?? text.belumTercatat}</dd>
               </div>
               <div>
-                <dt>Bukti</dt>
-                <dd>{academicEvidenceLabel(record)}</dd>
+                <dt>{text.bukti}</dt>
+                <dd>{academicEvidenceLabel(text, record)}</dd>
               </div>
             </dl>
           }
           title={displayTitle}
         >
           <NexusWorkspaceMobileSubtitle>
-            {academicMentorNames(record)}
+            {academicMentorNames(text, record)}
           </NexusWorkspaceMobileSubtitle>
         </NexusWorkspaceMobileCard>
       ),
@@ -479,7 +522,7 @@ export function NexusAcademic({
       actions={
         <NexusManualSubmissionLink
           domain="academic"
-          label="Ajukan kegiatan akademik"
+          label={text.ajukanKegiatanAkademik}
         />
       }
       description={content.description}
@@ -496,35 +539,37 @@ export function NexusAcademic({
         </NexusWorkspaceNotice>
       ) : null}
       <NexusMemberContextFilter
-        clearHref="/nexus/akademik"
+        clearHref={workspaceHref(locale, "academic")}
         memberId={initialMemberId}
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
-        locale="id"
+        locale={locale}
         metrics={[
           {
             icon: <NexusAcademicIcon name="mentoring" />,
             id: "official-records",
-            label: "Rekam Resmi",
+            label: text.rekamResmi,
             tone: "completed",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : contextRecords.length,
           },
           {
             icon: <NexusAcademicIcon name="indicator" />,
             id: "covered-indicators",
-            label: "Indikator Terisi",
+            label: text.indikatorTerisi,
             tone: "waiting",
-            unit: `dari ${academicIndicatorScope.length} indikator akademik`,
+            unit: fill(text.dariLengthIndikatorAkademik, {
+              length: academicIndicatorScope.length,
+            }),
             value: isCatalogLoading ? null : coveredIndicatorCount,
           },
           {
             icon: <NexusAcademicIcon name="alert" />,
             id: "needs-completion",
-            label: "Perlu Dilengkapi",
+            label: text.perluDilengkapi2,
             tone: "needs-fix",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : needsCompletionCount,
           },
         ]}
@@ -537,20 +582,20 @@ export function NexusAcademic({
       >
         <NexusWorkspaceToolbar>
           <NexusWorkspaceSearch
-            label="Cari kegiatan akademik resmi"
+            label={text.cariKegiatanAkademikResmi}
             name="academic-search"
             onValueChange={(value) => {
               setSearchQuery(value);
               setCurrentPage(1);
             }}
-            placeholder="Cari topik, pembimbing, mahasiswa, atau indikator"
+            placeholder={text.cariTopikPembimbingMahasiswaAtau}
             value={searchQuery}
           />
           {[
             indicatorConfig,
             activityConfig,
-            completenessConfig,
-            sortConfig,
+            completenessConfig(text, recordsText.quality),
+            sortConfig(text),
           ].map((config) => (
             <NexusWorkspaceSelect
               config={config}
@@ -575,54 +620,53 @@ export function NexusAcademic({
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
-            locale="id"
+            locale={locale}
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
-            resultLabel={`${filtered.length} rekam ditemukan`}
-            updatingLabel="Memperbarui hasil pencarian"
+            resultLabel={fill(text.resultsFound, { count: filtered.length })}
+            updatingLabel={text.memperbaruiHasilPencarian}
           />
         )}
 
         <NexusWorkspaceTableSection
           guidance={content.officialNote}
           summary={catalog.state === "error" ? undefined : resultSummary}
-          title="Daftar kegiatan akademik resmi"
+          title={text.daftarKegiatanAkademikResmi}
           titleId="official-academic-title"
         >
           <NexusWorkspaceRecordTable
-            locale="id"
-            caption="Kegiatan akademik resmi CoE BHT beserta pembimbing, bukti kegiatan, dan keterkaitan indikator KM"
+            locale={locale}
+            caption={text.kegiatanAkademikResmiCoeBht}
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
-                locale="id"
+                locale={locale}
                 description={
                   records.length > 0
-                    ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
+                    ? text.ubahKataKunciAtauFilter
                     : initialMemberId
-                      ? "Anggota ini belum tercatat sebagai pembimbing pada kegiatan akademik resmi."
-                      : "Rekam akan muncul setelah kegiatan disetujui melalui proses Tinjauan."
+                      ? text.anggotaIniBelumTercatatSebagai
+                      : text.rekamAkanMunculSetelahKegiatan
                 }
                 onResetFilters={hasActiveFilters ? resetFilters : undefined}
                 title={
                   records.length > 0
-                    ? "Tidak ada rekam yang cocok"
+                    ? text.tidakAdaRekamYangCocok
                     : initialMemberId
-                      ? "Belum ada kegiatan akademik untuk anggota ini"
-                      : "Belum ada kegiatan akademik resmi"
+                      ? text.belumAdaKegiatanAkademikUntuk
+                      : text.belumAdaKegiatanAkademikResmi
                 }
               />
             }
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
-                  locale="id"
+                  locale={locale}
                   description={
-                    catalog.errorMessage ??
-                    "Kegiatan akademik resmi belum dapat dimuat."
+                    catalog.errorMessage ?? text.kegiatanAkademikResmiBelumDapat
                   }
                   onRetry={catalog.retry}
-                  title="Kegiatan akademik resmi belum dapat dimuat"
+                  title={text.kegiatanAkademikResmiBelumDapat2}
                 />
               ) : undefined
             }
@@ -631,19 +675,19 @@ export function NexusAcademic({
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filtered.length}
-                navigationLabel="Navigasi halaman kegiatan akademik"
-                nextPageLabel="Halaman berikutnya"
+                navigationLabel={text.navigasiHalamanKegiatanAkademik}
+                nextPageLabel={text.halamanBerikutnya}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel="Halaman"
-                pageSizeConfig={pageSizeConfig}
+                pageLabel={text.halaman}
+                pageSizeConfig={pageSizeConfig(text)}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel="Halaman sebelumnya"
-                rangePrefix="Menampilkan"
-                totalUnit="data"
+                previousPageLabel={text.halamanSebelumnya}
+                rangePrefix={text.showing}
+                totalUnit={text.data}
               />
             }
             rows={rows}

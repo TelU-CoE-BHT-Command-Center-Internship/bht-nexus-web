@@ -20,6 +20,7 @@ import {
 } from "@/features/metadata-completion/metadata-completion-model";
 import { parseBusinessDate } from "@/features/monitoring/monitoring-quarter";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
   nexusRecordTrailCorrectionCount,
   nexusRecordTrailReviewMessage,
@@ -39,7 +40,15 @@ import {
   publicationQuartileLabel,
 } from "@/features/publications/publications-content";
 import { NexusPublicationsIcon } from "@/features/publications/publications-icons";
+import {
+  type PublicationsText,
+  publicationsText,
+} from "@/features/publications/publications-text";
 import { getPublicationSourceId } from "@/features/publications/publications-utils";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type NexusPublicationDetailProps = {
   /** Loading state of the author list from the record detail. */
@@ -84,9 +93,9 @@ function MetaItem({ label, value }: { label: string; value: string }) {
   );
 }
 
-function kmLinkLabel(publication: NexusPublicationView) {
+function kmLinkLabel(locale: Locale, publication: NexusPublicationView) {
   if (publication.kmLinks.length === 0)
-    return officialKpiEmptyCopy("id", publication.kpiResolutionStatus).label;
+    return officialKpiEmptyCopy(locale, publication.kpiResolutionStatus).label;
   return publication.kmLinks.map((link) => link.indicator.id).join(", ");
 }
 
@@ -101,6 +110,8 @@ const optionalFieldOrder: readonly PublicationCompletionFieldKey[] = [
 ];
 
 function getMetadataItems(
+  locale: Locale,
+  text: PublicationsText,
   publication: NexusPublicationView,
 ): PublicationMetadataItem[] {
   const isMissing = (key: PublicationCompletionFieldKey) =>
@@ -130,7 +141,7 @@ function getMetadataItems(
           key,
           label: publicationCompletionFieldLabels[key],
           missingFieldKey: isMissing(key) ? key : undefined,
-          value: resolved(key, value || "Belum tersedia"),
+          value: resolved(key, value || text.belumTersedia),
         },
       ];
     },
@@ -139,78 +150,78 @@ function getMetadataItems(
   const items: PublicationMetadataItem[] = [
     {
       key: "title",
-      label: "Judul",
+      label: text.judul,
       missingFieldKey: isMissing("title") ? "title" : undefined,
       value: resolved(
         "title",
-        publication.title || "Belum tercatat pada sumber",
+        publication.title || text.belumTercatatPadaSumber,
       ),
       wide: true,
     },
     {
       key: "authors",
-      label: "Penulis",
-      value: publicationAuthorNames(publication) || "Belum tercatat",
+      label: text.penulis,
+      value: publicationAuthorNames(publication) || text.belumTercatat,
       wide: true,
     },
     {
       key: "venue",
-      label: "Nama jurnal / prosiding",
-      value: publication.venue || "Belum tercatat",
+      label: text.namaJurnalProsiding,
+      value: publication.venue || text.belumTercatat,
       wide: true,
     },
     {
       key: "type",
-      label: "Jenis publikasi",
+      label: text.jenisPublikasi,
       missingFieldKey: isMissing("type") ? "type" : undefined,
-      value: resolved("type", publication.type),
+      value: resolved("type", text.types[publication.type]),
     },
     {
       key: "year",
-      label: "Tahun terbit",
+      label: text.tahunTerbit,
       missingFieldKey: isMissing("year") ? "year" : undefined,
       value: resolved(
         "year",
-        publication.year ? String(publication.year) : "Belum tercatat",
+        publication.year ? String(publication.year) : text.belumTercatat,
       ),
     },
     {
       key: "publishedOn",
-      label: "Tanggal terbit",
+      label: text.tanggalTerbit,
       value:
         parseBusinessDate(publication.publishedOn)?.label ??
         publication.publishedOn ??
-        "Belum tercatat",
+        text.belumTercatat,
     },
     ...optionalItems,
     ...(publication.identifier && publication.identifier !== publication.doi
       ? [
           {
             key: "identifier",
-            label: "Pengenal resmi",
+            label: text.pengenalResmi,
             value: publication.identifier,
           },
         ]
       : []),
     {
       key: "quartile",
-      label: "Kuartil jurnal",
+      label: text.kuartilJurnal,
       missingFieldKey: isMissing("quartile") ? "quartile" : undefined,
-      value: resolved("quartile", publicationQuartileLabel(publication)),
+      value: resolved("quartile", publicationQuartileLabel(text, publication)),
     },
     {
       key: "evaluationPeriod",
-      label: "Periode evaluasi KM",
-      value: publication.evaluationPeriod || "Belum tercatat",
+      label: text.periodeEvaluasiKm,
+      value: publication.evaluationPeriod || text.belumTercatat,
     },
     {
       href: publication.publisherUrl,
       key: "publisherUrl",
-      label: "Tautan penerbit",
+      label: text.tautanPenerbit,
       missingFieldKey: isMissing("publisherUrl") ? "publisherUrl" : undefined,
       value: resolved(
         "publisherUrl",
-        publication.publisherUrl ?? "Belum tersedia",
+        publication.publisherUrl ?? text.belumTersedia,
       ),
       wide: true,
     },
@@ -223,7 +234,7 @@ function getMetadataItems(
     })),
   );
 
-  items.push(...officialReportedQuarterItems(publication));
+  items.push(...officialReportedQuarterItems(publication, locale));
   return items.map((item) => ({
     ...item,
     fieldState: isMetadataCompletionFieldKey(item.key)
@@ -245,28 +256,30 @@ export function NexusPublicationDetail({
   proposal,
   publication,
 }: NexusPublicationDetailProps) {
+  const locale = useLocale();
+  const text = publicationsText(locale);
   const trail = useNexusRecordTrail("publications", publication.publicId);
   const provenance: typeof publication.provenance =
     trail.state === "ready" ? trail.provenance : publication.provenance;
   const review: typeof publication.review =
     trail.state === "ready" ? trail.review : publication.review;
-  const metadataItems = getMetadataItems(publication);
-  const displayTitle = publicationDisplayTitle(publication);
+  const metadataItems = getMetadataItems(locale, text, publication);
+  const displayTitle = publicationDisplayTitle(text, publication);
   const isTopQuartile =
     publication.quartile === "Q1" || publication.quartile === "Q2";
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup rincian publikasi"
-      description="Telusuri metadata karya, klasifikasi KM, sumber pembentuk, dan keputusan tinjauannya."
+      closeLabel={text.tutupRincianPublikasi}
+      description={text.telusuriMetadataKaryaKlasifikasiKm}
       eyebrow={displayRecordId(publication.publicId)}
       onClose={onClose}
       steps={[
-        { active: true, complete: true, label: "Metadata", number: 1 },
-        { active: true, complete: true, label: "Sumber", number: 2 },
-        { active: true, label: "Tinjauan", number: 3 },
+        { active: true, complete: true, label: text.metadata, number: 1 },
+        { active: true, complete: true, label: text.sumber, number: 2 },
+        { active: true, label: text.tinjauan, number: 3 },
       ]}
-      title="Rincian publikasi"
+      title={text.rincianPublikasi}
     >
       <section
         aria-labelledby="publication-overview-title"
@@ -276,45 +289,52 @@ export function NexusPublicationDetail({
           <div>
             <span className={badgeStyles.officialBadge}>
               <NexusPublicationsIcon name="check" />
-              Data resmi
+              {text.dataResmi}
             </span>
             <span
               className={badgeStyles.qualityBadge}
               data-quality={publication.quality}
             >
-              {publication.quality}
+              {officialRecordsText(locale).quality[publication.quality]}
             </span>
           </div>
           {publication.updatedAt ? (
-            <time>Diperbarui {publication.updatedAt}</time>
+            <time>
+              {text.diperbarui} {publication.updatedAt}
+            </time>
           ) : publication.recordedAt ? (
-            <time>Tercatat {publication.recordedAt}</time>
+            <time>
+              {text.tercatat} {publication.recordedAt}
+            </time>
           ) : null}
         </div>
         <h3 id="publication-overview-title">{displayTitle}</h3>
         <p>{publicationAuthorNames(publication)}</p>
 
         <dl className={detail.metaGrid}>
-          <MetaItem label="Jenis" value={publication.type} />
+          <MetaItem label={text.jenis} value={text.types[publication.type]} />
           <MetaItem
-            label="Tahun terbit"
+            label={text.tahunTerbit}
             value={
-              publication.year ? String(publication.year) : "Belum tercatat"
+              publication.year ? String(publication.year) : text.belumTercatat
             }
           />
           <MetaItem
-            label="Tanggal terbit"
+            label={text.tanggalTerbit}
             value={
               parseBusinessDate(publication.publishedOn)?.label ??
               publication.publishedOn ??
-              "Belum tercatat"
+              text.belumTercatat
             }
           />
           <MetaItem
-            label="Kuartil"
-            value={publicationQuartileLabel(publication)}
+            label={text.kuartil}
+            value={publicationQuartileLabel(text, publication)}
           />
-          <MetaItem label="Indikator KM" value={kmLinkLabel(publication)} />
+          <MetaItem
+            label={text.indikatorKm}
+            value={kmLinkLabel(locale, publication)}
+          />
         </dl>
       </section>
 
@@ -322,9 +342,9 @@ export function NexusPublicationDetail({
         <aside className={detail.completenessNotice}>
           <NexusPublicationsIcon name="alert" />
           <div>
-            <strong>Metadata resmi masih perlu dilengkapi</strong>
+            <strong>{text.metadataResmiMasihPerluDilengkapi}</strong>
             <p>
-              Bidang yang belum selesai:{" "}
+              {text.bidangYangBelumSelesai}{" "}
               {publication.missingFields
                 .map((field) => publicationCompletionFieldLabels[field])
                 .join(", ")}
@@ -341,25 +361,25 @@ export function NexusPublicationDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>01</span>
-            <h3 id="publication-metadata-title">Metadata karya</h3>
+            <h3 id="publication-metadata-title">{text.metadataKarya}</h3>
           </div>
-          <p>Identitas bibliografis rekam resmi</p>
+          <p>{text.identitasBibliografisRekamResmi}</p>
         </div>
         <dl
-          aria-label="Ringkasan rekam resmi"
+          aria-label={text.ringkasanRekamResmi}
           className={styles.metadataSummary}
         >
           <div>
-            <dt>ID publikasi</dt>
+            <dt>{text.idPublikasi}</dt>
             <dd>{publication.publicId}</dd>
           </div>
           <div data-quality={publication.quality}>
-            <dt>Kelengkapan</dt>
-            <dd>{publication.quality}</dd>
+            <dt>{text.kelengkapan}</dt>
+            <dd>{officialRecordsText(locale).quality[publication.quality]}</dd>
           </div>
         </dl>
         <dl
-          aria-label="Detail metadata resmi"
+          aria-label={text.detailMetadataResmi}
           className={detail.metadataDetails}
         >
           {metadataItems.map((item) => (
@@ -390,15 +410,15 @@ export function NexusPublicationDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>02</span>
-            <h3 id="publication-classification-title">Klasifikasi pelaporan</h3>
+            <h3 id="publication-classification-title">
+              {text.klasifikasiPelaporan}
+            </h3>
           </div>
-          <p>Kuartil dan keterkaitan indikator KM</p>
+          <p>{text.kuartilDanKeterkaitanIndikatorKm}</p>
         </div>
 
         <p className={detail.explanation}>
-          Klasifikasi hanya menentukan bagaimana publikasi dilaporkan. Rekam ini
-          tetap menjadi data resmi walaupun belum dikaitkan dengan indikator KM
-          mana pun.
+          {text.klasifikasiHanyaMenentukanBagaimanaPublikasi}
         </p>
 
         <ul className={detail.kmLinkList}>
@@ -406,13 +426,13 @@ export function NexusPublicationDetail({
             <li data-empty="true">
               <strong>
                 {
-                  officialKpiEmptyCopy("id", publication.kpiResolutionStatus)
+                  officialKpiEmptyCopy(locale, publication.kpiResolutionStatus)
                     .label
                 }
               </strong>
               <small>
                 {
-                  officialKpiEmptyCopy("id", publication.kpiResolutionStatus)
+                  officialKpiEmptyCopy(locale, publication.kpiResolutionStatus)
                     .detail
                 }
               </small>
@@ -434,7 +454,7 @@ export function NexusPublicationDetail({
         </ul>
 
         <aside
-          aria-label="Kuartil jurnal"
+          aria-label={text.kuartilJurnal}
           className={styles.quartilePanel}
           data-tone={
             !publication.quartileApplies
@@ -447,80 +467,82 @@ export function NexusPublicationDetail({
           }
         >
           <div className={styles.quartileValue}>
-            <span>Kuartil jurnal</span>
+            <span>{text.kuartilJurnal}</span>
             <strong>
               {publication.quartileApplies
                 ? (publication.quartile ?? "—")
-                : "N/A"}
+                : text.notAvailableShort}
             </strong>
             <small>
               {publication.quartileApplies
                 ? publication.quartile
                   ? isTopQuartile
-                    ? "termasuk setara Q1/Q2"
-                    : "termasuk selain Q1/Q2"
-                  : "belum diverifikasi"
-                : publication.type === "Belum diklasifikasikan"
-                  ? "menunggu bentuk karya dipastikan"
-                  : "tidak berlaku untuk jenis karya ini"}
+                    ? text.topQuartile
+                    : text.otherQuartile
+                  : text.belumDiverifikasi
+                : publication.type === "unclassified"
+                  ? text.menungguBentukKaryaDipastikan
+                  : text.tidakBerlakuUntukJenisKarya}
             </small>
           </div>
           <dl className={styles.quartileProvenance}>
             <div>
-              <dt>Sumber kuartil</dt>
-              <dd>{publication.quartileSource ?? "Belum ditetapkan"}</dd>
+              <dt>{text.sumberKuartil}</dt>
+              <dd>{publication.quartileSource ?? text.belumDitetapkan}</dd>
             </div>
             <div>
-              <dt>Nilai pada sumber</dt>
-              <dd>{publication.sourceReportedQuartile ?? "Tidak tercatat"}</dd>
+              <dt>{text.nilaiPadaSumber}</dt>
+              <dd>
+                {publication.sourceReportedQuartile ?? text.tidakTercatat}
+              </dd>
             </div>
           </dl>
           <p>
-            Kuartil tidak tersedia di Google Scholar sehingga perlu diperiksa
-            pada SCImago (SJR) atau Scopus. Nilainya dipakai saat pelaporan
-            untuk memisahkan jurnal setara Q1/Q2 dari selain itu.
+            {text.kuartilTidakTersediaDiGoogle}
             {!publication.quartileApplies && publication.sourceReportedQuartile
-              ? publication.type === "Belum diklasifikasikan"
-                ? ` Sumber mencatat ${publication.sourceReportedQuartile} pada kolom Level Jurnal, tetapi nilai itu belum diperlakukan sebagai kuartil jurnal sampai bentuk karyanya diverifikasi.`
-                : ` Sumber mencatat ${publication.sourceReportedQuartile} pada kolom Level Jurnal, tetapi kuartil jurnal tidak berlaku untuk ${publication.type.toLocaleLowerCase("id-ID")}.`
+              ? publication.type === "unclassified"
+                ? fill(text.sumberMencatatSourcereportedquartilePadaKolom, {
+                    sourceReportedQuartile: publication.sourceReportedQuartile,
+                  })
+                : fill(text.sumberMencatatSourcereportedquartilePadaKolom2, {
+                    sourceReportedQuartile: publication.sourceReportedQuartile,
+                    value:
+                      text.types[publication.type].toLocaleLowerCase(locale),
+                  })
               : ""}
           </p>
         </aside>
 
         <aside
-          aria-label="Metrik sitasi publikasi"
+          aria-label={text.metrikSitasiPublikasi}
           className={styles.citationMetric}
           data-available={publication.citations !== null}
         >
           <div className={styles.citationValue}>
-            <span>Metrik tambahan</span>
+            <span>{text.metrikTambahan}</span>
             <strong>{publication.citations ?? "—"}</strong>
             <small>
               {publication.citations === null
-                ? "Angka belum tersinkron"
+                ? text.angkaBelumTersinkron
                 : "sitasi tercatat"}
             </small>
           </div>
           <dl className={styles.citationProvenance}>
             <div>
-              <dt>Penyedia metrik</dt>
-              <dd>{publication.citationProvider ?? "Belum ditetapkan"}</dd>
+              <dt>{text.penyediaMetrik}</dt>
+              <dd>{publication.citationProvider ?? text.belumDitetapkan}</dd>
             </div>
             <div>
-              <dt>Diperbarui</dt>
+              <dt>{text.diperbarui}</dt>
               <dd>
                 {publication.citationUpdatedAt ??
                   (publication.citations === null
-                    ? "Belum ada pembaruan"
-                    : "Tidak tercatat")}
+                    ? text.belumAdaPembaruan
+                    : text.tidakTercatat)}
               </dd>
             </div>
           </dl>
-          <p>
-            Penyedia metrik berbeda dari sumber pembentuk metadata publikasi.
-            Sitasi diperbarui berkala, bukan real-time, dan tidak menentukan
-            kelengkapan metadata.
-          </p>
+          <p>{text.penyediaMetrikBerbedaDariSumber}</p>
         </aside>
       </section>
 
@@ -531,20 +553,21 @@ export function NexusPublicationDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>03</span>
-            <h3 id="publication-completeness-title">Kelengkapan metadata</h3>
+            <h3 id="publication-completeness-title">
+              {text.kelengkapanMetadata}
+            </h3>
           </div>
           <p>
             {publication.missingFields.length > 0
-              ? `${publication.missingFields.length} bidang belum selesai`
-              : "Semua bidang pada pemeriksaan ini selesai"}
+              ? fill(text.lengthBidangBelumSelesai, {
+                  length: publication.missingFields.length,
+                })
+              : text.semuaBidangPadaPemeriksaanIni}
           </p>
         </div>
 
         <p className={detail.explanation}>
-          Status Lengkap hanya dapat diberikan setelah setiap bidang yang perlu
-          diperiksa telah berisi nilai, atau pengecualian “tidak tersedia” /
-          “tidak berlaku” telah disetujui. “Belum ditemukan” tetap berarti belum
-          selesai.
+          {text.statusLengkapHanyaDapatDiberikan}
         </p>
 
         <NexusMetadataCompletenessList
@@ -560,26 +583,23 @@ export function NexusPublicationDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>04</span>
-            <h3 id="publication-members-title">Penulis</h3>
+            <h3 id="publication-members-title">{text.penulis}</h3>
           </div>
           <p>
             {authorsState === "loading"
-              ? "Memuat penulis…"
+              ? text.memuatPenulis
               : `${publication.authors.length} penulis tercatat`}
           </p>
         </div>
         <p className={detail.explanation}>
-          Urutan penulis mengikuti pencatatan sumber. Kepemilikan data dan hak
-          perbaikan rekam ditetapkan terpisah oleh pengaturan peran, bukan oleh
-          urutan penulis. Nama kolom penulis pada sumbernya dicatat di bagian
-          Sumber dan jejak data.
+          {text.urutanPenulisMengikutiPencatatanSumber}
         </p>
         {authorsState === "error" ? (
           <p className={detail.explanation} role="alert">
-            Daftar penulis belum dapat dimuat.{" "}
+            {text.daftarPenulisBelumDapatDimuat}{" "}
             {onRetryAuthors ? (
               <NexusWorkspaceButton onClick={onRetryAuthors} type="button">
-                Coba lagi
+                {text.cobaLagi}
               </NexusWorkspaceButton>
             ) : null}
           </p>
@@ -602,7 +622,10 @@ export function NexusPublicationDetail({
               )}
               <div>
                 <strong>{author.name}</strong>
-                <span>Penulis ke-{index + 1}</span>
+                <span>
+                  {text.penulisKe}
+                  {index + 1}
+                </span>
               </div>
             </article>
           ))}
@@ -616,13 +639,13 @@ export function NexusPublicationDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>05</span>
-            <h3 id="publication-sources-title">Sumber dan jejak data</h3>
+            <h3 id="publication-sources-title">{text.sumberDanJejakData}</h3>
           </div>
-          <p>Asal-usul rekam tetap dapat diaudit</p>
+          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
-            {nexusRecordTrailSourcesMessage(trail)}
+            {nexusRecordTrailSourcesMessage(trail, locale)}
           </p>
         ) : null}
         <div className={detail.provenanceGrid}>
@@ -639,30 +662,30 @@ export function NexusPublicationDetail({
                   <strong>{source.source}</strong>
                   <span
                     className={badgeStyles.sourceBadge}
-                    data-source={getPublicationSourceId(source.source)}
+                    data-source={getPublicationSourceId(source.sourceCode)}
                   >
-                    Sumber pembentuk
+                    {text.sumberPembentuk}
                   </span>
                 </div>
               </header>
               <dl>
                 <div>
-                  <dt>Lokasi sumber</dt>
+                  <dt>{text.lokasiSumber}</dt>
                   <dd>{source.identifier}</dd>
                 </div>
                 <div>
-                  <dt>Diambil</dt>
+                  <dt>{text.diambil}</dt>
                   <dd>{source.capturedAt}</dd>
                 </div>
                 {source.authorColumn ? (
                   <div>
-                    <dt>Kolom penulis pada sumber</dt>
+                    <dt>{text.kolomPenulisPadaSumber}</dt>
                     <dd>{source.authorColumn}</dd>
                   </div>
                 ) : null}
                 {source.sourceUrl ? (
                   <div>
-                    <dt>URL sumber</dt>
+                    <dt>{text.urlSumber}</dt>
                     <dd>
                       <a
                         href={source.sourceUrl}
@@ -690,9 +713,9 @@ export function NexusPublicationDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>06</span>
-            <h3 id="publication-review-title">Keputusan tinjauan</h3>
+            <h3 id="publication-review-title">{text.keputusanTinjauan}</h3>
           </div>
-          <p>Riwayat keputusan tersimpan</p>
+          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>
@@ -709,16 +732,16 @@ export function NexusPublicationDetail({
           </div>
         ) : (
           <p className={detail.explanation}>
-            {nexusRecordTrailReviewMessage(trail)}
+            {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
         {canOpenReviews ? (
           <Link
             className={detail.reviewLink}
-            href="/nexus/tinjauan"
+            href={workspaceHref(locale, "reviews")}
             prefetch={false}
           >
-            Buka antrean Tinjauan <ArrowIcon />
+            {text.bukaAntreanTinjauan} <ArrowIcon />
           </Link>
         ) : null}
       </section>

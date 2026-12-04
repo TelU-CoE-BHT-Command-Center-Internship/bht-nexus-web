@@ -42,6 +42,7 @@ import {
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
 import styles from "@/features/contract-proposals/contract-proposals.module.css";
+import type { ContractProposalKind } from "@/features/contract-proposals/contract-proposals-content";
 import {
   contractProposalDisplayTitle,
   contractProposalEvidenceLabel,
@@ -53,14 +54,25 @@ import {
 } from "@/features/contract-proposals/contract-proposals-content";
 import { NexusContractProposalIcon } from "@/features/contract-proposals/contract-proposals-icons";
 import { useNexusContractProposalCatalog } from "@/features/contract-proposals/contract-proposals-server";
+import {
+  type ContractProposalsText,
+  contractProposalsText,
+} from "@/features/contract-proposals/contract-proposals-text";
 import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
 import { NexusMemberContextFilter } from "@/features/members/member-context";
 import type { MetadataCompletionResolutions } from "@/features/metadata-completion/metadata-completion-model";
 import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+import {
+  type OfficialRecordsText,
+  officialRecordsText,
+} from "@/features/official-records/official-records-text";
 import { useNexusMemberName } from "@/features/publications/publication-server";
 import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import { requestHouseRecordCompletion } from "@/lib/api-house-records";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 const NexusContractProposalDetail = dynamic(() =>
   import("@/features/contract-proposals/contract-proposals-detail").then(
@@ -77,16 +89,20 @@ type NexusContractProposalsProps = {
 type FilterId = "completeness" | "group" | "indicator" | "sort";
 type FilterValues = Record<FilterId, string>;
 
-const columns: readonly NexusWorkspaceRecordColumn[] = [
-  { id: "primary", label: "Kontrak / proposal", primary: true },
-  { id: "signal", label: "Indikator KM" },
-  { id: "kind", label: "Jenis" },
-  { id: "scheme", label: "Skema / program" },
-  { id: "party", label: "Pihak utama" },
-  { id: "evidence", label: "Bukti" },
-  { id: "status", label: "Kelengkapan" },
-  { id: "action", label: "Aksi" },
-];
+function contractColumns(
+  text: ContractProposalsText,
+): readonly NexusWorkspaceRecordColumn[] {
+  return [
+    { id: "primary", label: text.kontrakProposal2, primary: true },
+    { id: "signal", label: text.indikatorKm },
+    { id: "kind", label: text.jenis },
+    { id: "scheme", label: text.skemaProgram },
+    { id: "party", label: text.pihakUtama },
+    { id: "evidence", label: text.bukti },
+    { id: "status", label: text.kelengkapan },
+    { id: "action", label: text.aksi },
+  ];
+}
 
 const defaultFilterValues: FilterValues = {
   completeness: "all",
@@ -95,67 +111,81 @@ const defaultFilterValues: FilterValues = {
   sort: "kind",
 };
 
-const kindOrder: Record<string, number> = {
-  "Kontrak Riset Nasional": 0,
-  "Kontrak Riset Internasional": 1,
-  "Kontrak Bisnis Komersialisasi": 2,
-  "Proposal Riset Nasional": 3,
-  "Proposal Riset Internasional": 4,
-  "Proposal Non-Riset": 5,
+const kindOrder: Record<ContractProposalKind, number> = {
+  national_research_contract: 0,
+  international_research_contract: 1,
+  commercialization_business_contract: 2,
+  national_research_proposal: 3,
+  international_research_proposal: 4,
+  non_research_proposal: 5,
 };
 
-const groupConfig: NexusSelectConfig = {
-  defaultValue: "all",
-  id: "group",
-  label: "Filter kelompok rekam",
-  options: [
-    { label: "Semua kelompok", value: "all" },
-    { label: "Kontrak", value: "Kontrak" },
-    { label: "Proposal", value: "Proposal" },
-  ],
-};
+function groupConfig(text: ContractProposalsText): NexusSelectConfig {
+  return {
+    defaultValue: "all",
+    id: "group",
+    label: text.filterKelompokRekam,
+    options: [
+      { label: text.semuaKelompok, value: "all" },
+      { label: text.groups.contract, value: "contract" },
+      { label: text.groups.proposal, value: "proposal" },
+    ],
+  };
+}
 
-const completenessConfig: NexusSelectConfig = {
-  defaultValue: "all",
-  id: "completeness",
-  label: "Filter kelengkapan metadata",
-  options: [
-    { label: "Semua kelengkapan", value: "all" },
-    { label: "Lengkap", tone: "completed", value: "Lengkap" },
-    { label: "Perlu dilengkapi", tone: "needs-fix", value: "Perlu dilengkapi" },
-  ],
-};
+function completenessConfig(
+  text: ContractProposalsText,
+  quality: OfficialRecordsText["quality"],
+): NexusSelectConfig {
+  return {
+    defaultValue: "all",
+    id: "completeness",
+    label: text.filterKelengkapanMetadata,
+    options: [
+      { label: text.semuaKelengkapan, value: "all" },
+      { label: quality.complete, tone: "completed", value: "complete" },
+      { label: quality.incomplete, tone: "needs-fix", value: "incomplete" },
+    ],
+  };
+}
 
-const sortConfig: NexusSelectConfig = {
-  defaultValue: "kind",
-  id: "sort",
-  label: "Urutkan kontrak dan proposal",
-  options: [
-    { label: "Urutan: Jenis", value: "kind" },
-    { label: "Urutan: Judul A–Z", value: "title" },
-    { label: "Urutan: Pihak A–Z", value: "party" },
-  ],
-};
+function sortConfig(text: ContractProposalsText): NexusSelectConfig {
+  return {
+    defaultValue: "kind",
+    id: "sort",
+    label: text.urutkanKontrakDanProposal,
+    options: [
+      { label: text.urutanJenis, value: "kind" },
+      { label: text.urutanJudulAZ, value: "title" },
+      { label: text.urutanPihakAZ, value: "party" },
+    ],
+  };
+}
 
-const pageSizeConfig: NexusSelectConfig = {
-  defaultValue: "10",
-  id: "contract-proposal-page-size",
-  label: "Jumlah data per halaman",
-  options: [
-    { label: "10 per halaman", value: "10" },
-    { label: "20 per halaman", value: "20" },
-    { label: "50 per halaman", value: "50" },
-  ],
-};
+function pageSizeConfig(text: ContractProposalsText): NexusSelectConfig {
+  return {
+    defaultValue: "10",
+    id: "contract-proposal-page-size",
+    label: text.jumlahDataPerHalaman,
+    options: [
+      { label: text.t10PerHalaman, value: "10" },
+      { label: text.t20PerHalaman, value: "20" },
+      { label: text.t50PerHalaman, value: "50" },
+    ],
+  };
+}
 
-function searchableText(record: NexusContractProposalView) {
+function searchableText(
+  text: ContractProposalsText,
+  record: NexusContractProposalView,
+) {
   return normalizeWorkspaceSearch(
     [
       record.title,
       record.publicId,
       record.applicant,
-      record.kind,
-      record.group,
+      text.kinds[record.kind],
+      text.groups[record.group],
       record.scheme ?? "",
       record.partner ?? "",
       record.funder ?? "",
@@ -170,6 +200,7 @@ function searchableText(record: NexusContractProposalView) {
 }
 
 function createIndicatorConfig(
+  text: ContractProposalsText,
   records: readonly NexusContractProposalView[],
 ): NexusSelectConfig {
   const indicators = records
@@ -181,7 +212,7 @@ function createIndicatorConfig(
     )
     .toSorted((first, second) => first.number - second.number);
   const options: [NexusSelectOption, ...NexusSelectOption[]] = [
-    { label: "Semua indikator KM", value: "all" },
+    { label: text.semuaIndikatorKm, value: "all" },
     ...indicators.map((indicator) => ({
       label: `${indicator.id} · ${indicator.label}`,
       value: indicator.id,
@@ -191,7 +222,7 @@ function createIndicatorConfig(
   return {
     defaultValue: "all",
     id: "indicator",
-    label: "Filter indikator KM",
+    label: text.filterIndikatorKm,
     options,
   };
 }
@@ -201,6 +232,10 @@ export function NexusContractProposals({
   content,
   initialMemberId,
 }: NexusContractProposalsProps) {
+  const locale = useLocale();
+  const text = contractProposalsText(locale);
+  const recordsText = officialRecordsText(locale);
+  const columns = contractColumns(text);
   const catalog = useNexusContractProposalCatalog(initialMemberId);
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
   const reviewSession = useOptionalNexusReviewSession();
@@ -220,8 +255,8 @@ export function NexusContractProposals({
   const contextRecords = records;
 
   const indicatorConfig = useMemo(
-    () => createIndicatorConfig(contextRecords),
-    [contextRecords],
+    () => createIndicatorConfig(text, contextRecords),
+    [contextRecords, text],
   );
 
   const filtered = useMemo(() => {
@@ -235,32 +270,32 @@ export function NexusContractProposals({
         (filterValues.group === "all" || record.group === filterValues.group) &&
         (filterValues.completeness === "all" ||
           record.quality === filterValues.completeness) &&
-        (needle.length === 0 || searchableText(record).includes(needle)),
+        (needle.length === 0 || searchableText(text, record).includes(needle)),
     );
 
     return matching.toSorted((first, second) => {
       if (filterValues.sort === "party") {
         return contractProposalPrimaryParty(first).localeCompare(
           contractProposalPrimaryParty(second),
-          "id-ID",
+          locale,
         );
       }
       if (filterValues.sort === "title") {
-        return contractProposalDisplayTitle(first).localeCompare(
-          contractProposalDisplayTitle(second),
-          "id-ID",
+        return contractProposalDisplayTitle(text, first).localeCompare(
+          contractProposalDisplayTitle(text, second),
+          locale,
         );
       }
       const byKind =
         (kindOrder[first.kind] ?? 0) - (kindOrder[second.kind] ?? 0);
       return byKind !== 0
         ? byKind
-        : contractProposalDisplayTitle(first).localeCompare(
-            contractProposalDisplayTitle(second),
-            "id-ID",
+        : contractProposalDisplayTitle(text, first).localeCompare(
+            contractProposalDisplayTitle(text, second),
+            locale,
           );
     });
-  }, [contextRecords, deferredSearchQuery, filterValues]);
+  }, [contextRecords, deferredSearchQuery, filterValues, locale, text]);
 
   const coveredIndicatorCount = contractProposalIndicatorScope.filter(
     (indicator) =>
@@ -269,7 +304,7 @@ export function NexusContractProposals({
       ),
   ).length;
   const needsCompletionCount = contextRecords.filter(
-    (record) => record.quality === "Perlu dilengkapi",
+    (record) => record.quality === "incomplete",
   ).length;
   const pageSize = Number(pageSizeValue);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -294,11 +329,16 @@ export function NexusContractProposals({
     .toSorted()
     .join(", ");
   const resultSummary = [
-    ...(evaluationPeriods ? [`Periode evaluasi ${evaluationPeriods}`] : []),
-    `${filtered.length} dari ${contextRecords.length} rekam sesuai filter`,
+    ...(evaluationPeriods
+      ? [fill(text.periodeEvaluasiEvaluationperiods, { evaluationPeriods })]
+      : []),
+    fill(text.lengthDariLength2RekamSesuai, {
+      length: filtered.length,
+      length2: contextRecords.length,
+    }),
     activeFilterCount > 0
-      ? `${activeFilterCount} filter aktif`
-      : "tanpa filter tambahan",
+      ? fill(text.activeFilters, { count: activeFilterCount })
+      : text.tanpaFilterTambahan,
   ].join(" · ");
 
   const resetFilters = () => {
@@ -328,28 +368,28 @@ export function NexusContractProposals({
       })
       .catch((error: unknown) => {
         setCompletionError(
-          apiErrorMessage(error, "Usulan pelengkapan belum dapat dikirim."),
+          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
         );
       });
   };
 
   const rows = visible.map((record) => {
     const open = () => setSelectedId(record.id);
-    const displayTitle = contractProposalDisplayTitle(record);
+    const displayTitle = contractProposalDisplayTitle(text, record);
     const qualityBadge = (
       <NexusWorkspaceTableBadge
         key={`${record.id}-quality`}
-        tone={record.quality === "Lengkap" ? "success" : "danger"}
+        tone={record.quality === "complete" ? "success" : "danger"}
       >
-        {record.quality}
+        {recordsText.quality[record.quality]}
       </NexusWorkspaceTableBadge>
     );
     const groupBadge = (
       <NexusWorkspaceTableBadge
         key={`${record.id}-group`}
-        tone={record.group === "Kontrak" ? "info" : "waiting"}
+        tone={record.group === "contract" ? "info" : "waiting"}
       >
-        {record.group}
+        {text.groups[record.group]}
       </NexusWorkspaceTableBadge>
     );
 
@@ -357,21 +397,21 @@ export function NexusContractProposals({
       cells: {
         action: (
           <NexusWorkspaceTableAction
-            label={`Lihat rincian kontrak atau proposal: ${displayTitle}`}
+            label={fill(text.lihatRincianKontrakAtauProposal, { displayTitle })}
             onClick={open}
           >
-            Rincian
+            {text.rincian}
           </NexusWorkspaceTableAction>
         ),
         evidence: (
           <NexusWorkspaceTableText>
-            {contractProposalEvidenceLabel(record)}
+            {contractProposalEvidenceLabel(text, record)}
           </NexusWorkspaceTableText>
         ),
         kind: (
           <span className={styles.stackedCell}>
-            <strong>{record.kind}</strong>
-            <small>{record.recordStatus}</small>
+            <strong>{text.kinds[record.kind]}</strong>
+            <small>{text.statuses[record.recordStatus]}</small>
           </span>
         ),
         party: (
@@ -392,19 +432,19 @@ export function NexusContractProposals({
         ),
         scheme: (
           <NexusWorkspaceTableText>
-            {record.kind === "Kontrak Bisnis Komersialisasi"
-              ? "Tidak berlaku"
-              : (record.scheme ?? "Belum tercatat")}
+            {record.kind === "commercialization_business_contract"
+              ? text.tidakBerlaku
+              : (record.scheme ?? text.belumTercatat)}
           </NexusWorkspaceTableText>
         ),
         signal: (
           <NexusWorkspaceTableSignal
             {...officialKpiTableSignal(
-              "id",
+              locale,
               record.kmLinks,
               record.kpiResolutionStatus,
             )}
-            secondary={record.group}
+            secondary={text.groups[record.group]}
           />
         ),
         status: qualityBadge,
@@ -414,10 +454,12 @@ export function NexusContractProposals({
         <NexusWorkspaceMobileCard
           action={
             <NexusWorkspaceMobileAction
-              label={`Lihat rincian kontrak atau proposal: ${displayTitle}`}
+              label={fill(text.lihatRincianKontrakAtauProposal, {
+                displayTitle,
+              })}
               onClick={open}
             >
-              Lihat rincian
+              {text.lihatRincian}
             </NexusWorkspaceMobileAction>
           }
           eyebrow={
@@ -429,29 +471,29 @@ export function NexusContractProposals({
           meta={
             <dl>
               <div>
-                <dt>Indikator</dt>
+                <dt>{text.indikator}</dt>
                 <dd>{contractProposalKmLabel(record)}</dd>
               </div>
               <div>
-                <dt>Jenis</dt>
-                <dd>{record.kind}</dd>
+                <dt>{text.jenis}</dt>
+                <dd>{text.kinds[record.kind]}</dd>
               </div>
               <div>
-                <dt>Pihak utama</dt>
+                <dt>{text.pihakUtama}</dt>
                 <dd>{contractProposalPrimaryParty(record)}</dd>
               </div>
               <div>
-                <dt>Bukti</dt>
-                <dd>{contractProposalEvidenceLabel(record)}</dd>
+                <dt>{text.bukti}</dt>
+                <dd>{contractProposalEvidenceLabel(text, record)}</dd>
               </div>
             </dl>
           }
           title={displayTitle}
         >
           <NexusWorkspaceMobileSubtitle>
-            {record.kind === "Kontrak Bisnis Komersialisasi"
-              ? "Masa kontrak diperiksa pada rincian"
-              : (record.scheme ?? "Skema belum tercatat")}
+            {record.kind === "commercialization_business_contract"
+              ? text.masaKontrakDiperiksaPadaRincian
+              : (record.scheme ?? text.skemaBelumTercatat)}
           </NexusWorkspaceMobileSubtitle>
         </NexusWorkspaceMobileCard>
       ),
@@ -464,7 +506,7 @@ export function NexusContractProposals({
       actions={
         <NexusManualSubmissionLink
           domain="contract"
-          label="Ajukan kontrak / proposal"
+          label={text.ajukanKontrakProposal}
         />
       }
       description={content.description}
@@ -481,35 +523,37 @@ export function NexusContractProposals({
         </NexusWorkspaceNotice>
       ) : null}
       <NexusMemberContextFilter
-        clearHref="/nexus/kontrak-proposal"
+        clearHref={workspaceHref(locale, "contracts")}
         memberId={initialMemberId}
         memberName={memberName}
       />
       <NexusWorkspaceMetrics
-        locale="id"
+        locale={locale}
         metrics={[
           {
             icon: <NexusContractProposalIcon name="contract" />,
             id: "official-records",
-            label: "Rekam Resmi",
+            label: text.rekamResmi,
             tone: "completed",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : contextRecords.length,
           },
           {
             icon: <NexusContractProposalIcon name="indicator" />,
             id: "covered-indicators",
-            label: "Indikator Terisi",
+            label: text.indikatorTerisi,
             tone: "waiting",
-            unit: `dari ${contractProposalIndicatorScope.length} indikator`,
+            unit: fill(text.dariLengthIndikator, {
+              length: contractProposalIndicatorScope.length,
+            }),
             value: isCatalogLoading ? null : coveredIndicatorCount,
           },
           {
             icon: <NexusContractProposalIcon name="alert" />,
             id: "needs-completion",
-            label: "Perlu Dilengkapi",
+            label: text.perluDilengkapi2,
             tone: "needs-fix",
-            unit: "data",
+            unit: text.data,
             value: isCatalogLoading ? null : needsCompletionCount,
           },
         ]}
@@ -522,91 +566,91 @@ export function NexusContractProposals({
       >
         <NexusWorkspaceToolbar>
           <NexusWorkspaceSearch
-            label="Cari kontrak dan proposal resmi"
+            label={text.cariKontrakDanProposalResmi}
             name="contract-proposals-search"
             onValueChange={(value) => {
               setSearchQuery(value);
               setCurrentPage(1);
             }}
-            placeholder="Cari judul, pihak, mitra, skema, atau indikator"
+            placeholder={text.cariJudulPihakMitraSkema}
             value={searchQuery}
           />
-          {[indicatorConfig, groupConfig, completenessConfig, sortConfig].map(
-            (config) => (
-              <NexusWorkspaceSelect
-                config={config}
-                isOpen={openFilterId === config.id}
-                key={config.id}
-                name={`contract-proposals-${config.id}`}
-                onOpenChange={(isOpen) =>
-                  setOpenFilterId(isOpen ? config.id : null)
-                }
-                onValueChange={(value) => {
-                  setFilterValues((current) => ({
-                    ...current,
-                    [config.id as FilterId]: value,
-                  }));
-                  setCurrentPage(1);
-                }}
-                placement="top-on-narrow"
-                value={
-                  filterValues[config.id as FilterId] ?? config.defaultValue
-                }
-              />
-            ),
-          )}
+          {[
+            indicatorConfig,
+            groupConfig(text),
+            completenessConfig(text, recordsText.quality),
+            sortConfig(text),
+          ].map((config) => (
+            <NexusWorkspaceSelect
+              config={config}
+              isOpen={openFilterId === config.id}
+              key={config.id}
+              name={`contract-proposals-${config.id}`}
+              onOpenChange={(isOpen) =>
+                setOpenFilterId(isOpen ? config.id : null)
+              }
+              onValueChange={(value) => {
+                setFilterValues((current) => ({
+                  ...current,
+                  [config.id as FilterId]: value,
+                }));
+                setCurrentPage(1);
+              }}
+              placement="top-on-narrow"
+              value={filterValues[config.id as FilterId] ?? config.defaultValue}
+            />
+          ))}
         </NexusWorkspaceToolbar>
 
         {catalog.state === "error" ? null : (
           <NexusWorkspaceResultMeta
-            locale="id"
+            locale={locale}
             isUpdating={isSearchUpdating}
             onResetFilters={hasActiveFilters ? resetFilters : undefined}
-            resultLabel={`${filtered.length} rekam ditemukan`}
-            updatingLabel="Memperbarui hasil pencarian"
+            resultLabel={fill(text.resultsFound, { count: filtered.length })}
+            updatingLabel={text.memperbaruiHasilPencarian}
           />
         )}
 
         <NexusWorkspaceTableSection
           guidance={content.officialNote}
           summary={catalog.state === "error" ? undefined : resultSummary}
-          title="Daftar kontrak dan proposal resmi"
+          title={text.daftarKontrakDanProposalResmi}
           titleId="official-contract-proposals-title"
         >
           <NexusWorkspaceRecordTable
-            locale="id"
-            caption="Kontrak dan proposal resmi CoE BHT beserta skema, pihak terkait, bukti, dan indikator KM"
+            locale={locale}
+            caption={text.kontrakDanProposalResmiCoe}
             columns={columns}
             empty={
               <NexusWorkspaceEmptyState
-                locale="id"
+                locale={locale}
                 description={
                   records.length > 0
-                    ? "Ubah kata kunci atau filter untuk melihat rekam resmi lain."
+                    ? text.ubahKataKunciAtauFilter
                     : initialMemberId
-                      ? "Anggota ini belum tercatat pada kontrak atau proposal resmi."
-                      : "Rekam akan muncul setelah kontrak atau proposal disetujui melalui proses Tinjauan."
+                      ? text.anggotaIniBelumTercatatPada
+                      : text.rekamAkanMunculSetelahKontrak
                 }
                 onResetFilters={hasActiveFilters ? resetFilters : undefined}
                 title={
                   records.length > 0
-                    ? "Tidak ada rekam yang cocok"
+                    ? text.tidakAdaRekamYangCocok
                     : initialMemberId
-                      ? "Belum ada kontrak atau proposal untuk anggota ini"
-                      : "Belum ada kontrak atau proposal resmi"
+                      ? text.belumAdaKontrakAtauProposal
+                      : text.belumAdaKontrakAtauProposal2
                 }
               />
             }
             error={
               catalog.state === "error" ? (
                 <NexusWorkspaceLoadError
-                  locale="id"
+                  locale={locale}
                   description={
-                    catalog.errorMessage ??
-                    "Kontrak dan proposal resmi belum dapat dimuat."
+                    catalog.errorMessage ?? text.kontrakDanProposalResmiBelum
                   }
                   onRetry={catalog.retry}
-                  title="Kontrak dan proposal resmi belum dapat dimuat"
+                  title={text.kontrakDanProposalResmiBelum2}
                 />
               ) : undefined
             }
@@ -615,19 +659,19 @@ export function NexusContractProposals({
               <NexusTablePagination
                 currentPage={safePage}
                 itemCount={filtered.length}
-                navigationLabel="Navigasi halaman kontrak dan proposal"
-                nextPageLabel="Halaman berikutnya"
+                navigationLabel={text.navigasiHalamanKontrakDanProposal}
+                nextPageLabel={text.halamanBerikutnya}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={(value) => {
                   setPageSizeValue(value);
                   setCurrentPage(1);
                 }}
-                pageLabel="Halaman"
-                pageSizeConfig={pageSizeConfig}
+                pageLabel={text.halaman}
+                pageSizeConfig={pageSizeConfig(text)}
                 pageSizeValue={pageSizeValue}
-                previousPageLabel="Halaman sebelumnya"
-                rangePrefix="Menampilkan"
-                totalUnit="data"
+                previousPageLabel={text.halamanSebelumnya}
+                rangePrefix={text.showing}
+                totalUnit={text.data}
               />
             }
             rows={rows}

@@ -17,6 +17,10 @@ import {
 } from "@/features/activities/activities-content";
 import { NexusActivitiesIcon } from "@/features/activities/activities-icons";
 import {
+  type ActivitiesText,
+  activitiesText,
+} from "@/features/activities/activities-text";
+import {
   type NexusMetadataCompletenessItem,
   NexusMetadataCompletenessList,
 } from "@/features/metadata-completion/metadata-completeness-list";
@@ -28,6 +32,7 @@ import {
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
   nexusRecordTrailCorrectionCount,
   nexusRecordTrailReviewMessage,
@@ -35,6 +40,10 @@ import {
   useNexusRecordTrail,
 } from "@/features/official-records/record-trail";
 import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type NexusActivityDetailProps = {
   /** The Review queue can be opened by this account. */
@@ -67,8 +76,8 @@ function ArrowIcon() {
   );
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("id-ID", {
+function formatDate(locale: Locale, value: string) {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
@@ -76,7 +85,11 @@ function formatDate(value: string) {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-function getMetadataItems(record: NexusActivityView): MetadataItem[] {
+function getMetadataItems(
+  locale: Locale,
+  text: ActivitiesText,
+  record: NexusActivityView,
+): MetadataItem[] {
   const isMissing = (key: ActivityCompletionFieldKey) =>
     record.missingFields.includes(key);
   const resolved = (key: ActivityCompletionFieldKey, fallback: string) =>
@@ -90,57 +103,52 @@ function getMetadataItems(record: NexusActivityView): MetadataItem[] {
     key,
     label,
     missingFieldKey: isMissing(key) ? key : undefined,
-    value: resolved(key, value || "Belum tercatat pada sumber"),
+    value: resolved(key, value || text.belumTercatatPadaSumber),
     wide,
   });
   const items: MetadataItem[] = [
-    { key: "kind", label: "Jenis rekam", value: record.kind },
+    { key: "kind", label: text.jenisRekam, value: text.kinds[record.kind] },
   ];
 
-  if (record.kind === "Keterlibatan Unit Bisnis") {
+  if (record.kind === "business_unit") {
     items.push(
-      field("primaryParty", "Nama dosen", record.primaryParty),
-      field("role", "Keterlibatan", record.role),
-      field("organization", "Unit bisnis", record.organization),
+      field("primaryParty", text.namaDosen, record.primaryParty),
+      field("role", text.involvement, record.role),
+      field("organization", text.businessUnit, record.organization),
     );
-  } else if (record.kind === "Pembinaan UMKM / Komunitas") {
+  } else if (record.kind === "community_development") {
     items.push(
-      field("primaryParty", "Nama dosen", record.primaryParty),
-      field("organization", "UMKM / komunitas", record.organization, true),
+      field("primaryParty", text.namaDosen, record.primaryParty),
+      field("organization", text.msmeCommunity, record.organization, true),
     );
-  } else if (record.kind === "Pengelolaan Konferensi Internasional") {
+  } else if (record.kind === "conference_management") {
     items.push(
-      field("title", "Nama acara internasional", record.title, true),
+      field("title", text.namaAcaraInternasional, record.title, true),
       field(
         "eventDate",
-        "Tanggal kegiatan",
-        record.eventDate ? formatDate(record.eventDate) : undefined,
+        text.tanggalKegiatan,
+        record.eventDate ? formatDate(locale, record.eventDate) : undefined,
       ),
-      field("location", "Tempat", record.location),
+      field("location", text.venue, record.location),
     );
-  } else if (record.kind === "Pengelolaan Jurnal Ilmiah") {
+  } else if (record.kind === "journal_management") {
     items.push(
-      field("title", "Nama jurnal nasional terakreditasi", record.title, true),
-      field("journalVolume", "Nomor volume", record.journalVolume),
+      field("title", text.namaJurnalNasionalTerakreditasi, record.title, true),
+      field("journalVolume", text.volumeNumber, record.journalVolume),
       field("issn", "ISSN", record.issn),
       field(
         "publicationFrequency",
-        "Frekuensi terbit",
+        text.publicationFrequency,
         record.publicationFrequency,
       ),
     );
   } else {
     items.push(
-      field("scheme", "Skema", record.scheme),
-      field("team", "Nama dosen dan tim pelaksana", record.team, true),
-      field("title", "Judul kegiatan", record.title, true),
-      field(
-        "targetGroup",
-        "Masyarakat / mitra sasaran",
-        record.targetGroup,
-        true,
-      ),
-      field("funding", "Dana", record.funding),
+      field("scheme", text.scheme, record.scheme),
+      field("team", text.namaDosenDanTimPelaksana, record.team, true),
+      field("title", text.judulKegiatan, record.title, true),
+      field("targetGroup", text.targetCommunity, record.targetGroup, true),
+      field("funding", text.funding, record.funding),
     );
   }
 
@@ -148,9 +156,9 @@ function getMetadataItems(record: NexusActivityView): MetadataItem[] {
     items.push({
       key: "referenceNumber",
       label:
-        record.recordStatus === "Diajukan"
-          ? "Nomor proposal"
-          : "Nomor referensi",
+        record.kind === "proposal_drtpm" || record.kind === "proposal_sdgs"
+          ? text.proposalNumber
+          : text.referenceNumber,
       value: record.referenceNumber,
     });
   }
@@ -158,8 +166,8 @@ function getMetadataItems(record: NexusActivityView): MetadataItem[] {
   if (record.submittedOn) {
     items.push({
       key: "submittedOn",
-      label: "Tanggal pengajuan",
-      value: formatDate(record.submittedOn),
+      label: text.tanggalPengajuan,
+      value: formatDate(locale, record.submittedOn),
     });
   }
 
@@ -168,21 +176,21 @@ function getMetadataItems(record: NexusActivityView): MetadataItem[] {
       href:
         record.evidenceStatus !== "internal" ? record.evidenceUrl : undefined,
       key: "evidenceUrl",
-      label: "Dokumen bukti",
+      label: text.dokumenBukti,
       missingFieldKey: isMissing("evidenceUrl") ? "evidenceUrl" : undefined,
-      value: resolved("evidenceUrl", activityEvidenceLabel(record)),
+      value: resolved("evidenceUrl", activityEvidenceLabel(text, record)),
       wide: true,
     },
     {
       key: "evaluationPeriod",
-      label: "Periode evaluasi KM",
-      value: record.evaluationPeriod || "Belum tercatat",
+      label: text.periodeEvaluasiKm,
+      value: record.evaluationPeriod || text.belumTercatat,
     },
     ...(record.periodLabel
       ? [
           {
             key: "period",
-            label: "Periode pelaksanaan",
+            label: text.periodePelaksanaan,
             value: record.periodLabel,
           },
         ]
@@ -196,7 +204,7 @@ function getMetadataItems(record: NexusActivityView): MetadataItem[] {
     })),
   );
 
-  items.push(...officialReportedQuarterItems(record));
+  items.push(...officialReportedQuarterItems(record, locale));
   return items.map((item) => ({
     ...item,
     fieldState: isMetadataCompletionFieldKey(item.key)
@@ -216,26 +224,28 @@ export function NexusActivityDetail({
   proposal,
   record,
 }: NexusActivityDetailProps) {
+  const locale = useLocale();
+  const text = activitiesText(locale);
   const trail = useNexusRecordTrail("activities", record.publicId);
   const provenance: typeof record.provenance =
     trail.state === "ready" ? trail.provenance : record.provenance;
   const review: typeof record.review =
     trail.state === "ready" ? trail.review : record.review;
-  const metadataItems = getMetadataItems(record);
-  const displayTitle = activityDisplayTitle(record);
+  const metadataItems = getMetadataItems(locale, text, record);
+  const displayTitle = activityDisplayTitle(text, record);
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup rincian kegiatan dan pengabdian"
-      description="Telusuri bentuk kegiatan, pihak terkait, klasifikasi KM, kelengkapan bukti, sumber pembentuk, dan keputusan tinjauannya."
+      closeLabel={text.tutupRincianKegiatanDanPengabdian}
+      description={text.telusuriBentukKegiatanPihakTerkait}
       eyebrow={displayRecordId(record.publicId)}
       onClose={onClose}
       steps={[
-        { active: true, complete: true, label: "Metadata", number: 1 },
-        { active: true, complete: true, label: "Sumber", number: 2 },
-        { active: true, label: "Tinjauan", number: 3 },
+        { active: true, complete: true, label: text.metadata, number: 1 },
+        { active: true, complete: true, label: text.sumber, number: 2 },
+        { active: true, label: text.tinjauan, number: 3 },
       ]}
-      title="Rincian kegiatan & pengabdian"
+      title={text.rincianKegiatanPengabdian}
     >
       <section
         aria-labelledby="activity-overview-title"
@@ -245,40 +255,48 @@ export function NexusActivityDetail({
           <div>
             <span className={badgeStyles.officialBadge}>
               <NexusActivitiesIcon name="check" />
-              Data resmi
+              {text.dataResmi}
             </span>
             <span
               className={badgeStyles.qualityBadge}
               data-quality={record.quality}
             >
-              {record.quality}
+              {officialRecordsText(locale).quality[record.quality]}
             </span>
           </div>
           {record.updatedAt ? (
-            <time>Diperbarui {record.updatedAt}</time>
+            <time>
+              {text.diperbarui} {record.updatedAt}
+            </time>
           ) : record.recordedAt ? (
-            <time>Tercatat {record.recordedAt}</time>
+            <time>
+              {text.tercatat} {record.recordedAt}
+            </time>
           ) : null}
         </div>
         <h3 id="activity-overview-title">{displayTitle}</h3>
-        <p>{[record.primaryParty, record.group].filter(Boolean).join(" · ")}</p>
+        <p>
+          {[record.primaryParty, text.groups[record.group]]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
 
         <dl className={detail.metaGrid}>
           <div className={detail.metaItem}>
-            <dt>Kelompok</dt>
-            <dd>{record.group}</dd>
+            <dt>{text.kelompok}</dt>
+            <dd>{text.groups[record.group]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Status rekam</dt>
-            <dd>{record.recordStatus}</dd>
+            <dt>{text.statusRekam}</dt>
+            <dd>{text.statuses[record.recordStatus]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Jenis</dt>
-            <dd>{record.kind}</dd>
+            <dt>{text.jenis}</dt>
+            <dd>{text.kinds[record.kind]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Indikator KM</dt>
-            <dd>{activityKmLabel(record)}</dd>
+            <dt>{text.indikatorKm}</dt>
+            <dd>{activityKmLabel(locale, record)}</dd>
           </div>
         </dl>
       </section>
@@ -287,9 +305,9 @@ export function NexusActivityDetail({
         <aside className={detail.completenessNotice}>
           <NexusActivitiesIcon name="alert" />
           <div>
-            <strong>Metadata resmi masih perlu dilengkapi</strong>
+            <strong>{text.metadataResmiMasihPerluDilengkapi}</strong>
             <p>
-              Bidang yang belum selesai:{" "}
+              {text.bidangYangBelumSelesai}{" "}
               {record.missingFields
                 .map((field) => activityFieldLabels[field])
                 .join(", ")}
@@ -306,9 +324,9 @@ export function NexusActivityDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>01</span>
-            <h3 id="activity-metadata-title">Metadata rekam</h3>
+            <h3 id="activity-metadata-title">{text.metadataRekam}</h3>
           </div>
-          <p>Bidang menyesuaikan jenis kegiatan</p>
+          <p>{text.bidangMenyesuaikanJenisKegiatan}</p>
         </div>
         <dl className={detail.metadataDetails}>
           {metadataItems.map((item) => (
@@ -340,23 +358,26 @@ export function NexusActivityDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>02</span>
-            <h3 id="activity-classification-title">Klasifikasi pelaporan</h3>
+            <h3 id="activity-classification-title">
+              {text.klasifikasiPelaporan}
+            </h3>
           </div>
-          <p>Keterkaitan indikator KM</p>
+          <p>{text.keterkaitanIndikatorKm}</p>
         </div>
         <p className={detail.explanation}>
-          Jenis kegiatan menentukan bidang yang wajib diperiksa. Peran pada unit
-          bisnis, sasaran pengabdian, pengajuan proposal, dan pengelolaan jurnal
-          tidak dapat saling menggantikan walaupun berada pada satu rumah data.
+          {text.jenisKegiatanMenentukanBidangYang}
         </p>
         <ul className={detail.kmLinkList}>
           {record.kmLinks.length === 0 ? (
             <li data-empty="true">
               <strong>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).label}
+                {officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label}
               </strong>
               <small>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).detail}
+                {
+                  officialKpiEmptyCopy(locale, record.kpiResolutionStatus)
+                    .detail
+                }
               </small>
             </li>
           ) : (
@@ -381,17 +402,18 @@ export function NexusActivityDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>03</span>
-            <h3 id="activity-completeness-title">Kelengkapan metadata</h3>
+            <h3 id="activity-completeness-title">{text.kelengkapanMetadata}</h3>
           </div>
           <p>
             {record.missingFields.length > 0
-              ? `${record.missingFields.length} bidang belum selesai`
-              : "Semua bidang pada pemeriksaan ini selesai"}
+              ? fill(text.lengthBidangBelumSelesai, {
+                  length: record.missingFields.length,
+                })
+              : text.semuaBidangPadaPemeriksaanIni}
           </p>
         </div>
         <p className={detail.explanation}>
-          Bukti yang tersimpan internal tidak dianggap hilang. Rekam baru perlu
-          dilengkapi ketika nilai atau lokasi buktinya memang belum tercatat.
+          {text.buktiYangTersimpanInternalTidak}
         </p>
         <NexusMetadataCompletenessList
           items={metadataItems}
@@ -406,13 +428,13 @@ export function NexusActivityDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>04</span>
-            <h3 id="activity-sources-title">Sumber dan jejak data</h3>
+            <h3 id="activity-sources-title">{text.sumberDanJejakData}</h3>
           </div>
-          <p>Asal-usul rekam tetap dapat diaudit</p>
+          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
-            {nexusRecordTrailSourcesMessage(trail)}
+            {nexusRecordTrailSourcesMessage(trail, locale)}
           </p>
         ) : null}
         <div className={detail.provenanceGrid}>
@@ -425,17 +447,17 @@ export function NexusActivityDetail({
                 <div>
                   <strong>{source.source}</strong>
                   <span className={badgeStyles.sourceBadge}>
-                    Sumber pembentuk
+                    {text.sumberPembentuk}
                   </span>
                 </div>
               </header>
               <dl>
                 <div>
-                  <dt>Lokasi sumber</dt>
+                  <dt>{text.lokasiSumber}</dt>
                   <dd>{source.identifier}</dd>
                 </div>
                 <div>
-                  <dt>Diambil</dt>
+                  <dt>{text.diambil}</dt>
                   <dd>{source.capturedAt}</dd>
                 </div>
               </dl>
@@ -454,9 +476,9 @@ export function NexusActivityDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>05</span>
-            <h3 id="activity-review-title">Keputusan tinjauan</h3>
+            <h3 id="activity-review-title">{text.keputusanTinjauan}</h3>
           </div>
-          <p>Riwayat keputusan tersimpan</p>
+          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>
@@ -473,16 +495,16 @@ export function NexusActivityDetail({
           </div>
         ) : (
           <p className={detail.explanation}>
-            {nexusRecordTrailReviewMessage(trail)}
+            {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
         {canOpenReviews ? (
           <Link
             className={detail.reviewLink}
-            href="/nexus/tinjauan"
+            href={workspaceHref(locale, "reviews")}
             prefetch={false}
           >
-            Buka antrean Tinjauan <ArrowIcon />
+            {text.bukaAntreanTinjauan} <ArrowIcon />
           </Link>
         ) : null}
       </section>

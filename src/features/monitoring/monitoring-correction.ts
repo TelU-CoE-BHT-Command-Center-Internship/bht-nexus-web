@@ -21,9 +21,9 @@ function workTypeFor(
   type: NonNullable<OfficialRecordCorrectionValues["publicationType"]>,
   kmIds: readonly string[],
 ): string {
-  if (type === "Artikel Jurnal") return "journal_article";
-  if (type === "Makalah Konferensi") return "conference_paper";
-  if (type === "Buku / Book Chapter") {
+  if (type === "journal_article") return "journal_article";
+  if (type === "conference_paper") return "conference_paper";
+  if (type === "book") {
     return kmIds.includes("KM-33") ? "book" : "book_chapter";
   }
   return "other";
@@ -55,7 +55,7 @@ export function monitoringCorrectionChanges(
     );
   }
   if (values.quartile) changes.quartile = values.quartile;
-  if (values.protection && values.protection !== "Belum diklasifikasikan") {
+  if (values.protection && values.protection !== "unclassified") {
     changes.protectionType = values.protection;
   }
   if (values.registrationNumber) {

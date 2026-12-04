@@ -19,6 +19,7 @@ import type {
   OfficialRecordCorrectionChange,
   OfficialRecordCorrectionValues,
 } from "@/features/official-records/official-record-corrections";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
   nexusRecordTrailHouse,
   nexusRecordTrailReviewMessage,
@@ -119,7 +120,7 @@ export function MonitoringRecordDetail({
     trail.state === "ready" ? trail.provenance : record.provenance;
   const review: typeof record.review =
     trail.state === "ready" ? trail.review : record.review;
-  const isComplete = record.quality === "Lengkap";
+  const isComplete = record.quality === "complete";
   const [mode, setMode] = useState<"correct" | "read">("read");
   const [correctionDirty, setCorrectionDirty] = useState(false);
   const [discardTarget, setDiscardTarget] = useState<"close" | "read" | null>(
@@ -211,7 +212,7 @@ export function MonitoringRecordDetail({
               className={badgeStyles.qualityBadge}
               data-quality={record.quality}
             >
-              {record.quality}
+              {officialRecordsText("id").quality[record.quality]}
             </span>
           </div>
           <time>Diperbarui {record.updatedAt}</time>
@@ -280,7 +281,10 @@ export function MonitoringRecordDetail({
 
         <dl aria-label="Metadata rekam" className={detail.metadataDetails}>
           <DetailField label="ID rekam" value={record.publicId} />
-          <DetailField label="Kelengkapan" value={record.quality} />
+          <DetailField
+            label="Kelengkapan"
+            value={officialRecordsText("id").quality[record.quality]}
+          />
           {record.metadata.map((field) => (
             <DetailField
               key={field.label}
@@ -401,7 +405,7 @@ export function MonitoringRecordDetail({
           <dl aria-label="Asal data rekam" className={detail.metadataDetails}>
             <DetailField
               label="Asal data"
-              value={nexusRecordTrailSourcesMessage(trail)}
+              value={nexusRecordTrailSourcesMessage(trail, "id")}
               wide
             />
           </dl>
@@ -469,7 +473,7 @@ export function MonitoringRecordDetail({
           </div>
         ) : (
           <p className={detail.explanation}>
-            {nexusRecordTrailReviewMessage(trail)}
+            {nexusRecordTrailReviewMessage(trail, "id")}
           </p>
         )}
 

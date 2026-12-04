@@ -9,6 +9,9 @@ import {
   metadataCompletionFieldLabels,
   metadataCompletionFieldState,
 } from "@/features/metadata-completion/metadata-completion-model";
+import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
+import type { PublicationsText } from "@/features/publications/publications-text";
+import { fill } from "@/i18n/fill";
 
 /**
  * Work form per bibliographic metadata (SRS REQ-FUNC-022 `work type`). Deliberately NOT derived
@@ -16,11 +19,11 @@ import {
  * workbook shows they can differ, e.g. KM-13 includes book chapters, and one KM-13 row has
  * conference proceedings as its venue.
  */
-type PublicationType =
-  | "Artikel Jurnal"
-  | "Belum diklasifikasikan"
-  | "Buku / Book Chapter"
-  | "Makalah Konferensi";
+export type PublicationType =
+  | "book"
+  | "conference_paper"
+  | "journal_article"
+  | "unclassified";
 
 /**
  * KM indicators whose output is a publication. Used to constrain the workbook seed so a mistyped
@@ -36,7 +39,7 @@ export type PublicationIndicatorId =
 
 type PublicationQuartile = "Q1" | "Q2" | "Q3" | "Q4";
 
-type PublicationQuality = "Lengkap" | "Perlu dilengkapi";
+type PublicationQuality = OfficialRecordQuality;
 
 export type PublicationCompletionFieldKey = MetadataCompletionFieldKey;
 export type PublicationCompletionResolutions = MetadataCompletionResolutions;
@@ -48,15 +51,15 @@ export const publicationCompletionFieldLabels: Record<
 
 export type PublicationMetadataProposal = MetadataCompletionProposal;
 
-export const publicationSourceNames = [
-  "Workbook KM 2026",
-  "SINTA",
-  "Google Scholar",
-  "Dokumen",
-  "Manual",
+export const publicationSourceCodes = [
+  "workbook",
+  "sinta",
+  "google_scholar",
+  "document",
+  "manual",
 ] as const;
 
-export type PublicationSourceName = (typeof publicationSourceNames)[number];
+export type PublicationSourceCode = (typeof publicationSourceCodes)[number];
 
 type PublicationCitationProvider = "Google Scholar" | "SINTA";
 
@@ -81,7 +84,9 @@ type PublicationProvenance = {
   capturedAt: string;
   identifier: string;
   note?: string;
-  source: PublicationSourceName;
+  /** Name of the source, in the page language. */
+  source: string;
+  sourceCode: PublicationSourceCode;
   sourceUrl?: string;
 };
 
@@ -147,11 +152,7 @@ export type OfficialPublication = {
   quartileSource?: string;
   review: {
     candidateId: string;
-    decision:
-      | "Dihubungkan ke rekam resmi"
-      | "Disetujui sebagai data baru"
-      | "Rekam resmi diperbarui"
-      | "Pelengkapan metadata disetujui";
+    decision: string;
     note: string;
     reviewedAt: string;
     reviewer: string;
@@ -181,24 +182,15 @@ export type NexusPublicationsContent = {
   title: string;
 };
 
-/**
- * Short label for filter controls. The long official KM label is still used in the publication
- * detail so the reference does not change.
- */
-export const publicationIndicatorShortLabels: Record<
-  PublicationIndicatorId,
-  string
-> = {
-  "KM-11": "Makalah konferensi internasional",
-  "KM-12": "Jurnal nasional S1-S4",
-  "KM-13": "Jurnal internasional selain Q1/Q2",
-  "KM-14": "Jurnal internasional Q1/Q2",
-  "KM-33": "Buku / book chapter",
-};
-
 /** Display title for a record whose title is not recorded in the source. */
-export function publicationDisplayTitle(publication: NexusPublicationView) {
-  return publication.title || `Judul belum tercatat · ${publication.venue}`;
+export function publicationDisplayTitle(
+  text: PublicationsText,
+  publication: NexusPublicationView,
+) {
+  return (
+    publication.title ||
+    fill(text.judulBelumTercatatVenue, { venue: publication.venue })
+  );
 }
 
 /**
@@ -215,7 +207,7 @@ export type PublicationQuartileState =
 export function publicationQuartileState(
   publication: NexusPublicationView,
 ): PublicationQuartileState {
-  if (publication.type === "Belum diklasifikasikan") return "pending_type";
+  if (publication.type === "unclassified") return "pending_type";
   if (!publication.quartileApplies) return "not_applicable";
   if (publication.quartile) return "available";
 
@@ -227,14 +219,17 @@ export function publicationQuartileState(
   return state === "not-available" ? "not_available" : "unresolved";
 }
 
-export function publicationQuartileLabel(publication: NexusPublicationView) {
+export function publicationQuartileLabel(
+  text: PublicationsText,
+  publication: NexusPublicationView,
+) {
   const state = publicationQuartileState(publication);
   if (state === "available")
-    return publication.quartile ?? "Belum diverifikasi";
-  if (state === "not_available") return "Tidak tersedia";
-  if (state === "pending_type") return "Belum dapat dinilai";
-  if (state === "not_applicable") return "Tidak berlaku";
-  return "Belum diverifikasi";
+    return publication.quartile ?? text.belumDiverifikasi2;
+  if (state === "not_available") return text.tidakTersedia;
+  if (state === "pending_type") return text.belumDapatDinilai;
+  if (state === "not_applicable") return text.tidakBerlaku;
+  return text.belumDiverifikasi2;
 }
 
 export function publicationAuthorNames(publication: NexusPublicationView) {
@@ -245,12 +240,12 @@ export function publicationAuthorNames(publication: NexusPublicationView) {
  * Structured presentation fixtures for the official-publication workflow.
  * A server adapter can replace this function without changing the page API.
  */
-export function getNexusPublicationsContent(): NexusPublicationsContent {
+export function getNexusPublicationsContent(
+  text: PublicationsText,
+): NexusPublicationsContent {
   return {
-    description:
-      "Seluruh publikasi resmi CoE BHT yang sudah lolos Tinjauan. Semua publikasi masuk tanpa diseleksi lebih dulu; indikator KM dan kuartil adalah klasifikasi untuk pelaporan, bukan syarat sebuah karya tercatat sebagai data resmi.",
-    officialNote:
-      "Daftar ini hanya memuat rekam resmi. Kandidat yang belum selesai diperiksa tetap berada di Tinjauan.",
-    title: "Publikasi",
+    description: text.seluruhPublikasiResmiCoeBht,
+    officialNote: text.daftarIniHanyaMemuatRekam,
+    title: text.publikasi,
   };
 }

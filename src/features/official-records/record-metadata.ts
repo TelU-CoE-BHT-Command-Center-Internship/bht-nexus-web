@@ -1,4 +1,5 @@
 import { nexusKmIndicators } from "@data/content/nexus-km-indicators";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 
 /** Non-empty text value of server record metadata, or `undefined`. */
 export function metadataText(metadata: Record<string, unknown>, key: string) {
@@ -39,10 +40,10 @@ export function recordYear(periodStart: string) {
   return Number.isInteger(year) && year > 0 ? year : undefined;
 }
 
-export function formatRecordDate(value: string) {
+export function formatRecordDate(value: string, locale: Locale) {
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     timeZone: "UTC",

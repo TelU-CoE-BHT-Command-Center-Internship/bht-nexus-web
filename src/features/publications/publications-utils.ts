@@ -1,8 +1,10 @@
+import type { OfficialRecordsText } from "@/features/official-records/official-records-text";
 import {
   type NexusPublicationView,
-  type PublicationSourceName,
-  publicationSourceNames,
+  type PublicationSourceCode,
+  publicationSourceCodes,
 } from "@/features/publications/publications-content";
+import type { PublicationsText } from "@/features/publications/publications-text";
 
 export type PublicationSourceId =
   | "all"
@@ -12,15 +14,15 @@ export type PublicationSourceId =
   | "sinta"
   | "workbook-km-2026";
 
-const sourceIds: Record<PublicationSourceName, PublicationSourceId> = {
-  Dokumen: "document",
-  "Google Scholar": "google-scholar",
-  Manual: "manual",
-  SINTA: "sinta",
-  "Workbook KM 2026": "workbook-km-2026",
+const sourceIds: Record<PublicationSourceCode, PublicationSourceId> = {
+  document: "document",
+  google_scholar: "google-scholar",
+  manual: "manual",
+  sinta: "sinta",
+  workbook: "workbook-km-2026",
 };
 
-export function getPublicationSourceId(source: PublicationSourceName) {
+export function getPublicationSourceId(source: PublicationSourceCode) {
   return sourceIds[source];
 }
 
@@ -31,24 +33,26 @@ export function publicationHasSource(
   return (
     sourceId === "all" ||
     publication.provenance.some(
-      (source) => getPublicationSourceId(source.source) === sourceId,
+      (source) => getPublicationSourceId(source.sourceCode) === sourceId,
     )
   );
 }
 
 /** The source tab only holds sources that really form the official record. */
 export function getPublicationSourceTabs(
+  text: PublicationsText,
+  sources: OfficialRecordsText["sources"],
   publications: readonly NexusPublicationView[],
 ) {
   return [
-    { count: publications.length, id: "all", label: "Semua sumber" },
-    ...publicationSourceNames
+    { count: publications.length, id: "all", label: text.semuaSumber },
+    ...publicationSourceCodes
       .map((source) => ({
         count: publications.filter((publication) =>
           publicationHasSource(publication, getPublicationSourceId(source)),
         ).length,
         id: getPublicationSourceId(source),
-        label: source,
+        label: sources[source],
       }))
       .filter((tab) => tab.count > 0),
   ];

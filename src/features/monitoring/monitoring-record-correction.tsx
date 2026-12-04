@@ -11,6 +11,7 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
+import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import styles from "@/features/monitoring/monitoring.module.css";
 import { nexusEvaluations } from "@/features/monitoring/monitoring-evaluation";
 import { nexusQuarterLabels } from "@/features/monitoring/monitoring-quarter";
@@ -21,20 +22,21 @@ import {
   type OfficialRecordQuarter,
   officialRecordCorrectionLabels,
 } from "@/features/official-records/official-record-corrections";
+import { publicationsText } from "@/features/publications/publications-text";
 
 const publicationTypes = [
-  "Artikel Jurnal",
-  "Makalah Konferensi",
-  "Buku / Book Chapter",
-  "Belum diklasifikasikan",
+  "journal_article",
+  "conference_paper",
+  "book",
+  "unclassified",
 ] as const;
 
 const protections = [
-  "Paten",
-  "Hak Cipta",
-  "Desain Industri",
-  "Merek",
-  "Belum diklasifikasikan",
+  "patent",
+  "copyright",
+  "industrial_design",
+  "trademark",
+  "unclassified",
 ] as const;
 
 type CorrectionDraft = {
@@ -142,7 +144,7 @@ export function MonitoringRecordCorrection({
       after: after || "Dikosongkan",
       before: before || "Belum tercatat",
       field,
-      label: officialRecordCorrectionLabels[field],
+      label: officialRecordCorrectionLabels("id")[field],
     });
   }
 
@@ -178,7 +180,7 @@ export function MonitoringRecordCorrection({
       draft.publicationType as OfficialRecordCorrectionValues["publicationType"],
     );
     const quartile =
-      draft.publicationType === "Artikel Jurnal" ? draft.quartile : "";
+      draft.publicationType === "journal_article" ? draft.quartile : "";
     track(
       "quartile",
       start.quartile,
@@ -206,7 +208,7 @@ export function MonitoringRecordCorrection({
       after: draft.kmIds.join(", ") || "Tidak terkait indikator",
       before: start.kmIds.join(", ") || "Tidak terkait indikator",
       field: "kmIds",
-      label: officialRecordCorrectionLabels.kmIds,
+      label: officialRecordCorrectionLabels("id").kmIds,
     });
   }
 
@@ -236,12 +238,12 @@ export function MonitoringRecordCorrection({
       : "",
     correction.family === "intellectual-property" &&
     start.protection &&
-    start.protection !== "Belum diklasifikasikan" &&
-    draft.protection === "Belum diklasifikasikan"
+    start.protection !== "unclassified" &&
+    draft.protection === "unclassified"
       ? "Bentuk perlindungan"
       : "",
     correction.family === "publications" &&
-    draft.publicationType === "Artikel Jurnal" &&
+    draft.publicationType === "journal_article" &&
     start.quartile &&
     !draft.quartile
       ? "Kuartil jurnal"
@@ -377,13 +379,13 @@ export function MonitoringRecordCorrection({
               update("publicationType", event.currentTarget.value)
             }
             options={publicationTypes.map((type) => ({
-              label: type,
+              label: publicationsText("id").types[type],
               value: type,
             }))}
             type="select"
             value={draft.publicationType}
           />
-          {draft.publicationType === "Artikel Jurnal" ? (
+          {draft.publicationType === "journal_article" ? (
             <NexusWorkspaceFormField
               locale="id"
               hint="Kuartil jurnal menurut SCImago/Scopus. Kosongkan bila belum diperiksa."
@@ -418,7 +420,7 @@ export function MonitoringRecordCorrection({
               update("protection", event.currentTarget.value)
             }
             options={protections.map((protection) => ({
-              label: protection,
+              label: intellectualPropertyText("id").protections[protection],
               value: protection,
             }))}
             type="select"

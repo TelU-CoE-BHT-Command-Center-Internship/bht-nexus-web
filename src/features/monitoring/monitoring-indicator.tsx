@@ -41,6 +41,7 @@ import type {
   OfficialRecordCorrectionChange,
   OfficialRecordCorrectionValues,
 } from "@/features/official-records/official-record-corrections";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 
 /** Filter marker meaning all quarters, not one of them. */
 const ALL_QUARTERS = "semua";
@@ -527,12 +528,12 @@ export function NexusMonitoringIndicator({
                         quality: (
                           <NexusWorkspaceTableBadge
                             tone={
-                              record.quality === "Lengkap"
+                              record.quality === "complete"
                                 ? "success"
                                 : "waiting"
                             }
                           >
-                            {record.quality}
+                            {officialRecordsText("id").quality[record.quality]}
                           </NexusWorkspaceTableBadge>
                         ),
                         record: (
@@ -584,7 +585,13 @@ export function NexusMonitoringIndicator({
                               </div>
                               <div>
                                 <dt>Kelengkapan</dt>
-                                <dd>{record.quality}</dd>
+                                <dd>
+                                  {
+                                    officialRecordsText("id").quality[
+                                      record.quality
+                                    ]
+                                  }
+                                </dd>
                               </div>
                               {record.counting.reason ? (
                                 <div>

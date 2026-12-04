@@ -1,15 +1,19 @@
 "use client";
 
+import { useCallback } from "react";
 import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
 import type {
   ContractProposalCompletionFieldKey,
   NexusContractProposalView,
 } from "@/features/contract-proposals/contract-proposals-content";
+import { contractProposalsText } from "@/features/contract-proposals/contract-proposals-text";
 import {
   useNexusHouseCatalog,
   useNexusHouseDetail,
 } from "@/features/official-records/house-records";
 import { kmLinksFromCodes } from "@/features/official-records/record-metadata";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import type {
   ContractProposalDetail,
   ContractProposalSummary,
@@ -21,45 +25,19 @@ import type {
  * fields.
  */
 
-type Kind = NexusContractProposalView["kind"];
-type Group = NexusContractProposalView["group"];
-type RecordStatus = NexusContractProposalView["recordStatus"];
-
-const kindLabels: Record<ContractProposalSummary["kind"], Kind> = {
-  commercialization_business_contract: "Kontrak Bisnis Komersialisasi",
-  international_research_contract: "Kontrak Riset Internasional",
-  international_research_proposal: "Proposal Riset Internasional",
-  national_research_contract: "Kontrak Riset Nasional",
-  national_research_proposal: "Proposal Riset Nasional",
-  non_research_proposal: "Proposal Non-Riset",
-};
-
-const groupLabels: Record<ContractProposalSummary["group"], Group> = {
-  contract: "Kontrak",
-  proposal: "Proposal",
-};
-
-const statusLabels: Record<
-  ContractProposalSummary["recordStatus"],
-  RecordStatus
-> = {
-  active: "Aktif",
-  recorded: "Tercatat",
-  submitted: "Diajukan",
-};
-
-const evidenceNotes = {
-  public: "Dokumen sumber dapat dibuka melalui tautan yang tercatat.",
-  unrecorded:
-    "Sumber belum mencatat tautan atau lokasi dokumen untuk rekam ini.",
+const evidenceNoteKeys = {
+  public: "dokumenSumberDapatDibukaMelalui",
+  unrecorded: "sumberBelumMencatatTautanAtau",
 } as const;
 
 export function nexusContractProposalFromServer(
+  locale: Locale,
   summary: ContractProposalSummary,
   detail?: ContractProposalDetail,
 ): NexusContractProposalView {
-  const kind = kindLabels[summary.kind];
-  const group = groupLabels[summary.group];
+  const text = contractProposalsText(locale);
+  const kind = summary.kind;
+  const group = summary.group;
   const title = summary.title.trim();
   const applicant = summary.applicant ?? undefined;
   const scheme = summary.scheme ?? undefined;
@@ -68,12 +46,12 @@ export function nexusContractProposalFromServer(
   const contractEnd = summary.contractEnd ?? undefined;
   const evidenceUrl = summary.evidenceUrl ?? undefined;
   const evidenceStatus = evidenceUrl ? "public" : "unrecorded";
-  const isBusiness = kind === "Kontrak Bisnis Komersialisasi";
+  const isBusiness = kind === "commercialization_business_contract";
   const missingFields: ContractProposalCompletionFieldKey[] = [
     ...(title ? [] : (["title"] as const)),
     ...(!isBusiness && !applicant ? (["applicant"] as const) : []),
     ...(!isBusiness && !scheme ? (["scheme"] as const) : []),
-    ...(group === "Proposal" && !funder ? (["funder"] as const) : []),
+    ...(group === "proposal" && !funder ? (["funder"] as const) : []),
     ...(isBusiness && !contractStart ? (["contractStart"] as const) : []),
     ...(isBusiness && !contractEnd ? (["contractEnd"] as const) : []),
     ...(evidenceStatus === "unrecorded" ? (["evidenceUrl"] as const) : []),
@@ -87,7 +65,7 @@ export function nexusContractProposalFromServer(
     contractEnd,
     contractStart,
     evaluationPeriod: year && Number.isInteger(year) ? String(year) : "",
-    evidenceNote: evidenceNotes[evidenceStatus],
+    evidenceNote: text[evidenceNoteKeys[evidenceStatus]],
     evidenceStatus,
     evidenceUrl,
     funder,
@@ -101,8 +79,8 @@ export function nexusContractProposalFromServer(
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    quality: missingFields.length > 0 ? "Perlu dilengkapi" : "Lengkap",
-    recordStatus: statusLabels[summary.recordStatus],
+    quality: missingFields.length > 0 ? "incomplete" : "complete",
+    recordStatus: summary.recordStatus,
     referenceNumber: summary.referenceNumber ?? undefined,
     relatedMemberIds: (detail?.relatedMembers ?? []).map(
       (member) => member.memberPublicId,
@@ -110,35 +88,41 @@ export function nexusContractProposalFromServer(
     scheme,
     submittedOn: summary.submittedOn ?? undefined,
     title: summary.title,
-    updatedAt: formatAuditTimestamp(summary.updatedAt ?? summary.createdAt),
+    updatedAt: formatAuditTimestamp(
+      summary.updatedAt ?? summary.createdAt,
+      locale,
+    ),
   };
 }
 
-function fromSummary(summary: ContractProposalSummary) {
-  return nexusContractProposalFromServer(summary);
-}
-
-function fromDetail(detail: ContractProposalDetail) {
-  return nexusContractProposalFromServer(detail, detail);
-}
-
-const catalogError = "Kontrak dan proposal resmi belum dapat dimuat.";
-const detailError = "Rincian kontrak atau proposal belum dapat dimuat.";
-
 export function useNexusContractProposalCatalog(memberPublicId?: string) {
+  const locale = useLocale();
+  const text = contractProposalsText(locale);
+  const toView = useCallback(
+    (summary: ContractProposalSummary) =>
+      nexusContractProposalFromServer(locale, summary),
+    [locale],
+  );
   return useNexusHouseCatalog(
     "contracts-proposals",
-    fromSummary,
-    catalogError,
+    toView,
+    text.kontrakDanProposalResmiBelum,
     memberPublicId,
   );
 }
 
 export function useNexusContractProposalDetail(publicId: string | null) {
+  const locale = useLocale();
+  const text = contractProposalsText(locale);
+  const toView = useCallback(
+    (detail: ContractProposalDetail) =>
+      nexusContractProposalFromServer(locale, detail, detail),
+    [locale],
+  );
   return useNexusHouseDetail(
     "contracts-proposals",
     publicId,
-    fromDetail,
-    detailError,
+    toView,
+    text.rincianKontrakAtauProposalBelum,
   );
 }

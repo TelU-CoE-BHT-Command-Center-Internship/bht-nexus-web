@@ -6,15 +6,19 @@ import {
   academicMentorNames,
   type NexusAcademicView,
 } from "@/features/academic/academic-content";
+import { academicText } from "@/features/academic/academic-text";
 import type { NexusActivityView } from "@/features/activities/activities-content";
+import { activitiesText } from "@/features/activities/activities-text";
 import {
   contractProposalPrimaryParty,
   type NexusContractProposalView,
 } from "@/features/contract-proposals/contract-proposals-content";
+import { contractProposalsText } from "@/features/contract-proposals/contract-proposals-text";
 import {
   intellectualPropertyCreatorNames,
   type NexusIntellectualPropertyView,
 } from "@/features/intellectual-property/intellectual-property-content";
+import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import {
   type NexusEvaluationPeriodId,
   type NexusMonitoringSourceFamily,
@@ -51,11 +55,13 @@ import {
 } from "@/features/monitoring/monitoring-sources";
 import type { MonitoringTone } from "@/features/monitoring/monitoring-ui";
 import { activityUsesSubmissionDate } from "@/features/official-records/official-record-corrections";
+import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
 import {
   type NexusPublicationView,
   publicationAuthorNames,
   publicationQuartileLabel,
 } from "@/features/publications/publications-content";
+import { publicationsText } from "@/features/publications/publications-text";
 
 /**
  * View shape for the overview of one KM domain and the detail of one indicator. Both start from the
@@ -272,15 +278,17 @@ function indicatorRange(indicators: readonly MonitoringIndicatorSummary[]) {
 function recordFormLabel(record: NexusMonitoringRecord) {
   switch (record.family) {
     case "publications":
-      return record.publication.type;
+      return publicationsText("id").types[record.publication.type];
     case "activities":
-      return record.activity.kind;
+      return activitiesText("id").kinds[record.activity.kind];
     case "intellectual-property":
-      return record.intellectualProperty.protection;
+      return intellectualPropertyText("id").protections[
+        record.intellectualProperty.protection
+      ];
     case "contracts":
-      return record.contract.kind;
+      return contractProposalsText("id").kinds[record.contract.kind];
     default:
-      return record.academic.activity;
+      return academicText("id").activities[record.academic.activity];
   }
 }
 
@@ -532,7 +540,7 @@ export type MonitoringRecordView = {
   /** Key fields of the record per its data home. */
   metadata: readonly MonitoringRecordField[];
   publicId: string;
-  quality: "Lengkap" | "Perlu dilengkapi";
+  quality: OfficialRecordQuality;
   quarter: NexusEvaluationQuarter | null;
   /** Basis of the record's quarter: business date or reported quarter. */
   quarterBasis: NexusMonitoringQuarterBasis | null;
@@ -657,9 +665,15 @@ function publicationFields(
   return [
     requiredField("Penulis", publicationAuthorNames(publication), true),
     requiredField("Nama jurnal / prosiding", publication.venue, true),
-    requiredField("Jenis publikasi", publication.type),
+    requiredField(
+      "Jenis publikasi",
+      publicationsText("id").types[publication.type],
+    ),
     requiredField("Tahun terbit", publication.year),
-    requiredField("Kuartil jurnal", publicationQuartileLabel(publication)),
+    requiredField(
+      "Kuartil jurnal",
+      publicationQuartileLabel(publicationsText("id"), publication),
+    ),
     ...optionalField("DOI", publication.doi),
     ...(publication.citations === null
       ? []
@@ -678,11 +692,14 @@ function activityFields(
   activity: NexusActivityView,
 ): readonly MonitoringRecordField[] {
   return [
-    requiredField("Jenis kegiatan", activity.kind),
-    requiredField("Kelompok", activity.group),
+    requiredField("Jenis kegiatan", activitiesText("id").kinds[activity.kind]),
+    requiredField("Kelompok", activitiesText("id").groups[activity.group]),
     requiredField("Pihak utama", activity.primaryParty, true),
     requiredField("Unit pemilik", activity.ownerUnit),
-    requiredField("Status rekam", activity.recordStatus),
+    requiredField(
+      "Status rekam",
+      activitiesText("id").statuses[activity.recordStatus],
+    ),
     ...optionalField("Penyelenggara", activity.organization),
     ...optionalField("Lokasi", activity.location),
     ...optionalField("Pendanaan", activity.funding),
@@ -694,7 +711,10 @@ function intellectualPropertyFields(
   record: NexusIntellectualPropertyView,
 ): readonly MonitoringRecordField[] {
   return [
-    requiredField("Jenis perlindungan", record.protection),
+    requiredField(
+      "Jenis perlindungan",
+      intellectualPropertyText("id").protections[record.protection],
+    ),
     requiredField("Pencipta", intellectualPropertyCreatorNames(record), true),
     requiredField("Nomor pencatatan", record.registrationNumber),
     requiredField("Lembaga pencatatan", record.registry),
@@ -711,15 +731,21 @@ function contractFields(
       : contract.contractStart;
 
   return [
-    requiredField("Jenis", contract.kind),
-    requiredField("Kelompok", contract.group),
+    requiredField("Jenis", contractProposalsText("id").kinds[contract.kind]),
+    requiredField(
+      "Kelompok",
+      contractProposalsText("id").groups[contract.group],
+    ),
     requiredField(
       "Pihak utama",
       contractProposalPrimaryParty(contract) ?? undefined,
       true,
     ),
     requiredField("Unit pemilik", contract.ownerUnit),
-    requiredField("Status rekam", contract.recordStatus),
+    requiredField(
+      "Status rekam",
+      contractProposalsText("id").statuses[contract.recordStatus],
+    ),
     ...optionalField("Skema", contract.scheme),
     ...optionalField("Pemberi dana", contract.funder),
     ...optionalField("Periode kontrak", period),
@@ -731,8 +757,12 @@ function academicFields(
   academic: NexusAcademicView,
 ): readonly MonitoringRecordField[] {
   return [
-    requiredField("Kegiatan", academic.activity),
-    requiredField("Pembimbing", academicMentorNames(academic), true),
+    requiredField("Kegiatan", academicText("id").activities[academic.activity]),
+    requiredField(
+      "Pembimbing",
+      academicMentorNames(academicText("id"), academic),
+      true,
+    ),
     requiredField("Kode peserta", academic.participantCode),
     requiredField("Tahun", academic.year),
     ...optionalField("Program studi", academic.programStudy),
@@ -768,7 +798,7 @@ function businessDateKey(record: NexusMonitoringRecord): string | null {
     case "intellectual-property":
       return "submissionDate";
     case "contracts":
-      return record.contract.group === "Proposal"
+      return record.contract.group === "proposal"
         ? "submissionDate"
         : "contractStart";
     case "activities":
@@ -980,7 +1010,9 @@ function indicatorBreakdown(
       "rekam",
       "rekam",
       contributing.map((record) =>
-        record.family === "publications" ? record.publication.type : undefined,
+        record.family === "publications"
+          ? publicationsText("id").types[record.publication.type]
+          : undefined,
       ),
       (value, percent) => `${value} rekam · ${percent}%`,
     );

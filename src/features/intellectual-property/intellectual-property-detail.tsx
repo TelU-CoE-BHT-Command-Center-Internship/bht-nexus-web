@@ -15,6 +15,10 @@ import {
 } from "@/features/intellectual-property/intellectual-property-content";
 import { NexusIntellectualPropertyIcon } from "@/features/intellectual-property/intellectual-property-icons";
 import {
+  type IntellectualPropertyText,
+  intellectualPropertyText,
+} from "@/features/intellectual-property/intellectual-property-text";
+import {
   type NexusMetadataCompletenessItem,
   NexusMetadataCompletenessList,
 } from "@/features/metadata-completion/metadata-completeness-list";
@@ -26,6 +30,7 @@ import {
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
   nexusRecordTrailCorrectionCount,
   nexusRecordTrailReviewMessage,
@@ -33,6 +38,10 @@ import {
   useNexusRecordTrail,
 } from "@/features/official-records/record-trail";
 import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type NexusIntellectualPropertyDetailProps = {
   creatorsState?: "error" | "loading" | "ready";
@@ -64,26 +73,32 @@ function ArrowIcon() {
   );
 }
 
-function documentValue(record: NexusIntellectualPropertyView) {
+function documentValue(
+  text: IntellectualPropertyText,
+  record: NexusIntellectualPropertyView,
+) {
   if (record.documentAccess !== "internal" && record.documentUrl) {
     return record.documentUrl;
   }
-  if (record.documentAccess === "internal") return "Penyimpanan internal CoE";
-  return "Belum tercatat";
+  if (record.documentAccess === "internal") return text.internalStorageCoe;
+  return text.belumTercatat;
 }
 
 function creatorsValue(
+  text: IntellectualPropertyText,
   record: NexusIntellectualPropertyView,
   creatorsState: NexusIntellectualPropertyDetailProps["creatorsState"],
 ) {
   const names = intellectualPropertyCreatorNames(record);
   if (names) return names;
-  if (creatorsState === "loading") return "Memuat pencipta…";
-  if (creatorsState === "error") return "Pencipta belum dapat dimuat";
-  return "Belum tercatat";
+  if (creatorsState === "loading") return text.memuatPencipta;
+  if (creatorsState === "error") return text.penciptaBelumDapatDimuat;
+  return text.belumTercatat;
 }
 
 function getMetadataItems(
+  locale: Locale,
+  text: IntellectualPropertyText,
   record: NexusIntellectualPropertyView,
   creatorsState: NexusIntellectualPropertyDetailProps["creatorsState"],
 ): MetadataItem[] {
@@ -97,53 +112,53 @@ function getMetadataItems(
   const items: MetadataItem[] = [
     {
       key: "title",
-      label: "Judul karya",
+      label: text.judulKarya,
       missingFieldKey: isMissing("title") ? "title" : undefined,
-      value: resolved("title", record.title || "Belum tercatat pada sumber"),
+      value: resolved("title", record.title || text.belumTercatatPadaSumber),
       wide: true,
     },
     {
       key: "creators",
-      label: "Pencipta / inventor",
-      value: creatorsValue(record, creatorsState),
+      label: text.penciptaInventor,
+      value: creatorsValue(text, record, creatorsState),
       wide: true,
     },
     {
       key: "protectionType",
-      label: "Jenis perlindungan",
+      label: text.jenisPerlindungan,
       missingFieldKey: isMissing("protectionType")
         ? "protectionType"
         : undefined,
-      value: resolved("protectionType", record.protection),
+      value: resolved("protectionType", text.protections[record.protection]),
     },
     {
       key: "registrationNumber",
-      label: "Nomor pencatatan",
+      label: text.nomorPencatatan,
       missingFieldKey: isMissing("registrationNumber")
         ? "registrationNumber"
         : undefined,
       value: resolved(
         "registrationNumber",
-        record.registrationNumber ?? "Belum tercatat",
+        record.registrationNumber ?? text.belumTercatat,
       ),
     },
     {
       key: "year",
-      label: "Tahun pengajuan",
+      label: text.tahunPengajuan,
       missingFieldKey: isMissing("year") ? "year" : undefined,
       value: resolved(
         "year",
-        record.year ? String(record.year) : "Belum tercatat",
+        record.year ? String(record.year) : text.belumTercatat,
       ),
     },
     {
       key: "filedOn",
-      label: "Tanggal pengajuan",
-      value: record.filedOn ?? "Belum tercatat",
+      label: text.tanggalPengajuan,
+      value: record.filedOn ?? text.belumTercatat,
     },
     {
       key: "registry",
-      label: "Lembaga pencatatan",
+      label: text.lembagaPencatatan,
       value: record.registry,
       wide: true,
     },
@@ -151,19 +166,19 @@ function getMetadataItems(
       href:
         record.documentAccess !== "internal" ? record.documentUrl : undefined,
       key: "documentUrl",
-      label: "Dokumen pendaftaran",
+      label: text.dokumenPendaftaran,
       missingFieldKey: isMissing("documentUrl") ? "documentUrl" : undefined,
-      value: resolved("documentUrl", documentValue(record)),
+      value: resolved("documentUrl", documentValue(text, record)),
       wide: true,
     },
     {
       key: "evaluationPeriod",
-      label: "Periode evaluasi KM",
+      label: text.periodeEvaluasiKm,
       value: record.evaluationPeriod,
     },
   ];
 
-  items.push(...officialReportedQuarterItems(record));
+  items.push(...officialReportedQuarterItems(record, locale));
   return items.map((item) => ({
     ...item,
     fieldState: isMetadataCompletionFieldKey(item.key)
@@ -183,25 +198,27 @@ export function NexusIntellectualPropertyDetail({
   proposal,
   record,
 }: NexusIntellectualPropertyDetailProps) {
+  const locale = useLocale();
+  const text = intellectualPropertyText(locale);
   const trail = useNexusRecordTrail("intellectual-properties", record.publicId);
   const provenance: typeof record.provenance =
     trail.state === "ready" ? trail.provenance : record.provenance;
   const review: typeof record.review =
     trail.state === "ready" ? trail.review : record.review;
-  const metadataItems = getMetadataItems(record, creatorsState);
+  const metadataItems = getMetadataItems(locale, text, record, creatorsState);
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup rincian kekayaan intelektual"
-      description="Telusuri metadata pengajuan, keterkaitan indikator KM, sumber pembentuk, dan keputusan tinjauannya."
+      closeLabel={text.tutupRincianKekayaanIntelektual}
+      description={text.telusuriMetadataPengajuanKeterkaitanIndikator}
       eyebrow={displayRecordId(record.publicId)}
       onClose={onClose}
       steps={[
-        { active: true, complete: true, label: "Metadata", number: 1 },
-        { active: true, complete: true, label: "Sumber", number: 2 },
-        { active: true, label: "Tinjauan", number: 3 },
+        { active: true, complete: true, label: text.metadata, number: 1 },
+        { active: true, complete: true, label: text.sumber, number: 2 },
+        { active: true, label: text.tinjauan, number: 3 },
       ]}
-      title="Rincian kekayaan intelektual"
+      title={text.rincianKekayaanIntelektual}
     >
       <section
         aria-labelledby="intellectual-property-overview-title"
@@ -211,38 +228,40 @@ export function NexusIntellectualPropertyDetail({
           <div>
             <span className={badgeStyles.officialBadge}>
               <NexusIntellectualPropertyIcon name="check" />
-              Data resmi
+              {text.dataResmi}
             </span>
             <span
               className={badgeStyles.qualityBadge}
               data-quality={record.quality}
             >
-              {record.quality}
+              {officialRecordsText(locale).quality[record.quality]}
             </span>
           </div>
-          <time>Diperbarui {record.updatedAt}</time>
+          <time>
+            {text.diperbarui} {record.updatedAt}
+          </time>
         </div>
         <h3 id="intellectual-property-overview-title">{record.title}</h3>
-        <p>{creatorsValue(record, creatorsState)}</p>
+        <p>{creatorsValue(text, record, creatorsState)}</p>
 
         <dl className={detail.metaGrid}>
           <div className={detail.metaItem}>
-            <dt>Perlindungan</dt>
-            <dd>{record.protection}</dd>
+            <dt>{text.perlindungan}</dt>
+            <dd>{text.protections[record.protection]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Nomor</dt>
-            <dd>{record.registrationNumber ?? "Belum tercatat"}</dd>
+            <dt>{text.nomor}</dt>
+            <dd>{record.registrationNumber ?? text.belumTercatat}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Tahun</dt>
-            <dd>{record.year ?? "Belum tercatat"}</dd>
+            <dt>{text.tahun}</dt>
+            <dd>{record.year ?? text.belumTercatat}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Indikator KM</dt>
+            <dt>{text.indikatorKm}</dt>
             <dd>
               {record.kmLinks.length === 0
-                ? officialKpiEmptyCopy("id", record.kpiResolutionStatus).label
+                ? officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label
                 : record.kmLinks.map((link) => link.indicator.id).join(", ")}
             </dd>
           </div>
@@ -253,9 +272,9 @@ export function NexusIntellectualPropertyDetail({
         <aside className={detail.completenessNotice}>
           <NexusIntellectualPropertyIcon name="alert" />
           <div>
-            <strong>Metadata resmi masih perlu dilengkapi</strong>
+            <strong>{text.metadataResmiMasihPerluDilengkapi}</strong>
             <p>
-              Bidang yang belum selesai:{" "}
+              {text.bidangYangBelumSelesai}{" "}
               {record.missingFields
                 .map((field) => intellectualPropertyFieldLabels[field])
                 .join(", ")}
@@ -273,10 +292,10 @@ export function NexusIntellectualPropertyDetail({
           <div>
             <span className={detail.sectionIndex}>01</span>
             <h3 id="intellectual-property-metadata-title">
-              Metadata pengajuan
+              {text.metadataPengajuan}
             </h3>
           </div>
-          <p>Identitas rekam resmi</p>
+          <p>{text.identitasRekamResmi}</p>
         </div>
         <dl className={detail.metadataDetails}>
           {metadataItems.map((item) => (
@@ -312,26 +331,27 @@ export function NexusIntellectualPropertyDetail({
           <div>
             <span className={detail.sectionIndex}>02</span>
             <h3 id="intellectual-property-classification-title">
-              Klasifikasi pelaporan
+              {text.klasifikasiPelaporan}
             </h3>
           </div>
-          <p>Keterkaitan indikator KM</p>
+          <p>{text.keterkaitanIndikatorKm}</p>
         </div>
 
         <p className={detail.explanation}>
-          Klasifikasi hanya menentukan bagaimana rekam dilaporkan. Rekam ini
-          tetap menjadi data resmi walaupun belum dikaitkan dengan indikator KM
-          mana pun.
+          {text.klasifikasiHanyaMenentukanBagaimanaRekam}
         </p>
 
         <ul className={detail.kmLinkList}>
           {record.kmLinks.length === 0 ? (
             <li data-empty="true">
               <strong>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).label}
+                {officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label}
               </strong>
               <small>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).detail}
+                {
+                  officialKpiEmptyCopy(locale, record.kpiResolutionStatus)
+                    .detail
+                }
               </small>
             </li>
           ) : (
@@ -357,20 +377,20 @@ export function NexusIntellectualPropertyDetail({
           <div>
             <span className={detail.sectionIndex}>03</span>
             <h3 id="intellectual-property-completeness-title">
-              Kelengkapan metadata
+              {text.kelengkapanMetadata}
             </h3>
           </div>
           <p>
             {record.missingFields.length > 0
-              ? `${record.missingFields.length} bidang belum selesai`
-              : "Semua bidang pada pemeriksaan ini selesai"}
+              ? fill(text.lengthBidangBelumSelesai, {
+                  length: record.missingFields.length,
+                })
+              : text.semuaBidangPadaPemeriksaanIni}
           </p>
         </div>
 
         <p className={detail.explanation}>
-          Nomor pencatatan menentukan apakah pengajuan dapat dihitung pada KM-15
-          atau KM-16. Dokumen pendaftaran adalah bukti audit yang diperiksa
-          terpisah; dokumen yang tersimpan internal bukan bidang yang hilang.
+          {text.nomorPencatatanMenentukanApakahPengajuan}
         </p>
 
         <NexusMetadataCompletenessList
@@ -387,14 +407,14 @@ export function NexusIntellectualPropertyDetail({
           <div>
             <span className={detail.sectionIndex}>04</span>
             <h3 id="intellectual-property-sources-title">
-              Sumber dan jejak data
+              {text.sumberDanJejakData}
             </h3>
           </div>
-          <p>Asal-usul rekam tetap dapat diaudit</p>
+          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
-            {nexusRecordTrailSourcesMessage(trail)}
+            {nexusRecordTrailSourcesMessage(trail, locale)}
           </p>
         ) : null}
         <div className={detail.provenanceGrid}>
@@ -407,17 +427,17 @@ export function NexusIntellectualPropertyDetail({
                 <div>
                   <strong>{source.source}</strong>
                   <span className={badgeStyles.sourceBadge}>
-                    Sumber pembentuk
+                    {text.sumberPembentuk}
                   </span>
                 </div>
               </header>
               <dl>
                 <div>
-                  <dt>Lokasi sumber</dt>
+                  <dt>{text.lokasiSumber}</dt>
                   <dd>{source.identifier}</dd>
                 </div>
                 <div>
-                  <dt>Diambil</dt>
+                  <dt>{text.diambil}</dt>
                   <dd>{source.capturedAt}</dd>
                 </div>
               </dl>
@@ -436,9 +456,11 @@ export function NexusIntellectualPropertyDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>05</span>
-            <h3 id="intellectual-property-review-title">Keputusan tinjauan</h3>
+            <h3 id="intellectual-property-review-title">
+              {text.keputusanTinjauan}
+            </h3>
           </div>
-          <p>Riwayat keputusan tersimpan</p>
+          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>
@@ -455,15 +477,15 @@ export function NexusIntellectualPropertyDetail({
           </div>
         ) : (
           <p className={detail.explanation}>
-            {nexusRecordTrailReviewMessage(trail)}
+            {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
         <Link
           className={detail.reviewLink}
-          href="/nexus/tinjauan"
+          href={workspaceHref(locale, "reviews")}
           prefetch={false}
         >
-          Buka antrean Tinjauan <ArrowIcon />
+          {text.bukaAntreanTinjauan} <ArrowIcon />
         </Link>
       </section>
 

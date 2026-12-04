@@ -4,18 +4,22 @@ import {
   academicEvidenceLabel,
   type NexusAcademicView,
 } from "@/features/academic/academic-content";
+import { academicText } from "@/features/academic/academic-text";
 import {
   activityDisplayTitle,
   activityEvidenceLabel,
   type NexusActivityView,
 } from "@/features/activities/activities-content";
+import { activitiesText } from "@/features/activities/activities-text";
 import {
   contractProposalDisplayTitle,
   contractProposalEvidenceLabel,
   contractProposalPrimaryParty,
   type NexusContractProposalView,
 } from "@/features/contract-proposals/contract-proposals-content";
+import { contractProposalsText } from "@/features/contract-proposals/contract-proposals-text";
 import type { NexusIntellectualPropertyView } from "@/features/intellectual-property/intellectual-property-content";
+import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
 import { metadataCompletionAvailabilityLabel } from "@/features/metadata-completion/metadata-completion-model";
 import {
   type NexusMonitoringSourceFamily,
@@ -29,10 +33,12 @@ import {
 } from "@/features/monitoring/monitoring-quarter";
 import { activityUsesSubmissionDate } from "@/features/official-records/official-record-corrections";
 import type { NexusOfficialRecordSet } from "@/features/official-records/official-records";
+import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
 import {
   type NexusPublicationView,
   publicationDisplayTitle,
 } from "@/features/publications/publications-content";
+import { publicationsText } from "@/features/publications/publications-text";
 
 export type NexusMonitoringEvidenceState = "internal" | "public" | "unrecorded";
 
@@ -152,7 +158,7 @@ type NexusMonitoringRecordCore = {
   /** Source note explaining a limitation or a difference between sources. */
   notes: readonly string[];
   publicId: string;
-  quality: "Lengkap" | "Perlu dilengkapi";
+  quality: OfficialRecordQuality;
   /** Quarter per reporter; used only when the business date is not recorded. */
   reportedQuarter?: NexusEvaluationQuarter;
   /** Where the quarter value was reported from. */
@@ -272,7 +278,7 @@ function publicationRecord(
     reportedQuarterSource: publication.reportedQuarterSource,
     sourceYear: publication.year,
     subtitle: publication.venue,
-    title: publicationDisplayTitle(publication),
+    title: publicationDisplayTitle(publicationsText("id"), publication),
     updatedAt: publication.updatedAt,
   };
 }
@@ -295,7 +301,7 @@ function activityRecord(activity: NexusActivityView): NexusMonitoringRecord {
       ? [{ id: `${activity.id}-pihak`, name: activity.primaryParty }]
       : [],
     evaluationPeriod: activity.evaluationPeriod,
-    evidenceLabel: activityEvidenceLabel(activity),
+    evidenceLabel: activityEvidenceLabel(activitiesText("id"), activity),
     evidenceState: activity.evidenceStatus,
     family: "activities",
     house: nexusMonitoringSourceHouses.activities,
@@ -306,8 +312,8 @@ function activityRecord(activity: NexusActivityView): NexusMonitoringRecord {
     quality: activity.quality,
     reportedQuarter: activity.reportedQuarter,
     reportedQuarterSource: activity.reportedQuarterSource,
-    subtitle: activity.kind,
-    title: activityDisplayTitle(activity),
+    subtitle: activitiesText("id").kinds[activity.kind],
+    title: activityDisplayTitle(activitiesText("id"), activity),
     updatedAt: activity.updatedAt,
   };
 }
@@ -347,7 +353,7 @@ function intellectualPropertyRecord(
     reportedQuarter: record.reportedQuarter,
     reportedQuarterSource: record.reportedQuarterSource,
     sourceYear: record.year,
-    subtitle: record.protection,
+    subtitle: intellectualPropertyText("id").protections[record.protection],
     title: record.title,
     updatedAt: record.updatedAt,
   };
@@ -359,7 +365,7 @@ function intellectualPropertyRecord(
  * date.
  */
 function contractBusinessDate(contract: NexusContractProposalView) {
-  if (contract.group === "Proposal") {
+  if (contract.group === "proposal") {
     return resolveBusinessDate(
       "Tanggal pengajuan",
       contract.submittedOn,
@@ -384,7 +390,10 @@ function contractRecord(
     contract,
     contributors: party ? [{ id: `${contract.id}-pihak`, name: party }] : [],
     evaluationPeriod: contract.evaluationPeriod,
-    evidenceLabel: contractProposalEvidenceLabel(contract),
+    evidenceLabel: contractProposalEvidenceLabel(
+      contractProposalsText("id"),
+      contract,
+    ),
     evidenceState: contract.evidenceStatus,
     family: "contracts",
     house: nexusMonitoringSourceHouses.contracts,
@@ -395,8 +404,8 @@ function contractRecord(
     quality: contract.quality,
     reportedQuarter: contract.reportedQuarter,
     reportedQuarterSource: contract.reportedQuarterSource,
-    subtitle: contract.kind,
-    title: contractProposalDisplayTitle(contract),
+    subtitle: contractProposalsText("id").kinds[contract.kind],
+    title: contractProposalDisplayTitle(contractProposalsText("id"), contract),
     updatedAt: contract.updatedAt,
   };
 }
@@ -416,7 +425,7 @@ function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
       name: mentor.name,
     })),
     evaluationPeriod: academic.evaluationPeriod,
-    evidenceLabel: academicEvidenceLabel(academic),
+    evidenceLabel: academicEvidenceLabel(academicText("id"), academic),
     evidenceState: academic.evidenceStatus,
     family: "academic",
     house: nexusMonitoringSourceHouses.academic,
@@ -428,8 +437,8 @@ function academicRecord(academic: NexusAcademicView): NexusMonitoringRecord {
     reportedQuarter: academic.reportedQuarter,
     reportedQuarterSource: academic.reportedQuarterSource,
     sourceYear: academic.year,
-    subtitle: academic.activity,
-    title: academicDisplayTitle(academic),
+    subtitle: academicText("id").activities[academic.activity],
+    title: academicDisplayTitle(academicText("id"), academic),
     updatedAt: academic.updatedAt,
   };
 }

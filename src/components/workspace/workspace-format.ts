@@ -1,10 +1,8 @@
 import { workspaceText } from "@/components/workspace/workspace-text";
 import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 
 const WIB_TIME_ZONE = "Asia/Jakarta";
-
-const intlLocale: Record<Locale, string> = { id: "id-ID", en: "en-GB" };
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -66,7 +64,7 @@ export function formatAuditTimestamp(
       : workspaceText(locale).timeUnavailable;
   }
 
-  return new Intl.DateTimeFormat(intlLocale[locale], {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     hour: "2-digit",
     hourCycle: "h23",
@@ -83,13 +81,13 @@ export function formatAuditTimestamp(
  * the server, the time is when the list was last loaded.
  */
 export function formatPageUpdatedLabel(value: Date, locale: Locale = "id") {
-  const date = new Intl.DateTimeFormat(intlLocale[locale], {
+  const date = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     timeZone: WIB_TIME_ZONE,
     year: "numeric",
   }).format(value);
-  const time = new Intl.DateTimeFormat(intlLocale[locale], {
+  const time = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     hour: "2-digit",
     hourCycle: "h23",
     minute: "2-digit",

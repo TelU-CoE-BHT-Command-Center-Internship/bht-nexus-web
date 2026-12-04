@@ -205,7 +205,7 @@ function accountProfileLimitErrors(
     errors.fullName = text.namaLengkapMaksimal255Karakter;
   }
   if (draft.phone.trim().length > 50) {
-    errors.phone = "Nomor HP maksimal 50 karakter.";
+    errors.phone = text.nomorHpMaksimal50Karakter;
   }
   if (draft.biography.trim().length > 1000) {
     errors.biography = text.ringkasanProfilMaksimal1000;

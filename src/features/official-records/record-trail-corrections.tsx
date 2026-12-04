@@ -1,5 +1,8 @@
 import detail from "@/components/workspace/workspace-detail.module.css";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import type { NexusRecordTrailState } from "@/features/official-records/record-trail";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 
 /**
  * History of direct corrections on an official record: who corrected, when, the new value and the
@@ -14,6 +17,7 @@ export function NexusRecordTrailCorrections({
   titleId: string;
   trail: NexusRecordTrailState;
 }) {
+  const text = officialRecordsText(useLocale());
   if (trail.state !== "ready" || trail.corrections.length === 0) return null;
 
   return (
@@ -21,9 +25,9 @@ export function NexusRecordTrailCorrections({
       <div className={detail.sectionHeading}>
         <div>
           <span className={detail.sectionIndex}>{sectionIndex}</span>
-          <h3 id={titleId}>Riwayat koreksi</h3>
+          <h3 id={titleId}>{text.correctionHistory}</h3>
         </div>
-        <p>Koreksi langsung oleh petugas</p>
+        <p>{text.directCorrection}</p>
       </div>
       <ol className={detail.correctionHistory}>
         {trail.corrections.map((correction) => (
@@ -35,7 +39,10 @@ export function NexusRecordTrailCorrections({
             <ul>
               {correction.changes.map((change) => (
                 <li key={change.label}>
-                  {change.label} menjadi {change.value}
+                  {fill(text.changedTo, {
+                    label: change.label,
+                    value: change.value,
+                  })}
                 </li>
               ))}
             </ul>

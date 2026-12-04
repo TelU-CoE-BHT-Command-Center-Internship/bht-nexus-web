@@ -4,6 +4,7 @@ import {
 } from "@data/content/nexus-km-indicators";
 import { officialKpiEmptyCopy } from "@/components/workspace/official-kpi";
 import type { NexusOfficialSourceMetadataItem } from "@/components/workspace/official-source-metadata";
+import type { AcademicText } from "@/features/academic/academic-text";
 import type { NexusMemberId } from "@/features/members/member-identity";
 import {
   type MetadataCompletionFieldKey,
@@ -12,16 +13,14 @@ import {
   metadataCompletionAvailabilityLabel,
   metadataCompletionFieldLabels,
 } from "@/features/metadata-completion/metadata-completion-model";
+import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import type { AcademicSummary } from "@/lib/api-house-records";
 
-type AcademicActivity =
-  | "Bimbingan Doktor"
-  | "Bimbingan Magister"
-  | "Magang Mahasiswa"
-  | "Kompetisi Mahasiswa"
-  | "Riset Tugas Akhir"
-  | "Kegiatan Akademik Lainnya";
+export type AcademicActivity = AcademicSummary["activityType"];
 
-type AcademicQuality = "Lengkap" | "Perlu dilengkapi";
+type AcademicQuality = OfficialRecordQuality;
 
 export type AcademicCompletionFieldKey = MetadataCompletionFieldKey;
 
@@ -84,11 +83,7 @@ export type OfficialAcademicRecord = {
   resolvedMetadata?: MetadataCompletionResolutions;
   review: {
     candidateId: string;
-    decision:
-      | "Dihubungkan ke rekam resmi"
-      | "Disetujui sebagai data baru"
-      | "Rekam resmi diperbarui"
-      | "Pelengkapan metadata disetujui";
+    decision: string;
     note: string;
     reviewedAt: string;
     reviewer: string;
@@ -117,18 +112,24 @@ export type NexusAcademicContent = {
   title: string;
 };
 
-export function academicMentorNames(record: NexusAcademicView) {
+export function academicMentorNames(
+  text: AcademicText,
+  record: NexusAcademicView,
+) {
   if (record.mentors.length === 0) {
-    return record.mentorsKnown === false ? "" : "Pembimbing belum tercatat";
+    return record.mentorsKnown === false ? "" : text.pembimbingBelumTercatat;
   }
   return record.mentors.map((mentor) => mentor.name).join("; ");
 }
 
-export function academicEvidenceLabel(record: NexusAcademicView) {
+export function academicEvidenceLabel(
+  text: AcademicText,
+  record: NexusAcademicView,
+) {
   const availableLabel =
     record.evidenceStatus === "internal"
-      ? "Tersimpan internal"
-      : "Tautan tersedia";
+      ? text.tersimpanInternal
+      : text.tautanTersedia;
   return metadataCompletionAvailabilityLabel(
     record.resolvedMetadata,
     "evidenceUrl",
@@ -137,13 +138,21 @@ export function academicEvidenceLabel(record: NexusAcademicView) {
   );
 }
 
-export function academicDisplayTitle(record: NexusAcademicView) {
-  return record.title || `${record.activity} · nama kegiatan belum tercatat`;
+export function academicDisplayTitle(
+  text: AcademicText,
+  record: NexusAcademicView,
+) {
+  return (
+    record.title ||
+    fill(text.activityNamaKegiatanBelumTercatat, {
+      activity: text.activities[record.activity],
+    })
+  );
 }
 
-export function academicKmLabel(record: NexusAcademicView) {
+export function academicKmLabel(locale: Locale, record: NexusAcademicView) {
   if (record.kmLinks.length === 0)
-    return officialKpiEmptyCopy("id", record.kpiResolutionStatus).label;
+    return officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label;
   return record.kmLinks.map((link) => link.indicator.id).join(", ");
 }
 
@@ -152,12 +161,12 @@ export const academicIndicatorScope: readonly NexusKmIndicator[] = (
 ).map(kmIndicator);
 
 /** Adapter boundary that a server service can replace without changing the page. */
-export function getNexusAcademicContent(): NexusAcademicContent {
+export function getNexusAcademicContent(
+  text: AcademicText,
+): NexusAcademicContent {
   return {
-    description:
-      "Seluruh kegiatan akademik resmi CoE BHT yang sudah lolos Tinjauan, mulai dari bimbingan doktor dan magister sampai magang mahasiswa, beserta pembimbing dan bukti kegiatannya.",
-    officialNote:
-      "Daftar ini hanya memuat rekam resmi. Kegiatan yang sama dengan beberapa pembimbing tetap satu rekam. Baris peserta magang menjadi bukti operasional; nilai KM-30 tetap ditetapkan sebagai kapasitas magang.",
-    title: "Akademik",
+    description: text.seluruhKegiatanAkademikResmiCoe,
+    officialNote: text.daftarIniHanyaMemuatRekam,
+    title: text.akademik,
   };
 }

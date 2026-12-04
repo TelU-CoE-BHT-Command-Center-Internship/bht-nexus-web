@@ -17,6 +17,10 @@ import {
 } from "@/features/academic/academic-content";
 import { NexusAcademicIcon } from "@/features/academic/academic-icons";
 import {
+  type AcademicText,
+  academicText,
+} from "@/features/academic/academic-text";
+import {
   type NexusMetadataCompletenessItem,
   NexusMetadataCompletenessList,
 } from "@/features/metadata-completion/metadata-completeness-list";
@@ -28,6 +32,7 @@ import {
   metadataCompletionResolvedValue,
 } from "@/features/metadata-completion/metadata-completion-model";
 import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import {
   nexusRecordTrailCorrectionCount,
   nexusRecordTrailReviewMessage,
@@ -35,6 +40,10 @@ import {
   useNexusRecordTrail,
 } from "@/features/official-records/record-trail";
 import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { workspaceHref } from "@/lib/nexus-routes";
 
 type NexusAcademicDetailProps = {
   mentorsState?: "error" | "loading" | "ready";
@@ -67,19 +76,22 @@ function ArrowIcon() {
 }
 
 function mentorsValue(
+  text: AcademicText,
   record: NexusAcademicView,
   mentorsState: NexusAcademicDetailProps["mentorsState"],
 ) {
   if (record.mentors.length === 0 && mentorsState === "loading") {
-    return "Memuat pembimbing…";
+    return text.memuatPembimbing;
   }
   if (record.mentors.length === 0 && mentorsState === "error") {
-    return "Pembimbing belum dapat dimuat";
+    return text.pembimbingBelumDapatDimuat;
   }
-  return academicMentorNames(record);
+  return academicMentorNames(text, record);
 }
 
 function getMetadataItems(
+  locale: Locale,
+  text: AcademicText,
   record: NexusAcademicView,
   mentorsState: NexusAcademicDetailProps["mentorsState"],
 ): MetadataItem[] {
@@ -91,58 +103,61 @@ function getMetadataItems(
   const items: MetadataItem[] = [
     {
       key: "title",
-      label: "Topik riset / nama kegiatan",
+      label: text.topikRisetNamaKegiatan,
       missingFieldKey: isMissing("title") ? "title" : undefined,
-      value: resolved("title", record.title || "Belum tercatat pada sumber"),
+      value: resolved("title", record.title || text.belumTercatatPadaSumber),
       wide: true,
     },
     {
       key: "mentors",
-      label: "Pembimbing",
-      value: mentorsValue(record, mentorsState),
+      label: text.pembimbing,
+      value: mentorsValue(text, record, mentorsState),
       wide: true,
     },
     {
       key: "activity",
-      label: "Bentuk kegiatan",
-      value: record.activity,
+      label: text.bentukKegiatan,
+      value: text.activities[record.activity],
     },
     {
       key: "participantCode",
-      label: "Penanda mahasiswa",
+      label: text.penandaMahasiswa,
       value: record.participantCode,
     },
     {
       key: "programStudy",
-      label: "Program studi",
+      label: text.programStudi,
       missingFieldKey: isMissing("programStudy") ? "programStudy" : undefined,
-      value: resolved("programStudy", record.programStudy ?? "Belum tercatat"),
+      value: resolved(
+        "programStudy",
+        record.programStudy ?? text.belumTercatat,
+      ),
     },
     {
       key: "evaluationPeriod",
-      label: "Periode evaluasi KM",
+      label: text.periodeEvaluasiKm,
       value: record.evaluationPeriod,
     },
   ];
 
-  if (record.activity === "Magang Mahasiswa") {
+  if (record.activity === "student_internship") {
     items.splice(
       items.length - 1,
       0,
       {
         key: "year",
-        label: "Tahun kegiatan",
+        label: text.tahunKegiatan,
         missingFieldKey: isMissing("year") ? "year" : undefined,
         value: resolved(
           "year",
-          record.year ? String(record.year) : "Belum tercatat",
+          record.year ? String(record.year) : text.belumTercatat,
         ),
       },
       {
         key: "duration",
-        label: "Lama kegiatan",
+        label: text.lamaKegiatan,
         missingFieldKey: isMissing("duration") ? "duration" : undefined,
-        value: resolved("duration", record.duration ?? "Belum tercatat"),
+        value: resolved("duration", record.duration ?? text.belumTercatat),
       },
     );
   }
@@ -150,11 +165,11 @@ function getMetadataItems(
   items.push({
     href: record.evidenceUrl,
     key: "evidenceUrl",
-    label: "Bukti kegiatan",
+    label: text.buktiKegiatan,
     missingFieldKey: isMissing("evidenceUrl") ? "evidenceUrl" : undefined,
     value: resolved(
       "evidenceUrl",
-      record.evidenceUrl ?? academicEvidenceLabel(record),
+      record.evidenceUrl ?? academicEvidenceLabel(text, record),
     ),
     wide: true,
   });
@@ -166,7 +181,7 @@ function getMetadataItems(
     })),
   );
 
-  items.push(...officialReportedQuarterItems(record));
+  items.push(...officialReportedQuarterItems(record, locale));
   return items.map((item) => ({
     ...item,
     fieldState: isMetadataCompletionFieldKey(item.key)
@@ -186,26 +201,28 @@ export function NexusAcademicDetail({
   proposal,
   record,
 }: NexusAcademicDetailProps) {
+  const locale = useLocale();
+  const text = academicText(locale);
   const trail = useNexusRecordTrail("academics", record.publicId);
   const provenance: typeof record.provenance =
     trail.state === "ready" ? trail.provenance : record.provenance;
   const review: typeof record.review =
     trail.state === "ready" ? trail.review : record.review;
-  const metadataItems = getMetadataItems(record, mentorsState);
-  const displayTitle = academicDisplayTitle(record);
+  const metadataItems = getMetadataItems(locale, text, record, mentorsState);
+  const displayTitle = academicDisplayTitle(text, record);
 
   return (
     <NexusWorkspaceDrawer
-      closeLabel="Tutup rincian kegiatan akademik"
-      description="Telusuri metadata kegiatan, keterkaitan indikator KM, sumber pembentuk, dan keputusan tinjauannya."
+      closeLabel={text.tutupRincianKegiatanAkademik}
+      description={text.telusuriMetadataKegiatanKeterkaitanIndikator}
       eyebrow={displayRecordId(record.publicId)}
       onClose={onClose}
       steps={[
-        { active: true, complete: true, label: "Metadata", number: 1 },
-        { active: true, complete: true, label: "Sumber", number: 2 },
-        { active: true, label: "Tinjauan", number: 3 },
+        { active: true, complete: true, label: text.metadata, number: 1 },
+        { active: true, complete: true, label: text.sumber, number: 2 },
+        { active: true, label: text.tinjauan, number: 3 },
       ]}
-      title="Rincian kegiatan akademik"
+      title={text.rincianKegiatanAkademik}
     >
       <section
         aria-labelledby="academic-overview-title"
@@ -215,38 +232,40 @@ export function NexusAcademicDetail({
           <div>
             <span className={badgeStyles.officialBadge}>
               <NexusAcademicIcon name="check" />
-              Data resmi
+              {text.dataResmi}
             </span>
             <span
               className={badgeStyles.qualityBadge}
               data-quality={record.quality}
             >
-              {record.quality}
+              {officialRecordsText(locale).quality[record.quality]}
             </span>
           </div>
-          <time>Diperbarui {record.updatedAt}</time>
+          <time>
+            {text.diperbarui} {record.updatedAt}
+          </time>
         </div>
         <h3 id="academic-overview-title">{displayTitle}</h3>
-        <p>{mentorsValue(record, mentorsState)}</p>
+        <p>{mentorsValue(text, record, mentorsState)}</p>
 
         <dl className={detail.metaGrid}>
           <div className={detail.metaItem}>
-            <dt>Kegiatan</dt>
-            <dd>{record.activity}</dd>
+            <dt>{text.kegiatan}</dt>
+            <dd>{text.activities[record.activity]}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Mahasiswa</dt>
+            <dt>{text.mahasiswa}</dt>
             <dd>{record.participantCode}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Periode evaluasi</dt>
+            <dt>{text.periodeEvaluasi}</dt>
             <dd>{record.evaluationPeriod}</dd>
           </div>
           <div className={detail.metaItem}>
-            <dt>Indikator KM</dt>
+            <dt>{text.indikatorKm}</dt>
             <dd>
               {record.kmLinks.length === 0
-                ? officialKpiEmptyCopy("id", record.kpiResolutionStatus).label
+                ? officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label
                 : record.kmLinks.map((link) => link.indicator.id).join(", ")}
             </dd>
           </div>
@@ -257,9 +276,9 @@ export function NexusAcademicDetail({
         <aside className={detail.completenessNotice}>
           <NexusAcademicIcon name="alert" />
           <div>
-            <strong>Metadata resmi masih perlu dilengkapi</strong>
+            <strong>{text.metadataResmiMasihPerluDilengkapi}</strong>
             <p>
-              Bidang yang belum selesai:{" "}
+              {text.bidangYangBelumSelesai}{" "}
               {record.missingFields
                 .map((field) => academicFieldLabels[field])
                 .join(", ")}
@@ -276,9 +295,9 @@ export function NexusAcademicDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>01</span>
-            <h3 id="academic-metadata-title">Metadata kegiatan</h3>
+            <h3 id="academic-metadata-title">{text.metadataKegiatan}</h3>
           </div>
-          <p>Identitas rekam resmi</p>
+          <p>{text.identitasRekamResmi}</p>
         </div>
         <dl className={detail.metadataDetails}>
           {metadataItems.map((item) => (
@@ -302,8 +321,8 @@ export function NexusAcademicDetail({
         </dl>
 
         <p className={detail.explanationTrailing}>
-          Identitas mahasiswa ditampilkan secara terbatas sesuai kewenangan akun
-          Anda. {record.evidenceNote}
+          {text.identitasMahasiswaDitampilkanSecaraTerbatas}{" "}
+          {record.evidenceNote}
         </p>
       </section>
 
@@ -314,26 +333,28 @@ export function NexusAcademicDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>02</span>
-            <h3 id="academic-classification-title">Klasifikasi pelaporan</h3>
+            <h3 id="academic-classification-title">
+              {text.klasifikasiPelaporan}
+            </h3>
           </div>
-          <p>Keterkaitan indikator KM</p>
+          <p>{text.keterkaitanIndikatorKm}</p>
         </div>
 
         <p className={detail.explanation}>
-          Klasifikasi hanya menentukan bagaimana rekam dilaporkan. Rekam ini
-          tetap menjadi data resmi walaupun belum dikaitkan dengan indikator KM
-          mana pun. Buku (KM-33) juga berkategori Akademik, tetapi rekamnya
-          tersimpan di Publikasi karena bentuknya karya terbit.
+          {text.klasifikasiHanyaMenentukanBagaimanaRekam}
         </p>
 
         <ul className={detail.kmLinkList}>
           {record.kmLinks.length === 0 ? (
             <li data-empty="true">
               <strong>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).label}
+                {officialKpiEmptyCopy(locale, record.kpiResolutionStatus).label}
               </strong>
               <small>
-                {officialKpiEmptyCopy("id", record.kpiResolutionStatus).detail}
+                {
+                  officialKpiEmptyCopy(locale, record.kpiResolutionStatus)
+                    .detail
+                }
               </small>
             </li>
           ) : (
@@ -358,20 +379,19 @@ export function NexusAcademicDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>03</span>
-            <h3 id="academic-completeness-title">Kelengkapan metadata</h3>
+            <h3 id="academic-completeness-title">{text.kelengkapanMetadata}</h3>
           </div>
           <p>
             {record.missingFields.length > 0
-              ? `${record.missingFields.length} bidang belum selesai`
-              : "Semua bidang pada pemeriksaan ini selesai"}
+              ? fill(text.lengthBidangBelumSelesai, {
+                  length: record.missingFields.length,
+                })
+              : text.semuaBidangPadaPemeriksaanIni}
           </p>
         </div>
 
         <p className={detail.explanation}>
-          Status Lengkap hanya dapat diberikan setelah setiap bidang yang perlu
-          diperiksa berisi nilai, atau pengecualian yang diajukan telah
-          disetujui. Lama kegiatan tidak diperiksa karena hanya dicatat untuk
-          magang.
+          {text.statusLengkapHanyaDapatDiberikan}
         </p>
 
         <NexusMetadataCompletenessList
@@ -387,13 +407,13 @@ export function NexusAcademicDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>04</span>
-            <h3 id="academic-sources-title">Sumber dan jejak data</h3>
+            <h3 id="academic-sources-title">{text.sumberDanJejakData}</h3>
           </div>
-          <p>Asal-usul rekam tetap dapat diaudit</p>
+          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
-            {nexusRecordTrailSourcesMessage(trail)}
+            {nexusRecordTrailSourcesMessage(trail, locale)}
           </p>
         ) : null}
         <div className={detail.provenanceGrid}>
@@ -406,17 +426,17 @@ export function NexusAcademicDetail({
                 <div>
                   <strong>{source.source}</strong>
                   <span className={badgeStyles.sourceBadge}>
-                    Sumber pembentuk
+                    {text.sumberPembentuk}
                   </span>
                 </div>
               </header>
               <dl>
                 <div>
-                  <dt>Lokasi sumber</dt>
+                  <dt>{text.lokasiSumber}</dt>
                   <dd>{source.identifier}</dd>
                 </div>
                 <div>
-                  <dt>Diambil</dt>
+                  <dt>{text.diambil}</dt>
                   <dd>{source.capturedAt}</dd>
                 </div>
               </dl>
@@ -435,9 +455,9 @@ export function NexusAcademicDetail({
         <div className={detail.sectionHeading}>
           <div>
             <span className={detail.sectionIndex}>05</span>
-            <h3 id="academic-review-title">Keputusan tinjauan</h3>
+            <h3 id="academic-review-title">{text.keputusanTinjauan}</h3>
           </div>
-          <p>Riwayat keputusan tersimpan</p>
+          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>
@@ -454,15 +474,15 @@ export function NexusAcademicDetail({
           </div>
         ) : (
           <p className={detail.explanation}>
-            {nexusRecordTrailReviewMessage(trail)}
+            {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
         <Link
           className={detail.reviewLink}
-          href="/nexus/tinjauan"
+          href={workspaceHref(locale, "reviews")}
           prefetch={false}
         >
-          Buka antrean Tinjauan <ArrowIcon />
+          {text.bukaAntreanTinjauan} <ArrowIcon />
         </Link>
       </section>
 

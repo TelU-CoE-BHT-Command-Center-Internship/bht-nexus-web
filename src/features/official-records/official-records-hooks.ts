@@ -8,9 +8,12 @@ import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
 import { nexusContractProposalFromServer } from "@/features/contract-proposals/contract-proposals-server";
 import { nexusIntellectualPropertyFromServer } from "@/features/intellectual-property/intellectual-property-server";
 import type { NexusOfficialRecordSet } from "@/features/official-records/official-records";
+import { officialRecordsText } from "@/features/official-records/official-records-text";
 import { belongsToActivityHouse } from "@/features/official-records/record-metadata";
 import { nexusPublicationFromServer } from "@/features/publications/publication-server";
 import { useNexusReviewSession } from "@/features/review-session/review-session";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import { listAllActivities } from "@/lib/api-activities";
 import { apiErrorMessage } from "@/lib/api-client";
 import { listAllHouseRecords } from "@/lib/api-house-records";
@@ -23,6 +26,7 @@ let cached:
 
 async function loadOfficialRecords(
   key: string,
+  locale: Locale,
   divisionPublicId?: string,
   fresh = false,
 ): Promise<NexusOfficialRecordSet> {
@@ -41,18 +45,20 @@ async function loadOfficialRecords(
       listAllHouseRecords("academics", { divisionPublicId }),
     ]);
   const records: NexusOfficialRecordSet = {
-    academic: academics.map((record) => nexusAcademicFromServer(record)),
+    academic: academics.map((record) =>
+      nexusAcademicFromServer(locale, record),
+    ),
     activities: activities
       .filter((record) => !belongsToActivityHouse(record.metadata ?? {}))
-      .map((record) => nexusActivityFromServer(record)),
+      .map((record) => nexusActivityFromServer(locale, record)),
     contracts: contracts.map((record) =>
-      nexusContractProposalFromServer(record),
+      nexusContractProposalFromServer(locale, record),
     ),
     intellectualProperty: properties.map((record) =>
-      nexusIntellectualPropertyFromServer(record),
+      nexusIntellectualPropertyFromServer(locale, record),
     ),
     publications: publications.map((record) =>
-      nexusPublicationFromServer(record),
+      nexusPublicationFromServer(locale, record),
     ),
   };
   cached = { at: Date.now(), key, records };
@@ -72,9 +78,11 @@ const emptyRecords: NexusOfficialRecordSet = {
  * achievement figures come from the same records as the Official Data page.
  */
 export function useNexusOfficialRecords() {
+  const locale = useLocale();
+  const text = officialRecordsText(locale);
   const { divisionPublicId, scopeKey } = useNexusClusterScope();
   const { actor } = useNexusReviewSession();
-  const cacheKey = `${actor.id}:${scopeKey}`;
+  const cacheKey = `${actor.id}:${scopeKey}:${locale}`;
   const [base, setBase] = useState<NexusOfficialRecordSet>(() =>
     cached?.key === cacheKey ? cached.records : emptyRecords,
   );
@@ -87,7 +95,7 @@ export function useNexusOfficialRecords() {
   const load = useCallback(() => {
     const request = ++latestRequest.current;
     setState("loading");
-    loadOfficialRecords(cacheKey, divisionPublicId)
+    loadOfficialRecords(cacheKey, locale, divisionPublicId)
       .then((records) => {
         if (request !== latestRequest.current) return;
         setBase(records);
@@ -95,12 +103,10 @@ export function useNexusOfficialRecords() {
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(
-          apiErrorMessage(error, "Rekam resmi belum dapat dimuat."),
-        );
+        setErrorMessage(apiErrorMessage(error, text.loadError));
         setState("error");
       });
-  }, [cacheKey, divisionPublicId]);
+  }, [cacheKey, divisionPublicId, locale, text]);
 
   useLoadEffect(load);
 
@@ -110,11 +116,16 @@ export function useNexusOfficialRecords() {
    */
   const refresh = useCallback(async () => {
     const request = ++latestRequest.current;
-    const records = await loadOfficialRecords(cacheKey, divisionPublicId, true);
+    const records = await loadOfficialRecords(
+      cacheKey,
+      locale,
+      divisionPublicId,
+      true,
+    );
     if (request !== latestRequest.current) return;
     setBase(records);
     setState("ready");
-  }, [cacheKey, divisionPublicId]);
+  }, [cacheKey, divisionPublicId, locale]);
 
   return { errorMessage, records: base, refresh, retry: load, state };
 }
