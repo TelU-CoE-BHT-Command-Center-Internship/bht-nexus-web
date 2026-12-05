@@ -1,7 +1,8 @@
 "use client";
 
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useState } from "react";
-import styles from "@/components/workspace/table-pagination.module.css";
+import { Button } from "@/components/ui/button";
 import {
   type NexusSelectConfig,
   NexusWorkspaceSelect,
@@ -23,19 +24,6 @@ type NexusTablePaginationProps = {
   rangePrefix: string;
   totalUnit: string;
 };
-
-function ArrowIcon({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg
-      aria-hidden="true"
-      data-direction={direction}
-      fill="none"
-      viewBox="0 0 20 20"
-    >
-      <path d="M4 10h12M10.5 4.5 16 10l-5.5 5.5" />
-    </svg>
-  );
-}
 
 function getPaginationItems(
   currentPage: number,
@@ -96,59 +84,90 @@ export function NexusTablePagination({
   };
 
   return (
-    <footer className={styles.footer} data-has-page-size={hasPageSizeControl}>
-      <p className={styles.range}>
+    <footer
+      className={`grid min-h-[4.25rem] flex-none items-center border-t border-[var(--color-nexus-border-soft)] px-4 py-3 max-[44rem]:gap-3 max-[44rem]:p-[0.85rem] ${
+        hasPageSizeControl
+          ? "grid-cols-[minmax(10rem,1fr)_auto_minmax(10rem,1fr)] max-[44rem]:grid-cols-[1fr_auto] max-[26rem]:grid-cols-1"
+          : "grid-cols-[minmax(8rem,1fr)_auto] max-[44rem]:gap-2"
+      }`}
+    >
+      <p
+        className={`m-0 text-[0.72rem] text-muted-foreground ${
+          hasPageSizeControl ? "max-[44rem]:col-span-full" : ""
+        }`}
+      >
         {rangePrefix} {itemCount === 0 ? 0 : startIndex + 1}–{endIndex} dari{" "}
         {itemCount} {totalUnit}
       </p>
 
-      <nav aria-label={navigationLabel} className={styles.pagination}>
-        <button
+      <nav
+        aria-label={navigationLabel}
+        className={`flex items-center gap-[0.4rem] ${
+          hasPageSizeControl
+            ? "max-[44rem]:justify-self-start"
+            : "max-[44rem]:justify-self-end"
+        }`}
+      >
+        <Button
           aria-label={previousPageLabel}
-          className={styles.arrow}
+          className="h-8 min-w-8 rounded-[0.45rem] border border-border bg-transparent px-0 text-muted-foreground hover:bg-muted hover:text-foreground"
           disabled={safeCurrentPage === 1 || itemCount === 0}
           onClick={() => changePage(safeCurrentPage - 1)}
+          size="icon-sm"
           suppressHydrationWarning
           type="button"
+          variant="outline"
         >
-          <ArrowIcon direction="left" />
-        </button>
-        <div className={styles.pageNumbers}>
+          <ArrowLeftIcon className="size-4 stroke-[1.45]" />
+        </Button>
+        <div className="flex items-center gap-[0.2rem]">
           {paginationItems.map((item) =>
             typeof item !== "number" ? (
-              <span aria-hidden="true" className={styles.ellipsis} key={item}>
+              <span
+                aria-hidden="true"
+                className="px-[0.2rem] text-[0.65rem] text-[var(--color-nexus-text-subtle)] max-[44rem]:hidden"
+                key={item}
+              >
                 •••
               </span>
             ) : (
-              <button
+              <Button
                 aria-current={item === safeCurrentPage ? "page" : undefined}
                 aria-label={`${pageLabel} ${item}`}
-                className={styles.pageButton}
+                className={`h-8 min-w-8 rounded-[0.45rem] border px-2 text-[0.72rem] ${
+                  item === safeCurrentPage
+                    ? "border-transparent bg-[var(--color-nexus-accent)] font-bold text-white hover:bg-[var(--color-nexus-accent)]/90"
+                    : "border-transparent bg-transparent font-normal text-muted-foreground hover:bg-muted hover:text-foreground max-[44rem]:hidden"
+                }`}
                 disabled={itemCount === 0}
                 key={item}
                 onClick={() => changePage(item)}
+                size="sm"
                 suppressHydrationWarning
                 type="button"
+                variant="ghost"
               >
                 {item}
-              </button>
+              </Button>
             ),
           )}
         </div>
-        <button
+        <Button
           aria-label={nextPageLabel}
-          className={styles.arrow}
+          className="h-8 min-w-8 rounded-[0.45rem] border border-border bg-transparent px-0 text-muted-foreground hover:bg-muted hover:text-foreground"
           disabled={safeCurrentPage === totalPages || itemCount === 0}
           onClick={() => changePage(safeCurrentPage + 1)}
+          size="icon-sm"
           suppressHydrationWarning
           type="button"
+          variant="outline"
         >
-          <ArrowIcon direction="right" />
-        </button>
+          <ArrowRightIcon className="size-4 stroke-[1.45]" />
+        </Button>
       </nav>
 
       {pageSizeConfig && onPageSizeChange ? (
-        <div className={styles.pageSize}>
+        <div className="min-w-[8.8rem] justify-self-end max-[44rem]:min-w-32 max-[26rem]:w-full max-[26rem]:justify-self-stretch">
           <NexusWorkspaceSelect
             config={pageSizeConfig}
             isOpen={isPageSizeOpen}

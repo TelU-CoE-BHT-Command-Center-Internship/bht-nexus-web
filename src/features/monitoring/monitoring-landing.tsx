@@ -1,10 +1,10 @@
 "use client";
 
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { MONITORING_DOMAIN_DRAG_THRESHOLD_PX } from "@configs/limits";
 import type { ComponentProps } from "react";
 import {
   type CSSProperties,
-  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   useCallback,
@@ -78,26 +78,6 @@ function replaceMonitoringUrl(
     "",
     nexusMonitoringPeriodHref(path, periodId),
   );
-}
-
-/**
- * Domain switching uses the same keyboard contract as workspace tabs: arrows move the choice, Home
- * and End jump to the ends.
- */
-function adjacentDomainIndex(
-  event: KeyboardEvent<HTMLButtonElement>,
-  currentIndex: number,
-  total: number,
-) {
-  if (event.key === "Home") return 0;
-  if (event.key === "End") return total - 1;
-  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-    return (currentIndex + 1) % total;
-  }
-  if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-    return (currentIndex - 1 + total) % total;
-  }
-  return null;
 }
 
 const DOMAIN_PANEL_ID = "monitoring-domain-panel";
@@ -368,56 +348,45 @@ function NexusMonitoringLandingContent({
         data-at-end={edges.atEnd}
         data-at-start={edges.atStart}
       >
-        <div
-          aria-label={ui.landing.domainPickerAria}
-          className={styles.domainRow}
-          data-dragging={isDragging}
-          ref={rowRef}
-          role="tablist"
-          {...rowHandlers}
+        <TabsPrimitive.Root
+          onValueChange={(nextValue) => {
+            if (typeof nextValue === "string") {
+              selectDomain(nextValue as NexusMonitoringDomainId);
+            }
+          }}
+          value={activeDomain.id}
         >
-          {domains.map((domain, index) => {
-            const isActive = domain.id === activeDomain.id;
-            return (
-              <button
-                aria-controls={DOMAIN_PANEL_ID}
-                aria-selected={isActive}
-                className={styles.domainChip}
-                data-active={isActive}
-                id={`monitoring-domain-tab-${index}`}
-                key={domain.id}
-                onClick={() => selectDomain(domain.id)}
-                onKeyDown={(event) => {
-                  const nextIndex = adjacentDomainIndex(
-                    event,
-                    index,
-                    domains.length,
-                  );
-                  if (nextIndex === null) return;
-                  event.preventDefault();
-                  const nextDomain = domains[nextIndex];
-                  if (!nextDomain) return;
-                  selectDomain(nextDomain.id);
-                  event.currentTarget.parentElement
-                    ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
-                    [nextIndex]?.focus();
-                }}
-                role="tab"
-                style={{ "--domain-accent": domain.accent } as CSSProperties}
-                tabIndex={isActive ? 0 : -1}
-                type="button"
-              >
-                <span aria-hidden="true" className={styles.domainIcon}>
-                  <MonitoringIcon name={domain.icon} />
-                </span>
-                <span className={styles.domainCopy}>
-                  <strong>{domain.label}</strong>
-                  <span>{domain.meta}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+          <TabsPrimitive.List
+            aria-label={ui.landing.domainPickerAria}
+            className={styles.domainRow}
+            data-dragging={isDragging}
+            ref={rowRef}
+            {...rowHandlers}
+          >
+            {domains.map((domain, index) => {
+              const isActive = domain.id === activeDomain.id;
+              return (
+                <TabsPrimitive.Tab
+                  aria-controls={DOMAIN_PANEL_ID}
+                  className={styles.domainChip}
+                  data-active={isActive}
+                  id={`monitoring-domain-tab-${index}`}
+                  key={domain.id}
+                  style={{ "--domain-accent": domain.accent } as CSSProperties}
+                  value={domain.id}
+                >
+                  <span aria-hidden="true" className={styles.domainIcon}>
+                    <MonitoringIcon name={domain.icon} />
+                  </span>
+                  <span className={styles.domainCopy}>
+                    <strong>{domain.label}</strong>
+                    <span>{domain.meta}</span>
+                  </span>
+                </TabsPrimitive.Tab>
+              );
+            })}
+          </TabsPrimitive.List>
+        </TabsPrimitive.Root>
       </div>
 
       {notice ? (

@@ -1,7 +1,7 @@
 "use client";
 
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import Link from "next/link";
-import type { KeyboardEvent } from "react";
 import type { NexusMemberCapabilities } from "@/components/shell/workspace-access";
 import {
   NexusWorkspaceButton,
@@ -121,30 +121,6 @@ export function NexusMemberDetail({
   const showsAccountManagement =
     !accountManagementAvailable || capabilities.canGrantAccess;
 
-  function moveTab(
-    event: KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number,
-  ) {
-    let nextIndex: number | null = null;
-    if (event.key === "Home") nextIndex = 0;
-    if (event.key === "End") nextIndex = detailTabs.length - 1;
-    if (event.key === "ArrowRight") {
-      nextIndex = (currentIndex + 1) % detailTabs.length;
-    }
-    if (event.key === "ArrowLeft") {
-      nextIndex = (currentIndex - 1 + detailTabs.length) % detailTabs.length;
-    }
-    if (nextIndex === null) return;
-
-    event.preventDefault();
-    const nextTab = detailTabs[nextIndex];
-    if (!nextTab) return;
-    onTabChange(nextTab.id);
-    event.currentTarget.parentElement
-      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
-      [nextIndex]?.focus();
-  }
-
   return (
     <article className={styles.detail}>
       <div className={styles.detailToolbar}>
@@ -250,30 +226,32 @@ export function NexusMemberDetail({
       <span className={styles.visuallyHidden} id="member-tabs-instructions">
         {text.gunakanTombolPanahKiriDan}
       </span>
-      <div
-        aria-describedby="member-tabs-instructions"
-        aria-label={text.rincianAnggota}
-        aria-orientation="horizontal"
-        className={styles.detailTabs}
-        role="tablist"
+      <TabsPrimitive.Root
+        onValueChange={(nextValue) => {
+          if (typeof nextValue === "string") {
+            onTabChange(nextValue as MemberDetailTab);
+          }
+        }}
+        value={activeTab}
       >
-        {detailTabs.map((tab, index) => (
-          <button
-            aria-controls={`member-panel-${tab.id}`}
-            aria-keyshortcuts="ArrowLeft ArrowRight Home End"
-            aria-selected={activeTab === tab.id}
-            id={`member-tab-${tab.id}`}
-            key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            onKeyDown={(event) => moveTab(event, index)}
-            role="tab"
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            type="button"
-          >
-            {text.tabLabels[tab.id]}
-          </button>
-        ))}
-      </div>
+        <TabsPrimitive.List
+          aria-describedby="member-tabs-instructions"
+          aria-label={text.rincianAnggota}
+          aria-orientation="horizontal"
+          className={styles.detailTabs}
+        >
+          {detailTabs.map((tab) => (
+            <TabsPrimitive.Tab
+              aria-controls={`member-panel-${tab.id}`}
+              id={`member-tab-${tab.id}`}
+              key={tab.id}
+              value={tab.id}
+            >
+              {text.tabLabels[tab.id]}
+            </TabsPrimitive.Tab>
+          ))}
+        </TabsPrimitive.List>
+      </TabsPrimitive.Root>
 
       <div
         aria-labelledby={`member-tab-${activeTab}`}

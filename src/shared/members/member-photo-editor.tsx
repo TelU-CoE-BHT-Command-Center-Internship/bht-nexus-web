@@ -5,7 +5,13 @@ import { useLocale } from "@/i18n/use-locale";
 import { membersText } from "@/shared/members/members-text";
 import "react-easy-crop/react-easy-crop.css";
 import { AVATAR_MAX_ZOOM } from "@configs/limits";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { NexusWorkspaceButton } from "@/components/workspace/workspace-elements";
 import { cropMemberAvatar } from "@/shared/members/member-photo-crop";
 import styles from "@/shared/members/member-profile-photo.module.css";
@@ -75,22 +81,12 @@ export function NexusMemberPhotoEditor({
 }: NexusMemberPhotoEditorProps) {
   const locale = useLocale();
   const text = membersText(locale);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>();
   const [error, setError] = useState("");
   const [isApplying, setIsApplying] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(MIN_ZOOM);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    dialog.showModal();
-    return () => {
-      if (dialog.open) dialog.close();
-    };
-  }, []);
 
   const handleCropComplete = useCallback(
     (_croppedArea: Area, nextCroppedAreaPixels: Area) => {
@@ -133,153 +129,159 @@ export function NexusMemberPhotoEditor({
   }
 
   return (
-    <dialog
-      aria-describedby="member-photo-editor-description"
-      aria-labelledby="member-photo-editor-title"
-      className={styles.editorDialog}
-      onCancel={(event) => {
-        event.preventDefault();
-        closeEditor();
+    <Dialog
+      disablePointerDismissal={isApplying}
+      onOpenChange={(open) => {
+        if (!open) closeEditor();
       }}
-      ref={dialogRef}
+      open
     >
-      <div className={styles.editorShell}>
-        <header className={styles.editorHeader}>
-          <div>
-            <p>{text.fotoProfil}</p>
-            <h2 id="member-photo-editor-title">{text.aturFotoProfil}</h2>
-            <span id="member-photo-editor-description">
-              {text.geserDanPerbesarFotoHingga}
-            </span>
-          </div>
-          <button
-            aria-label={text.tutupEditorFoto}
-            className={styles.editorCloseButton}
-            disabled={isApplying}
-            onClick={closeEditor}
-            type="button"
-          >
-            <CloseIcon />
-          </button>
-        </header>
-
-        <div className={styles.cropStage}>
-          <Cropper
-            aspect={1}
-            classes={{
-              containerClassName: styles.cropperContainer,
-              cropAreaClassName: styles.cropperArea,
-              mediaClassName: styles.cropperMedia,
-            }}
-            crop={crop}
-            cropShape="round"
-            cropperProps={{
-              "aria-label": `Atur posisi foto ${personName}`,
-            }}
-            disableAutomaticStylesInjection
-            image={imageSrc}
-            keyboardStep={3}
-            maxZoom={AVATAR_MAX_ZOOM}
-            mediaProps={{ alt: "" }}
-            minZoom={MIN_ZOOM}
-            objectFit="contain"
-            onCropChange={setCrop}
-            onCropComplete={handleCropComplete}
-            onZoomChange={setZoom}
-            rotation={rotation}
-            showGrid={false}
-            zoom={zoom}
-            zoomSpeed={0.2}
-          />
-          <p className={styles.cropStageHint}>
-            {text.seretFotoUntukMengaturPosisi}
-          </p>
-        </div>
-
-        <section
-          aria-label={text.pengaturanFoto}
-          className={styles.editorControls}
-        >
-          <div className={styles.zoomControl}>
-            <span>{text.perbesarFoto}</span>
+      <DialogContent
+        className="h-[min(48rem,calc(100dvh-2rem))] w-[min(62rem,calc(100vw-2rem))] max-h-none gap-0 overflow-hidden border-0 p-0 text-[var(--color-nexus-text)] shadow-[0_24px_80px_rgb(0_13_38/32%)] sm:max-w-none max-[48rem]:h-dvh max-[48rem]:w-screen max-[48rem]:rounded-none max-[30rem]:h-[calc(100dvh-1rem)]"
+        showCloseButton={false}
+      >
+        <div className={styles.editorShell}>
+          <header className={styles.editorHeader}>
             <div>
-              <button
-                aria-label={text.perkecilFoto}
-                disabled={isApplying || zoom <= MIN_ZOOM}
-                onClick={() =>
-                  setZoom((current) => boundedZoom(current - ZOOM_STEP))
-                }
-                type="button"
-              >
-                <MinusIcon />
-              </button>
-              <input
-                aria-label={text.tingkatPembesaranFoto}
-                disabled={isApplying}
-                max={AVATAR_MAX_ZOOM}
-                min={MIN_ZOOM}
-                onChange={(event) => setZoom(Number(event.currentTarget.value))}
-                step="0.05"
-                type="range"
-                value={zoom}
-              />
-              <button
-                aria-label={text.perbesarFoto}
-                disabled={isApplying || zoom >= AVATAR_MAX_ZOOM}
-                onClick={() =>
-                  setZoom((current) => boundedZoom(current + ZOOM_STEP))
-                }
-                type="button"
-              >
-                <PlusIcon />
-              </button>
-              <output aria-live="polite">{Math.round(zoom * 100)}%</output>
+              <p>{text.fotoProfil}</p>
+              <DialogTitle className="text-xl font-[760] tracking-[-0.03em] leading-[1.25] text-[#071c41]">
+                {text.aturFotoProfil}
+              </DialogTitle>
+              <DialogDescription className="mt-[0.3rem] text-[0.72rem] leading-[1.45]">
+                {text.geserDanPerbesarFotoHingga}
+              </DialogDescription>
             </div>
-          </div>
-
-          <div className={styles.editorToolButtons}>
             <button
-              disabled={isApplying}
-              onClick={() => setRotation((current) => (current + 90) % 360)}
-              type="button"
-            >
-              <RotateIcon />
-              {text.putar90}
-            </button>
-            <button disabled={isApplying} onClick={resetEditor} type="button">
-              <ResetIcon />
-              {text.aturUlang}
-            </button>
-          </div>
-        </section>
-
-        {error ? (
-          <p className={styles.editorError} role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <footer className={styles.editorFooter}>
-          <p>{text.hasilFotoAkanDipakaiPada}</p>
-          <div>
-            <NexusWorkspaceButton
+              aria-label={text.tutupEditorFoto}
+              className={styles.editorCloseButton}
               disabled={isApplying}
               onClick={closeEditor}
               type="button"
             >
-              {text.batal}
-            </NexusWorkspaceButton>
-            <NexusWorkspaceButton
-              disabled={!croppedAreaPixels || isApplying}
-              onClick={applyPhoto}
-              tone="primary"
-              type="button"
-            >
-              {isApplying ? "Menyiapkan foto..." : "Terapkan foto"}
-            </NexusWorkspaceButton>
+              <CloseIcon />
+            </button>
+          </header>
+
+          <div className={styles.cropStage}>
+            <Cropper
+              aspect={1}
+              classes={{
+                containerClassName: styles.cropperContainer,
+                cropAreaClassName: styles.cropperArea,
+                mediaClassName: styles.cropperMedia,
+              }}
+              crop={crop}
+              cropShape="round"
+              cropperProps={{
+                "aria-label": `Atur posisi foto ${personName}`,
+              }}
+              disableAutomaticStylesInjection
+              image={imageSrc}
+              keyboardStep={3}
+              maxZoom={AVATAR_MAX_ZOOM}
+              mediaProps={{ alt: "" }}
+              minZoom={MIN_ZOOM}
+              objectFit="contain"
+              onCropChange={setCrop}
+              onCropComplete={handleCropComplete}
+              onZoomChange={setZoom}
+              rotation={rotation}
+              showGrid={false}
+              zoom={zoom}
+              zoomSpeed={0.2}
+            />
+            <p className={styles.cropStageHint}>
+              {text.seretFotoUntukMengaturPosisi}
+            </p>
           </div>
-        </footer>
-      </div>
-    </dialog>
+
+          <section
+            aria-label={text.pengaturanFoto}
+            className={styles.editorControls}
+          >
+            <div className={styles.zoomControl}>
+              <span>{text.perbesarFoto}</span>
+              <div>
+                <button
+                  aria-label={text.perkecilFoto}
+                  disabled={isApplying || zoom <= MIN_ZOOM}
+                  onClick={() =>
+                    setZoom((current) => boundedZoom(current - ZOOM_STEP))
+                  }
+                  type="button"
+                >
+                  <MinusIcon />
+                </button>
+                <input
+                  aria-label={text.tingkatPembesaranFoto}
+                  disabled={isApplying}
+                  max={AVATAR_MAX_ZOOM}
+                  min={MIN_ZOOM}
+                  onChange={(event) =>
+                    setZoom(Number(event.currentTarget.value))
+                  }
+                  step="0.05"
+                  type="range"
+                  value={zoom}
+                />
+                <button
+                  aria-label={text.perbesarFoto}
+                  disabled={isApplying || zoom >= AVATAR_MAX_ZOOM}
+                  onClick={() =>
+                    setZoom((current) => boundedZoom(current + ZOOM_STEP))
+                  }
+                  type="button"
+                >
+                  <PlusIcon />
+                </button>
+                <output aria-live="polite">{Math.round(zoom * 100)}%</output>
+              </div>
+            </div>
+
+            <div className={styles.editorToolButtons}>
+              <button
+                disabled={isApplying}
+                onClick={() => setRotation((current) => (current + 90) % 360)}
+                type="button"
+              >
+                <RotateIcon />
+                {text.putar90}
+              </button>
+              <button disabled={isApplying} onClick={resetEditor} type="button">
+                <ResetIcon />
+                {text.aturUlang}
+              </button>
+            </div>
+          </section>
+
+          {error ? (
+            <p className={styles.editorError} role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <footer className={styles.editorFooter}>
+            <p>{text.hasilFotoAkanDipakaiPada}</p>
+            <div>
+              <NexusWorkspaceButton
+                disabled={isApplying}
+                onClick={closeEditor}
+                type="button"
+              >
+                {text.batal}
+              </NexusWorkspaceButton>
+              <NexusWorkspaceButton
+                disabled={!croppedAreaPixels || isApplying}
+                onClick={applyPhoto}
+                tone="primary"
+                type="button"
+              >
+                {isApplying ? "Menyiapkan foto..." : "Terapkan foto"}
+              </NexusWorkspaceButton>
+            </div>
+          </footer>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

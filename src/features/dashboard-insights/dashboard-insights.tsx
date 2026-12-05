@@ -2,7 +2,8 @@
 
 import { DASHBOARD_INITIAL_ACTIVITY_COUNT } from "@configs/limits";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import type {
@@ -27,7 +28,7 @@ export function NexusDashboardInsights({
   programs,
 }: NexusDashboardInsightsProps) {
   const words = dashboardText(useLocale()).insights;
-  const posterDialogRef = useRef<HTMLDialogElement>(null);
+  const [posterOpen, setPosterOpen] = useState(false);
   const [activeProgramIndex, setActiveProgramIndex] = useState(0);
   const [showAllActivities, setShowAllActivities] = useState(false);
   const activeProgram = programs[activeProgramIndex] ?? programs[0];
@@ -55,11 +56,11 @@ export function NexusDashboardInsights({
   }
 
   function openPoster() {
-    posterDialogRef.current?.showModal();
+    setPosterOpen(true);
   }
 
   function closePoster() {
-    posterDialogRef.current?.close();
+    setPosterOpen(false);
   }
 
   return (
@@ -211,43 +212,36 @@ export function NexusDashboardInsights({
           </dl>
         </article>
 
-        <dialog
-          aria-labelledby="featured-program-poster-title"
-          className={styles.posterDialog}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              closePoster();
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              closePoster();
-            }
-          }}
-          ref={posterDialogRef}
-        >
-          <div className={styles.dialogHeader}>
-            <div>
-              <span>{words.posterDialogEyebrow}</span>
-              <h3 id="featured-program-poster-title">{activeProgram.title}</h3>
+        <Dialog onOpenChange={setPosterOpen} open={posterOpen}>
+          <DialogContent
+            className="w-[min(46rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden border-[rgb(180_196_215/82%)] p-0 text-[#0a234a] shadow-[0_1.5rem_4rem_rgb(2_18_44/28%)] sm:max-w-none max-[34rem]:w-[calc(100vw-1rem)] max-[34rem]:max-h-[calc(100dvh-1rem)]"
+            showCloseButton={false}
+          >
+            <div className={styles.dialogHeader}>
+              <div>
+                <span>{words.posterDialogEyebrow}</span>
+                <DialogTitle className="mt-[0.2rem] truncate text-[0.94rem] font-[720] leading-[1.3] text-[#0a234a]">
+                  {activeProgram.title}
+                </DialogTitle>
+              </div>
+              <button
+                aria-label={words.closePosterLabel}
+                onClick={closePoster}
+                type="button"
+              >
+                <NexusDashboardInsightsIcon name="close" />
+              </button>
             </div>
-            <button
-              aria-label={words.closePosterLabel}
-              onClick={closePoster}
-              type="button"
-            >
-              <NexusDashboardInsightsIcon name="close" />
-            </button>
-          </div>
-          <div className={styles.posterViewport}>
-            <Image
-              alt={activeProgram.imageAlt}
-              placeholder="blur"
-              sizes="(max-width: 48rem) 92vw, 44rem"
-              src={activeProgram.image}
-            />
-          </div>
-        </dialog>
+            <div className={styles.posterViewport}>
+              <Image
+                alt={activeProgram.imageAlt}
+                placeholder="blur"
+                sizes="(max-width: 48rem) 92vw, 44rem"
+                src={activeProgram.image}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
       </section>
     </section>
   );

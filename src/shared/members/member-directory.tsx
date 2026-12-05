@@ -1,5 +1,6 @@
 "use client";
 
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
 import { NexusWorkspaceSearch } from "@/components/workspace/workspace-controls";
 import {
@@ -180,23 +181,26 @@ export function NexusMemberDirectory({
         </div>
       ) : null}
 
-      <div
-        aria-label={text.filterAnggotaBerdasarkanStatus}
-        className={styles.statusTabs}
-        role="tablist"
+      <TabsPrimitive.Root
+        onValueChange={(nextValue) => {
+          if (typeof nextValue === "string") {
+            onStatusChange(nextValue as StatusFilter);
+          }
+        }}
+        value={activeStatus}
       >
-        {statusTabs.map((tab) => (
-          <button
-            aria-selected={activeStatus === tab.id}
-            key={tab.id}
-            onClick={() => onStatusChange(tab.id)}
-            role="tab"
-            type="button"
-          >
-            {tab.label} <span>{isLoading || loadError ? "–" : tab.count}</span>
-          </button>
-        ))}
-      </div>
+        <TabsPrimitive.List
+          aria-label={text.filterAnggotaBerdasarkanStatus}
+          className={styles.statusTabs}
+        >
+          {statusTabs.map((tab) => (
+            <TabsPrimitive.Tab key={tab.id} value={tab.id}>
+              {tab.label}{" "}
+              <span>{isLoading || loadError ? "–" : tab.count}</span>
+            </TabsPrimitive.Tab>
+          ))}
+        </TabsPrimitive.List>
+      </TabsPrimitive.Root>
 
       <div
         aria-busy={isLoading || undefined}

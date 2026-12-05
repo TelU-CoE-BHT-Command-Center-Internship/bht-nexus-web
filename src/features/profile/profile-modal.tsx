@@ -1,7 +1,14 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useRef } from "react";
-import styles from "./profile-modal.module.css";
+import { XIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type NexusProfileModalProps = {
   children: ReactNode;
@@ -11,18 +18,9 @@ type NexusProfileModalProps = {
   title: string;
 };
 
-function CloseIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
-      <path d="m5 5 10 10M15 5 5 15" />
-    </svg>
-  );
-}
-
 /**
  * Centred pop-up frame for editing a personal profile. Content scrolls inside the panel and the
- * action row stays reachable. Keyboard control follows the drawer's rules: the top layer takes
- * Escape first and focus returns to its trigger after closing.
+ * action row stays reachable.
  */
 export function NexusProfileModal({
   children,
@@ -31,99 +29,37 @@ export function NexusProfileModal({
   onClose,
   title,
 }: NexusProfileModalProps) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLElement>(null);
-  const onCloseRef = useRef(onClose);
-  const technicalId = useId();
-  const titleId = `${technicalId}-profile-modal-title`;
-  const descriptionId = `${technicalId}-profile-modal-description`;
-
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useEffect(() => {
-    const previousFocusedElement =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus({ preventScroll: true });
-
-    const handleDialogKeyboard = (event: KeyboardEvent) => {
-      /* The photo editor uses the browser's native dialog and holds the top layer. */
-      if (document.querySelector("dialog[open]")) return;
-
-      const topModal = Array.from(
-        document.querySelectorAll<HTMLElement>('[aria-modal="true"]'),
-      ).at(-1);
-      if (topModal && topModal !== dialogRef.current) return;
-
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onCloseRef.current();
-        return;
-      }
-      if (event.key !== "Tab" || !dialogRef.current) return;
-
-      const focusableElements = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((element) => !element.hasAttribute("hidden"));
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements.at(-1);
-      if (!firstElement || !lastElement) return;
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleDialogKeyboard);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleDialogKeyboard);
-      previousFocusedElement?.focus({ preventScroll: true });
-    };
-  }, []);
-
   return (
-    <div className={styles.layer}>
-      <button
-        aria-label={closeLabel}
-        className={styles.backdrop}
-        onClick={onClose}
-        type="button"
-      />
-      <section
-        aria-describedby={descriptionId}
-        aria-labelledby={titleId}
-        aria-modal="true"
-        className={styles.panel}
-        ref={dialogRef}
-        role="dialog"
+    <Dialog
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      open
+    >
+      <DialogContent
+        className="flex max-h-[min(calc(100dvh-2.5rem),45rem)] min-h-0 w-[min(100%-2rem,43.75rem)] flex-col gap-0 p-8 pb-6 sm:max-w-none max-[48rem]:max-h-[calc(100dvh-1.5rem)] max-[48rem]:p-[1.5rem_1.15rem_1.15rem]"
+        showCloseButton={false}
       >
-        <header className={styles.header}>
-          <h2 id={titleId}>{title}</h2>
-          <p id={descriptionId}>{description}</p>
+        <header className="mb-6 flex-none pr-12 max-[48rem]:mb-[1.15rem] max-[48rem]:pr-10">
+          <DialogTitle className="text-[1.35rem] leading-[1.3] max-[48rem]:text-[1.15rem]">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="mt-[0.4rem] text-[0.8rem] leading-[1.6]">
+            {description}
+          </DialogDescription>
         </header>
-        <button
+        <Button
           aria-label={closeLabel}
-          className={styles.closeButton}
+          className="absolute top-[1.35rem] right-[1.35rem] size-10 rounded-full border border-border bg-[#f2f4f7] text-muted-foreground hover:bg-[#e6e9ef] hover:text-[var(--color-nexus-text)] max-[48rem]:top-4 max-[48rem]:right-4 max-[48rem]:size-9"
           onClick={onClose}
-          ref={closeButtonRef}
+          size="icon"
           type="button"
+          variant="ghost"
         >
-          <CloseIcon />
-        </button>
+          <XIcon className="size-4" />
+        </Button>
         {children}
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

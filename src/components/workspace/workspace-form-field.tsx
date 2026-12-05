@@ -1,9 +1,16 @@
+import { ChevronDownIcon } from "lucide-react";
 import type {
   ChangeEventHandler,
   InputHTMLAttributes,
   SelectHTMLAttributes,
 } from "react";
-import styles from "@/components/workspace/workspace-form-field.module.css";
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { workspaceText } from "@/components/workspace/workspace-text";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
@@ -44,14 +51,6 @@ type NexusWorkspaceFormFieldProps = {
   wide?: boolean;
 };
 
-function ChevronDownIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
-      <path d="m5.5 7.75 4.5 4.5 4.5-4.5" />
-    </svg>
-  );
-}
-
 export function NexusWorkspaceFormField({
   autoComplete,
   disabled = false,
@@ -87,60 +86,73 @@ export function NexusWorkspaceFormField({
   };
 
   return (
-    <label className={styles.field} data-wide={wide || undefined} htmlFor={id}>
-      <span className={styles.label}>
+    <Field data-wide={wide || undefined} invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>
         {label}
-        {required ? <i aria-hidden="true">*</i> : null}
-      </span>
+        {required ? (
+          <i
+            aria-hidden="true"
+            className="ml-[0.18rem] text-[#cf3349] not-italic"
+          >
+            *
+          </i>
+        ) : null}
+      </FieldLabel>
 
       {type === "select" ? (
-        <span className={styles.controlWrap}>
-          <select
-            {...(controlProps as SelectHTMLAttributes<HTMLSelectElement>)}
-            className={styles.control}
+        <span className="relative block min-w-0">
+          <FieldControl
+            className="cursor-pointer appearance-none pr-[2.65rem]"
+            render={
+              <select
+                {...(controlProps as SelectHTMLAttributes<HTMLSelectElement>)}
+              >
+                {options?.some((option) => option.value === "") ? null : (
+                  <option disabled value="">
+                    {placeholder ??
+                      fill(workspaceText(locale).selectPlaceholder, {
+                        label: label.toLocaleLowerCase(locale),
+                      })}
+                  </option>
+                )}
+                {options?.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            }
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-[0.82rem] grid size-4 -translate-y-1/2 place-items-center text-slate-500"
           >
-            {options?.some((option) => option.value === "") ? null : (
-              <option disabled value="">
-                {placeholder ??
-                  fill(workspaceText(locale).selectPlaceholder, {
-                    label: label.toLocaleLowerCase(locale),
-                  })}
-              </option>
-            )}
-            {options?.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <span aria-hidden="true" className={styles.chevron}>
-            <ChevronDownIcon />
+            <ChevronDownIcon className="size-4 stroke-[1.7]" />
           </span>
         </span>
       ) : type === "textarea" ? (
-        <textarea
-          {...controlProps}
-          className={styles.control}
-          placeholder={placeholder}
-          rows={2}
+        <FieldControl
+          className="min-h-[2.55rem] resize-y"
+          render={
+            <textarea {...controlProps} placeholder={placeholder} rows={2} />
+          }
         />
       ) : (
-        <input
+        <FieldControl
           {...controlProps}
           autoComplete={autoComplete}
-          className={styles.control}
           min={min}
           placeholder={placeholder}
           type={type}
         />
       )}
 
-      {hint ? <small id={hintId}>{hint}</small> : null}
+      {hint ? <FieldDescription id={hintId}>{hint}</FieldDescription> : null}
       {error ? (
-        <small className={styles.error} id={errorId}>
+        <FieldError id={errorId} match>
           {error}
-        </small>
+        </FieldError>
       ) : null}
-    </label>
+    </Field>
   );
 }
