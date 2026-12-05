@@ -24,7 +24,7 @@
       },
       "basic-training-ultrasonography": {
         "badge": "Program Pelatihan",
-        "description": "Program penguatan kompetensi pencitraan biomedis melalui pelatihan ultrasonografi untuk anggota dan mitra CoE BHT.",
+        "description": "Pelatihan ultrasonografi untuk memperkuat kompetensi pencitraan biomedis anggota dan mitra CoE BHT.",
         "details": {
           "program-status": {
             "label": "Status",
@@ -155,7 +155,7 @@
       },
       "basic-training-ultrasonography": {
         "badge": "Training Programme",
-        "description": "A programme strengthening biomedical imaging competence through ultrasonography training for CoE BHT members and partners.",
+        "description": "Ultrasonography training strengthening biomedical imaging skills for CoE BHT members and partners.",
         "details": {
           "program-status": {
             "label": "Status",

@@ -7,7 +7,7 @@
     "workbookRowTemplate": "Workbook KM 2026 · Evaluasi 2026 baris {row}",
     "previousPeriodLabel": "2025",
     "unavailableReasons": {
-      "KM-30": "Indikator ini bernilai kapasitas magang, bukan jumlah peserta. Rekam peserta magang menjadi bukti operasional dan tidak dijumlahkan menjadi kapasitas."
+      "KM-30": "Indikator ini mengukur kapasitas magang, bukan jumlah peserta; rekam peserta magang hanya menjadi bukti operasional."
     },
     "indicators": {
       "KM-9": {
@@ -30,31 +30,31 @@
       },
       "KM-12": {
         "businessDateLabel": "Tanggal terbit",
-        "calculation": "Jumlah publikasi pada jurnal nasional terakreditasi Sinta 1 sampai Sinta 4 yang sekurang-kurangnya sudah masuk tahap penelaahan di penerbit.",
+        "calculation": "Publikasi jurnal nasional terakreditasi Sinta 1–4 yang minimal sudah tahap penelaahan di penerbit.",
         "definition": "Jumlah publikasi pada jurnal nasional terakreditasi Sinta 1 sampai Sinta 4.",
         "purpose": "Mengukur academic excellence pusat unggulan."
       },
       "KM-13": {
         "businessDateLabel": "Tanggal terbit",
-        "calculation": "Jumlah publikasi jurnal internasional bereputasi selain Q1/Q2 yang sekurang-kurangnya sudah masuk tahap penelaahan di penerbit.",
+        "calculation": "Publikasi jurnal internasional bereputasi selain Q1/Q2 yang minimal tahap penelaahan penerbit.",
         "definition": "Jumlah jurnal internasional bereputasi selain Q1/Q2, termasuk book chapter.",
         "purpose": "Mengukur academic excellence pusat unggulan."
       },
       "KM-14": {
         "businessDateLabel": "Tanggal terbit",
-        "calculation": "Jumlah publikasi jurnal internasional bereputasi setara Q1 atau Q2 yang sekurang-kurangnya sudah masuk tahap penelaahan di penerbit.",
+        "calculation": "Publikasi jurnal internasional bereputasi setara Q1/Q2 yang minimal tahap penelaahan penerbit.",
         "definition": "Jumlah jurnal internasional bereputasi setara Q1 atau Q2.",
         "purpose": "Mengukur academic excellence pusat unggulan."
       },
       "KM-15": {
         "businessDateLabel": "Tanggal pengajuan",
-        "calculation": "Jumlah realisasi pengajuan HKI pada tahun berjalan sampai pendaftaran ke Kemenkumham melalui klinik HKI Telkom University, dihitung setelah memperoleh nomor registrasi.",
+        "calculation": "Pengajuan HKI tahun berjalan ke Kemenkumham via klinik HKI Tel-U; dihitung setelah mendapat nomor registrasi.",
         "definition": "Pengajuan HKI yang diakui Kemenkumham dan diperoleh pada tahun berjalan.",
         "purpose": "Mengukur upaya dan kemampuan lembaga melindungi hak kekayaan intelektual dosen."
       },
       "KM-16": {
         "businessDateLabel": "Tanggal pengajuan",
-        "calculation": "Jumlah realisasi pengajuan paten pada tahun berjalan sampai pendaftaran ke Kemenkumham melalui klinik HKI Telkom University, dihitung setelah memperoleh nomor registrasi.",
+        "calculation": "Pengajuan paten tahun berjalan ke Kemenkumham via klinik HKI Tel-U; dihitung setelah mendapat nomor registrasi.",
         "definition": "Pengajuan paten pada tahun berjalan, minimal sudah submit.",
         "purpose": "Mengukur upaya dan kemampuan lembaga melindungi hak kekayaan intelektual dosen."
       },
@@ -174,8 +174,8 @@
       },
       "KM-39": {
         "businessDateLabel": "Tanggal pengajuan",
-        "calculation": "Jumlah submit proposal non-riset oleh dosen anggota CoE, termasuk pelatihan, transfer teknologi, jasa konsultasi, dan pengabdian masyarakat.",
-        "definition": "Proposal non-riset berupa pelatihan, transfer teknologi, jasa konsultasi, bentuk hilirisasi keahlian lain, serta pengabdian masyarakat CSR dan DRPM.",
+        "calculation": "Proposal non-riset diajukan dosen CoE (pelatihan, transfer teknologi, konsultasi, dan pengabdian).",
+        "definition": "Proposal non-riset: pelatihan, transfer teknologi, konsultasi, hilirisasi keahlian, serta abdimas CSR dan DRPM.",
         "purpose": "Mengukur upaya lembaga menginisiasi kontrak non-riset."
       }
     }
@@ -188,7 +188,7 @@
     "workbookRowTemplate": "KM 2026 Workbook · 2026 Evaluation row {row}",
     "previousPeriodLabel": "2025",
     "unavailableReasons": {
-      "KM-30": "This indicator measures internship capacity, not the number of participants. Intern records serve as operational evidence and are not summed as capacity."
+      "KM-30": "Measures internship capacity rather than headcount; intern records serve as proof and are not summed."
     },
     "indicators": {
       "KM-9": {
@@ -211,31 +211,31 @@
       },
       "KM-12": {
         "businessDateLabel": "Publication date",
-        "calculation": "Number of publications in Sinta 1 to Sinta 4 accredited national journals that have at least entered publisher review.",
+        "calculation": "Publications in Sinta 1–4 accredited national journals that have entered publisher review.",
         "definition": "Number of publications in Sinta 1 to Sinta 4 accredited national journals.",
         "purpose": "Measures the academic excellence of the centre of excellence."
       },
       "KM-13": {
         "businessDateLabel": "Publication date",
-        "calculation": "Number of publications in reputable international journals other than Q1/Q2 that have at least entered publisher review.",
+        "calculation": "Publications in reputable international journals outside Q1/Q2 under publisher review.",
         "definition": "Number of reputable international journals other than Q1/Q2, including book chapters.",
         "purpose": "Measures the academic excellence of the centre of excellence."
       },
       "KM-14": {
         "businessDateLabel": "Publication date",
-        "calculation": "Number of publications in reputable international journals equivalent to Q1 or Q2 that have at least entered publisher review.",
+        "calculation": "Publications in Q1/Q2 reputable international journals under publisher review.",
         "definition": "Number of reputable international journals equivalent to Q1 or Q2.",
         "purpose": "Measures the academic excellence of the centre of excellence."
       },
       "KM-15": {
         "businessDateLabel": "Submission date",
-        "calculation": "Number of IP filings in the current year up to registration with the Ministry of Law via the Telkom University IP clinic, counted once a registration number is obtained.",
+        "calculation": "Current-year IP filings to Kemenkumham via the Tel-U IP clinic, counted after obtaining a registration number.",
         "definition": "IP filings recognised by the Ministry of Law and obtained in the current year.",
         "purpose": "Measures the institution's effort and capability to protect lecturers' intellectual property."
       },
       "KM-16": {
         "businessDateLabel": "Submission date",
-        "calculation": "Number of patent filings in the current year up to registration with the Ministry of Law via the Telkom University IP clinic, counted once a registration number is obtained.",
+        "calculation": "Current-year patent filings to Kemenkumham via the Tel-U IP clinic, counted after obtaining a registration number.",
         "definition": "Patent filings in the current year, at least submitted.",
         "purpose": "Measures the institution's effort and capability to protect lecturers' intellectual property."
       },
@@ -355,8 +355,8 @@
       },
       "KM-39": {
         "businessDateLabel": "Submission date",
-        "calculation": "Number of non-research proposals submitted by CoE member lecturers, including training, technology transfer, consultancy services and community service.",
-        "definition": "Non-research proposals such as training, technology transfer, consultancy services, other expertise downstreaming, as well as CSR and DRPM community service.",
+        "calculation": "Non-research proposals submitted by CoE lecturers (training, tech transfer, consultancy, community service).",
+        "definition": "Non-research proposals: training, tech transfer, consultancy, expertise downstreaming, and CSR/DRPM service.",
         "purpose": "Measures the institution's effort to initiate non-research contracts."
       }
     }

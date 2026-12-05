@@ -1,7 +1,7 @@
 {
   "id": {
     "candidatesSentNote": "{count} kandidat masuk ke Tinjauan.",
-    "cardDescription": "Ekstraksi berjalan pada satu dokumen dengan satu profil KM 2026. Hasilnya masuk ke Tinjauan sebagai kandidat, tidak mengubah data resmi.",
+    "cardDescription": "Ekstraksi memakai satu dokumen dan satu profil KM 2026; hasilnya masuk Tinjauan sebagai kandidat.",
     "cardTitle": "Pilih dokumen untuk diekstrak",
     "description": "Periksa setiap kandidat isian beserta potongan sumber sebelum mengirimkannya ke antrean Tinjauan.",
     "documentSelectLabel": "Pilih dokumen",
@@ -18,7 +18,7 @@
   },
   "en": {
     "candidatesSentNote": "{count} candidates were sent to Review.",
-    "cardDescription": "Extraction runs on one document with one KM 2026 profile. The result goes to Review as a candidate and never changes official data.",
+    "cardDescription": "Extracts one document using one KM 2026 profile; results enter Review as candidates without altering official data.",
     "cardTitle": "Choose a document to extract",
     "description": "Check every candidate field and its source passage before it goes to the Review queue.",
     "documentSelectLabel": "Choose a document",

@@ -1,7 +1,7 @@
 {
   "id": {
     "title": "Pengumpulan Data",
-    "description": "Ajukan nama peneliti beserta profil SINTA dan Google Scholar-nya sebagai pekerjaan pengumpulan. Hasilnya masuk ke Tinjauan, bukan langsung ke data resmi.",
+    "description": "Ajukan nama peneliti serta profil SINTA dan Google Scholar; hasilnya masuk ke Tinjauan, bukan langsung ke data resmi.",
     "metrics": {
       "jobsLabel": "Pekerjaan Pengumpulan",
       "activeLabel": "Sedang Diproses",
@@ -20,7 +20,7 @@
       "scholarUrlLabel": "URL Google Scholar",
       "scholarUrlPlaceholder": "https://scholar.google.com/citations?user=…",
       "submitLabel": "Mulai pengumpulan",
-      "noCreateAccess": "Akun Anda dapat melihat riwayat pengumpulan, tetapi belum dapat mengajukan pekerjaan baru. Hubungi pengelola bila memerlukan akses.",
+      "noCreateAccess": "Akun Anda hanya dapat melihat riwayat pengumpulan; hubungi pengelola untuk mengajukan pekerjaan baru.",
       "validationError": "Isi nama lengkap, URL SINTA, dan URL Google Scholar. Ketiganya wajib diisi.",
       "queuedNotice": "Pekerjaan ditambahkan ke antrean pengumpulan.",
       "submitError": "Pekerjaan belum dapat diajukan.",
@@ -107,7 +107,7 @@
   },
   "en": {
     "title": "Data Collection",
-    "description": "Submit a researcher's name with their SINTA and Google Scholar profiles as a collection job. This page shows candidate results without writing them directly to official data.",
+    "description": "Submit a researcher with SINTA and Google Scholar profiles; results enter Review rather than writing straight to official data.",
     "metrics": {
       "jobsLabel": "Collection Jobs",
       "activeLabel": "In Progress",
@@ -126,7 +126,7 @@
       "scholarUrlLabel": "Google Scholar URL",
       "scholarUrlPlaceholder": "https://scholar.google.com/citations?user=…",
       "submitLabel": "Start collection",
-      "noCreateAccess": "Your account can view the collection history but cannot submit new jobs. Contact an administrator if you need access.",
+      "noCreateAccess": "Your account can view collection history only; contact an administrator to submit new jobs.",
       "validationError": "Enter the full name, a SINTA URL, and a Google Scholar URL. All three are required.",
       "queuedNotice": "The collection job was added to the queue.",
       "submitError": "The job could not be submitted.",

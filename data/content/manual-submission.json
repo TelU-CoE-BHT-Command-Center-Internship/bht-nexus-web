@@ -3,7 +3,7 @@
     "domains": {
       "publication": {
         "buttonLabel": "Ajukan publikasi",
-        "description": "Catat publikasi yang belum ada di Data Resmi. Sistem menyarankan indikator KM dari metadata; reviewer yang memverifikasi keterkaitannya.",
+        "description": "Catat publikasi baru untuk Data Resmi; sistem menyarankan KM dan reviewer memverifikasinya.",
         "eyebrow": "Data Resmi · Publikasi",
         "noun": "publikasi",
         "officialLabel": "Publikasi",
@@ -25,7 +25,7 @@
       },
       "contract": {
         "buttonLabel": "Ajukan kontrak / proposal",
-        "description": "Catat kontrak atau proposal dengan pihak, periode, dan bukti utama. Sistem menyarankan KM dari jenis dan cakupan rekam.",
+        "description": "Catat kontrak atau proposal beserta pihak, periode, dan bukti; sistem menyarankan KM dari cakupannya.",
         "eyebrow": "Data Resmi · Kontrak & Proposal",
         "noun": "kontrak atau proposal",
         "officialLabel": "Kontrak & Proposal",
@@ -36,7 +36,7 @@
       },
       "academic": {
         "buttonLabel": "Ajukan kegiatan akademik",
-        "description": "Catat bimbingan, magang, tugas akhir, atau kegiatan mahasiswa. Gunakan referensi peserta yang sesuai kebijakan akses data.",
+        "description": "Catat bimbingan, magang, atau tugas akhir memakai referensi peserta sesuai kebijakan akses.",
         "eyebrow": "Data Resmi · Akademik",
         "noun": "kegiatan akademik",
         "officialLabel": "Akademik",
@@ -205,7 +205,7 @@
         "typeLabel": "Magang mahasiswa",
         "suggestion": {
           "reason": "Jenis kegiatan menunjukkan kapasitas magang mahasiswa.",
-          "evidenceRule": "NIM, nama, fakultas, program studi, kegiatan, penyelenggara, pembimbing, durasi, tahun, dan tautan bukti. Satu rekam mewakili satu mahasiswa sebagai bukti operasional; nilai kapasitas diverifikasi terpisah sesuai definisi evaluasi."
+          "evidenceRule": "NIM, nama, fakultas, prodi, kegiatan, penyelenggara, pembimbing, durasi, tahun, dan tautan bukti. Satu rekam per mahasiswa; kapasitas diverifikasi terpisah."
         }
       },
       "final-project": {
@@ -704,7 +704,7 @@
       "savedOnServer": "Tersimpan di server · {time}",
       "draftSavedMessage": "Draft tersimpan di server dan dapat dibuka dari perangkat lain.",
       "draftSaveError": "Draft belum dapat disimpan ke server.",
-      "confirmCancel": "Pengajuan ini belum dikirim. Tetap kembali ke Data Resmi? Perubahan yang belum disimpan sebagai draft akan hilang saat tab ditutup.",
+      "confirmCancel": "Pengajuan belum dikirim. Tetap kembali ke Data Resmi? Perubahan di luar draft akan hilang saat tab ditutup.",
       "submitError": "Pengajuan belum dapat dikirim. Isian Anda tetap tersimpan; coba kirim lagi.",
       "noAccessDescription": "Akun Anda belum dapat mengirim pengajuan ke Tinjauan. Hubungi pengurus CoE BHT bila capaian Anda perlu dicatat.",
       "returnToOfficial": "Kembali ke {label}",
@@ -747,7 +747,7 @@
       "reviewCardMiddle": ", data diteruskan ke reviewer untuk diverifikasi dan berstatus",
       "reviewCardStatusName": " Menunggu Tinjauan",
       "reviewCardEnd": ".",
-      "actionNoticeDefault": "Jika metadata belum lengkap, pengajuan tetap dapat dikirim selama bidang wajib dan bukti utama tersedia. Keterkaitan KM dapat ditentukan setelah verifikasi.",
+      "actionNoticeDefault": "Pengajuan tetap bisa dikirim selama bidang wajib dan bukti terisi; kaitan KM ditentukan setelah verifikasi.",
       "cancelButton": "Batal",
       "savingDraft": "Menyimpan...",
       "saveDraftButton": "Simpan draft",
@@ -791,7 +791,7 @@
     "domains": {
       "publication": {
         "buttonLabel": "Submit publication",
-        "description": "Record a publication that is not yet in Official Data. The system suggests a KM indicator from metadata; a reviewer verifies the link.",
+        "description": "Record publications missing from Official Data; system suggests KM indicators for reviewer verification.",
         "eyebrow": "Official Data · Publications",
         "noun": "publication",
         "officialLabel": "Publications",
@@ -813,7 +813,7 @@
       },
       "contract": {
         "buttonLabel": "Submit contract / proposal",
-        "description": "Record a contract or proposal with its parties, period and primary evidence. The system suggests a KM indicator from the record type and scope.",
+        "description": "Record contracts or proposals with parties, period, and primary proof; KM suggestions follow type and scope.",
         "eyebrow": "Official Data · Contracts & Proposals",
         "noun": "contract or proposal",
         "officialLabel": "Contracts & Proposals",
@@ -824,7 +824,7 @@
       },
       "academic": {
         "buttonLabel": "Submit academic activity",
-        "description": "Record supervision, internships, final projects or student activities. Use a participant reference that follows the data access policy.",
+        "description": "Record supervision, internships, or theses using participant references aligned with data access policy.",
         "eyebrow": "Official Data · Academic",
         "noun": "academic activity",
         "officialLabel": "Academic",
@@ -993,7 +993,7 @@
         "typeLabel": "Student internship",
         "suggestion": {
           "reason": "The activity type indicates student internship capacity.",
-          "evidenceRule": "Student ID, name, faculty, study programme, activity, organiser, supervisor, duration, year and evidence link. One record represents one student as operational evidence; capacity figures are verified separately per evaluation definition."
+          "evidenceRule": "Student ID, name, faculty, study programme, activity, organiser, supervisor, duration, year, and evidence link. One record per student; capacity verifies separately."
         }
       },
       "final-project": {
@@ -1492,7 +1492,7 @@
       "savedOnServer": "Saved on server · {time}",
       "draftSavedMessage": "Draft saved on server and available from other devices.",
       "draftSaveError": "The draft could not be saved to the server yet.",
-      "confirmCancel": "This submission has not been sent. Return to Official Data anyway? Unsaved draft changes will be lost when the tab closes.",
+      "confirmCancel": "Submission not sent. Return to Official Data anyway? Unsaved draft changes will be lost on tab close.",
       "submitError": "The submission could not be sent yet. Your entries remain saved; try sending again.",
       "noAccessDescription": "Your account cannot send submissions to Review yet. Contact a CoE BHT manager if your output needs to be recorded.",
       "returnToOfficial": "Back to {label}",
@@ -1535,7 +1535,7 @@
       "reviewCardMiddle": ", the data goes to a reviewer for verification with status",
       "reviewCardStatusName": " Waiting for Review",
       "reviewCardEnd": ".",
-      "actionNoticeDefault": "If metadata is not yet complete, the submission can still be sent as long as required fields and primary evidence are filled in. The KM link can be set after verification.",
+      "actionNoticeDefault": "Incomplete metadata can still be submitted once required fields and primary evidence are ready; KM links follow review.",
       "cancelButton": "Cancel",
       "savingDraft": "Saving...",
       "saveDraftButton": "Save draft",

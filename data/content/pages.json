@@ -100,7 +100,7 @@
       "pageDescription": "BHT Nexus saat ini tersedia dalam Bahasa Indonesia.",
       "eyebrow": "Segera hadir",
       "stateTitle": "Versi Bahasa Inggris segera tersedia",
-      "stateDescription": "Silakan lanjutkan dalam Bahasa Indonesia untuk mengakses layanan dan informasi BHT Nexus. Terima kasih atas kesabaran Anda.",
+      "stateDescription": "Lanjutkan dalam Bahasa Indonesia untuk mengakses layanan dan informasi BHT Nexus.",
       "button": "Lanjutkan dalam Bahasa Indonesia"
     },
     "workspaceError": {
@@ -112,14 +112,14 @@
       "title": "BHT Nexus belum dapat dihubungi",
       "home": "Kembali ke situs CoE BHT",
       "retry": "Coba lagi",
-      "description": "Ruang kerja membutuhkan layanan BHT Nexus yang saat ini belum dapat dihubungi. Data Anda tidak berubah. Coba lagi beberapa saat lagi."
+      "description": "Layanan BHT Nexus belum dapat dihubungi saat ini; data tetap aman. Coba lagi sebentar lagi."
     },
     "rateLimited": {
       "eyebrow": "Tunggu sebentar",
       "title": "Terlalu banyak permintaan saat ini",
       "home": "Kembali ke situs CoE BHT",
       "retry": "Coba lagi",
-      "description": "BHT Nexus sedang membatasi permintaan dari jaringan Anda untuk sementara. Data Anda tidak berubah. Tunggu sebentar lalu coba lagi."
+      "description": "Permintaan dari jaringan Anda dibatasi sementara; data tetap aman. Tunggu sebentar lalu coba lagi."
     },
     "academic": {
       "title": "Akademik",
@@ -144,13 +144,13 @@
     "broadcast": {
       "title": "Broadcast / Newsletter",
       "description": "Penyusunan broadcast email untuk anggota CoE BHT beserta tampilan emailnya.",
-      "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka Broadcast / Newsletter. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
+      "noAccessDescription": "Akun Anda belum berizin membuka Broadcast / Newsletter; hubungi pengelola bila akses ini diperlukan.",
       "noAccessTitle": "Broadcast / Newsletter tidak tersedia untuk akun Anda"
     },
     "content": {
       "title": "Editor Konten",
-      "description": "Sunting teks dwibahasa, gambar, dan susunan blok halaman utama CoE BHT lalu terbitkan draf sebagai pull request.",
-      "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka Editor Konten. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
+      "description": "Sunting teks dwibahasa, gambar, dan blok halaman utama CoE BHT lalu terbitkan draf sebagai pull request.",
+      "noAccessDescription": "Akun Anda belum berizin membuka Editor Konten; hubungi pengelola bila akses ini diperlukan.",
       "noAccessTitle": "Editor Konten tidak tersedia untuk akun Anda"
     },
     "reviews": {
@@ -161,7 +161,7 @@
       "title": "Monitoring KM",
       "description": "Pemantauan indikator KM CoE BHT berdasarkan data resmi BHT Nexus.",
       "noAccessTitle": "Monitoring KM tidak tersedia untuk akun Anda",
-      "noAccessDescription": "Akun Anda belum memiliki izin untuk membuka pemantauan indikator KM. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
+      "noAccessDescription": "Akun Anda belum berizin membuka pemantauan KM; hubungi pengelola bila akses ini diperlukan.",
       "loading": "Memuat pemantauan KM…",
       "errorTitle": "Terjadi kendala saat memuat pemantauan KM",
       "errorDescription": "Pemantauan KM tidak dapat dimuat saat ini. Data resmi tidak berubah. Coba muat kembali bagian ini.",
@@ -171,7 +171,7 @@
       "domainPageDescription": "Capaian indikator KM per domain.",
       "domainNotFoundEyebrow": "Domain tidak ditemukan",
       "domainNotFoundTitle": "Domain KM ini tidak tersedia pada Monitoring KM",
-      "domainNotFoundDescription": "Alamat yang dibuka tidak menunjuk domain KM yang dipantau. Pilih domain dari Ringkasan Monitoring KM agar konteksnya tetap benar.",
+      "domainNotFoundDescription": "Alamat tidak menunjuk domain KM yang dipantau; pilih domain dari Ringkasan Monitoring KM.",
       "domainNotFoundMetaTitle": "Domain tidak ditemukan · Monitoring KM",
       "domainNotFoundMetaDescription": "Domain KM yang diminta tidak tersedia pada Monitoring KM.",
       "backToSummary": "Kembali ke Ringkasan",
@@ -180,7 +180,7 @@
       "indicatorPageDescription": "Rincian indikator KM.",
       "indicatorNotFoundEyebrow": "Indikator tidak ditemukan",
       "indicatorNotFoundTitle": "Indikator KM ini tidak tersedia pada domain tersebut",
-      "indicatorNotFoundDescription": "Alamat yang dibuka tidak menunjuk indikator KM yang dipantau pada domain tersebut. Pilih indikator dari ikhtisar domainnya agar konteksnya tetap benar.",
+      "indicatorNotFoundDescription": "Alamat tidak menunjuk indikator KM di domain ini; pilih indikator dari ikhtisar domain.",
       "indicatorNotFoundMetaTitle": "Indikator tidak ditemukan · Monitoring KM",
       "indicatorNotFoundMetaDescription": "Indikator KM yang diminta tidak tersedia pada Monitoring KM.",
       "indicatorMetaTitle": "{id} · Monitoring KM",
@@ -288,7 +288,7 @@
       "pageDescription": "BHT Nexus is currently available in Indonesian.",
       "eyebrow": "Coming soon",
       "stateTitle": "The English version will be available soon",
-      "stateDescription": "Please continue in Indonesian to access BHT Nexus services and information. Thank you for your patience.",
+      "stateDescription": "Continue in Indonesian to access BHT Nexus services and information.",
       "button": "Continue in Indonesian"
     },
     "workspaceError": {
@@ -300,14 +300,14 @@
       "title": "BHT Nexus cannot be reached right now",
       "home": "Back to CoE BHT site",
       "retry": "Try again",
-      "description": "The workspace needs the BHT Nexus service, which cannot be reached right now. Your data is unchanged. Please try again in a moment."
+      "description": "The BHT Nexus service is currently unreachable; your data is unchanged. Please retry shortly."
     },
     "rateLimited": {
       "eyebrow": "Please wait",
       "title": "Too many requests right now",
       "home": "Back to CoE BHT site",
       "retry": "Try again",
-      "description": "BHT Nexus is limiting requests from your network for a moment. Your data is unchanged. Please wait a little and try again."
+      "description": "Requests from your network are temporarily limited; your data is safe. Wait a moment and retry."
     },
     "academic": {
       "title": "Academic",
@@ -332,13 +332,13 @@
     "broadcast": {
       "title": "Broadcast / Newsletter",
       "description": "Compose email broadcasts for CoE BHT members with an email preview.",
-      "noAccessDescription": "Your account does not have permission to open Broadcast / Newsletter. Return to the workspace or contact an administrator if you need access.",
+      "noAccessDescription": "Your account lacks permission for Broadcast / Newsletter; contact an administrator if access is needed.",
       "noAccessTitle": "Broadcast / Newsletter is not available for your account"
     },
     "content": {
       "title": "Content Editor",
-      "description": "Edit bilingual texts, images, and homepage block layout of the CoE BHT landing site, then publish drafts as a pull request.",
-      "noAccessDescription": "Your account does not have permission to open the Content Editor. Return to the workspace or contact an administrator if you need access.",
+      "description": "Edit CoE BHT homepage bilingual texts, images, and blocks, then publish drafts as a pull request.",
+      "noAccessDescription": "Your account lacks permission for the Content Editor; contact an administrator if access is needed.",
       "noAccessTitle": "Content Editor is not available for your account"
     },
     "reviews": {
@@ -349,7 +349,7 @@
       "title": "KM Monitoring",
       "description": "Monitoring CoE BHT KM indicators based on official BHT Nexus data.",
       "noAccessTitle": "KM Monitoring is not available for your account",
-      "noAccessDescription": "Your account does not have permission to open KM indicator monitoring. Return to the workspace or contact an administrator if you need access.",
+      "noAccessDescription": "Your account lacks permission for KM monitoring; contact an administrator if access is needed.",
       "loading": "Loading KM monitoring…",
       "errorTitle": "We could not load KM monitoring",
       "errorDescription": "KM monitoring cannot be loaded right now. Official data remains unchanged. Try loading this section again.",
@@ -359,7 +359,7 @@
       "domainPageDescription": "KM indicator achievement by domain.",
       "domainNotFoundEyebrow": "Domain not found",
       "domainNotFoundTitle": "This KM domain is not available in KM Monitoring",
-      "domainNotFoundDescription": "The address opened does not point to a monitored KM domain. Choose a domain from the KM Monitoring summary to keep the context accurate.",
+      "domainNotFoundDescription": "Address does not match a monitored KM domain; select a domain from KM Monitoring summary.",
       "domainNotFoundMetaTitle": "Domain not found · KM Monitoring",
       "domainNotFoundMetaDescription": "The requested KM domain is not available in KM Monitoring.",
       "backToSummary": "Back to Summary",
@@ -368,7 +368,7 @@
       "indicatorPageDescription": "KM indicator details.",
       "indicatorNotFoundEyebrow": "Indicator not found",
       "indicatorNotFoundTitle": "This KM indicator is not available in that domain",
-      "indicatorNotFoundDescription": "The address opened does not point to a monitored KM indicator in that domain. Choose an indicator from its domain overview to keep the context accurate.",
+      "indicatorNotFoundDescription": "Address does not match a KM indicator in this domain; pick one from its domain overview.",
       "indicatorNotFoundMetaTitle": "Indicator not found · KM Monitoring",
       "indicatorNotFoundMetaDescription": "The requested KM indicator is not available in KM Monitoring.",
       "indicatorMetaTitle": "{id} · KM Monitoring",

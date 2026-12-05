@@ -34,7 +34,7 @@
       "issue": "Uraian kendala:",
       "time": "Waktu kejadian:"
     },
-    "accessDeniedDescription": "Akun Anda belum memiliki izin untuk membuka halaman ini. Silakan kembali ke ruang kerja atau hubungi pengelola jika akses tersebut diperlukan.",
+    "accessDeniedDescription": "Akun Anda belum berizin membuka halaman ini; kembali ke ruang kerja atau hubungi pengelola.",
     "accessDeniedEyebrow": "Akses dibatasi",
     "accessDeniedReturnLabel": "Kembali ke ruang kerja",
     "accessDeniedTitle": "Halaman ini tidak tersedia untuk akun Anda",
@@ -99,7 +99,7 @@
       "issue": "Issue description:",
       "time": "Time of occurrence:"
     },
-    "accessDeniedDescription": "Your account cannot open this page. Return to the workspace or contact an administrator if you need access.",
+    "accessDeniedDescription": "Your account cannot open this page; return to the workspace or contact an administrator.",
     "accessDeniedEyebrow": "Access restricted",
     "accessDeniedReturnLabel": "Return to workspace",
     "accessDeniedTitle": "This page is not available to your account",
