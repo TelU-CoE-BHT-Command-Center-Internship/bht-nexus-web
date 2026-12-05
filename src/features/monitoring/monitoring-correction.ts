@@ -1,10 +1,10 @@
-import type { MonitoringRecordView } from "@/features/monitoring/monitoring-view";
-import type { OfficialRecordCorrectionValues } from "@/features/official-records/official-record-corrections";
 import {
   correctOfficialRecord,
   type OfficialRecordCorrectionResult,
 } from "@/lib/api-official-record-corrections";
 import type { RecordTrailHouse } from "@/lib/api-record-trail";
+import type { OfficialRecordCorrectionValues } from "@/shared/official-records/official-record-corrections";
+import type { MonitoringRecordView } from "./monitoring-view";
 
 const houseByFamily: Record<
   MonitoringRecordView["correction"]["family"],

@@ -18,8 +18,16 @@ import {
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
-import type { AuditReviewRecord } from "@/features/audit-review/audit-review-content";
-import styles from "@/features/manual-submission/manual-submission.module.css";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
+import {
+  deleteManualSubmissionDraft,
+  getManualSubmissionDraft,
+  saveManualSubmissionDraft,
+} from "@/lib/api-submissions";
+import type { AuditReviewRecord } from "@/shared/review-session/audit-review-content";
 import {
   createEmptyManualSubmissionValues,
   type ManualFieldDefinition,
@@ -31,24 +39,16 @@ import {
   manualSubtype,
   manualSubtypeFields,
   validateManualSubmissionFields,
-} from "@/features/manual-submission/manual-submission-model";
-import { manualSubmissionRoutes } from "@/features/manual-submission/manual-submission-routes";
+} from "@/shared/review-session/manual-submission-model";
+import { manualSubmissionRoutes } from "@/shared/review-session/manual-submission-routes";
 import {
   manualSubmissionFieldErrors,
   submitNexusManualSubmission,
-} from "@/features/manual-submission/manual-submission-server";
-import { NexusManualSubmissionSuccess } from "@/features/manual-submission/manual-submission-success";
-import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
-import { useNexusReviewSession } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE, type Locale } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
-import {
-  deleteManualSubmissionDraft,
-  getManualSubmissionDraft,
-  saveManualSubmissionDraft,
-} from "@/lib/api-submissions";
+} from "@/shared/review-session/manual-submission-server";
+import { manualSubmissionText } from "@/shared/review-session/manual-submission-text";
+import { useNexusReviewSession } from "@/shared/review-session/review-session";
+import styles from "./manual-submission.module.css";
+import { NexusManualSubmissionSuccess } from "./manual-submission-success";
 
 type NexusManualSubmissionPageProps = {
   domain: ManualSubmissionDomain;

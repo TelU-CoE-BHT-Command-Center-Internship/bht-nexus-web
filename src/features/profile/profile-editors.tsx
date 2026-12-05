@@ -7,20 +7,20 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
-import type { NexusMemberAvatarPosition } from "@/features/members/member-avatar";
-import { NexusMemberProfilePhoto } from "@/features/members/member-profile-photo";
-import type {
-  MemberProfileDraft,
-  MemberProfileErrors,
-} from "@/features/members/members-model";
-import { NexusProfileModal } from "@/features/profile/profile-modal";
-import styles from "@/features/profile/profile-modal.module.css";
+import { useLocale } from "@/i18n/use-locale";
 import type {
   NexusProfileDraft,
   NexusProfileErrors,
-} from "@/features/profile/profile-model";
-import { profileText } from "@/features/profile/profile-text";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/accounts/profile-model";
+import { profileText } from "@/shared/accounts/profile-text";
+import type { NexusMemberAvatarPosition } from "@/shared/members/member-avatar";
+import { NexusMemberProfilePhoto } from "@/shared/members/member-profile-photo";
+import type {
+  MemberProfileDraft,
+  MemberProfileErrors,
+} from "@/shared/members/members-model";
+import { NexusProfileModal } from "./profile-modal";
+import styles from "./profile-modal.module.css";
 
 type FormChangeHandler = (
   event: ChangeEvent<

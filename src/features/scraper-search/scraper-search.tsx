@@ -53,24 +53,9 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import { getAutomationStatusLabel } from "@/features/automation-status/automation-status-content";
-import { NexusMemberContext } from "@/features/members/member-context";
-import {
-  collectionMemberBindingMatches,
-  collectionProfileMatchesSource,
-  createCollectionMemberBinding,
-} from "@/features/scraper-search/collection-identity";
-import styles from "@/features/scraper-search/scraper-search.module.css";
-import type {
-  CollectionJob,
-  CollectionSource,
-} from "@/features/scraper-search/scraper-search-content";
-import {
-  type ScraperSearchText,
-  scraperSearchText,
-} from "@/features/scraper-search/scraper-search-text";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
@@ -83,7 +68,19 @@ import {
   retryJob,
   syncReviewCasesFromJob,
 } from "@/lib/api-jobs";
-import { workspaceHref } from "@/lib/nexus-routes";
+import { getAutomationStatusLabel } from "@/shared/automation-status/automation-status-content";
+import { NexusMemberContext } from "@/shared/members/member-context";
+import {
+  collectionMemberBindingMatches,
+  collectionProfileMatchesSource,
+  createCollectionMemberBinding,
+} from "./collection-identity";
+import styles from "./scraper-search.module.css";
+import type { CollectionJob, CollectionSource } from "./scraper-search-content";
+import {
+  type ScraperSearchText,
+  scraperSearchText,
+} from "./scraper-search-text";
 
 export type NexusCollectionRequest = {
   memberId?: string;

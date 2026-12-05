@@ -3,7 +3,6 @@ import {
   NEXUS_NAVIGATION,
   NEXUS_NAVIGATION_GROUPS,
 } from "@configs/navigation";
-import { COE_BHT_LINKS } from "@data/content/coe-bht";
 import type { ImageProps } from "next/image";
 import { shellText } from "@/components/shell/shell-text";
 import {
@@ -12,12 +11,13 @@ import {
   nexusPreviewWorkspaceAccess,
   nexusWorkspaceCanOpen,
 } from "@/components/shell/workspace-access";
-import type { NexusMemberAvatarPosition } from "@/features/members/member-avatar";
-import { nexusMonitoringRoutes } from "@/features/monitoring/monitoring-evaluation";
-import type { NexusReviewCapabilities } from "@/features/review-session/review-session";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
-import { isEnglishReady, workspaceHref } from "@/lib/nexus-routes";
+import { isEnglishReady, workspaceHref } from "@/i18n/nexus-routes";
+import { COE_BHT_LINKS } from "@/shared/content/coe-bht";
+import type { NexusMemberAvatarPosition } from "@/shared/members/member-avatar";
+import { nexusMonitoringRoutes } from "@/shared/official-records/monitoring-evaluation";
+import type { NexusReviewCapabilities } from "@/shared/review-session/review-session";
 
 export type DashboardShellIconName =
   | "academic"

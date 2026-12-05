@@ -1,20 +1,20 @@
 import { WORKSPACE_TIME_ZONE } from "@configs/site";
 import jasmineCallForPapersPoster from "@data/assets/posters/jasmine-call-for-papers-2026.png";
 import ultrasonographyTrainingImage from "@data/assets/posters/ultrasonography-training.webp";
-import { COE_BHT_PROGRAM_LINKS } from "@data/content/coe-bht";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+import { COE_BHT_PROGRAM_LINKS } from "@/shared/content/coe-bht";
 import type {
   DashboardAnnouncement,
   DashboardFeaturedProgram,
   DashboardMetric,
   DashboardRecentActivity,
   NexusDashboardOverviewContent,
-} from "@/features/dashboard-overview/dashboard-overview-types";
+} from "@/shared/dashboard/dashboard-overview-types";
 import {
   type DashboardText,
   dashboardText,
-} from "@/features/dashboard-overview/dashboard-text";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+} from "@/shared/dashboard/dashboard-text";
 
 function getFeaturedPrograms(words: DashboardText): DashboardFeaturedProgram[] {
   const jasmine = words.featuredPrograms["jasmine-call-for-papers-2026"];

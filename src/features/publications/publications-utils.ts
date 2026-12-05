@@ -1,10 +1,10 @@
-import type { OfficialRecordsText } from "@/features/official-records/official-records-text";
+import type { OfficialRecordsText } from "@/shared/official-records/official-records-text";
 import {
   type NexusPublicationView,
   type PublicationSourceCode,
   publicationSourceCodes,
-} from "@/features/publications/publications-content";
-import type { PublicationsText } from "@/features/publications/publications-text";
+} from "@/shared/official-records/publications-content";
+import type { PublicationsText } from "@/shared/official-records/publications-text";
 
 export type PublicationSourceId =
   | "all"

@@ -41,8 +41,15 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import styles from "@/features/contract-proposals/contract-proposals.module.css";
-import type { ContractProposalKind } from "@/features/contract-proposals/contract-proposals-content";
+import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
+import { requestHouseRecordCompletion } from "@/lib/api-house-records";
+import { NexusMemberContextFilter } from "@/shared/members/member-context";
+import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
+import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
+import type { ContractProposalKind } from "@/shared/official-records/contract-proposals-content";
 import {
   contractProposalDisplayTitle,
   contractProposalEvidenceLabel,
@@ -51,31 +58,24 @@ import {
   contractProposalPrimaryParty,
   type NexusContractProposalContent,
   type NexusContractProposalView,
-} from "@/features/contract-proposals/contract-proposals-content";
-import { NexusContractProposalIcon } from "@/features/contract-proposals/contract-proposals-icons";
-import { useNexusContractProposalCatalog } from "@/features/contract-proposals/contract-proposals-server";
+} from "@/shared/official-records/contract-proposals-content";
+import { useNexusContractProposalCatalog } from "@/shared/official-records/contract-proposals-server";
 import {
   type ContractProposalsText,
   contractProposalsText,
-} from "@/features/contract-proposals/contract-proposals-text";
-import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
-import { NexusMemberContextFilter } from "@/features/members/member-context";
-import type { MetadataCompletionResolutions } from "@/features/metadata-completion/metadata-completion-model";
-import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+} from "@/shared/official-records/contract-proposals-text";
 import {
   type OfficialRecordsText,
   officialRecordsText,
-} from "@/features/official-records/official-records-text";
-import { useNexusMemberName } from "@/features/publications/publication-server";
-import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
-import { requestHouseRecordCompletion } from "@/lib/api-house-records";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/official-records/official-records-text";
+import { useNexusMemberName } from "@/shared/official-records/publication-server";
+import { NexusManualSubmissionLink } from "@/shared/review-session/manual-submission-link";
+import { useOptionalNexusReviewSession } from "@/shared/review-session/review-session";
+import styles from "./contract-proposals.module.css";
+import { NexusContractProposalIcon } from "./contract-proposals-icons";
 
 const NexusContractProposalDetail = dynamic(() =>
-  import("@/features/contract-proposals/contract-proposals-detail").then(
+  import("./contract-proposals-detail").then(
     (module) => module.NexusContractProposalDetail,
   ),
 );

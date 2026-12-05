@@ -9,26 +9,26 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { displayRecordId } from "@/components/workspace/workspace-format";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusAccessSummaryModule,
   type NexusRoleResolution,
   nexusRoleAccessSummary,
   nexusRoleHealth,
-} from "@/features/access-policy/access-policy";
-import { nexusAccountSpecialAccessLabel } from "@/features/accounts/account-special-access";
-import { accountsText } from "@/features/accounts/accounts-text";
-import styles from "@/features/administration/administration.module.css";
+} from "@/shared/access-policy/access-policy";
+import { nexusAccountSpecialAccessLabel } from "@/shared/accounts/account-special-access";
+import { accountsText } from "@/shared/accounts/accounts-text";
 import type {
   NexusAccountSpecialAccess,
   NexusAdministrationAccount,
-} from "@/features/administration/administration-content";
-import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
-import type { NexusResolvedAdministrationRelationship } from "@/features/administration/administration-relationship";
-import { administrationText } from "@/features/administration/administration-text";
-import { relatedDataHref } from "@/features/members/member-identity";
-import type { NexusProfileView } from "@/features/profile/profile-model";
-import { profileText } from "@/features/profile/profile-text";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/accounts/administration-content";
+import { NexusAdministrationIcon } from "@/shared/accounts/administration-icons";
+import type { NexusResolvedAdministrationRelationship } from "@/shared/accounts/administration-relationship";
+import { administrationText } from "@/shared/accounts/administration-text";
+import type { NexusProfileView } from "@/shared/accounts/profile-model";
+import { profileText } from "@/shared/accounts/profile-text";
+import { relatedDataHref } from "@/shared/members/member-identity";
+import styles from "./administration.module.css";
 
 type NexusAdministrationDetailProps = {
   /** Module catalogue for the role coverage summary; empty when unreadable. */

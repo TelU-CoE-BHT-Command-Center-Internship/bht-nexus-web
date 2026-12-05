@@ -1,23 +1,26 @@
 import biomedicalLabImage from "@data/assets/stock/dashboard-hero.webp";
 import Image from "next/image";
-import { NexusClusterFilterBar } from "@/features/cluster-scope/cluster-filter-bar";
-import { NexusDashboardAnnouncement } from "@/features/dashboard-announcement/dashboard-announcement";
-import { NexusDashboardInsights } from "@/features/dashboard-insights/dashboard-insights";
-import styles from "@/features/dashboard-overview/dashboard-overview.module.css";
-import { NexusDashboardOverviewIcon } from "@/features/dashboard-overview/dashboard-overview-icons";
-import type { NexusDashboardOverviewContent } from "@/features/dashboard-overview/dashboard-overview-types";
-import { NexusDashboardRecentProjects } from "@/features/dashboard-overview/dashboard-recent-projects";
-import { NexusDashboardResearchActivity } from "@/features/dashboard-overview/dashboard-research-activity";
-import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
+import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/locales";
+import { NexusClusterFilterBar } from "@/shared/cluster-scope/cluster-filter-bar";
+import type { NexusDashboardOverviewContent } from "@/shared/dashboard/dashboard-overview-types";
+import { dashboardText } from "@/shared/dashboard/dashboard-text";
+import styles from "./dashboard-overview.module.css";
+import { NexusDashboardOverviewIcon } from "./dashboard-overview-icons";
+import { NexusDashboardRecentProjects } from "./dashboard-recent-projects";
+import { NexusDashboardResearchActivity } from "./dashboard-research-activity";
 
 type NexusDashboardOverviewProps = {
+  announcements?: ReactNode;
   content: NexusDashboardOverviewContent;
+  insights?: ReactNode;
   locale: Locale;
 };
 
 export function NexusDashboardOverview({
+  announcements,
   content,
+  insights,
   locale,
 }: NexusDashboardOverviewProps) {
   const words = dashboardText(locale).overview;
@@ -112,14 +115,9 @@ export function NexusDashboardOverview({
         </div>
       </section>
 
-      <NexusDashboardAnnouncement announcements={content.announcements} />
+      {announcements}
 
-      <NexusDashboardInsights
-        activities={content.recentActivities}
-        activitiesActionLabel={content.recentActivitiesActionLabel}
-        activitiesTitle={content.recentActivitiesTitle}
-        programs={content.featuredPrograms}
-      />
+      {insights}
 
       <div className={styles.dashboardGrid}>
         <NexusDashboardResearchActivity content={content} locale={locale} />

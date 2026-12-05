@@ -1,30 +1,32 @@
-import { MONITORING_STATUS } from "@data/content/monitoring-workbook";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { MONITORING_STATUS } from "@/shared/content/monitoring-workbook";
 import type {
   NexusKmIndicatorCategory,
   NexusKmIndicatorId,
-} from "@data/content/nexus-km-indicators";
+} from "@/shared/content/nexus-km-indicators";
 import {
   academicMentorNames,
   type NexusAcademicView,
-} from "@/features/academic/academic-content";
-import { academicText } from "@/features/academic/academic-text";
-import type { NexusActivityView } from "@/features/activities/activities-content";
-import { activitiesText } from "@/features/activities/activities-text";
+} from "@/shared/official-records/academic-content";
+import { academicText } from "@/shared/official-records/academic-text";
+import type { NexusActivityView } from "@/shared/official-records/activities-content";
+import { activitiesText } from "@/shared/official-records/activities-text";
 import {
   contractProposalPrimaryParty,
   type NexusContractProposalView,
-} from "@/features/contract-proposals/contract-proposals-content";
-import { contractProposalsText } from "@/features/contract-proposals/contract-proposals-text";
+} from "@/shared/official-records/contract-proposals-content";
+import { contractProposalsText } from "@/shared/official-records/contract-proposals-text";
 import {
   intellectualPropertyCreatorNames,
   type NexusIntellectualPropertyView,
-} from "@/features/intellectual-property/intellectual-property-content";
-import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
+} from "@/shared/official-records/intellectual-property-content";
+import { intellectualPropertyText } from "@/shared/official-records/intellectual-property-text";
 import {
   kmCategoryLabel,
   kmIndicatorLabel,
   monitoringCoreText,
-} from "@/features/monitoring/monitoring-core-text";
+} from "@/shared/official-records/monitoring-core-text";
 import {
   type NexusEvaluationPeriodId,
   type NexusMonitoringSourceFamily,
@@ -33,7 +35,21 @@ import {
   nexusEvaluationText,
   nexusIndicatorHref,
   nexusMonitoringSourceHouse,
-} from "@/features/monitoring/monitoring-evaluation";
+} from "@/shared/official-records/monitoring-evaluation";
+import {
+  type NexusEvaluationQuarter,
+  nexusQuarterLabels,
+  nexusQuarterRangeLabel,
+  nexusQuarters,
+} from "@/shared/official-records/monitoring-quarter";
+import { activityUsesSubmissionDate } from "@/shared/official-records/official-record-corrections";
+import type { OfficialRecordQuality } from "@/shared/official-records/official-records-text";
+import {
+  type NexusPublicationView,
+  publicationAuthorNames,
+  publicationQuartileLabel,
+} from "@/shared/official-records/publications-content";
+import { publicationsText } from "@/shared/official-records/publications-text";
 import {
   measureIndicator,
   type NexusAssessedRecord,
@@ -46,31 +62,15 @@ import {
   nexusIndicatorStatusLabel,
   nexusIndicatorStatusTones,
   summarizeCategory,
-} from "@/features/monitoring/monitoring-measurement";
-import { nexusMonitoringPeriodHref } from "@/features/monitoring/monitoring-period";
-import {
-  type NexusEvaluationQuarter,
-  nexusQuarterLabels,
-  nexusQuarterRangeLabel,
-  nexusQuarters,
-} from "@/features/monitoring/monitoring-quarter";
+} from "./monitoring-measurement";
+import { nexusMonitoringPeriodHref } from "./monitoring-period";
 import {
   monitoringRecordQuarterBasis,
   type NexusMonitoringEvidenceState,
   type NexusMonitoringQuarterBasis,
   type NexusMonitoringRecord,
-} from "@/features/monitoring/monitoring-sources";
-import type { MonitoringTone } from "@/features/monitoring/monitoring-ui";
-import { activityUsesSubmissionDate } from "@/features/official-records/official-record-corrections";
-import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
-import {
-  type NexusPublicationView,
-  publicationAuthorNames,
-  publicationQuartileLabel,
-} from "@/features/publications/publications-content";
-import { publicationsText } from "@/features/publications/publications-text";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+} from "./monitoring-sources";
+import type { MonitoringTone } from "./monitoring-ui";
 
 /**
  * View shape for the overview of one KM domain and the detail of one indicator. Both start from the

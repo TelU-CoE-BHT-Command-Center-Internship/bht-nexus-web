@@ -8,7 +8,12 @@ import {
   NexusWorkspaceNoAccess,
   NexusWorkspaceState,
 } from "@/components/workspace/workspace-state";
-import { kmCategoryLabel } from "@/features/monitoring/monitoring-core-text";
+import { NexusMonitoringIndicatorScreen } from "@/features/monitoring/monitoring-indicator-screen";
+import { nexusMonitoringPeriodParam } from "@/features/monitoring/monitoring-period";
+import { fill } from "@/i18n/fill";
+import { pageLocale } from "@/i18n/page-locale";
+import { pageText } from "@/i18n/page-text";
+import { kmCategoryLabel } from "@/shared/official-records/monitoring-core-text";
 import {
   monitoringHref,
   nexusCategoryFromDomainSlug,
@@ -17,12 +22,7 @@ import {
   nexusIndicatorEvaluation,
   nexusIndicatorIdFromSlug,
   nexusIndicatorSlug,
-} from "@/features/monitoring/monitoring-evaluation";
-import { NexusMonitoringIndicatorScreen } from "@/features/monitoring/monitoring-indicator-screen";
-import { nexusMonitoringPeriodParam } from "@/features/monitoring/monitoring-period";
-import { fill } from "@/i18n/fill";
-import { pageLocale } from "@/i18n/page-locale";
-import { pageText } from "@/i18n/page-text";
+} from "@/shared/official-records/monitoring-evaluation";
 
 type NexusMonitoringIndicatorPageProps = {
   params: Promise<{ domain: string; indicator: string; locale: string }>;

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type {
   DashboardActivityIconName,
   DashboardProgramDetailIconName,
-} from "@/features/dashboard-overview/dashboard-overview-types";
+} from "@/shared/dashboard/dashboard-overview-types";
 
 type InsightsIconName =
   | DashboardActivityIconName

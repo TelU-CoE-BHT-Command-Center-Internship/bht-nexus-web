@@ -4,10 +4,10 @@ import unitedKingdomFlag from "@data/assets/icons/flag-en.svg";
 import indonesiaFlag from "@data/assets/icons/flag-id.svg";
 import Image from "next/image";
 import Link from "next/link";
-import styles from "@/features/login/login.module.css";
-import { getNexusLoginContent } from "@/features/login/login-content";
-import { NexusLoginForm } from "@/features/login/login-form";
 import type { Locale } from "@/i18n/locales";
+import styles from "./login.module.css";
+import { getNexusLoginContent } from "./login-content";
+import { NexusLoginForm } from "./login-form";
 
 type NexusLoginProps = {
   locale: Locale;

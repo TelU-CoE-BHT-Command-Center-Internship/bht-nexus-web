@@ -8,28 +8,24 @@ import detail from "@/components/workspace/workspace-detail.module.css";
 import { NexusWorkspaceDrawer } from "@/components/workspace/workspace-drawer";
 import { NexusWorkspaceButton } from "@/components/workspace/workspace-elements";
 import { displayRecordId } from "@/components/workspace/workspace-format";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusMetadataCompletenessItem,
   NexusMetadataCompletenessList,
-} from "@/features/metadata-completion/metadata-completeness-list";
-import { NexusMetadataCompletionForm } from "@/features/metadata-completion/metadata-completion-form";
+} from "@/shared/metadata-completion/metadata-completeness-list";
+import { NexusMetadataCompletionForm } from "@/shared/metadata-completion/metadata-completion-form";
 import {
   isMetadataCompletionFieldKey,
   metadataCompletionFieldState,
   metadataCompletionResolvedValue,
-} from "@/features/metadata-completion/metadata-completion-model";
-import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
-import { parseBusinessDate } from "@/features/monitoring/monitoring-quarter";
-import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
-import { officialRecordsText } from "@/features/official-records/official-records-text";
-import {
-  nexusRecordTrailCorrectionCount,
-  nexusRecordTrailReviewMessage,
-  nexusRecordTrailSourcesMessage,
-  useNexusRecordTrail,
-} from "@/features/official-records/record-trail";
-import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
-import styles from "@/features/publications/publication-detail.module.css";
+} from "@/shared/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
+import { parseBusinessDate } from "@/shared/official-records/monitoring-quarter";
+import { officialReportedQuarterItems } from "@/shared/official-records/official-record-corrections";
+import { officialRecordsText } from "@/shared/official-records/official-records-text";
 import {
   type NexusPublicationView,
   type PublicationCompletionFieldKey,
@@ -38,17 +34,21 @@ import {
   publicationAuthorNames,
   publicationDisplayTitle,
   publicationQuartileLabel,
-} from "@/features/publications/publications-content";
-import { NexusPublicationsIcon } from "@/features/publications/publications-icons";
+} from "@/shared/official-records/publications-content";
 import {
   type PublicationsText,
   publicationsText,
-} from "@/features/publications/publications-text";
-import { getPublicationSourceId } from "@/features/publications/publications-utils";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/official-records/publications-text";
+import {
+  nexusRecordTrailCorrectionCount,
+  nexusRecordTrailReviewMessage,
+  nexusRecordTrailSourcesMessage,
+  useNexusRecordTrail,
+} from "@/shared/official-records/record-trail";
+import { NexusRecordTrailCorrections } from "@/shared/official-records/record-trail-corrections";
+import styles from "./publication-detail.module.css";
+import { NexusPublicationsIcon } from "./publications-icons";
+import { getPublicationSourceId } from "./publications-utils";
 
 type NexusPublicationDetailProps = {
   /** Loading state of the author list from the record detail. */

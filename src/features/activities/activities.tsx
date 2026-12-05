@@ -41,7 +41,14 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import styles from "@/features/activities/activities.module.css";
+import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import { requestActivityCompletion } from "@/lib/api-activities";
+import { apiErrorMessage } from "@/lib/api-client";
+import { NexusMemberContextFilter } from "@/shared/members/member-context";
+import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
+import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
 import {
   activityContextLabel,
   activityDisplayTitle,
@@ -50,36 +57,27 @@ import {
   activityKmLabel,
   type NexusActivitiesContent,
   type NexusActivityView,
-} from "@/features/activities/activities-content";
-import { NexusActivitiesIcon } from "@/features/activities/activities-icons";
+} from "@/shared/official-records/activities-content";
 import {
   type ActivitiesText,
   activitiesText,
-} from "@/features/activities/activities-text";
+} from "@/shared/official-records/activities-text";
 import {
   useNexusActivityCatalog,
   useNexusActivityDetail,
-} from "@/features/activities/activity-server";
-import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
-import { NexusMemberContextFilter } from "@/features/members/member-context";
-import type { MetadataCompletionResolutions } from "@/features/metadata-completion/metadata-completion-model";
-import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+} from "@/shared/official-records/activity-server";
 import {
   type OfficialRecordsText,
   officialRecordsText,
-} from "@/features/official-records/official-records-text";
-import { useNexusMemberName } from "@/features/publications/publication-server";
-import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
-import { requestActivityCompletion } from "@/lib/api-activities";
-import { apiErrorMessage } from "@/lib/api-client";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/official-records/official-records-text";
+import { useNexusMemberName } from "@/shared/official-records/publication-server";
+import { NexusManualSubmissionLink } from "@/shared/review-session/manual-submission-link";
+import { useOptionalNexusReviewSession } from "@/shared/review-session/review-session";
+import styles from "./activities.module.css";
+import { NexusActivitiesIcon } from "./activities-icons";
 
 const NexusActivityDetail = dynamic(() =>
-  import("@/features/activities/activity-detail").then(
-    (module) => module.NexusActivityDetail,
-  ),
+  import("./activity-detail").then((module) => module.NexusActivityDetail),
 );
 
 type NexusActivitiesProps = {

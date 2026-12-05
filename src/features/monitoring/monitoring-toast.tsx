@@ -2,9 +2,9 @@
 
 import { MONITORING_TOAST_VISIBLE_MS } from "@configs/limits";
 import { useEffect, useRef, useState } from "react";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { monitoringDrawersText } from "@/features/monitoring/monitoring-drawers-text";
 import { useLocale } from "@/i18n/use-locale";
+import styles from "./monitoring.module.css";
+import { monitoringDrawersText } from "./monitoring-drawers-text";
 
 /** Short confirmation after a successful change, without shifting page content. */
 export function NexusMonitoringToast({

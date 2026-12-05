@@ -43,17 +43,6 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import { nexusServerPermissionLabel } from "@/features/access-policy/role-server";
-import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
-import styles from "@/features/audit-denials/audit-denials.module.css";
-import {
-  windowOptions,
-  type windowValues,
-} from "@/features/audit-denials/audit-denials-content";
-import {
-  type AuditDenialsText,
-  auditDenialsText,
-} from "@/features/audit-denials/audit-denials-text";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
@@ -62,6 +51,11 @@ import {
   type PermissionDenialEntry,
 } from "@/lib/api-audit";
 import { apiErrorMessage } from "@/lib/api-client";
+import { nexusServerPermissionLabel } from "@/shared/access-policy/role-server";
+import { NexusAdministrationIcon } from "@/shared/accounts/administration-icons";
+import styles from "./audit-denials.module.css";
+import { windowOptions, type windowValues } from "./audit-denials-content";
+import { type AuditDenialsText, auditDenialsText } from "./audit-denials-text";
 
 function auditColumns(
   text: AuditDenialsText,

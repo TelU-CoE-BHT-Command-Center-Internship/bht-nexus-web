@@ -33,18 +33,19 @@ const walk = (dir) =>
     return entry.isDirectory() ? walk(path) : [path];
   });
 
-// Features that have a words getter (`<feature>-text.ts`) are converted.
-const converted = readdirSync("src/features").filter((name) =>
-  readdirSync(join("src/features", name)).some((f) => f.endsWith("-text.ts")),
+// Modules with a words getter (`*-text.ts`) in features or shared modules are converted.
+const convertedDirs = ["src/features", "src/shared"].flatMap((root) =>
+  readdirSync(root).flatMap((name) => {
+    const dir = join(root, name);
+    return readdirSync(dir).some((f) => f.endsWith("-text.ts")) ? [dir] : [];
+  }),
 );
 const marker = /locale="id"|\bisId\b|\(\s*"id"\s*[,)]/;
 const indonesian =
   /"[^"\n]*\b(dan|yang|untuk|tidak|belum|akan|dari|pada|atau|dengan|sudah|Memuat|Kembali|Nomor|Dana|Tanggal|Nama|Jenis|Judul|Pihak|Kegiatan|Rekam|Sumber|Bukti|Masyarakat|Mitra|Lihat|Buka|Tutup|Cari|Pilih|Simpan|Batal|Hapus|Ubah|Tambah|Semua|Halaman|Daftar|Periode|Tahun|Lengkap)\b[^"\n]*"/;
 
-for (const name of converted) {
-  for (const file of walk(join("src/features", name)).filter((f) =>
-    /\.tsx?$/.test(f),
-  )) {
+for (const dir of convertedDirs) {
+  for (const file of walk(dir).filter((f) => /\.tsx?$/.test(f))) {
     readFileSync(file, "utf8")
       .split("\n")
       .forEach((line, index) => {
@@ -62,5 +63,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `i18n ok: ${converted.length} converted features, word files have equal keys`,
+  `i18n ok: ${convertedDirs.length} converted directories, word files have equal keys`,
 );

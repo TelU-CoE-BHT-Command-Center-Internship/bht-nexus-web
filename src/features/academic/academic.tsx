@@ -41,7 +41,14 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import styles from "@/features/academic/academic.module.css";
+import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
+import { requestHouseRecordCompletion } from "@/lib/api-house-records";
+import { NexusMemberContextFilter } from "@/shared/members/member-context";
+import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
+import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
 import {
   academicDisplayTitle,
   academicEvidenceLabel,
@@ -50,36 +57,27 @@ import {
   academicMentorNames,
   type NexusAcademicContent,
   type NexusAcademicView,
-} from "@/features/academic/academic-content";
-import { NexusAcademicIcon } from "@/features/academic/academic-icons";
+} from "@/shared/official-records/academic-content";
 import {
   useNexusAcademicCatalog,
   useNexusAcademicDetail,
-} from "@/features/academic/academic-server";
+} from "@/shared/official-records/academic-server";
 import {
   type AcademicText,
   academicText,
-} from "@/features/academic/academic-text";
-import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
-import { NexusMemberContextFilter } from "@/features/members/member-context";
-import type { MetadataCompletionResolutions } from "@/features/metadata-completion/metadata-completion-model";
-import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+} from "@/shared/official-records/academic-text";
 import {
   type OfficialRecordsText,
   officialRecordsText,
-} from "@/features/official-records/official-records-text";
-import { useNexusMemberName } from "@/features/publications/publication-server";
-import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
-import { requestHouseRecordCompletion } from "@/lib/api-house-records";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/official-records/official-records-text";
+import { useNexusMemberName } from "@/shared/official-records/publication-server";
+import { NexusManualSubmissionLink } from "@/shared/review-session/manual-submission-link";
+import { useOptionalNexusReviewSession } from "@/shared/review-session/review-session";
+import styles from "./academic.module.css";
+import { NexusAcademicIcon } from "./academic-icons";
 
 const NexusAcademicDetail = dynamic(() =>
-  import("@/features/academic/academic-detail").then(
-    (module) => module.NexusAcademicDetail,
-  ),
+  import("./academic-detail").then((module) => module.NexusAcademicDetail),
 );
 
 type NexusAcademicProps = {

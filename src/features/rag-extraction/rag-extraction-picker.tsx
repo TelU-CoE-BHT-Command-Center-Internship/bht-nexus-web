@@ -13,13 +13,9 @@ import {
   type NexusSelectConfig,
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
-import { getAutomationStatusLabel } from "@/features/automation-status/automation-status-content";
-import { NexusDocumentNav } from "@/features/document-workspace/document-nav";
-import { useNexusDocumentCatalog } from "@/features/document-workspace/document-server";
-import { getExtractionPageCopy } from "@/features/rag-extraction/rag-extraction-content";
-import styles from "@/features/rag-extraction/rag-extraction-picker.module.css";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
 import { apiErrorMessage } from "@/lib/api-client";
 import { getJob, type JobStatus } from "@/lib/api-jobs";
 import {
@@ -29,7 +25,11 @@ import {
   listExtractionProfiles,
   startExtraction,
 } from "@/lib/api-rag";
-import { workspaceHref } from "@/lib/nexus-routes";
+import { getAutomationStatusLabel } from "@/shared/automation-status/automation-status-content";
+import { NexusDocumentNav } from "@/shared/document-workspace/document-nav";
+import { useNexusDocumentCatalog } from "@/shared/document-workspace/document-server";
+import { getExtractionPageCopy } from "./rag-extraction-content";
+import styles from "./rag-extraction-picker.module.css";
 
 const TERMINAL: readonly JobStatus[] = [
   "succeeded",

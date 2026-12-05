@@ -1,10 +1,10 @@
-import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
-import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
-import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
-import type { NexusMonitoringRecord } from "@/features/monitoring/monitoring-sources";
-import { publicationsText } from "@/features/publications/publications-text";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
+import { intellectualPropertyText } from "@/shared/official-records/intellectual-property-text";
+import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
+import { publicationsText } from "@/shared/official-records/publications-text";
+import type { NexusMonitoringRecord } from "./monitoring-sources";
 
 /**
  * Whether an official record meets the counting condition of one indicator. A KM link says the

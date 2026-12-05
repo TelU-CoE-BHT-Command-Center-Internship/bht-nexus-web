@@ -3,18 +3,18 @@
 import announcementIcon from "@data/assets/icons/announcement.svg";
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
-import styles from "@/features/dashboard-announcement/dashboard-announcement.module.css";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import {
   dismissAnnouncementForSession,
   getDismissedAnnouncementSnapshot,
   getServerDismissedAnnouncementSnapshot,
   readDismissedAnnouncementIds,
   subscribeToDismissedAnnouncements,
-} from "@/features/dashboard-announcement/dashboard-announcement-session";
-import type { DashboardAnnouncement } from "@/features/dashboard-overview/dashboard-overview-types";
-import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/dashboard/dashboard-announcement-session";
+import type { DashboardAnnouncement } from "@/shared/dashboard/dashboard-overview-types";
+import { dashboardText } from "@/shared/dashboard/dashboard-text";
+import styles from "./dashboard-announcement.module.css";
 
 type NexusDashboardAnnouncementProps = {
   announcements: DashboardAnnouncement[];

@@ -1,0 +1,278 @@
+[
+  {
+    "category": "Finansial",
+    "id": "KM-1",
+    "label": "Research Income",
+    "number": 1
+  },
+  {
+    "category": "Finansial",
+    "id": "KM-2",
+    "label": "Operating Ratio & Cash Collection Telkom University (Common Indikator)",
+    "number": 2
+  },
+  {
+    "category": "Finansial",
+    "id": "KM-3",
+    "label": "Penyerapan RKA Total CoE",
+    "number": 3
+  },
+  {
+    "category": "Finansial",
+    "id": "KM-4",
+    "label": "Penyerapan RKA Pengembangan CoE",
+    "number": 4
+  },
+  {
+    "category": "Finansial",
+    "id": "KM-5",
+    "label": "Pendapatan dari Inovasi",
+    "number": 5
+  },
+  {
+    "category": "Finansial",
+    "id": "KM-6",
+    "label": "Pendapatan Hibah Eskternal di luar DRPM dan LPDP",
+    "number": 6
+  },
+  {
+    "category": "Finansial",
+    "id": "KM-7",
+    "label": "Revenue generating dari inovasi yang memiliki HKI atau dari spin-off/startup",
+    "number": 7
+  },
+  {
+    "category": "Finansial",
+    "id": "KM-8",
+    "label": "Revenue generating (Riset, Non-Riset, Komersialisasi, dll)",
+    "number": 8
+  },
+  {
+    "category": "Riset",
+    "id": "KM-9",
+    "label": "Pembicara undangan (invited/ keynote speaker) pada konferensi internasional",
+    "number": 9
+  },
+  {
+    "category": "Riset",
+    "id": "KM-10",
+    "label": "Kunjungan lembaga internasional ke CoE",
+    "number": 10
+  },
+  {
+    "category": "Riset",
+    "id": "KM-11",
+    "label": "Makalah Konferensi internasional",
+    "number": 11
+  },
+  {
+    "category": "Riset",
+    "id": "KM-12",
+    "label": "Publikasi ilmiah dalam jurnal nasional S1 s. d. S4",
+    "number": 12
+  },
+  {
+    "category": "Riset",
+    "id": "KM-13",
+    "label": "Publikasi jurnal internasional bereputasi selain Q1/ Q2",
+    "number": 13
+  },
+  {
+    "category": "Riset",
+    "id": "KM-14",
+    "label": "Publikasi jurnal internasional bereputasi setara Q1/ Q2",
+    "number": 14
+  },
+  {
+    "category": "Riset",
+    "id": "KM-15",
+    "label": "HKI",
+    "number": 15
+  },
+  {
+    "category": "Riset",
+    "id": "KM-16",
+    "label": "Paten (minimal submit)",
+    "number": 16
+  },
+  {
+    "category": "Riset",
+    "id": "KM-17",
+    "label": "Kontrak riset pada tingkat nasional",
+    "number": 17
+  },
+  {
+    "category": "Riset",
+    "id": "KM-18",
+    "label": "Kontrak riset pada tingkat internasional",
+    "number": 18
+  },
+  {
+    "category": "Bisnis",
+    "id": "KM-19",
+    "label": "Kontrak bisnis untuk komersialisasi",
+    "number": 19
+  },
+  {
+    "category": "Bisnis",
+    "id": "KM-20",
+    "label": "Keterlibatan dalam unit bisnis (LSP, start-up, dll.) yang melayani jasa sesuai kompetensi CoE",
+    "number": 20
+  },
+  {
+    "category": "Bisnis",
+    "id": "KM-21",
+    "label": "Pembinaan UMKM/ komunitas",
+    "number": 21
+  },
+  {
+    "category": "Pengabdian Masyarakat",
+    "id": "KM-22",
+    "label": "Pengelolaan dan peningkatan/ internasionalisasi seminar/ konferensi internasional",
+    "number": 22
+  },
+  {
+    "category": "Pengabdian Masyarakat",
+    "id": "KM-23",
+    "label": "Kontrak non-riset (pelatihan, jasa konsultansi, industri, komunitas, pemerintah, dll.)",
+    "number": 23
+  },
+  {
+    "category": "Pengabdian Masyarakat",
+    "id": "KM-24",
+    "label": "Community services (kolaborasi, CSR, dll.)",
+    "number": 24
+  },
+  {
+    "category": "Pengabdian Masyarakat",
+    "id": "KM-25",
+    "label": "Proposal abdimas DRTPM",
+    "number": 25
+  },
+  {
+    "category": "Pengabdian Masyarakat",
+    "id": "KM-26",
+    "label": "Proposal abdimas yang berkaitan dengan SDGs",
+    "number": 26
+  },
+  {
+    "category": "Pengabdian Masyarakat",
+    "id": "KM-27",
+    "label": "Pengelolaan dan peningkatan/internasionalisasi akreditasi jurnal ilmiah",
+    "number": 27
+  },
+  {
+    "category": "Akademik",
+    "id": "KM-28",
+    "label": "Bimbingan doktor dengan topik dari riset CoE",
+    "number": 28
+  },
+  {
+    "category": "Akademik",
+    "id": "KM-29",
+    "label": "Bimbingan magister dengan topik dari riset CoE",
+    "number": 29
+  },
+  {
+    "category": "Akademik",
+    "id": "KM-30",
+    "label": "Kapasitas magang mahasiswa",
+    "number": 30
+  },
+  {
+    "category": "Akademik",
+    "id": "KM-31",
+    "label": "Kegiatan riset tugas akhir D3/ S1/ S2",
+    "number": 31
+  },
+  {
+    "category": "Akademik",
+    "id": "KM-32",
+    "label": "Ide & Inovasi untuk kompetisi mahasiswa",
+    "number": 32
+  },
+  {
+    "category": "Akademik",
+    "id": "KM-33",
+    "label": "Buku (buku ajar, monograf, referensi, dll.)",
+    "number": 33
+  },
+  {
+    "category": "Inovasi",
+    "id": "KM-34",
+    "label": "Produk berbasis sumber daya dalam negeri",
+    "number": 34
+  },
+  {
+    "category": "Inovasi",
+    "id": "KM-35",
+    "label": "Produk yang dilisensikan",
+    "number": 35
+  },
+  {
+    "category": "Pengembangan dan Performansi Sumber Daya",
+    "id": "KM-36",
+    "label": "Jumlah Pegawai yang Mengikuti dan Menuntaskan Kewajiban Peningkatan kompetensi SDM",
+    "number": 36
+  },
+  {
+    "category": "Proposal",
+    "id": "KM-37",
+    "label": "Jumlah submit proposal riset pada tingkat nasional",
+    "number": 37
+  },
+  {
+    "category": "Proposal",
+    "id": "KM-38",
+    "label": "Jumlah submit proposal riset pada tingkat internasional",
+    "number": 38
+  },
+  {
+    "category": "Proposal",
+    "id": "KM-39",
+    "label": "Jumlah submit proposal non riset (pelatihan, transfer teknologi, jasa konsultasi atau bentuk hilirisasi keahlian lainnya, abdimas CSR, abdimas DRPM)",
+    "number": 39
+  },
+  {
+    "category": "Organisasi CoE",
+    "id": "KM-40",
+    "label": "Roadmap Penelitian dan Roadmap Lembaga",
+    "number": 40
+  },
+  {
+    "category": "Organisasi CoE",
+    "id": "KM-41",
+    "label": "Tata Kelola. Adanya dokumen-dokumen acuan untuk tata kelola internal CoE dan penerapannya.",
+    "number": 41
+  },
+  {
+    "category": "Organisasi CoE",
+    "id": "KM-42",
+    "label": "Website",
+    "number": 42
+  },
+  {
+    "category": "Organisasi CoE",
+    "id": "KM-43",
+    "label": "Kelengkapan Sarpras",
+    "number": 43
+  },
+  {
+    "category": "Organisasi CoE",
+    "id": "KM-44",
+    "label": "Produktivitas Riset (jumlah ketua riset)",
+    "number": 44
+  },
+  {
+    "category": "Organisasi CoE",
+    "id": "KM-45",
+    "label": "Produktivitas Publikasi (jumlah First/Corresponding Author)",
+    "number": 45
+  },
+  {
+    "category": "Organisasi CoE",
+    "id": "KM-46",
+    "label": "Spektrum/Keberagaman Skema",
+    "number": 46
+  }
+]

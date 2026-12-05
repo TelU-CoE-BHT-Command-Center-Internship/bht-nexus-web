@@ -1,7 +1,6 @@
 "use client";
 
 import { MONITORING_GAP_LIMIT } from "@configs/limits";
-import { MONITORING_STATUS } from "@data/content/monitoring-workbook";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { NexusWorkspaceEmptyState } from "@/components/workspace/workspace-elements";
@@ -12,28 +11,29 @@ import {
   NexusWorkspaceTablePrimary,
   nexusWorkspaceRecordStyles as recordStyles,
 } from "@/components/workspace/workspace-records";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { MonitoringComposition } from "@/features/monitoring/monitoring-composition";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import { MONITORING_STATUS } from "@/shared/content/monitoring-workbook";
+import styles from "./monitoring.module.css";
+import { MonitoringComposition } from "./monitoring-composition";
 import {
   MonitoringProgressChart,
   type MonitoringProgressPoint,
-} from "@/features/monitoring/monitoring-progress-chart";
-import { NexusMonitoringRecentUpdates } from "@/features/monitoring/monitoring-recent-updates";
+} from "./monitoring-progress-chart";
+import { NexusMonitoringRecentUpdates } from "./monitoring-recent-updates";
 import {
   MonitoringCard,
   MonitoringChartSummary,
   MonitoringDistributionList,
   MonitoringMetricCard,
   MonitoringUnavailable,
-} from "@/features/monitoring/monitoring-ui";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
-import type { NexusMonitoringUpdate } from "@/features/monitoring/monitoring-updates";
+} from "./monitoring-ui";
+import { monitoringUiText } from "./monitoring-ui-text";
+import type { NexusMonitoringUpdate } from "./monitoring-updates";
 import type {
   MonitoringDomainView,
   MonitoringIndicatorSummary,
-} from "@/features/monitoring/monitoring-view";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "./monitoring-view";
 
 type StatusFilter = "all" | "not-computable" | "not-reached" | "reached";
 

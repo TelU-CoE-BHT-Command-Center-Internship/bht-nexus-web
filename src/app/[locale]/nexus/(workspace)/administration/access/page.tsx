@@ -3,11 +3,11 @@ import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
-import { NexusUserAccessLive } from "@/features/access-policy/user-access-server";
+import { workspaceHref } from "@/i18n/nexus-routes";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { pageText } from "@/i18n/page-text";
-import { workspaceHref } from "@/lib/nexus-routes";
+import { NexusUserAccessLive } from "@/shared/access-policy/user-access-server";
 
 export async function generateMetadata({
   params,

@@ -1,7 +1,6 @@
 "use client";
 
 import { NEXUS_BRAND } from "@configs/navigation";
-import { kmIndicator } from "@data/content/nexus-km-indicators";
 import {
   NexusWorkspaceButton,
   NexusWorkspaceNotice,
@@ -11,12 +10,17 @@ import {
   personInitials,
 } from "@/components/workspace/workspace-format";
 import { NexusWorkspaceTableBadge } from "@/components/workspace/workspace-records";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { kmIndicator } from "@/shared/content/nexus-km-indicators";
 import type {
   AuditOfficialMatch,
   AuditReviewField,
   AuditReviewRecord,
-} from "@/features/audit-review/audit-review-content";
-import drawerStyles from "@/features/audit-review/audit-review-drawer.module.css";
+} from "@/shared/review-session/audit-review-content";
+import { auditMatchingIsCurrent } from "@/shared/review-session/review-session";
+import drawerStyles from "./audit-review-drawer.module.css";
 import {
   type AuditReviewMatching,
   type AuditRuntimeState,
@@ -30,15 +34,8 @@ import {
   auditStatusLabel,
   auditStatusTone,
   type ReviewSectionIndexes,
-} from "@/features/audit-review/audit-review-drawer-model";
-import {
-  type AuditReviewText,
-  auditReviewText,
-} from "@/features/audit-review/audit-review-text";
-import { auditMatchingIsCurrent } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE, type Locale } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
+} from "./audit-review-drawer-model";
+import { type AuditReviewText, auditReviewText } from "./audit-review-text";
 
 type AuditCandidateDetailsProps = {
   indexes: ReviewSectionIndexes;

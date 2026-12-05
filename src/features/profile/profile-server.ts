@@ -3,25 +3,6 @@
 import { useCallback, useRef, useState } from "react";
 import { nexusServerRoleLabel } from "@/components/shell/workspace-access";
 import { personInitials } from "@/components/workspace/workspace-format";
-import type { NexusRoleResolution } from "@/features/access-policy/access-policy";
-import type { NexusAccountStatus } from "@/features/accounts/account-directory";
-import { DEFAULT_MEMBER_AVATAR_POSITION } from "@/features/members/member-avatar";
-import { nexusMemberFromSummary } from "@/features/members/member-server";
-import type { NexusMemberRecord } from "@/features/members/members-content";
-import {
-  type MemberProfileDraft,
-  type MemberProfileErrors,
-  normalizeOrcid,
-  validateMemberProfile,
-} from "@/features/members/members-model";
-import { membersText } from "@/features/members/members-text";
-import type {
-  NexusProfileDraft,
-  NexusProfileErrors,
-  NexusProfileRequiredField,
-  NexusProfileView,
-} from "@/features/profile/profile-model";
-import { type ProfileText, profileText } from "@/features/profile/profile-text";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
@@ -36,6 +17,25 @@ import {
   updateMyProfile,
 } from "@/lib/api-profile";
 import { useLoadEffect } from "@/lib/use-load-effect";
+import type { NexusRoleResolution } from "@/shared/access-policy/access-policy";
+import type { NexusAccountStatus } from "@/shared/accounts/account-directory";
+import type {
+  NexusProfileDraft,
+  NexusProfileErrors,
+  NexusProfileRequiredField,
+  NexusProfileView,
+} from "@/shared/accounts/profile-model";
+import { type ProfileText, profileText } from "@/shared/accounts/profile-text";
+import { DEFAULT_MEMBER_AVATAR_POSITION } from "@/shared/members/member-avatar";
+import { nexusMemberFromSummary } from "@/shared/members/member-server";
+import type { NexusMemberRecord } from "@/shared/members/members-content";
+import {
+  type MemberProfileDraft,
+  type MemberProfileErrors,
+  normalizeOrcid,
+  validateMemberProfile,
+} from "@/shared/members/members-model";
+import { membersText } from "@/shared/members/members-text";
 
 /**
  * The only translator from the server account profile to the My Profile page shape. The identity on

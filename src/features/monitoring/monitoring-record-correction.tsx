@@ -4,10 +4,6 @@ import {
   MONITORING_CORRECTION_MIN_YEAR,
   MONITORING_PERIOD_MAX_YEAR,
 } from "@configs/limits";
-import {
-  kmIndicator,
-  type NexusKmIndicatorId,
-} from "@data/content/nexus-km-indicators";
 import { type FormEvent, useEffect, useState } from "react";
 import {
   NexusWorkspaceButton,
@@ -15,22 +11,26 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
-import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { kmIndicatorLabel } from "@/features/monitoring/monitoring-core-text";
-import { monitoringDrawersText } from "@/features/monitoring/monitoring-drawers-text";
-import { nexusEvaluations } from "@/features/monitoring/monitoring-evaluation";
-import { nexusQuarterLabels } from "@/features/monitoring/monitoring-quarter";
-import type { MonitoringRecordView } from "@/features/monitoring/monitoring-view";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import {
+  kmIndicator,
+  type NexusKmIndicatorId,
+} from "@/shared/content/nexus-km-indicators";
+import { intellectualPropertyText } from "@/shared/official-records/intellectual-property-text";
+import { kmIndicatorLabel } from "@/shared/official-records/monitoring-core-text";
+import { nexusEvaluations } from "@/shared/official-records/monitoring-evaluation";
+import { nexusQuarterLabels } from "@/shared/official-records/monitoring-quarter";
 import {
   type OfficialRecordCorrectionChange,
   type OfficialRecordCorrectionValues,
   type OfficialRecordQuarter,
   officialRecordCorrectionLabels,
-} from "@/features/official-records/official-record-corrections";
-import { publicationsText } from "@/features/publications/publications-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/official-records/official-record-corrections";
+import { publicationsText } from "@/shared/official-records/publications-text";
+import styles from "./monitoring.module.css";
+import { monitoringDrawersText } from "./monitoring-drawers-text";
+import type { MonitoringRecordView } from "./monitoring-view";
 
 const publicationTypes = [
   "journal_article",

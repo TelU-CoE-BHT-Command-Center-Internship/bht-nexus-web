@@ -9,15 +9,15 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
-import styles from "@/features/administration/administration.module.css";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import type {
   NexusAccountMemberRelationship,
   NexusAdministrationMemberOption,
-} from "@/features/administration/administration-content";
-import type { NexusResolvedAdministrationRelationship } from "@/features/administration/administration-relationship";
-import { administrationText } from "@/features/administration/administration-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/accounts/administration-content";
+import type { NexusResolvedAdministrationRelationship } from "@/shared/accounts/administration-relationship";
+import { administrationText } from "@/shared/accounts/administration-text";
+import styles from "./administration.module.css";
 
 type RelationshipChoice = "" | "linked" | "non-member";
 

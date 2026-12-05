@@ -5,9 +5,9 @@ import {
   type NexusCollectionRequest,
   NexusScraperSearch,
 } from "@/features/scraper-search/scraper-search";
+import { isEnglishReady } from "@/i18n/nexus-routes";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
-import { isEnglishReady } from "@/lib/nexus-routes";
 
 export async function generateMetadata({
   params,

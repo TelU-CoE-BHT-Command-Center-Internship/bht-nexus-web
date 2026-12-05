@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { NEXUS_REQUEST_PATH_HEADER } from "@/lib/nexus-request-path";
-import { resolveNexusRoute } from "@/lib/nexus-routes";
+import { NEXUS_REQUEST_PATH_HEADER } from "@/i18n/nexus-request-path";
+import { resolveNexusRoute } from "@/i18n/nexus-routes";
 
 /**
  * Two jobs for workspace addresses. First, Indonesian addresses are rewritten to the shared page folder

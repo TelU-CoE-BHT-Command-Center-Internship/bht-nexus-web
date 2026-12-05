@@ -24,7 +24,7 @@ const routesConfig = load("configs/routes.ts");
 const navConfig = load("configs/navigation.ts");
 const systemRoles = JSON.parse(readFileSync("data/system_roles.json", "utf8"));
 const locales = load("src/i18n/locales.ts");
-const nexusRoutes = load("src/lib/nexus-routes.ts", {
+const nexusRoutes = load("src/i18n/nexus-routes.ts", {
   "@configs/routes": routesConfig,
 });
 const workspaceAccess = load("src/components/shell/workspace-access.ts", {
@@ -42,13 +42,15 @@ const shellTextStub = {
 
 const shellContent = load("src/components/shell/dashboard-shell-content.ts", {
   "@configs/navigation": navConfig,
-  "@data/content/coe-bht": { COE_BHT_LINKS: { email: "", whatsapp: "" } },
+  "@/shared/content/coe-bht": { COE_BHT_LINKS: { email: "", whatsapp: "" } },
   "@/components/shell/shell-text": shellTextStub,
   "@/components/shell/workspace-access": workspaceAccess,
-  "@/features/monitoring/monitoring-evaluation": { nexusMonitoringRoutes: [] },
+  "@/shared/official-records/monitoring-evaluation": {
+    nexusMonitoringRoutes: [],
+  },
   "@/i18n/fill": { fill: (value) => value },
   "@/i18n/locales": locales,
-  "@/lib/nexus-routes": nexusRoutes,
+  "@/i18n/nexus-routes": nexusRoutes,
 });
 
 const expectedRoles = {

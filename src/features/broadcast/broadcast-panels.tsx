@@ -4,20 +4,20 @@ import { BROADCAST_MEMBER_LIST_LIMIT } from "@configs/limits";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useNexusWorkspaceNavigation } from "@/components/workspace/workspace-unsaved-changes";
-import styles from "@/features/broadcast/broadcast.module.css";
-import { NexusBroadcastIcon } from "@/features/broadcast/broadcast-icons";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import styles from "./broadcast.module.css";
+import { NexusBroadcastIcon } from "./broadcast-icons";
 import type {
   BroadcastCheckId,
   BroadcastCheckStatus,
   BroadcastReadiness,
   BroadcastRecipientMember,
   BroadcastRecipientSummary,
-} from "@/features/broadcast/broadcast-model";
-import { broadcastText } from "@/features/broadcast/broadcast-text";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "./broadcast-model";
+import { broadcastText } from "./broadcast-text";
 
 type BroadcastPanelProps = {
   action?: ReactNode;

@@ -1,6 +1,6 @@
 import ragLibraryTexts from "@data/content/rag-library.json";
-import type { NexusDocumentRecord } from "@/features/document-workspace/document-content";
 import type { Locale } from "@/i18n/locales";
+import type { NexusDocumentRecord } from "@/shared/document-workspace/document-content";
 
 export type RagDocument = NexusDocumentRecord;
 

@@ -2,9 +2,9 @@ import { redirect } from "next/navigation";
 import { nexusFirstAccessibleHref } from "@/components/shell/dashboard-shell-content";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusWorkspaceUnavailable } from "@/components/shell/workspace-unavailable";
+import { workspaceHome, workspaceHref } from "@/i18n/nexus-routes";
 import { pageLocale } from "@/i18n/page-locale";
 import { getServerSession } from "@/lib/api-server";
-import { workspaceHome, workspaceHref } from "@/lib/nexus-routes";
 
 /**
  * Entry of the workspace: a signed-in user goes to the first page they may open, anyone else to

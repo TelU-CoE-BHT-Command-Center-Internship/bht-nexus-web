@@ -1,7 +1,7 @@
 import systemRolesData from "@data/system_roles.json";
-import type { NexusReviewCapabilities } from "@/features/review-session/review-session";
 import type { Locale } from "@/i18n/locales";
-import { workspaceHref } from "@/lib/nexus-routes";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import type { NexusReviewCapabilities } from "@/shared/review-session/review-session";
 
 export type NexusWorkspaceNavigationId =
   | "academic"

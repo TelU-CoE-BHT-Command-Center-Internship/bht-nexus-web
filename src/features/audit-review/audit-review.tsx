@@ -45,7 +45,10 @@ import {
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import styles from "@/features/audit-review/audit-review.module.css";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
 import type {
   AuditDecisionKind,
   AuditKpiResolution,
@@ -53,36 +56,30 @@ import type {
   AuditReviewRecord,
   AuditReviewSource,
   AuditReviewStatus,
-} from "@/features/audit-review/audit-review-content";
+} from "@/shared/review-session/audit-review-content";
+import {
+  type AuditRuntimeState,
+  initialAuditRuntimeState,
+  useNexusReviewSession,
+} from "@/shared/review-session/review-session";
+import styles from "./audit-review.module.css";
 import {
   auditCurrentValue,
   auditEffectiveSubtitle,
   auditEffectiveTitle,
   auditEvaluationPeriodLabel,
   auditStatusLabel,
-} from "@/features/audit-review/audit-review-drawer-model";
-import {
-  type AuditReviewText,
-  auditReviewText,
-} from "@/features/audit-review/audit-review-text";
+} from "./audit-review-drawer-model";
+import { type AuditReviewText, auditReviewText } from "./audit-review-text";
 import {
   revisionReason,
   serverDecisionFor,
   serverReviewCapabilities,
   useNexusReviewQueue,
-} from "@/features/audit-review/review-server";
-import {
-  type AuditRuntimeState,
-  initialAuditRuntimeState,
-  useNexusReviewSession,
-} from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "./review-server";
 
 const NexusAuditReviewDrawer = dynamic(() =>
-  import("@/features/audit-review/audit-review-drawer").then(
+  import("./audit-review-drawer").then(
     (module) => module.NexusAuditReviewDrawer,
   ),
 );

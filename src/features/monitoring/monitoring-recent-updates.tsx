@@ -15,21 +15,18 @@ import {
   NexusWorkspaceTablePrimary,
 } from "@/components/workspace/workspace-records";
 import type { NexusSelectConfig } from "@/components/workspace/workspace-select";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { kmCategoryLabel } from "@/features/monitoring/monitoring-core-text";
-import {
-  type NexusMonitoringDomainId,
-  nexusMonitoringDomainIdentity,
-} from "@/features/monitoring/monitoring-domains";
-import {
-  MonitoringCard,
-  MonitoringIcon,
-} from "@/features/monitoring/monitoring-ui";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
-import type { NexusMonitoringUpdate } from "@/features/monitoring/monitoring-updates";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
+import { kmCategoryLabel } from "@/shared/official-records/monitoring-core-text";
+import styles from "./monitoring.module.css";
+import {
+  type NexusMonitoringDomainId,
+  nexusMonitoringDomainIdentity,
+} from "./monitoring-domains";
+import { MonitoringCard, MonitoringIcon } from "./monitoring-ui";
+import { monitoringUiText } from "./monitoring-ui-text";
+import type { NexusMonitoringUpdate } from "./monitoring-updates";
 
 function joinedLabels(labels: readonly string[], fallback: string) {
   return labels.length > 0 ? labels.join(", ") : fallback;

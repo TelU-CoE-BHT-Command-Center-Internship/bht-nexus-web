@@ -16,17 +16,32 @@ import { displayRecordId } from "@/components/workspace/workspace-format";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
-import { nexusRoleHealth } from "@/features/access-policy/access-policy";
-import { accountsText } from "@/features/accounts/accounts-text";
-import { NexusAcademicIdentifierValue } from "@/features/members/member-academic";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import { changePassword } from "@/lib/api-auth";
+import { ApiRequestError, apiErrorKind } from "@/lib/api-client";
+import { getMyOriginalPhoto } from "@/lib/api-profile";
+import { nexusRoleHealth } from "@/shared/access-policy/access-policy";
+import { accountsText } from "@/shared/accounts/accounts-text";
+import {
+  createNexusProfileDraft,
+  type NexusProfileDraft,
+  type NexusProfileErrors,
+  type NexusProfileField,
+  type NexusProfileView,
+  nexusProfileDraftIsDirty,
+  validateNexusProfileDraft,
+} from "@/shared/accounts/profile-model";
+import { type ProfileText, profileText } from "@/shared/accounts/profile-text";
+import { NexusAcademicIdentifierValue } from "@/shared/members/member-academic";
 import {
   createEditDraft,
   type MemberProfileDraft,
   type MemberProfileErrors,
   validateMemberProfile,
-} from "@/features/members/members-model";
-import { membersText } from "@/features/members/members-text";
-import styles from "@/features/profile/profile.module.css";
+} from "@/shared/members/members-model";
+import { membersText } from "@/shared/members/members-text";
+import styles from "./profile.module.css";
 import {
   type NexusPasswordDraft,
   type NexusPasswordErrors,
@@ -36,27 +51,12 @@ import {
   NexusProfilePasswordEditor,
   NexusProfilePersonalEditor,
   type NexusProfilePhotoChange,
-} from "@/features/profile/profile-editors";
-import { NexusProfileIcon } from "@/features/profile/profile-icons";
-import {
-  createNexusProfileDraft,
-  type NexusProfileDraft,
-  type NexusProfileErrors,
-  type NexusProfileField,
-  type NexusProfileView,
-  nexusProfileDraftIsDirty,
-  validateNexusProfileDraft,
-} from "@/features/profile/profile-model";
+} from "./profile-editors";
+import { NexusProfileIcon } from "./profile-icons";
 import {
   nexusSelfAcademicFields,
   useNexusSessionProfile,
-} from "@/features/profile/profile-server";
-import { type ProfileText, profileText } from "@/features/profile/profile-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
-import { changePassword } from "@/lib/api-auth";
-import { ApiRequestError, apiErrorKind } from "@/lib/api-client";
-import { getMyOriginalPhoto } from "@/lib/api-profile";
+} from "./profile-server";
 
 export type NexusProfileContent = {
   description: string;

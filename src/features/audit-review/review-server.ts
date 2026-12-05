@@ -4,47 +4,11 @@ import {
   AUDIT_REVIEW_DETAIL_CONCURRENCY,
   EARLIEST_RECORD_YEAR,
 } from "@configs/limits";
-import { nexusKmIndicators } from "@data/content/nexus-km-indicators";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   compareTimestamps,
   formatAuditTimestamp,
 } from "@/components/workspace/workspace-format";
-import type {
-  AuditDecisionKind,
-  AuditKpiLink,
-  AuditKpiResolution,
-  AuditOfficialMatch,
-  AuditReviewCategory,
-  AuditReviewDecision,
-  AuditReviewEvidence,
-  AuditReviewField,
-  AuditReviewHistory,
-  AuditReviewRecord,
-  AuditReviewSignal,
-  AuditReviewStatus,
-} from "@/features/audit-review/audit-review-content";
-import {
-  type AuditReviewText,
-  auditReviewText,
-} from "@/features/audit-review/audit-review-text";
-import {
-  type ManualSubmissionDomain,
-  manualSubmissionDefinitions,
-  manualSubtype,
-} from "@/features/manual-submission/manual-submission-model";
-import {
-  type ManualSubmissionText,
-  manualSubmissionText,
-} from "@/features/manual-submission/manual-submission-text";
-import {
-  type AuditCorrection,
-  type AuditRuntimeState,
-  initialAuditRuntimeState,
-  type NexusRecordCapabilities,
-  type NexusReviewActor,
-  type NexusReviewCapabilities,
-} from "@/features/review-session/review-session";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
@@ -68,6 +32,39 @@ import {
   submitReviewEdit,
 } from "@/lib/api-reviews";
 import { useLoadEffect } from "@/lib/use-load-effect";
+import { nexusKmIndicators } from "@/shared/content/nexus-km-indicators";
+import type {
+  AuditDecisionKind,
+  AuditKpiLink,
+  AuditKpiResolution,
+  AuditOfficialMatch,
+  AuditReviewCategory,
+  AuditReviewDecision,
+  AuditReviewEvidence,
+  AuditReviewField,
+  AuditReviewHistory,
+  AuditReviewRecord,
+  AuditReviewSignal,
+  AuditReviewStatus,
+} from "@/shared/review-session/audit-review-content";
+import {
+  type ManualSubmissionDomain,
+  manualSubmissionDefinitions,
+  manualSubtype,
+} from "@/shared/review-session/manual-submission-model";
+import {
+  type ManualSubmissionText,
+  manualSubmissionText,
+} from "@/shared/review-session/manual-submission-text";
+import {
+  type AuditCorrection,
+  type AuditRuntimeState,
+  initialAuditRuntimeState,
+  type NexusRecordCapabilities,
+  type NexusReviewActor,
+  type NexusReviewCapabilities,
+} from "@/shared/review-session/review-session";
+import { type AuditReviewText, auditReviewText } from "./audit-review-text";
 
 /**
  * Translates server review cases to the Review workspace. The display only changes after the server

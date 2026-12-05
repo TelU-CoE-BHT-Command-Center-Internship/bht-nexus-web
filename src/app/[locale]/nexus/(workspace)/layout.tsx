@@ -6,10 +6,8 @@ import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusWorkspaceUnavailable } from "@/components/shell/workspace-unavailable";
 import { NexusWorkerNotice } from "@/components/workspace/worker-notice";
 import { NexusWorkspaceUnsavedChangesProvider } from "@/components/workspace/workspace-unsaved-changes";
-import { NEXUS_CLUSTER_COOKIE } from "@/features/cluster-scope/cluster-cookie";
-import { NexusClusterScopeProvider } from "@/features/cluster-scope/cluster-scope";
 import { NexusMonitoringSessionProvider } from "@/features/monitoring/monitoring-session";
-import { NexusCurrentUserReviewSessionProvider } from "@/features/review-session/review-session";
+import { workspaceHome } from "@/i18n/nexus-routes";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageText } from "@/i18n/page-text";
 import { nexusSignInHref } from "@/lib/api-client";
@@ -19,8 +17,10 @@ import {
   getServerData,
   getServerSession,
 } from "@/lib/api-server";
-import { workspaceHome } from "@/lib/nexus-routes";
 import { deriveDashboardViewer } from "@/lib/session-viewer";
+import { NEXUS_CLUSTER_COOKIE } from "@/shared/cluster-scope/cluster-cookie";
+import { NexusClusterScopeProvider } from "@/shared/cluster-scope/cluster-scope";
+import { NexusCurrentUserReviewSessionProvider } from "@/shared/review-session/review-session";
 
 export default async function NexusWorkspaceLayout({
   children,

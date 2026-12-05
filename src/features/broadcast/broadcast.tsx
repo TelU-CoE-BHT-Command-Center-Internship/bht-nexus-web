@@ -12,12 +12,9 @@ import {
 import { NexusWorkspaceMetrics } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceNavigation } from "@/components/workspace/workspace-unsaved-changes";
-import styles from "@/features/broadcast/broadcast.module.css";
-import { NexusBroadcastIcon } from "@/features/broadcast/broadcast-icons";
-import { NexusBroadcastStudio } from "@/features/broadcast/broadcast-studio";
-import { broadcastText } from "@/features/broadcast/broadcast-text";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
 import {
   type BroadcastHistory as BroadcastHistoryEntry,
@@ -26,7 +23,10 @@ import {
   listBroadcasts,
 } from "@/lib/api-broadcasts";
 import { apiErrorMessage } from "@/lib/api-client";
-import { workspaceHref } from "@/lib/nexus-routes";
+import styles from "./broadcast.module.css";
+import { NexusBroadcastIcon } from "./broadcast-icons";
+import { NexusBroadcastStudio } from "./broadcast-studio";
+import { broadcastText } from "./broadcast-text";
 
 function BroadcastHeroIllustration() {
   return (

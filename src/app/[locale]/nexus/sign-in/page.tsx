@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { NexusLogin } from "@/features/login/login";
+import { safeWorkspaceReturnPath } from "@/i18n/nexus-request-path";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
-import { safeWorkspaceReturnPath } from "@/lib/nexus-request-path";
 
 export async function generateMetadata({
   params,

@@ -48,6 +48,8 @@ import {
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusAccessSummaryModule,
   nexusAccessModules,
@@ -55,57 +57,55 @@ import {
   nexusAssignableRoles,
   nexusRoleHealth,
   resolveNexusRole,
-} from "@/features/access-policy/access-policy";
-import { useNexusAccessPolicySession } from "@/features/access-policy/access-policy-session";
-import { useNexusAccountSession } from "@/features/account-session/account-session";
+} from "@/shared/access-policy/access-policy";
+import { useNexusAccessPolicySession } from "@/shared/access-policy/access-policy-session";
+import { useNexusAccountSession } from "@/shared/account-session/account-session";
 import type {
   NexusAccountInvitationInput,
   NexusAccountMemberRelationship,
-} from "@/features/accounts/account-directory";
-import { accountsText } from "@/features/accounts/accounts-text";
-import styles from "@/features/administration/administration.module.css";
+} from "@/shared/accounts/account-directory";
+import { accountsText } from "@/shared/accounts/accounts-text";
 import type {
   NexusAccountSpecialAccess,
   NexusAccountSpecialAccessReader,
   NexusAdministrationAccount,
   NexusAdministrationContent,
-} from "@/features/administration/administration-content";
-import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
+} from "@/shared/accounts/administration-content";
+import { NexusAdministrationIcon } from "@/shared/accounts/administration-icons";
 import {
   administrationRelationshipLabel,
   type NexusResolvedAdministrationRelationship,
   resolveAdministrationRelationship,
-} from "@/features/administration/administration-relationship";
+} from "@/shared/accounts/administration-relationship";
 import {
   type AdministrationText,
   administrationText,
-} from "@/features/administration/administration-text";
-import { useNexusMemberSession } from "@/features/member-session/member-session";
-import { useNexusProfileDirectory } from "@/features/profile/current-profile";
-import type { NexusProfileView } from "@/features/profile/profile-model";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/accounts/administration-text";
+import { useNexusProfileDirectory } from "@/shared/accounts/current-profile";
+import type { NexusProfileView } from "@/shared/accounts/profile-model";
+import { useNexusMemberSession } from "@/shared/member-session/member-session";
+import styles from "./administration.module.css";
 
 const NexusAdministrationAccessDrawer = dynamic(() =>
-  import("@/features/administration/administration-access-drawer").then(
+  import("./administration-access-drawer").then(
     (module) => module.NexusAdministrationAccessDrawer,
   ),
 );
 
 const NexusAdministrationDetail = dynamic(() =>
-  import("@/features/administration/administration-detail").then(
+  import("./administration-detail").then(
     (module) => module.NexusAdministrationDetail,
   ),
 );
 
 const NexusAdministrationInviteDrawer = dynamic(() =>
-  import("@/features/administration/administration-invite-drawer").then(
+  import("./administration-invite-drawer").then(
     (module) => module.NexusAdministrationInviteDrawer,
   ),
 );
 
 const NexusAdministrationRelationshipDrawer = dynamic(() =>
-  import("@/features/administration/administration-relationship-drawer").then(
+  import("./administration-relationship-drawer").then(
     (module) => module.NexusAdministrationRelationshipDrawer,
   ),
 );

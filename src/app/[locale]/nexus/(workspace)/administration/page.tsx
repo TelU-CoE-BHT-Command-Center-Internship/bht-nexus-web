@@ -8,12 +8,12 @@ import {
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
-import { getNexusAdministrationContent } from "@/features/administration/administration-content";
 import { NexusAdministrationLive } from "@/features/administration/administration-server";
-import { administrationText } from "@/features/administration/administration-text";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { pageText } from "@/i18n/page-text";
+import { getNexusAdministrationContent } from "@/shared/accounts/administration-content";
+import { administrationText } from "@/shared/accounts/administration-text";
 
 export async function generateMetadata({
   params,

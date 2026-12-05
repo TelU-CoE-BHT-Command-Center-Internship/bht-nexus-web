@@ -4,7 +4,6 @@ import {
   EARLIEST_RECORD_YEAR,
   MONITORING_PERIOD_MAX_YEAR,
 } from "@configs/limits";
-import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import { type FormEvent, useMemo, useState } from "react";
 import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-confirm-dialog";
 import { NexusWorkspaceDrawer } from "@/components/workspace/workspace-drawer";
@@ -15,31 +14,32 @@ import {
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
-import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
-import styles from "@/features/monitoring/monitoring.module.css";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
+import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
+import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import {
   kmCategoryLabel,
   kmIndicatorLabel,
-} from "@/features/monitoring/monitoring-core-text";
-import {
-  type MonitoringDrawersText,
-  monitoringDrawersText,
-} from "@/features/monitoring/monitoring-drawers-text";
+} from "@/shared/official-records/monitoring-core-text";
 import {
   nexusCategoryEvaluations,
   nexusMonitoredCategories,
-} from "@/features/monitoring/monitoring-evaluation";
-import { useNexusMonitoringSession } from "@/features/monitoring/monitoring-session";
+} from "@/shared/official-records/monitoring-evaluation";
+import styles from "./monitoring.module.css";
+import {
+  type MonitoringDrawersText,
+  monitoringDrawersText,
+} from "./monitoring-drawers-text";
+import { useNexusMonitoringSession } from "./monitoring-session";
 import {
   type NexusIndicatorTargetVersion,
   nexusCurrentTargetVersion,
   nexusTargetDisplay,
   nexusTargetHistory,
-} from "@/features/monitoring/monitoring-targets";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
+} from "./monitoring-targets";
 
 type TargetDrawerMode = "period" | "targets";
 type TargetDrawerText = MonitoringDrawersText["targetDrawer"];

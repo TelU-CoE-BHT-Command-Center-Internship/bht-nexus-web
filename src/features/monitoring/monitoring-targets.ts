@@ -1,16 +1,16 @@
-import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import {
   monitoringCoreText,
   monitoringEvaluationsText,
-} from "@/features/monitoring/monitoring-core-text";
+} from "@/shared/official-records/monitoring-core-text";
 import {
   NEXUS_EVALUATION_PERIOD,
   type NexusIndicatorTarget,
   nexusEvaluationTargetSeeds,
   nexusEvaluationText,
-} from "@/features/monitoring/monitoring-evaluation";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+} from "@/shared/official-records/monitoring-evaluation";
 
 /**
  * Evaluation periods registered in KM Monitoring. The period from the KM 2026 workbook is the

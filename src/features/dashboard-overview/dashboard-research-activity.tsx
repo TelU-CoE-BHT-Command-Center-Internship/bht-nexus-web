@@ -1,15 +1,15 @@
-import styles from "@/features/dashboard-overview/dashboard-overview.module.css";
-import { NexusDashboardOverviewIcon } from "@/features/dashboard-overview/dashboard-overview-icons";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import type {
   NexusDashboardOverviewContent,
   ResearchActivitySeries,
-} from "@/features/dashboard-overview/dashboard-overview-types";
+} from "@/shared/dashboard/dashboard-overview-types";
 import {
   type DashboardText,
   dashboardText,
-} from "@/features/dashboard-overview/dashboard-text";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+} from "@/shared/dashboard/dashboard-text";
+import styles from "./dashboard-overview.module.css";
+import { NexusDashboardOverviewIcon } from "./dashboard-overview-icons";
 
 type ResearchActivityContent = Pick<
   NexusDashboardOverviewContent,

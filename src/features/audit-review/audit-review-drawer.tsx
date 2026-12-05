@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { NexusWorkspaceDrawer } from "@/components/workspace/workspace-drawer";
-import { AuditReviewDecisionSection } from "@/features/audit-review/audit-review-decision";
-import { AuditCandidateDetails } from "@/features/audit-review/audit-review-detail";
+import { useLocale } from "@/i18n/use-locale";
+import { AuditReviewDecisionSection } from "./audit-review-decision";
+import { AuditCandidateDetails } from "./audit-review-detail";
 import {
   type AuditReviewDrawerProps,
   auditRecordLabel,
   auditSectionIndexes,
-} from "@/features/audit-review/audit-review-drawer-model";
-import { auditReviewText } from "@/features/audit-review/audit-review-text";
-import { useLocale } from "@/i18n/use-locale";
+} from "./audit-review-drawer-model";
+import { auditReviewText } from "./audit-review-text";
 
 export function NexusAuditReviewDrawer(props: AuditReviewDrawerProps) {
   const { matching, onClose, record, state } = props;

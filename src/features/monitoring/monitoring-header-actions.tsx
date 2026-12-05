@@ -6,11 +6,11 @@ import {
   type NexusSelectConfig,
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
-import styles from "@/features/monitoring/monitoring.module.css";
-import type { NexusMonitoringPeriod } from "@/features/monitoring/monitoring-period";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import { useLocale } from "@/i18n/use-locale";
 import type { DashboardExportFormat } from "@/lib/api-dashboard-export";
+import styles from "./monitoring.module.css";
+import type { NexusMonitoringPeriod } from "./monitoring-period";
+import { monitoringUiText } from "./monitoring-ui-text";
 
 function CalendarIcon() {
   return (

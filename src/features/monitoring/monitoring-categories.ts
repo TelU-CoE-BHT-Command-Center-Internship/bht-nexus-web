@@ -1,15 +1,15 @@
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import {
   type NexusKmIndicatorCategory,
   nexusKmIndicators,
-} from "@data/content/nexus-km-indicators";
-import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
+} from "@/shared/content/nexus-km-indicators";
+import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
 import {
   nexusCategoryIsMonitored,
   nexusDomainHref,
-} from "@/features/monitoring/monitoring-evaluation";
-import type { NexusMonitoringRecord } from "@/features/monitoring/monitoring-sources";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+} from "@/shared/official-records/monitoring-evaluation";
+import type { NexusMonitoringRecord } from "./monitoring-sources";
 
 /**
  * Monitoring state of a KM category. A category not monitored yet is never shown as 0% achievement:

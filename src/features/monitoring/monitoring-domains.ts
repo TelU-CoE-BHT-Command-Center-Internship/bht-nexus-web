@@ -1,17 +1,17 @@
+import type { NexusWorkspaceIconName } from "@/components/workspace/workspace-icons";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import {
   MONITORING_ALL_DOMAINS,
   MONITORING_DOMAIN_META,
-} from "@data/content/monitoring-workbook";
-import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
-import type { NexusWorkspaceIconName } from "@/components/workspace/workspace-icons";
-import type { NexusMonitoringCategory } from "@/features/monitoring/monitoring-categories";
+} from "@/shared/content/monitoring-workbook";
+import type { NexusKmIndicatorCategory } from "@/shared/content/nexus-km-indicators";
 import {
   kmCategoryChartLabel,
   kmCategoryLabel,
   monitoringCoreText,
-} from "@/features/monitoring/monitoring-core-text";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+} from "@/shared/official-records/monitoring-core-text";
+import type { NexusMonitoringCategory } from "./monitoring-categories";
 
 /** Marker of the combined domain; not a KM category and never counted twice. */
 export const NEXUS_ALL_DOMAINS = MONITORING_ALL_DOMAINS;

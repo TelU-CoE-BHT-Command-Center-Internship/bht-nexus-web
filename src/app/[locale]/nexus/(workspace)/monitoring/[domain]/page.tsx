@@ -1,4 +1,3 @@
-import { nexusKmIndicatorCategories } from "@data/content/nexus-km-indicators";
 import type { Metadata } from "next";
 import { nexusFirstAccessibleHref } from "@/components/shell/dashboard-shell-content";
 import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
@@ -9,17 +8,18 @@ import {
   NexusWorkspaceNoAccess,
   NexusWorkspaceState,
 } from "@/components/workspace/workspace-state";
-import { kmCategoryLabel } from "@/features/monitoring/monitoring-core-text";
-import {
-  monitoringHref,
-  nexusCategoryFromDomainSlug,
-  nexusDomainSlug,
-} from "@/features/monitoring/monitoring-evaluation";
 import { NexusMonitoringLanding } from "@/features/monitoring/monitoring-landing";
 import { nexusMonitoringPeriodParam } from "@/features/monitoring/monitoring-period";
 import { fill } from "@/i18n/fill";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageText } from "@/i18n/page-text";
+import { nexusKmIndicatorCategories } from "@/shared/content/nexus-km-indicators";
+import { kmCategoryLabel } from "@/shared/official-records/monitoring-core-text";
+import {
+  monitoringHref,
+  nexusCategoryFromDomainSlug,
+  nexusDomainSlug,
+} from "@/shared/official-records/monitoring-evaluation";
 
 type NexusMonitoringDomainPageProps = {
   params: Promise<{ domain: string; locale: string }>;

@@ -1,17 +1,15 @@
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import {
   MONITORING_INDICATOR_STATUS_TONES,
   MONITORING_STATUS,
   type NexusIndicatorStatus,
-} from "@data/content/monitoring-workbook";
+} from "@/shared/content/monitoring-workbook";
 import type {
   NexusKmIndicatorCategory,
   NexusKmIndicatorId,
-} from "@data/content/nexus-km-indicators";
-import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
-import {
-  type NexusMonitoringEligibility,
-  resolveRecordEligibility,
-} from "@/features/monitoring/monitoring-eligibility";
+} from "@/shared/content/nexus-km-indicators";
+import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
 import {
   type NexusEvaluationPeriodId,
   type NexusIndicatorEvaluation,
@@ -22,16 +20,18 @@ import {
   nexusEvaluationText,
   nexusIndicatorEvaluation,
   nexusMonitoringSourceHouse,
-} from "@/features/monitoring/monitoring-evaluation";
-import type { NexusEvaluationQuarter } from "@/features/monitoring/monitoring-quarter";
+} from "@/shared/official-records/monitoring-evaluation";
+import type { NexusEvaluationQuarter } from "@/shared/official-records/monitoring-quarter";
+import {
+  type NexusMonitoringEligibility,
+  resolveRecordEligibility,
+} from "./monitoring-eligibility";
 import {
   monitoringRecordQuarter,
   type NexusMonitoringRecord,
   resolveRecordPeriod,
-} from "@/features/monitoring/monitoring-sources";
-import type { NexusMonitoringTargetLookup } from "@/features/monitoring/monitoring-targets";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+} from "./monitoring-sources";
+import type { NexusMonitoringTargetLookup } from "./monitoring-targets";
 
 /**
  * Input of one Monitoring measurement: the measured period, the official records in force in the

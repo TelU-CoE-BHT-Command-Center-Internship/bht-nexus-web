@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
-import { NEXUS_CLUSTER_COOKIE } from "@/features/cluster-scope/cluster-cookie";
+import { NexusDashboardAnnouncement } from "@/features/dashboard-announcement/dashboard-announcement";
+import { NexusDashboardInsights } from "@/features/dashboard-insights/dashboard-insights";
 import { NexusDashboardOverview } from "@/features/dashboard-overview/dashboard-overview";
 import { getNexusDashboardOverviewContent } from "@/features/dashboard-overview/dashboard-overview-content";
 import { loadNexusDashboardLiveContent } from "@/features/dashboard-overview/dashboard-overview-server";
@@ -12,6 +13,7 @@ import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { pageText } from "@/i18n/page-text";
 import { getServerSession } from "@/lib/api-server";
+import { NEXUS_CLUSTER_COOKIE } from "@/shared/cluster-scope/cluster-cookie";
 
 export async function generateMetadata({
   params,
@@ -59,5 +61,21 @@ export default async function NexusDashboardPage({
     locale,
   );
 
-  return <NexusDashboardOverview content={content} locale={locale} />;
+  return (
+    <NexusDashboardOverview
+      announcements={
+        <NexusDashboardAnnouncement announcements={content.announcements} />
+      }
+      content={content}
+      insights={
+        <NexusDashboardInsights
+          activities={content.recentActivities}
+          activitiesActionLabel={content.recentActivitiesActionLabel}
+          activitiesTitle={content.recentActivitiesTitle}
+          programs={content.featuredPrograms}
+        />
+      }
+      locale={locale}
+    />
+  );
 }

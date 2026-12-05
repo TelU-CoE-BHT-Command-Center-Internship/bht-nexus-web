@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
-import { memberIdFromSearchParams } from "@/features/members/member-route";
-import { NexusMembers } from "@/features/members/members";
-import { getNexusMembersContent } from "@/features/members/members-content";
-import { membersText } from "@/features/members/members-text";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { memberIdFromSearchParams } from "@/shared/members/member-route";
+import { NexusMembers } from "@/shared/members/members";
+import { getNexusMembersContent } from "@/shared/members/members-content";
+import { membersText } from "@/shared/members/members-text";
 
 export async function generateMetadata({
   params,

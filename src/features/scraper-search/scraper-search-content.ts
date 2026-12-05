@@ -1,6 +1,6 @@
-import type { AuditReviewRecord } from "@/features/audit-review/audit-review-content";
-import type { AutomationJobStatus } from "@/features/automation-status/automation-status-types";
-import type { CollectionMemberBinding } from "@/features/scraper-search/collection-identity";
+import type { AutomationJobStatus } from "@/shared/automation-status/automation-status-types";
+import type { AuditReviewRecord } from "@/shared/review-session/audit-review-content";
+import type { CollectionMemberBinding } from "./collection-identity";
 
 export type CollectionSource = "scholar" | "sinta";
 

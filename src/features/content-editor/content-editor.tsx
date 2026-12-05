@@ -11,20 +11,6 @@ import {
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
-import styles from "@/features/content-editor/content-editor.module.css";
-import {
-  type ContentEditorText,
-  contentEditorText,
-} from "@/features/content-editor/content-editor-text";
-import {
-  cloneBlankItem,
-  formatFieldLabel,
-  isBilingualText,
-  isImageField,
-  isRecord,
-  LAYOUT_ENUM_OPTIONS,
-  validateContentDocument,
-} from "@/features/content-editor/content-schema";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
@@ -39,6 +25,20 @@ import {
   saveContentDraft,
 } from "@/lib/api-content";
 import { useLoadEffect } from "@/lib/use-load-effect";
+import styles from "./content-editor.module.css";
+import {
+  type ContentEditorText,
+  contentEditorText,
+} from "./content-editor-text";
+import {
+  cloneBlankItem,
+  formatFieldLabel,
+  isBilingualText,
+  isImageField,
+  isRecord,
+  LAYOUT_ENUM_OPTIONS,
+  validateContentDocument,
+} from "./content-schema";
 
 type NexusContentEditorProps = {
   capabilities: NexusContentCapabilities;

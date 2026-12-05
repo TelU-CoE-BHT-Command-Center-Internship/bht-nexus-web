@@ -2,9 +2,9 @@
 
 import { COUNT_UP_DURATION_MS } from "@configs/limits";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import styles from "@/features/monitoring/monitoring.module.css";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
+import styles from "./monitoring.module.css";
 
 type MonitoringNumberProps = {
   /** Replacement text when the value is not known yet. */

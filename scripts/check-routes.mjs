@@ -1,5 +1,5 @@
 // Checks the workspace address table (configs/routes.ts) against the pages in src/app/[locale]/nexus
-// and against the proxy rules (src/lib/nexus-routes.ts). Run: npm run check:routes
+// and against the proxy rules (src/i18n/nexus-routes.ts). Run: npm run check:routes
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
@@ -21,7 +21,7 @@ const load = (file, requires = {}) => {
 };
 const config = load("configs/routes.ts");
 const { resolveNexusRoute, switchLocaleHref } = load(
-  "src/lib/nexus-routes.ts",
+  "src/i18n/nexus-routes.ts",
   {
     "@configs/routes": config,
   },

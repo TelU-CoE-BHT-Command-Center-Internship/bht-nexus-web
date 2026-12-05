@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import styles from "@/components/workspace/workspace-page.module.css";
 import { workspaceText } from "@/components/workspace/workspace-text";
-import { NexusClusterFilterBar } from "@/features/cluster-scope/cluster-filter-bar";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import { NexusClusterFilterBar } from "@/shared/cluster-scope/cluster-filter-bar";
 
 export type NexusWorkspaceMetric = {
   icon: ReactNode;

@@ -5,43 +5,20 @@ import {
   AUDIT_REVIEW_REASON_MAX_LENGTH,
   AUDIT_REVIEW_REASON_MIN_LENGTH,
 } from "@configs/limits";
-import {
-  kmIndicator,
-  type NexusKmIndicatorId,
-  nexusKmIndicators,
-} from "@data/content/nexus-km-indicators";
 import { useState } from "react";
 import {
   NexusWorkspaceButton,
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
-import type {
-  AuditDecisionKind,
-  AuditKpiResolution,
-  AuditMemberPersonBinding,
-  AuditOfficialMatch,
-  AuditPersonMapping,
-  AuditReviewField,
-} from "@/features/audit-review/audit-review-content";
-import { AuditReviewSectionHeading } from "@/features/audit-review/audit-review-detail";
-import drawerStyles from "@/features/audit-review/audit-review-drawer.module.css";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
-  type AuditReviewDrawerProps,
-  auditCurrentValue,
-  auditDecisionConsequence,
-  auditRecordLabel,
-  type ReviewSectionIndexes,
-} from "@/features/audit-review/audit-review-drawer-model";
-import { auditReviewText } from "@/features/audit-review/audit-review-text";
-import { manualDomainForReviewRecord } from "@/features/manual-submission/manual-submission-comparison";
-import {
-  type ManualSubmissionValues,
-  manualSubmissionDefinitions,
-  manualSubtype,
-  validateManualSubmissionFields,
-} from "@/features/manual-submission/manual-submission-model";
-import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
+  kmIndicator,
+  type NexusKmIndicatorId,
+  nexusKmIndicators,
+} from "@/shared/content/nexus-km-indicators";
 import {
   areMetadataCompletionResolutionsEqual,
   createEmptyMetadataCompletionResolution,
@@ -53,20 +30,43 @@ import {
   metadataCompletionResolutionSetErrors,
   metadataCompletionValueError,
   normalizeMetadataCompletionResolution,
-} from "@/features/metadata-completion/metadata-completion-model";
-import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
+} from "@/shared/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import {
   type NexusMonitoringSourceFamily,
   nexusEvaluations,
-} from "@/features/monitoring/monitoring-evaluation";
+} from "@/shared/official-records/monitoring-evaluation";
+import type {
+  AuditDecisionKind,
+  AuditKpiResolution,
+  AuditMemberPersonBinding,
+  AuditOfficialMatch,
+  AuditPersonMapping,
+  AuditReviewField,
+} from "@/shared/review-session/audit-review-content";
+import { manualDomainForReviewRecord } from "@/shared/review-session/manual-submission-comparison";
+import {
+  type ManualSubmissionValues,
+  manualSubmissionDefinitions,
+  manualSubtype,
+  validateManualSubmissionFields,
+} from "@/shared/review-session/manual-submission-model";
+import { manualSubmissionText } from "@/shared/review-session/manual-submission-text";
 import {
   memberPersonField,
   reviewPeople,
-} from "@/features/review-session/member-person-binding";
-import { auditMatchingIsCurrent } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/review-session/member-person-binding";
+import { auditMatchingIsCurrent } from "@/shared/review-session/review-session";
+import { AuditReviewSectionHeading } from "./audit-review-detail";
+import drawerStyles from "./audit-review-drawer.module.css";
+import {
+  type AuditReviewDrawerProps,
+  auditCurrentValue,
+  auditDecisionConsequence,
+  auditRecordLabel,
+  type ReviewSectionIndexes,
+} from "./audit-review-drawer-model";
+import { auditReviewText } from "./audit-review-text";
 
 const familyByManualDomain: Record<
   ReturnType<typeof manualDomainForReviewRecord>,

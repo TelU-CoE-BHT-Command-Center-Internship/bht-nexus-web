@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import styles from "@/features/monitoring/monitoring.module.css";
+import styles from "./monitoring.module.css";
 import {
   MONITORING_COMPOSITION_COLORS,
   MonitoringCompositionChart,
-} from "@/features/monitoring/monitoring-charts";
-import { MonitoringChartFrame } from "@/features/monitoring/monitoring-ui";
+} from "./monitoring-charts";
+import { MonitoringChartFrame } from "./monitoring-ui";
 
 /**
  * One part of a whole. `share` is computed where the data is built so the ring and legend never

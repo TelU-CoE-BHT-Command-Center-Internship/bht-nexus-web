@@ -8,11 +8,11 @@ import {
   useId,
   useRef,
 } from "react";
-import styles from "@/features/broadcast/broadcast-dialog.module.css";
+import styles from "./broadcast-dialog.module.css";
 import {
   NexusBroadcastIcon,
   type NexusBroadcastIconName,
-} from "@/features/broadcast/broadcast-icons";
+} from "./broadcast-icons";
 
 type NexusBroadcastDialogProps = {
   children: ReactNode;

@@ -11,29 +11,29 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { displayRecordId } from "@/components/workspace/workspace-format";
-import styles from "@/features/monitoring/monitoring.module.css";
-import {
-  type MonitoringDrawersText,
-  monitoringDrawersText,
-} from "@/features/monitoring/monitoring-drawers-text";
-import { MonitoringRecordCorrection } from "@/features/monitoring/monitoring-record-correction";
-import { MonitoringIcon } from "@/features/monitoring/monitoring-ui";
-import type { MonitoringRecordView } from "@/features/monitoring/monitoring-view";
+import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
 import type {
   OfficialRecordCorrectionChange,
   OfficialRecordCorrectionValues,
-} from "@/features/official-records/official-record-corrections";
-import { officialRecordsText } from "@/features/official-records/official-records-text";
+} from "@/shared/official-records/official-record-corrections";
+import { officialRecordsText } from "@/shared/official-records/official-records-text";
 import {
   nexusRecordTrailHouse,
   nexusRecordTrailReviewMessage,
   nexusRecordTrailSourcesMessage,
   useNexusRecordTrail,
-} from "@/features/official-records/record-trail";
-import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/official-records/record-trail";
+import { NexusRecordTrailCorrections } from "@/shared/official-records/record-trail-corrections";
+import styles from "./monitoring.module.css";
+import {
+  type MonitoringDrawersText,
+  monitoringDrawersText,
+} from "./monitoring-drawers-text";
+import { MonitoringRecordCorrection } from "./monitoring-record-correction";
+import { MonitoringIcon } from "./monitoring-ui";
+import type { MonitoringRecordView } from "./monitoring-view";
 
 function ArrowIcon() {
   return (

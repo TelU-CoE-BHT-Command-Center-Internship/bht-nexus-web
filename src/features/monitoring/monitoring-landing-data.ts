@@ -1,18 +1,15 @@
-import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
-import { getNexusMonitoringCategories } from "@/features/monitoring/monitoring-categories";
-import { nexusMonitoredCategories } from "@/features/monitoring/monitoring-evaluation";
-import { nexusMonitoringIndicatorProgress } from "@/features/monitoring/monitoring-indicator-progress";
+import type { Locale } from "@/i18n/locales";
+import type { NexusKmIndicatorCategory } from "@/shared/content/nexus-km-indicators";
+import { nexusMonitoredCategories } from "@/shared/official-records/monitoring-evaluation";
+import { getNexusMonitoringCategories } from "./monitoring-categories";
+import { nexusMonitoringIndicatorProgress } from "./monitoring-indicator-progress";
 import {
   type NexusMonitoringInput,
   summarizeCategory,
-} from "@/features/monitoring/monitoring-measurement";
-import { resolveRecordPeriod } from "@/features/monitoring/monitoring-sources";
-import { nexusMonitoringUpdates } from "@/features/monitoring/monitoring-updates";
-import {
-  buildDomainView,
-  type MonitoringDomainView,
-} from "@/features/monitoring/monitoring-view";
-import type { Locale } from "@/i18n/locales";
+} from "./monitoring-measurement";
+import { resolveRecordPeriod } from "./monitoring-sources";
+import { nexusMonitoringUpdates } from "./monitoring-updates";
+import { buildDomainView, type MonitoringDomainView } from "./monitoring-view";
 
 /**
  * One data preparation for the KM Monitoring frame. The Summary and every domain overview use the

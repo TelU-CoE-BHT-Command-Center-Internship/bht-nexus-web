@@ -1,22 +1,22 @@
 "use client";
 
-import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
-import styles from "@/features/monitoring/monitoring.module.css";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import type { NexusKmIndicatorCategory } from "@/shared/content/nexus-km-indicators";
+import styles from "./monitoring.module.css";
 import {
   MonitoringDomainTargetChart,
   type MonitoringDomainTargetPoint,
   MonitoringRadialChart,
-} from "@/features/monitoring/monitoring-charts";
-import type { NexusMonitoringDomain } from "@/features/monitoring/monitoring-domains";
-import { MonitoringNumber } from "@/features/monitoring/monitoring-number";
+} from "./monitoring-charts";
+import type { NexusMonitoringDomain } from "./monitoring-domains";
+import { MonitoringNumber } from "./monitoring-number";
 import {
   MonitoringBadge,
   MonitoringCard,
   MonitoringChartFrame,
-} from "@/features/monitoring/monitoring-ui";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "./monitoring-ui";
+import { monitoringUiText } from "./monitoring-ui-text";
 
 /**
  * Target status of one domain in the current period. A domain without evaluation metadata is not

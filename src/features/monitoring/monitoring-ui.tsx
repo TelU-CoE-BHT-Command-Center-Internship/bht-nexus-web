@@ -4,8 +4,8 @@ import {
   type NexusWorkspaceIconName,
   NexusWorkspaceIconPaths,
 } from "@/components/workspace/workspace-icons";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { MonitoringNumber } from "@/features/monitoring/monitoring-number";
+import styles from "./monitoring.module.css";
+import { MonitoringNumber } from "./monitoring-number";
 
 export type MonitoringTone = "danger" | "neutral" | "success" | "waiting";
 

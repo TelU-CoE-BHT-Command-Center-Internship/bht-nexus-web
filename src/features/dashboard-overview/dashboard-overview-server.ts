@@ -1,14 +1,14 @@
 import { WORKSPACE_TIME_ZONE } from "@configs/site";
-import type { NexusDashboardLiveContent } from "@/features/dashboard-overview/dashboard-overview-content";
+import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+import { switchLocaleHref } from "@/i18n/nexus-routes";
+import { getServerData } from "@/lib/api-server";
 import type {
   DashboardAnnouncement,
   DashboardMetric,
   DashboardRecentActivity,
-} from "@/features/dashboard-overview/dashboard-overview-types";
-import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
-import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
-import { getServerData } from "@/lib/api-server";
-import { switchLocaleHref } from "@/lib/nexus-routes";
+} from "@/shared/dashboard/dashboard-overview-types";
+import { dashboardText } from "@/shared/dashboard/dashboard-text";
+import type { NexusDashboardLiveContent } from "./dashboard-overview-content";
 
 /**
  * Translates the server dashboard summary to the page shape. The server only opens the summary to

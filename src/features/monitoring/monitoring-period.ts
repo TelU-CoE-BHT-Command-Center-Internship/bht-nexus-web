@@ -1,8 +1,8 @@
-import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
-import { NEXUS_EVALUATION_PERIOD } from "@/features/monitoring/monitoring-evaluation";
-import type { NexusMonitoringPeriodRecord } from "@/features/monitoring/monitoring-targets";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
+import { NEXUS_EVALUATION_PERIOD } from "@/shared/official-records/monitoring-evaluation";
+import type { NexusMonitoringPeriodRecord } from "./monitoring-targets";
 
 /**
  * Evaluation period choice in KM Monitoring. One period is one evaluation year with one target per

@@ -1,4 +1,6 @@
 import { displayRecordId } from "@/components/workspace/workspace-format";
+import { fill } from "@/i18n/fill";
+import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
 import type {
   AuditDecisionKind,
   AuditKpiResolution,
@@ -7,14 +9,12 @@ import type {
   AuditPersonMapping,
   AuditReviewRecord,
   AuditReviewStatus,
-} from "@/features/audit-review/audit-review-content";
-import type { AuditReviewText } from "@/features/audit-review/audit-review-text";
-import type { MetadataCompletionResolutions } from "@/features/metadata-completion/metadata-completion-model";
+} from "@/shared/review-session/audit-review-content";
 import type {
   AuditRuntimeState,
   NexusRecordCapabilities,
-} from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
+} from "@/shared/review-session/review-session";
+import type { AuditReviewText } from "./audit-review-text";
 
 export type { AuditRuntimeState };
 

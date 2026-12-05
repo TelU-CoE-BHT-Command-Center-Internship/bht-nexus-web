@@ -1,48 +1,48 @@
-import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
+import { metadataCompletionAvailabilityLabel } from "@/shared/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import {
   academicDisplayTitle,
   academicEvidenceLabel,
   type NexusAcademicView,
-} from "@/features/academic/academic-content";
-import { academicText } from "@/features/academic/academic-text";
+} from "@/shared/official-records/academic-content";
+import { academicText } from "@/shared/official-records/academic-text";
 import {
   activityDisplayTitle,
   activityEvidenceLabel,
   type NexusActivityView,
-} from "@/features/activities/activities-content";
-import { activitiesText } from "@/features/activities/activities-text";
+} from "@/shared/official-records/activities-content";
+import { activitiesText } from "@/shared/official-records/activities-text";
 import {
   contractProposalDisplayTitle,
   contractProposalEvidenceLabel,
   contractProposalPrimaryParty,
   type NexusContractProposalView,
-} from "@/features/contract-proposals/contract-proposals-content";
-import { contractProposalsText } from "@/features/contract-proposals/contract-proposals-text";
-import type { NexusIntellectualPropertyView } from "@/features/intellectual-property/intellectual-property-content";
-import { intellectualPropertyText } from "@/features/intellectual-property/intellectual-property-text";
-import { metadataCompletionAvailabilityLabel } from "@/features/metadata-completion/metadata-completion-model";
-import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
-import { monitoringCoreText } from "@/features/monitoring/monitoring-core-text";
+} from "@/shared/official-records/contract-proposals-content";
+import { contractProposalsText } from "@/shared/official-records/contract-proposals-text";
+import type { NexusIntellectualPropertyView } from "@/shared/official-records/intellectual-property-content";
+import { intellectualPropertyText } from "@/shared/official-records/intellectual-property-text";
+import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
 import {
   type NexusMonitoringSourceFamily,
   type NexusMonitoringSourceHouse,
   nexusMonitoringSourceHouse,
-} from "@/features/monitoring/monitoring-evaluation";
+} from "@/shared/official-records/monitoring-evaluation";
 import {
   type NexusBusinessDatePrecision,
   type NexusEvaluationQuarter,
   parseBusinessDate,
-} from "@/features/monitoring/monitoring-quarter";
-import { activityUsesSubmissionDate } from "@/features/official-records/official-record-corrections";
-import type { NexusOfficialRecordSet } from "@/features/official-records/official-records";
-import type { OfficialRecordQuality } from "@/features/official-records/official-records-text";
+} from "@/shared/official-records/monitoring-quarter";
+import { activityUsesSubmissionDate } from "@/shared/official-records/official-record-corrections";
+import type { NexusOfficialRecordSet } from "@/shared/official-records/official-records";
+import type { OfficialRecordQuality } from "@/shared/official-records/official-records-text";
 import {
   type NexusPublicationView,
   publicationDisplayTitle,
-} from "@/features/publications/publications-content";
-import { publicationsText } from "@/features/publications/publications-text";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+} from "@/shared/official-records/publications-content";
+import { publicationsText } from "@/shared/official-records/publications-text";
 
 export type NexusMonitoringEvidenceState = "internal" | "public" | "unrecorded";
 

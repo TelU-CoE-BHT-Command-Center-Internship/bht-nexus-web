@@ -4,19 +4,19 @@ import {
   BROADCAST_SUBJECT_MAX_LENGTH,
 } from "@configs/limits";
 import type { JSONContent } from "@tiptap/react";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import type {
+  NexusMemberRecord,
+  NexusMemberStatus,
+} from "@/shared/members/members-content";
+import { nexusValidEmail } from "@/shared/members/members-model";
 import {
   type BroadcastDocument,
   broadcastDocumentIsEmpty,
   summarizeBroadcastDocument,
-} from "@/features/broadcast/broadcast-content";
-import type { BroadcastText } from "@/features/broadcast/broadcast-text";
-import type {
-  NexusMemberRecord,
-  NexusMemberStatus,
-} from "@/features/members/members-content";
-import { nexusValidEmail } from "@/features/members/members-model";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+} from "./broadcast-content";
+import type { BroadcastText } from "./broadcast-text";
 
 export { BROADCAST_IMAGE_ALT_MAX_LENGTH, BROADCAST_SUBJECT_MAX_LENGTH };
 

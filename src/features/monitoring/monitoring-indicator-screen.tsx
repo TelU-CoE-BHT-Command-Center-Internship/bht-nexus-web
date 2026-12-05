@@ -1,6 +1,5 @@
 "use client";
 
-import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import type { ComponentProps } from "react";
 import { useMemo, useState } from "react";
 import type { NexusMonitoringCapabilities } from "@/components/shell/workspace-access";
@@ -10,24 +9,6 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
-import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
-import { applyMonitoringCorrection } from "@/features/monitoring/monitoring-correction";
-import { useNexusMonitoringData } from "@/features/monitoring/monitoring-data";
-import {
-  nexusIndicatorEvaluation,
-  nexusIndicatorHref,
-} from "@/features/monitoring/monitoring-evaluation";
-import { NexusMonitoringHeaderActions } from "@/features/monitoring/monitoring-header-actions";
-import { NexusMonitoringIndicator } from "@/features/monitoring/monitoring-indicator";
-import {
-  NEXUS_DEFAULT_MONITORING_PERIOD_ID,
-  nexusMonitoringPeriodHref,
-} from "@/features/monitoring/monitoring-period";
-import { NexusMonitoringRecordsGate } from "@/features/monitoring/monitoring-records-gate";
-import { NexusMonitoringTargetDrawer } from "@/features/monitoring/monitoring-target-drawer";
-import { NexusMonitoringToast } from "@/features/monitoring/monitoring-toast";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
-import { buildIndicatorView } from "@/features/monitoring/monitoring-view";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
@@ -35,6 +16,25 @@ import {
   dashboardExportErrorMessage,
   downloadDashboardExport,
 } from "@/lib/api-dashboard-export";
+import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
+import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
+import {
+  nexusIndicatorEvaluation,
+  nexusIndicatorHref,
+} from "@/shared/official-records/monitoring-evaluation";
+import { applyMonitoringCorrection } from "./monitoring-correction";
+import { useNexusMonitoringData } from "./monitoring-data";
+import { NexusMonitoringHeaderActions } from "./monitoring-header-actions";
+import { NexusMonitoringIndicator } from "./monitoring-indicator";
+import {
+  NEXUS_DEFAULT_MONITORING_PERIOD_ID,
+  nexusMonitoringPeriodHref,
+} from "./monitoring-period";
+import { NexusMonitoringRecordsGate } from "./monitoring-records-gate";
+import { NexusMonitoringTargetDrawer } from "./monitoring-target-drawer";
+import { NexusMonitoringToast } from "./monitoring-toast";
+import { monitoringUiText } from "./monitoring-ui-text";
+import { buildIndicatorView } from "./monitoring-view";
 
 /**
  * Detail of one KM indicator computed from the official records of the current session and the

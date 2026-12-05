@@ -1,6 +1,6 @@
-import type { ContentEditorText } from "@/features/content-editor/content-editor-text";
 import { fill } from "@/i18n/fill";
 import type { ContentJsonDocument, ContentJsonValue } from "@/lib/api-content";
+import type { ContentEditorText } from "./content-editor-text";
 
 const IMAGE_KEY_PATTERN = /^[a-z0-9-]+\.(png|jpe?g|webp|svg)$/;
 const IMAGE_FIELD_NAMES = new Set([

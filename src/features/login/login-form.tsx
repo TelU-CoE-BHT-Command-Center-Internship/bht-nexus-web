@@ -4,8 +4,6 @@ import whatsappIcon from "@data/assets/icons/whatsapp.svg";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import styles from "@/features/login/login.module.css";
-import type { NexusLoginContent } from "@/features/login/login-content";
 import {
   requestPasswordResetOtp,
   resetPasswordWithOtp,
@@ -14,6 +12,8 @@ import {
   verifyTotpSignIn,
 } from "@/lib/api-auth";
 import { ApiRequestError, apiErrorKind } from "@/lib/api-client";
+import styles from "./login.module.css";
+import type { NexusLoginContent } from "./login-content";
 
 type NexusLoginFormProps = {
   content: Pick<

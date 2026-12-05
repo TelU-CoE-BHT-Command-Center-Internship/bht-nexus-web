@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef } from "react";
-import styles from "@/features/profile/profile-modal.module.css";
+import styles from "./profile-modal.module.css";
 
 type NexusProfileModalProps = {
   children: ReactNode;

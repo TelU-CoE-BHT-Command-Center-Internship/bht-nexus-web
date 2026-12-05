@@ -41,45 +41,45 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import styles from "@/features/intellectual-property/intellectual-property.module.css";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
+import { requestHouseRecordCompletion } from "@/lib/api-house-records";
+import { NexusMemberContextFilter } from "@/shared/members/member-context";
+import {
+  type MetadataCompletionResolutions,
+  metadataCompletionAvailabilityLabel,
+} from "@/shared/metadata-completion/metadata-completion-model";
+import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import {
   intellectualPropertyCreatorNames,
   intellectualPropertyKmLabel,
   type NexusIntellectualPropertyContent,
   type NexusIntellectualPropertyView,
-} from "@/features/intellectual-property/intellectual-property-content";
-import { NexusIntellectualPropertyIcon } from "@/features/intellectual-property/intellectual-property-icons";
+} from "@/shared/official-records/intellectual-property-content";
 import {
   useNexusIntellectualPropertyCatalog,
   useNexusIntellectualPropertyDetail,
-} from "@/features/intellectual-property/intellectual-property-server";
+} from "@/shared/official-records/intellectual-property-server";
 import {
   type IntellectualPropertyText,
   intellectualPropertyText,
-} from "@/features/intellectual-property/intellectual-property-text";
-import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
-import { NexusMemberContextFilter } from "@/features/members/member-context";
-import {
-  type MetadataCompletionResolutions,
-  metadataCompletionAvailabilityLabel,
-} from "@/features/metadata-completion/metadata-completion-model";
-import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
-import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
+} from "@/shared/official-records/intellectual-property-text";
 import {
   type OfficialRecordsText,
   officialRecordsText,
-} from "@/features/official-records/official-records-text";
-import { useNexusMemberName } from "@/features/publications/publication-server";
-import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
-import { requestHouseRecordCompletion } from "@/lib/api-house-records";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/official-records/official-records-text";
+import { useNexusMemberName } from "@/shared/official-records/publication-server";
+import { NexusManualSubmissionLink } from "@/shared/review-session/manual-submission-link";
+import { useOptionalNexusReviewSession } from "@/shared/review-session/review-session";
+import styles from "./intellectual-property.module.css";
+import { NexusIntellectualPropertyIcon } from "./intellectual-property-icons";
 
 const NexusIntellectualPropertyDetail = dynamic(() =>
-  import("@/features/intellectual-property/intellectual-property-detail").then(
+  import("./intellectual-property-detail").then(
     (module) => module.NexusIntellectualPropertyDetail,
   ),
 );

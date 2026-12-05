@@ -1,18 +1,18 @@
 "use client";
 
 import { useMemo } from "react";
-import type { NexusMonitoringInput } from "@/features/monitoring/monitoring-measurement";
+import { useLocale } from "@/i18n/use-locale";
+import { useNexusOfficialRecords } from "@/shared/official-records/official-records-hooks";
+import type { NexusMonitoringInput } from "./monitoring-measurement";
 import {
   NEXUS_DEFAULT_MONITORING_PERIOD_ID,
   type NexusMonitoringPeriod,
   nexusMonitoringPeriodFromRecord,
   nexusMonitoringPeriodOptions,
-} from "@/features/monitoring/monitoring-period";
-import { useNexusMonitoringSession } from "@/features/monitoring/monitoring-session";
-import { nexusMonitoringRecordsFrom } from "@/features/monitoring/monitoring-sources";
-import { nexusTargetLookup } from "@/features/monitoring/monitoring-targets";
-import { useNexusOfficialRecords } from "@/features/official-records/official-records-hooks";
-import { useLocale } from "@/i18n/use-locale";
+} from "./monitoring-period";
+import { useNexusMonitoringSession } from "./monitoring-session";
+import { nexusMonitoringRecordsFrom } from "./monitoring-sources";
+import { nexusTargetLookup } from "./monitoring-targets";
 
 export type NexusMonitoringData = {
   /** Failure message for loading official records from the server. */

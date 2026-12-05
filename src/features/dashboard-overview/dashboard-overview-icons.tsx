@@ -1,4 +1,4 @@
-import type { DashboardMetricIconName } from "@/features/dashboard-overview/dashboard-overview-types";
+import type { DashboardMetricIconName } from "@/shared/dashboard/dashboard-overview-types";
 
 type OverviewIconName =
   | DashboardMetricIconName

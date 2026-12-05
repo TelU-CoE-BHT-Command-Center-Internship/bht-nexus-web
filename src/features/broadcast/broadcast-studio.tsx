@@ -25,41 +25,6 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
-import styles from "@/features/broadcast/broadcast.module.css";
-import {
-  broadcastDocumentIsEmpty,
-  broadcastEditorContent,
-  broadcastWordCount,
-  normalizeBroadcastDocument,
-  summarizeBroadcastDocument,
-} from "@/features/broadcast/broadcast-content";
-import { NexusBroadcastDialog } from "@/features/broadcast/broadcast-dialog";
-import {
-  type BroadcastEditorHandle,
-  NexusBroadcastEditor,
-} from "@/features/broadcast/broadcast-editor";
-import { NexusBroadcastEmailPreview } from "@/features/broadcast/broadcast-email";
-import { NexusBroadcastIcon } from "@/features/broadcast/broadcast-icons";
-import {
-  BROADCAST_SUBJECT_MAX_LENGTH,
-  type BroadcastCheckId,
-  type BroadcastDraft,
-  type BroadcastLocalImage,
-  broadcastContentOverview,
-  broadcastDraftIsDirty,
-  createEmptyBroadcastDraft,
-  evaluateBroadcastReadiness,
-  revokeBroadcastImages,
-} from "@/features/broadcast/broadcast-model";
-import {
-  NexusBroadcastChecklistPanel,
-  NexusBroadcastRecipientsPanel,
-} from "@/features/broadcast/broadcast-panels";
-import {
-  type BroadcastText,
-  broadcastText,
-} from "@/features/broadcast/broadcast-text";
-import { nexusValidEmail } from "@/features/members/members-model";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
@@ -76,6 +41,38 @@ import {
   uploadBroadcastImage,
 } from "@/lib/api-broadcasts";
 import { ApiRequestError, apiErrorMessage } from "@/lib/api-client";
+import { nexusValidEmail } from "@/shared/members/members-model";
+import styles from "./broadcast.module.css";
+import {
+  broadcastDocumentIsEmpty,
+  broadcastEditorContent,
+  broadcastWordCount,
+  normalizeBroadcastDocument,
+  summarizeBroadcastDocument,
+} from "./broadcast-content";
+import { NexusBroadcastDialog } from "./broadcast-dialog";
+import {
+  type BroadcastEditorHandle,
+  NexusBroadcastEditor,
+} from "./broadcast-editor";
+import { NexusBroadcastEmailPreview } from "./broadcast-email";
+import { NexusBroadcastIcon } from "./broadcast-icons";
+import {
+  BROADCAST_SUBJECT_MAX_LENGTH,
+  type BroadcastCheckId,
+  type BroadcastDraft,
+  type BroadcastLocalImage,
+  broadcastContentOverview,
+  broadcastDraftIsDirty,
+  createEmptyBroadcastDraft,
+  evaluateBroadcastReadiness,
+  revokeBroadcastImages,
+} from "./broadcast-model";
+import {
+  NexusBroadcastChecklistPanel,
+  NexusBroadcastRecipientsPanel,
+} from "./broadcast-panels";
+import { type BroadcastText, broadcastText } from "./broadcast-text";
 
 type DraftAction =
   | { type: "content"; value: JSONContent }

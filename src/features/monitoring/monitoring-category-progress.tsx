@@ -1,23 +1,23 @@
 "use client";
 
-import type { NexusKmIndicatorCategory } from "@data/content/nexus-km-indicators";
 import { useState } from "react";
 import {
   type NexusSelectConfig,
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { kmCategoryLabel } from "@/features/monitoring/monitoring-core-text";
-import type { NexusMonitoringDomain } from "@/features/monitoring/monitoring-domains";
-import type { NexusMonitoringIndicatorProgress } from "@/features/monitoring/monitoring-indicator-progress";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
+import type { NexusKmIndicatorCategory } from "@/shared/content/nexus-km-indicators";
+import { kmCategoryLabel } from "@/shared/official-records/monitoring-core-text";
+import styles from "./monitoring.module.css";
+import type { NexusMonitoringDomain } from "./monitoring-domains";
+import type { NexusMonitoringIndicatorProgress } from "./monitoring-indicator-progress";
 import {
   MonitoringProgressChart,
   type MonitoringProgressPoint,
-} from "@/features/monitoring/monitoring-progress-chart";
-import { MonitoringCard } from "@/features/monitoring/monitoring-ui";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "./monitoring-progress-chart";
+import { MonitoringCard } from "./monitoring-ui";
+import { monitoringUiText } from "./monitoring-ui-text";
 
 const DEFAULT_CATEGORY: NexusKmIndicatorCategory = "Riset";
 

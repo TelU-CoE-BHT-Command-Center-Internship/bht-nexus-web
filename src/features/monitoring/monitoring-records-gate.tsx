@@ -5,9 +5,9 @@ import { NexusWorkspaceButton } from "@/components/workspace/workspace-elements"
 import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
-import { useNexusOfficialRecords } from "@/features/official-records/official-records-hooks";
 import { useLocale } from "@/i18n/use-locale";
+import { useNexusOfficialRecords } from "@/shared/official-records/official-records-hooks";
+import { monitoringUiText } from "./monitoring-ui-text";
 
 /**
  * Holds Monitoring until the official records from the server are read, so achievement figures

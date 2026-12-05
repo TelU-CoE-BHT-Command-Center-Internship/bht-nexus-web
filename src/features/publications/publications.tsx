@@ -42,20 +42,23 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import { NexusManualSubmissionLink } from "@/features/manual-submission/manual-submission-link";
-import { NexusMemberContextFilter } from "@/features/members/member-context";
-import { toCompletionProposals } from "@/features/metadata-completion/metadata-completion-proposals";
+import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
+import { requestPublicationCompletion } from "@/lib/api-publications";
+import { NexusMemberContextFilter } from "@/shared/members/member-context";
+import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
 import {
   type OfficialRecordsText,
   officialRecordsText,
-} from "@/features/official-records/official-records-text";
+} from "@/shared/official-records/official-records-text";
 import {
   useNexusMemberName,
   useNexusPublicationCatalog,
   useNexusPublicationDetail,
-} from "@/features/publications/publication-server";
-import styles from "@/features/publications/publications.module.css";
-import type { PublicationSourceCode } from "@/features/publications/publications-content";
+} from "@/shared/official-records/publication-server";
+import type { PublicationSourceCode } from "@/shared/official-records/publications-content";
 import {
   type NexusPublicationsContent,
   type NexusPublicationView,
@@ -64,27 +67,24 @@ import {
   publicationDisplayTitle,
   publicationQuartileLabel,
   publicationQuartileState,
-} from "@/features/publications/publications-content";
-import { NexusPublicationsIcon } from "@/features/publications/publications-icons";
+} from "@/shared/official-records/publications-content";
 import {
   type PublicationsText,
   publicationsText,
-} from "@/features/publications/publications-text";
+} from "@/shared/official-records/publications-text";
+import { NexusManualSubmissionLink } from "@/shared/review-session/manual-submission-link";
+import { useOptionalNexusReviewSession } from "@/shared/review-session/review-session";
+import styles from "./publications.module.css";
+import { NexusPublicationsIcon } from "./publications-icons";
 import {
   getPublicationSourceId,
   getPublicationSourceTabs,
   type PublicationSourceId,
   publicationHasSource,
-} from "@/features/publications/publications-utils";
-import { useOptionalNexusReviewSession } from "@/features/review-session/review-session";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
-import { requestPublicationCompletion } from "@/lib/api-publications";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "./publications-utils";
 
 const NexusPublicationDetail = dynamic(() =>
-  import("@/features/publications/publication-detail").then(
+  import("./publication-detail").then(
     (module) => module.NexusPublicationDetail,
   ),
 );

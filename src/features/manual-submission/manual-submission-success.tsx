@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { NexusWorkspaceLinkButton } from "@/components/workspace/workspace-elements";
-import type { AuditReviewRecord } from "@/features/audit-review/audit-review-content";
-import styles from "@/features/manual-submission/manual-submission.module.css";
-import type { ManualKmSuggestion } from "@/features/manual-submission/manual-submission-model";
+import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import type { AuditReviewRecord } from "@/shared/review-session/audit-review-content";
+import type { ManualKmSuggestion } from "@/shared/review-session/manual-submission-model";
 import {
   type ManualSubmissionText,
   manualSubmissionText,
-} from "@/features/manual-submission/manual-submission-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/review-session/manual-submission-text";
+import styles from "./manual-submission.module.css";
 
 type NexusManualSubmissionSuccessProps = {
   kmSuggestion: ManualKmSuggestion | null;

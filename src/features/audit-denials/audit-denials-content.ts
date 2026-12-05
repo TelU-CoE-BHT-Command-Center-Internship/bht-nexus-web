@@ -1,4 +1,4 @@
-import type { AuditDenialsText } from "@/features/audit-denials/audit-denials-text";
+import type { AuditDenialsText } from "./audit-denials-text";
 
 /** Time ranges offered by the window select; values are minutes. */
 export const windowValues = ["15", "60", "240", "1440"] as const;

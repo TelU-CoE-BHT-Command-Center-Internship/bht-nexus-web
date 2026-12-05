@@ -1,21 +1,21 @@
 "use client";
 
 import constructionImage from "@data/assets/stock/monitoring-under-construction.webp";
-import { COE_BHT_LINKS } from "@data/content/coe-bht";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import {
   NexusWorkspaceButton,
   NexusWorkspaceLinkButton,
 } from "@/components/workspace/workspace-elements";
-import styles from "@/features/monitoring/monitoring.module.css";
-import type { NexusMonitoringDomain } from "@/features/monitoring/monitoring-domains";
-import { nexusDomainSlug } from "@/features/monitoring/monitoring-evaluation";
-import { MonitoringIcon } from "@/features/monitoring/monitoring-ui";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
-import { workspaceHref } from "@/lib/nexus-routes";
+import { COE_BHT_LINKS } from "@/shared/content/coe-bht";
+import { nexusDomainSlug } from "@/shared/official-records/monitoring-evaluation";
+import styles from "./monitoring.module.css";
+import type { NexusMonitoringDomain } from "./monitoring-domains";
+import { MonitoringIcon } from "./monitoring-ui";
+import { monitoringUiText } from "./monitoring-ui-text";
 
 const sourceRoutes: Record<string, string> = {
   akademik: "academic",

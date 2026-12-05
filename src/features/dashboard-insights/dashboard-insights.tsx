@@ -3,15 +3,15 @@
 import { DASHBOARD_INITIAL_ACTIVITY_COUNT } from "@configs/limits";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import styles from "@/features/dashboard-insights/dashboard-insights.module.css";
-import { NexusDashboardInsightsIcon } from "@/features/dashboard-insights/dashboard-insights-icons";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import type {
   DashboardFeaturedProgram,
   DashboardRecentActivity,
-} from "@/features/dashboard-overview/dashboard-overview-types";
-import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/dashboard/dashboard-overview-types";
+import { dashboardText } from "@/shared/dashboard/dashboard-text";
+import styles from "./dashboard-insights.module.css";
+import { NexusDashboardInsightsIcon } from "./dashboard-insights-icons";
 
 type NexusDashboardInsightsProps = {
   activities: DashboardRecentActivity[];

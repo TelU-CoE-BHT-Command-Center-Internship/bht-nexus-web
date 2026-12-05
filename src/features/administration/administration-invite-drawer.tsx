@@ -10,22 +10,22 @@ import {
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { displayRecordId } from "@/components/workspace/workspace-format";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusAccessSummaryModule,
   nexusRoleAccessSummary,
-} from "@/features/access-policy/access-policy";
-import type { NexusAccountInvitationInput } from "@/features/accounts/account-directory";
-import styles from "@/features/administration/administration.module.css";
+} from "@/shared/access-policy/access-policy";
+import type { NexusAccountInvitationInput } from "@/shared/accounts/account-directory";
 import type {
   NexusAdministrationMemberOption,
   NexusAdministrationRole,
-} from "@/features/administration/administration-content";
-import { NexusAdministrationIcon } from "@/features/administration/administration-icons";
+} from "@/shared/accounts/administration-content";
+import { NexusAdministrationIcon } from "@/shared/accounts/administration-icons";
 import {
   type AdministrationText,
   administrationText,
-} from "@/features/administration/administration-text";
-import { useLocale } from "@/i18n/use-locale";
+} from "@/shared/accounts/administration-text";
+import styles from "./administration.module.css";
 
 type NexusAdministrationInviteDrawerProps = {
   /** Module catalogue for the role coverage summary; empty when unreadable. */

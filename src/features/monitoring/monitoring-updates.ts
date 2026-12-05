@@ -1,12 +1,12 @@
 import {
   MONITORING_MONTH_ABBREVIATIONS,
   MONITORING_MONTH_NAMES,
-} from "@data/content/monitoring-workbook";
+} from "@/shared/content/monitoring-workbook";
 import {
   type NexusKmIndicatorCategory,
   nexusKmIndicators,
-} from "@data/content/nexus-km-indicators";
-import type { NexusMonitoringRecord } from "@/features/monitoring/monitoring-sources";
+} from "@/shared/content/nexus-km-indicators";
+import type { NexusMonitoringRecord } from "./monitoring-sources";
 
 export type NexusMonitoringUpdate = {
   domains: readonly NexusKmIndicatorCategory[];

@@ -20,39 +20,6 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
-import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { NexusMonitoringCategoryProgress } from "@/features/monitoring/monitoring-category-progress";
-import { useNexusMonitoringData } from "@/features/monitoring/monitoring-data";
-import { NexusMonitoringDomainOverview } from "@/features/monitoring/monitoring-domain-overview";
-import {
-  NEXUS_ALL_DOMAINS,
-  type NexusMonitoringDomain,
-  type NexusMonitoringDomainId,
-  nexusMonitoringDomains,
-} from "@/features/monitoring/monitoring-domains";
-import {
-  monitoringHref,
-  nexusCategoryIsMonitored,
-  nexusDomainHref,
-} from "@/features/monitoring/monitoring-evaluation";
-import { NexusMonitoringHeaderActions } from "@/features/monitoring/monitoring-header-actions";
-import { getNexusMonitoringLandingData } from "@/features/monitoring/monitoring-landing-data";
-import {
-  NEXUS_DEFAULT_MONITORING_PERIOD_ID,
-  nexusMonitoringPeriodHref,
-} from "@/features/monitoring/monitoring-period";
-import { NexusMonitoringRecentUpdates } from "@/features/monitoring/monitoring-recent-updates";
-import { NexusMonitoringRecordsGate } from "@/features/monitoring/monitoring-records-gate";
-import { NexusMonitoringSummaryAnalytics } from "@/features/monitoring/monitoring-summary-analytics";
-import { NexusMonitoringTargetDrawer } from "@/features/monitoring/monitoring-target-drawer";
-import { NexusMonitoringToast } from "@/features/monitoring/monitoring-toast";
-import {
-  MonitoringIcon,
-  MonitoringMetricCard,
-} from "@/features/monitoring/monitoring-ui";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
-import { NexusMonitoringUnderConstruction } from "@/features/monitoring/monitoring-under-construction";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
@@ -60,6 +27,36 @@ import {
   dashboardExportErrorMessage,
   downloadDashboardExport,
 } from "@/lib/api-dashboard-export";
+import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
+import {
+  monitoringHref,
+  nexusCategoryIsMonitored,
+  nexusDomainHref,
+} from "@/shared/official-records/monitoring-evaluation";
+import styles from "./monitoring.module.css";
+import { NexusMonitoringCategoryProgress } from "./monitoring-category-progress";
+import { useNexusMonitoringData } from "./monitoring-data";
+import { NexusMonitoringDomainOverview } from "./monitoring-domain-overview";
+import {
+  NEXUS_ALL_DOMAINS,
+  type NexusMonitoringDomain,
+  type NexusMonitoringDomainId,
+  nexusMonitoringDomains,
+} from "./monitoring-domains";
+import { NexusMonitoringHeaderActions } from "./monitoring-header-actions";
+import { getNexusMonitoringLandingData } from "./monitoring-landing-data";
+import {
+  NEXUS_DEFAULT_MONITORING_PERIOD_ID,
+  nexusMonitoringPeriodHref,
+} from "./monitoring-period";
+import { NexusMonitoringRecentUpdates } from "./monitoring-recent-updates";
+import { NexusMonitoringRecordsGate } from "./monitoring-records-gate";
+import { NexusMonitoringSummaryAnalytics } from "./monitoring-summary-analytics";
+import { NexusMonitoringTargetDrawer } from "./monitoring-target-drawer";
+import { NexusMonitoringToast } from "./monitoring-toast";
+import { MonitoringIcon, MonitoringMetricCard } from "./monitoring-ui";
+import { monitoringUiText } from "./monitoring-ui-text";
+import { NexusMonitoringUnderConstruction } from "./monitoring-under-construction";
 
 /**
  * Keeps the address in line with the period and domain being viewed without reloading, so a copied

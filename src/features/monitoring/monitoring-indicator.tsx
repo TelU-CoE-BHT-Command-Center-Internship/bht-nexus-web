@@ -21,13 +21,21 @@ import {
   NexusWorkspaceTablePrimary,
 } from "@/components/workspace/workspace-records";
 import type { NexusSelectConfig } from "@/components/workspace/workspace-select";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { MonitoringQuarterChart } from "@/features/monitoring/monitoring-charts";
-import { MonitoringComposition } from "@/features/monitoring/monitoring-composition";
-import { monitoringHref } from "@/features/monitoring/monitoring-evaluation";
-import { nexusMonitoringPeriodHref } from "@/features/monitoring/monitoring-period";
-import type { NexusEvaluationQuarter } from "@/features/monitoring/monitoring-quarter";
-import { MonitoringRecordDetail } from "@/features/monitoring/monitoring-record-detail";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { monitoringHref } from "@/shared/official-records/monitoring-evaluation";
+import type { NexusEvaluationQuarter } from "@/shared/official-records/monitoring-quarter";
+import type {
+  OfficialRecordCorrectionChange,
+  OfficialRecordCorrectionValues,
+} from "@/shared/official-records/official-record-corrections";
+import { officialRecordsText } from "@/shared/official-records/official-records-text";
+import styles from "./monitoring.module.css";
+import { MonitoringQuarterChart } from "./monitoring-charts";
+import { MonitoringComposition } from "./monitoring-composition";
+import { nexusMonitoringPeriodHref } from "./monitoring-period";
+import { MonitoringRecordDetail } from "./monitoring-record-detail";
 import {
   MonitoringBadge,
   MonitoringCard,
@@ -36,23 +44,12 @@ import {
   MonitoringDistributionList,
   MonitoringMetricCard,
   MonitoringUnavailable,
-} from "@/features/monitoring/monitoring-ui";
-import {
-  type MonitoringUiText,
-  monitoringUiText,
-} from "@/features/monitoring/monitoring-ui-text";
+} from "./monitoring-ui";
+import { type MonitoringUiText, monitoringUiText } from "./monitoring-ui-text";
 import type {
   MonitoringIndicatorView,
   MonitoringRecordView,
-} from "@/features/monitoring/monitoring-view";
-import type {
-  OfficialRecordCorrectionChange,
-  OfficialRecordCorrectionValues,
-} from "@/features/official-records/official-record-corrections";
-import { officialRecordsText } from "@/features/official-records/official-records-text";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE, type Locale } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
+} from "./monitoring-view";
 
 /** Filter marker meaning all quarters, not one of them. */
 const ALL_QUARTERS = "all";

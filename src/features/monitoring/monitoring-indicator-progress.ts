@@ -1,15 +1,15 @@
-import { MONITORING_STATUS } from "@data/content/monitoring-workbook";
+import type { Locale } from "@/i18n/locales";
+import { MONITORING_STATUS } from "@/shared/content/monitoring-workbook";
 import {
   type NexusKmIndicatorCategory,
   type NexusKmIndicatorId,
   nexusKmIndicators,
-} from "@data/content/nexus-km-indicators";
-import { kmIndicatorLabel } from "@/features/monitoring/monitoring-core-text";
+} from "@/shared/content/nexus-km-indicators";
+import { kmIndicatorLabel } from "@/shared/official-records/monitoring-core-text";
 import {
   measureMonitoredIndicators,
   type NexusMonitoringInput,
-} from "@/features/monitoring/monitoring-measurement";
-import type { Locale } from "@/i18n/locales";
+} from "./monitoring-measurement";
 
 export type NexusMonitoringIndicatorProgressStatus =
   | "not-reached"

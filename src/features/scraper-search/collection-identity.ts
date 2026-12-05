@@ -1,6 +1,6 @@
 import { normalizeWorkspaceSearch } from "@/components/workspace/workspace-format";
-import type { NexusMemberId } from "@/features/members/member-identity";
-import type { CollectionSource } from "@/features/scraper-search/scraper-search-content";
+import type { NexusMemberId } from "@/shared/members/member-identity";
+import type { CollectionSource } from "./scraper-search-content";
 
 export type CollectionMemberBinding = {
   memberId: NexusMemberId;

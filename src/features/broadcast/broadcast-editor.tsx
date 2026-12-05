@@ -45,6 +45,9 @@ import {
 import { flushSync } from "react-dom";
 import { NexusWorkspaceButton } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
 import {
   BROADCAST_HEADING_LEVELS,
   BROADCAST_IMAGE_NODE,
@@ -56,14 +59,14 @@ import {
   initialBroadcastImageWidth,
   normalizeBroadcastLinkInput,
   parseBroadcastLinkUrl,
-} from "@/features/broadcast/broadcast-content";
-import { NexusBroadcastDialog } from "@/features/broadcast/broadcast-dialog";
-import styles from "@/features/broadcast/broadcast-editor.module.css";
-import { NexusBroadcastEmailFooterCopy } from "@/features/broadcast/broadcast-email";
+} from "./broadcast-content";
+import { NexusBroadcastDialog } from "./broadcast-dialog";
+import styles from "./broadcast-editor.module.css";
+import { NexusBroadcastEmailFooterCopy } from "./broadcast-email";
 import {
   NexusBroadcastIcon,
   type NexusBroadcastIconName,
-} from "@/features/broadcast/broadcast-icons";
+} from "./broadcast-icons";
 import {
   BROADCAST_IMAGE_ACCEPT,
   BROADCAST_IMAGE_ALT_MAX_LENGTH,
@@ -72,14 +75,8 @@ import {
   formatBroadcastFileSize,
   loadBroadcastImage,
   validateBroadcastImageFile,
-} from "@/features/broadcast/broadcast-model";
-import {
-  type BroadcastText,
-  broadcastText,
-} from "@/features/broadcast/broadcast-text";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
+} from "./broadcast-model";
+import { type BroadcastText, broadcastText } from "./broadcast-text";
 
 /* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */

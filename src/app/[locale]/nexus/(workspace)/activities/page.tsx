@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { nexusWorkspaceCanOpen } from "@/components/shell/workspace-access";
 import { getNexusWorkspaceAccess } from "@/components/shell/workspace-session";
 import { NexusActivities } from "@/features/activities/activities";
-import { getNexusActivitiesContent } from "@/features/activities/activities-content";
-import { activitiesText } from "@/features/activities/activities-text";
-import { memberIdFromSearchParams } from "@/features/members/member-route";
 import { pageLocale } from "@/i18n/page-locale";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { memberIdFromSearchParams } from "@/shared/members/member-route";
+import { getNexusActivitiesContent } from "@/shared/official-records/activities-content";
+import { activitiesText } from "@/shared/official-records/activities-text";
 
 export async function generateMetadata({
   params,

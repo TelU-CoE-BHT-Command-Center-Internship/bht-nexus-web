@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NexusManualSubmissionPage } from "@/features/manual-submission/manual-submission";
-import type { ManualSubmissionDomain } from "@/features/manual-submission/manual-submission-model";
-import { manualSubmissionText } from "@/features/manual-submission/manual-submission-text";
 import { pageLocale } from "@/i18n/page-locale";
+import type { ManualSubmissionDomain } from "@/shared/review-session/manual-submission-model";
+import { manualSubmissionText } from "@/shared/review-session/manual-submission-text";
 
 const submissionRouteDomains = {
   akademik: "academic",

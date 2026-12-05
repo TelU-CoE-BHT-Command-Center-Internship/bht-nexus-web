@@ -4,34 +4,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { NexusWorkspaceButton } from "@/components/workspace/workspace-elements";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
-import type { NexusRoleRecord } from "@/features/access-policy/access-policy";
-import { NexusAccessPolicySessionProvider } from "@/features/access-policy/access-policy-session";
-import {
-  type NexusPermissionMatrixModule,
-  nexusRoleFromServer,
-  nexusServerRoleGrants,
-  nexusSortServerRoles,
-  permissionMatrixModules,
-} from "@/features/access-policy/role-server";
-import { NexusAccountSessionProvider } from "@/features/account-session/account-session";
-import type { NexusAccountDirectoryRecord } from "@/features/accounts/account-directory";
-import {
-  nexusAccountFromServer,
-  nexusAccountRemote,
-  nexusAccountRoles,
-  nexusLinkedMemberFromAccount,
-} from "@/features/accounts/account-server";
-import { useNexusAccountSpecialAccess } from "@/features/accounts/account-special-access";
-import { accountsText } from "@/features/accounts/accounts-text";
-import {
-  NexusAdministration,
-  type NexusAdministrationProps,
-} from "@/features/administration/administration";
-import { administrationText } from "@/features/administration/administration-text";
-import { NexusMemberSessionProvider } from "@/features/member-session/member-session";
-import { nexusMemberFromSummary } from "@/features/members/member-server";
-import type { NexusMemberRecord } from "@/features/members/members-content";
-import { useNexusReviewSession } from "@/features/review-session/review-session";
 import { useLocale } from "@/i18n/use-locale";
 import { listAllAccounts } from "@/lib/api-accounts";
 import { apiErrorMessage, whenForbidden } from "@/lib/api-client";
@@ -39,6 +11,34 @@ import { listAllMembers } from "@/lib/api-members";
 import { listPermissions } from "@/lib/api-permissions";
 import { listRoles } from "@/lib/api-roles";
 import { useLoadEffect } from "@/lib/use-load-effect";
+import type { NexusRoleRecord } from "@/shared/access-policy/access-policy";
+import { NexusAccessPolicySessionProvider } from "@/shared/access-policy/access-policy-session";
+import {
+  type NexusPermissionMatrixModule,
+  nexusRoleFromServer,
+  nexusServerRoleGrants,
+  nexusSortServerRoles,
+  permissionMatrixModules,
+} from "@/shared/access-policy/role-server";
+import { NexusAccountSessionProvider } from "@/shared/account-session/account-session";
+import type { NexusAccountDirectoryRecord } from "@/shared/accounts/account-directory";
+import {
+  nexusAccountFromServer,
+  nexusAccountRemote,
+  nexusAccountRoles,
+  nexusLinkedMemberFromAccount,
+} from "@/shared/accounts/account-server";
+import { useNexusAccountSpecialAccess } from "@/shared/accounts/account-special-access";
+import { accountsText } from "@/shared/accounts/accounts-text";
+import { administrationText } from "@/shared/accounts/administration-text";
+import { NexusMemberSessionProvider } from "@/shared/member-session/member-session";
+import { nexusMemberFromSummary } from "@/shared/members/member-server";
+import type { NexusMemberRecord } from "@/shared/members/members-content";
+import { useNexusReviewSession } from "@/shared/review-session/review-session";
+import {
+  NexusAdministration,
+  type NexusAdministrationProps,
+} from "./administration";
 
 /**
  * Administration page on real accounts. Accounts, roles and member relations are read from the

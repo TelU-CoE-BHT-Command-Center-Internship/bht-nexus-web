@@ -36,20 +36,20 @@ import {
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
-import { getAutomationStatusLabel } from "@/features/automation-status/automation-status-content";
-import { latestDocumentProcessingAttempt } from "@/features/document-workspace/document-content";
-import { NexusDocumentNav } from "@/features/document-workspace/document-nav";
-import { useNexusDocumentCatalog } from "@/features/document-workspace/document-server";
-import styles from "@/features/rag-library/rag-library.module.css";
+import { fill } from "@/i18n/fill";
+import { INTL_LOCALE } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { apiErrorMessage } from "@/lib/api-client";
+import { reindexDocument, uploadDocument } from "@/lib/api-documents";
+import { getAutomationStatusLabel } from "@/shared/automation-status/automation-status-content";
+import { latestDocumentProcessingAttempt } from "@/shared/document-workspace/document-content";
+import { NexusDocumentNav } from "@/shared/document-workspace/document-nav";
+import { useNexusDocumentCatalog } from "@/shared/document-workspace/document-server";
+import styles from "./rag-library.module.css";
 import type {
   NexusRagLibraryContent,
   RagDocument,
-} from "@/features/rag-library/rag-library-content";
-import { fill } from "@/i18n/fill";
-import { INTL_LOCALE } from "@/i18n/locales";
-import { apiErrorMessage } from "@/lib/api-client";
-import { reindexDocument, uploadDocument } from "@/lib/api-documents";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "./rag-library-content";
 
 const [firstPageSize, ...otherPageSizes] = RAG_LIBRARY_PAGE_SIZES;
 

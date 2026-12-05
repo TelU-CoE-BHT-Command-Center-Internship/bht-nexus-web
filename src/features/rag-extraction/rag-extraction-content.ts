@@ -1,6 +1,6 @@
 import extractionTexts from "@data/content/rag-extraction.json";
-import type { AuditReviewCategory } from "@/features/audit-review/audit-review-content";
 import type { Locale } from "@/i18n/locales";
+import type { AuditReviewCategory } from "@/shared/review-session/audit-review-content";
 
 export type ExtractionProfileDefinition = {
   category: AuditReviewCategory;

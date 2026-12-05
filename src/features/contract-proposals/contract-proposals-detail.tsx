@@ -6,6 +6,22 @@ import badgeStyles from "@/components/workspace/workspace-badges.module.css";
 import detail from "@/components/workspace/workspace-detail.module.css";
 import { NexusWorkspaceDrawer } from "@/components/workspace/workspace-drawer";
 import { displayRecordId } from "@/components/workspace/workspace-format";
+import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
+import { workspaceHref } from "@/i18n/nexus-routes";
+import { useLocale } from "@/i18n/use-locale";
+import {
+  type NexusMetadataCompletenessItem,
+  NexusMetadataCompletenessList,
+} from "@/shared/metadata-completion/metadata-completeness-list";
+import { NexusMetadataCompletionForm } from "@/shared/metadata-completion/metadata-completion-form";
+import {
+  isMetadataCompletionFieldKey,
+  type MetadataCompletionResolutions,
+  metadataCompletionFieldState,
+  metadataCompletionResolvedValue,
+} from "@/shared/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import {
   type ContractProposalCompletionFieldKey,
   type ContractProposalProposal,
@@ -14,37 +30,21 @@ import {
   contractProposalPrimaryParty,
   formatContractProposalDate,
   type NexusContractProposalView,
-} from "@/features/contract-proposals/contract-proposals-content";
-import { NexusContractProposalIcon } from "@/features/contract-proposals/contract-proposals-icons";
+} from "@/shared/official-records/contract-proposals-content";
 import {
   type ContractProposalsText,
   contractProposalsText,
-} from "@/features/contract-proposals/contract-proposals-text";
-import {
-  type NexusMetadataCompletenessItem,
-  NexusMetadataCompletenessList,
-} from "@/features/metadata-completion/metadata-completeness-list";
-import { NexusMetadataCompletionForm } from "@/features/metadata-completion/metadata-completion-form";
-import {
-  isMetadataCompletionFieldKey,
-  type MetadataCompletionResolutions,
-  metadataCompletionFieldState,
-  metadataCompletionResolvedValue,
-} from "@/features/metadata-completion/metadata-completion-model";
-import { metadataCompletionText } from "@/features/metadata-completion/metadata-completion-text";
-import { officialReportedQuarterItems } from "@/features/official-records/official-record-corrections";
-import { officialRecordsText } from "@/features/official-records/official-records-text";
+} from "@/shared/official-records/contract-proposals-text";
+import { officialReportedQuarterItems } from "@/shared/official-records/official-record-corrections";
+import { officialRecordsText } from "@/shared/official-records/official-records-text";
 import {
   nexusRecordTrailCorrectionCount,
   nexusRecordTrailReviewMessage,
   nexusRecordTrailSourcesMessage,
   useNexusRecordTrail,
-} from "@/features/official-records/record-trail";
-import { NexusRecordTrailCorrections } from "@/features/official-records/record-trail-corrections";
-import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
-import { useLocale } from "@/i18n/use-locale";
-import { workspaceHref } from "@/lib/nexus-routes";
+} from "@/shared/official-records/record-trail";
+import { NexusRecordTrailCorrections } from "@/shared/official-records/record-trail-corrections";
+import { NexusContractProposalIcon } from "./contract-proposals-icons";
 
 type NexusContractProposalDetailProps = {
   onClose: () => void;

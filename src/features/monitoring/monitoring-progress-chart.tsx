@@ -1,13 +1,10 @@
 "use client";
 
 import { type CSSProperties, useState } from "react";
-import styles from "@/features/monitoring/monitoring.module.css";
-import {
-  type MonitoringUiText,
-  monitoringUiText,
-} from "@/features/monitoring/monitoring-ui-text";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
+import styles from "./monitoring.module.css";
+import { type MonitoringUiText, monitoringUiText } from "./monitoring-ui-text";
 
 /**
  * One indicator achievement point. The shape is neutral on purpose so the all-domain Summary and

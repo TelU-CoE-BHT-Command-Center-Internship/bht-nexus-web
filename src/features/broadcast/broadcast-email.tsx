@@ -3,6 +3,8 @@
 import { NEXUS_BRAND } from "@configs/navigation";
 import Image from "next/image";
 import { type ReactNode, useState } from "react";
+import { fill } from "@/i18n/fill";
+import { useLocale } from "@/i18n/use-locale";
 import {
   type BroadcastBlock,
   type BroadcastDocument,
@@ -11,16 +13,11 @@ import {
   broadcastDocumentIsEmpty,
   broadcastImagePixelWidth,
   broadcastListIsTight,
-} from "@/features/broadcast/broadcast-content";
-import styles from "@/features/broadcast/broadcast-email.module.css";
-import { NexusBroadcastIcon } from "@/features/broadcast/broadcast-icons";
-import type { BroadcastImageRegistry } from "@/features/broadcast/broadcast-model";
-import {
-  type BroadcastText,
-  broadcastText,
-} from "@/features/broadcast/broadcast-text";
-import { fill } from "@/i18n/fill";
-import { useLocale } from "@/i18n/use-locale";
+} from "./broadcast-content";
+import styles from "./broadcast-email.module.css";
+import { NexusBroadcastIcon } from "./broadcast-icons";
+import type { BroadcastImageRegistry } from "./broadcast-model";
+import { type BroadcastText, broadcastText } from "./broadcast-text";
 
 /**
  * Renders the email content for the Desktop and Mobile views. The frame imitates `baseEmailLayout`

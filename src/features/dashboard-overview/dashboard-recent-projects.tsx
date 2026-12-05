@@ -1,8 +1,8 @@
-import styles from "@/features/dashboard-overview/dashboard-overview.module.css";
-import { NexusDashboardOverviewIcon } from "@/features/dashboard-overview/dashboard-overview-icons";
-import type { NexusDashboardOverviewContent } from "@/features/dashboard-overview/dashboard-overview-types";
-import { dashboardText } from "@/features/dashboard-overview/dashboard-text";
 import type { Locale } from "@/i18n/locales";
+import type { NexusDashboardOverviewContent } from "@/shared/dashboard/dashboard-overview-types";
+import { dashboardText } from "@/shared/dashboard/dashboard-text";
+import styles from "./dashboard-overview.module.css";
+import { NexusDashboardOverviewIcon } from "./dashboard-overview-icons";
 
 type RecentProjectsProps = {
   content: Pick<

@@ -1,5 +1,4 @@
 "use client";
-import type { NexusKmIndicatorId } from "@data/content/nexus-km-indicators";
 import {
   createContext,
   type ReactNode,
@@ -9,13 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNexusClusterScope } from "@/features/cluster-scope/cluster-scope";
-import { monitoringDrawersText } from "@/features/monitoring/monitoring-drawers-text";
-import type {
-  NexusIndicatorTargetVersion,
-  NexusMonitoringPeriodRecord,
-} from "@/features/monitoring/monitoring-targets";
-import { nexusCurrentTargetVersion } from "@/features/monitoring/monitoring-targets";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
@@ -25,6 +17,14 @@ import {
   saveKpiTargets,
 } from "@/lib/api-kpi-targets";
 import { useLoadEffect } from "@/lib/use-load-effect";
+import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
+import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
+import { monitoringDrawersText } from "./monitoring-drawers-text";
+import type {
+  NexusIndicatorTargetVersion,
+  NexusMonitoringPeriodRecord,
+} from "./monitoring-targets";
+import { nexusCurrentTargetVersion } from "./monitoring-targets";
 export type NexusTargetChange = {
   indicatorId: NexusKmIndicatorId;
   literal: string | null;

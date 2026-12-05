@@ -17,13 +17,6 @@ import {
   type NexusSelectConfig,
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
-import { NexusDocumentNav } from "@/features/document-workspace/document-nav";
-import { useNexusDocumentCatalog } from "@/features/document-workspace/document-server";
-import styles from "@/features/rag-qa/rag-qa.module.css";
-import type {
-  NexusRagQaContent,
-  RagExchange,
-} from "@/features/rag-qa/rag-qa-content";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   askDocuments,
@@ -31,6 +24,10 @@ import {
   type RagAnswer,
   type RagHistoryItem,
 } from "@/lib/api-rag";
+import { NexusDocumentNav } from "@/shared/document-workspace/document-nav";
+import { useNexusDocumentCatalog } from "@/shared/document-workspace/document-server";
+import styles from "./rag-qa.module.css";
+import type { NexusRagQaContent, RagExchange } from "./rag-qa-content";
 
 function QaIcon({ name }: { name: "answer" | "document" | "source" }) {
   if (name === "document")

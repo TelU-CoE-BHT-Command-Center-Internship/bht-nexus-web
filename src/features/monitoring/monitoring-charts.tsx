@@ -3,9 +3,9 @@
 import type { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import styles from "@/features/monitoring/monitoring.module.css";
-import { monitoringUiText } from "@/features/monitoring/monitoring-ui-text";
 import { useLocale } from "@/i18n/use-locale";
+import styles from "./monitoring.module.css";
+import { monitoringUiText } from "./monitoring-ui-text";
 import "apexcharts/dist/apexcharts.css";
 
 /**
