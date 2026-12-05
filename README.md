@@ -43,14 +43,16 @@ Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and 
 | Folder | Holds |
 |---|---|
 | `src/app/` | One route tree, `[locale]/nexus/...`, for both languages; global styles and colour tokens |
-| `src/features/` | One folder per feature: its parts, server adapter, types and logic |
-| `src/components/` | Shared parts: `workspace/` (tables, forms, drawer, states) and `shell/` (header, sidebar) |
-| `src/lib/` | Server API client, session reading, shared helpers |
-| `data/` | `assets/` (brand, icons, posters, stock images) and `content/` (KM indicators, institution links) |
+| `src/features/` | One folder per screen feature: its parts, server adapter, types and logic (isolated; no cross-feature imports) |
+| `src/shared/` | Shared cross-feature modules (`members`, `official-records`, `review-session`, `accounts`, `access-policy`, `cluster-scope`, `dashboard`, `content` helpers) |
+| `src/components/` | Shared UI parts: `workspace/` (tables, forms, drawer, states) and `shell/` (header, sidebar) |
+| `src/i18n/` | Locales, dictionary readers, text interpolation, and workspace route helpers (`nexus-routes.ts`) |
+| `src/lib/` | Server API client and session helpers |
+| `data/` | `assets/` (brand, icons, posters, stock images), `content/` (`{ id, en }` `.json` dictionaries), and root `.json` reference data |
 | `configs/` | Settings: limits, server addresses, landing page address, and `routes.ts` (page addresses in both languages) |
-| `scripts/` | Quality checks, including `check-routes.mjs` |
+| `scripts/` | Quality checks, including `check-routes.mjs`, `check-roles.mjs`, and `check-i18n.mjs` |
 
-Server data enters through small adapters per feature (for example `features/members/member-server.ts`), which translate API answers into the shape the components already use.
+Server data enters through small adapters (for example `src/shared/members/member-server.ts`), which translate API answers into the shape the components already use.
 
 ## Docs
 
@@ -58,7 +60,7 @@ Product scope, design guide and the data boundary are in the `bht_nexus-docs` re
 
 ## Deploy
 
-`main` deploys to Vercel through `.github/workflows/deploy.yml`. It needs the repository secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`.
+`main` deploys manually via the Vercel CLI (`vercel deploy --prod`) under `liamours-projects`. GitHub Actions auto-deploy was removed on 2026-12-05.
 
 ## Rules
 
