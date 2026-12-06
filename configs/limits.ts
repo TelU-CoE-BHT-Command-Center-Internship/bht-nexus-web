@@ -58,9 +58,6 @@ export const RAG_EXTRACTION_POLL_MS = 5000;
 // In milliseconds
 export const WORKER_NOTICE_VISIBLE_MS = 6000;
 
-// In milliseconds
-export const TYPEAHEAD_RESET_MS = 600;
-
 // Largest page the server returns for a list
 export const MAX_PAGE_SIZE = 100;
 

@@ -16,8 +16,7 @@
   box-shadow: 0 1px 3px rgb(16 24 40 / 4%);
 }
 
-.queueEyebrow,
-.detailEyebrow {
+.queueEyebrow {
   color: #6c5dd3;
   font-size: 0.62rem;
   font-weight: 760;
@@ -104,10 +103,8 @@
 }
 
 .resultMeta button:focus-visible,
-.evidenceList a:focus-visible,
 .textField input:focus-visible,
-.textField textarea:focus-visible,
-.fieldChoices input:focus-visible {
+.textField textarea:focus-visible {
   outline: 0.18rem solid rgb(8 40 92 / 22%);
   outline-offset: 0.12rem;
 }

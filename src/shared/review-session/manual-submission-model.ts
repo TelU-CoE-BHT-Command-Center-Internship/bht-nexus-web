@@ -845,17 +845,6 @@ export function manualSubtype(
   return spec ? subtypeFromSpec(text, spec) : undefined;
 }
 
-export function manualSubtypeFieldKeys(
-  domain: ManualSubmissionDomain,
-  recordType: string,
-) {
-  return new Set(
-    domainSpecs[domain].subtypes
-      .find((item) => item.id === recordType)
-      ?.fields.map((field) => field.key) ?? [],
-  );
-}
-
 export function manualSubtypeFields(
   text: ManualSubmissionText,
   domain: ManualSubmissionDomain,

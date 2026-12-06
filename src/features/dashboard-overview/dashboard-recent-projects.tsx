@@ -24,7 +24,7 @@ export function NexusDashboardRecentProjects({
   return (
     <section
       aria-labelledby="recent-projects-title"
-      className={`${styles.panel} ${styles.recentProjectsPanel}`}
+      className={styles.panel}
     >
       <div className={styles.projectsHeader}>
         <h2 id="recent-projects-title">{content.recentProjectsTitle}</h2>

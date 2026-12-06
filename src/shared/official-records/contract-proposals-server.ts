@@ -13,10 +13,7 @@ import type {
   NexusContractProposalView,
 } from "@/shared/official-records/contract-proposals-content";
 import { contractProposalsText } from "@/shared/official-records/contract-proposals-text";
-import {
-  useNexusHouseCatalog,
-  useNexusHouseDetail,
-} from "@/shared/official-records/house-records";
+import { useNexusHouseCatalog } from "@/shared/official-records/house-records";
 import { kmLinksFromCodes } from "@/shared/official-records/record-metadata";
 
 /**
@@ -108,21 +105,5 @@ export function useNexusContractProposalCatalog(memberPublicId?: string) {
     toView,
     text.kontrakDanProposalResmiBelum,
     memberPublicId,
-  );
-}
-
-export function useNexusContractProposalDetail(publicId: string | null) {
-  const locale = useLocale();
-  const text = contractProposalsText(locale);
-  const toView = useCallback(
-    (detail: ContractProposalDetail) =>
-      nexusContractProposalFromServer(locale, detail, detail),
-    [locale],
-  );
-  return useNexusHouseDetail(
-    "contracts-proposals",
-    publicId,
-    toView,
-    text.rincianKontrakAtauProposalBelum,
   );
 }

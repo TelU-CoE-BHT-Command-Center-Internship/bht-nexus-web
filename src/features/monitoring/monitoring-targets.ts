@@ -1,16 +1,8 @@
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
-import {
-  monitoringCoreText,
-  monitoringEvaluationsText,
-} from "@/shared/official-records/monitoring-core-text";
-import {
-  NEXUS_EVALUATION_PERIOD,
-  type NexusIndicatorTarget,
-  nexusEvaluationTargetSeeds,
-  nexusEvaluationText,
-} from "@/shared/official-records/monitoring-evaluation";
+import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
+import type { NexusIndicatorTarget } from "@/shared/official-records/monitoring-evaluation";
 
 /**
  * Evaluation periods registered in KM Monitoring. The period from the KM 2026 workbook is the
@@ -49,33 +41,6 @@ export type NexusMonitoringTargetLookup = (
   indicatorId: NexusKmIndicatorId,
 ) => NexusIndicatorTarget;
 
-export const nexusWorkbookPeriods: readonly NexusMonitoringPeriodRecord[] = [
-  {
-    id: NEXUS_EVALUATION_PERIOD,
-    origin: "workbook",
-    year: Number(NEXUS_EVALUATION_PERIOD),
-  },
-];
-
-/** First version of each target, taken as is from the KM 2026 workbook. */
-export function nexusWorkbookTargetVersions(
-  locale: Locale,
-): readonly NexusIndicatorTargetVersion[] {
-  const actorName = monitoringEvaluationsText(locale).workbookActor;
-  return nexusEvaluationTargetSeeds.map((seed) => ({
-    actorName,
-    id: `TGT-${NEXUS_EVALUATION_PERIOD}-${seed.indicatorId}-1`,
-    indicatorId: seed.indicatorId,
-    literal: seed.literal,
-    origin: "workbook",
-    periodId: NEXUS_EVALUATION_PERIOD,
-    reason: nexusEvaluationText(seed.indicatorId, locale).workbookReference,
-    recordedAt: null,
-    value: seed.value,
-    version: 1,
-  }));
-}
-
 /** Latest target version of an indicator in one period. */
 export function nexusCurrentTargetVersion(
   versions: readonly NexusIndicatorTargetVersion[],
@@ -113,13 +78,10 @@ export function nexusTargetLookup(
     if (current && !byIndicator.has(version.indicatorId)) {
       byIndicator.set(version.indicatorId, {
         literal: current.literal,
-        reference:
-          current.origin === "workbook"
-            ? nexusEvaluationText(version.indicatorId, locale).workbookReference
-            : fill(text.targetVersionReference, {
-                actorName: current.actorName,
-                version: current.version,
-              }),
+        reference: fill(text.targetVersionReference, {
+          actorName: current.actorName,
+          version: current.version,
+        }),
         value: current.value,
         version: current.version,
       });

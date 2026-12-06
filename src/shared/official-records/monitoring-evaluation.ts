@@ -68,14 +68,6 @@ export type NexusIndicatorTarget = {
   version: number;
 };
 
-/** Initial target per indicator from the KM 2026 workbook, with its row position. */
-export type NexusEvaluationTargetSeed = {
-  indicatorId: NexusKmIndicatorId;
-  literal: string | null;
-  reference: string;
-  value: number | null;
-};
-
 /**
  * Value recorded in the KM 2026 workbook as is. It is a source reference, not a result computed
  * from BHT Nexus official data, so it is never used as achievement.
@@ -223,15 +215,6 @@ const evaluationById = new Map<NexusKmIndicatorId, NexusIndicatorEvaluation>(
     ];
   }),
 );
-
-/** Initial period target from the workbook, as the first version of each target. */
-export const nexusEvaluationTargetSeeds: readonly NexusEvaluationTargetSeed[] =
-  MONITORING_WORKBOOK_INDICATORS.map((seed) => ({
-    indicatorId: seed.id,
-    literal: seed.targetLiteral,
-    reference: nexusEvaluationText(seed.id, baseLocale).workbookReference,
-    value: seed.targetValue,
-  }));
 
 /**
  * All indicators whose evaluation metadata exists, in the order of the canonical KM registry. The

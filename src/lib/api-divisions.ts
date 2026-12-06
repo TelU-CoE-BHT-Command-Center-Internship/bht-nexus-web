@@ -44,10 +44,3 @@ export function updateDivision(
     body: JSON.stringify(body),
   });
 }
-
-/** Cluster query parameter, empty when all clusters are shown. */
-export function divisionQuery(divisionPublicId: string | undefined) {
-  return divisionPublicId
-    ? `divisionPublicId=${encodeURIComponent(divisionPublicId)}`
-    : "";
-}

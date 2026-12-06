@@ -38,10 +38,6 @@ export function listRoles(
   return apiFetchPaginated(`/roles?${search.toString()}`);
 }
 
-export function getRole(publicId: string): Promise<RoleRecord> {
-  return apiFetch(`/roles/${publicId}`);
-}
-
 export function createRole(input: CreateRoleInput): Promise<RoleRecord> {
   return apiFetch("/roles", { body: JSON.stringify(input), method: "POST" });
 }

@@ -279,20 +279,6 @@ export function nexusRoleHealth(
       };
 }
 
-export function nexusOverrideMode(
-  overrides: readonly NexusUserPermissionOverride[],
-  accountId: string,
-  permissionId: NexusPermissionId,
-): NexusPermissionMode {
-  return (
-    overrides.find(
-      (override) =>
-        override.accountId === accountId &&
-        override.permissionId === permissionId,
-    )?.mode ?? "INHERIT"
-  );
-}
-
 /**
  * Role defaults plus account adjustments give the effective access. `null` means the role basis is
  * unknown, so the result is shown as not computable.

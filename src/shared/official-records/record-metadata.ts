@@ -35,11 +35,6 @@ export function belongsToActivityHouse(metadata: Record<string, unknown>) {
   return domain !== undefined && otherHouseDomains.has(domain);
 }
 
-export function recordYear(periodStart: string) {
-  const year = Number(periodStart.slice(0, 4));
-  return Number.isInteger(year) && year > 0 ? year : undefined;
-}
-
 export function formatRecordDate(value: string, locale: Locale) {
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;

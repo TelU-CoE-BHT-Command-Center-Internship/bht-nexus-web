@@ -135,25 +135,6 @@
   white-space: nowrap;
 }
 
-.editorDialog {
-  width: min(62rem, calc(100vw - 2rem));
-  max-width: none;
-  height: min(48rem, calc(100dvh - 2rem));
-  max-height: none;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 1rem;
-  background: #fff;
-  color: var(--color-nexus-text);
-  box-shadow: 0 24px 80px rgb(0 13 38 / 32%);
-}
-
-.editorDialog::backdrop {
-  background: rgb(3 15 35 / 70%);
-  backdrop-filter: blur(3px);
-}
-
 .editorShell {
   display: grid;
   min-width: 0;
@@ -476,14 +457,6 @@
     flex: 1 1 7rem;
   }
 
-  .editorDialog {
-    width: 100vw;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    border-radius: 0;
-  }
-
   .editorShell {
     grid-template-rows: auto minmax(15rem, 1fr) auto auto auto;
   }
@@ -553,10 +526,6 @@
 }
 
 @media (max-height: 43rem) and (min-width: 40.01rem) {
-  .editorDialog {
-    height: calc(100dvh - 1rem);
-  }
-
   .editorShell {
     grid-template-rows: auto minmax(12rem, 1fr) auto auto auto;
   }

@@ -435,24 +435,6 @@
   line-height: 1.35;
 }
 
-.posterDialog {
-  width: min(46rem, calc(100vw - 2rem));
-  max-width: none;
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgb(180 196 215 / 82%);
-  border-radius: 0.9rem;
-  background: var(--color-nexus-surface);
-  box-shadow: 0 1.5rem 4rem rgb(2 18 44 / 28%);
-  color: #0a234a;
-}
-
-.posterDialog::backdrop {
-  background: rgb(2 15 36 / 68%);
-  backdrop-filter: blur(6px);
-}
-
 .dialogHeader {
   display: flex;
   min-width: 0;
@@ -623,11 +605,6 @@
   .expandHint {
     top: 0.6rem;
     right: 0.6rem;
-  }
-
-  .posterDialog {
-    width: calc(100vw - 1rem);
-    max-height: calc(100dvh - 1rem);
   }
 }
 

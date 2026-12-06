@@ -19,13 +19,6 @@ export type NexusMonitoringEligibility =
 
 export type NexusEligibilityState = NexusMonitoringEligibility["state"];
 
-export function nexusEligibilityLabel(
-  state: NexusEligibilityState,
-  locale: Locale,
-): string {
-  return monitoringCoreText(locale).eligibilityLabels[state];
-}
-
 const eligible: NexusMonitoringEligibility = { state: "eligible" };
 
 function ineligible(reason: string): NexusMonitoringEligibility {
@@ -202,13 +195,6 @@ const eligibilityRules: Partial<Record<NexusKmIndicatorId, EligibilityRule>> = {
     }),
   ),
 };
-
-/** Whether the indicator has an extra row condition in its source. */
-export function nexusIndicatorHasEligibilityRule(
-  indicatorId: NexusKmIndicatorId,
-) {
-  return eligibilityRules[indicatorId] !== undefined;
-}
 
 export function resolveRecordEligibility(
   indicatorId: NexusKmIndicatorId,

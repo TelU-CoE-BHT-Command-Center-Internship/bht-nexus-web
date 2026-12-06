@@ -26,7 +26,6 @@ import type { NexusIntellectualPropertyView } from "@/shared/official-records/in
 import { intellectualPropertyText } from "@/shared/official-records/intellectual-property-text";
 import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
 import {
-  type NexusMonitoringSourceFamily,
   type NexusMonitoringSourceHouse,
   nexusMonitoringSourceHouse,
 } from "@/shared/official-records/monitoring-evaluation";
@@ -499,11 +498,4 @@ export function nexusMonitoringRecordsFrom(
     ...set.contracts.map((item) => contractRecord(item, locale)),
     ...set.academic.map((item) => academicRecord(item, locale)),
   ];
-}
-
-export function nexusMonitoringRecordsByFamily(
-  family: NexusMonitoringSourceFamily,
-  records: readonly NexusMonitoringRecord[],
-) {
-  return records.filter((record) => record.family === family);
 }

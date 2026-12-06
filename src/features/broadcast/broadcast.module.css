@@ -905,26 +905,6 @@
   text-align: center;
 }
 
-.historyEmptyIcon {
-  display: grid;
-  width: 3.5rem;
-  height: 3.5rem;
-  place-items: center;
-  margin-bottom: 0.4rem;
-  border-radius: 1rem;
-  background: linear-gradient(145deg, #eef4fd, #dce8f8);
-  color: #2f5392;
-}
-
-.historyEmptyIcon svg {
-  width: 1.6rem;
-  height: 1.6rem;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
 .historyEmpty strong {
   color: var(--color-nexus-text-strong);
   font-size: 0.95rem;

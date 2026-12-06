@@ -6,11 +6,7 @@ import {
 import type { JSONContent } from "@tiptap/react";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
-import type {
-  NexusMemberRecord,
-  NexusMemberStatus,
-} from "@/shared/members/members-content";
-import { nexusValidEmail } from "@/shared/members/members-model";
+import type { NexusMemberStatus } from "@/shared/members/members-content";
 import {
   type BroadcastDocument,
   broadcastDocumentIsEmpty,
@@ -185,60 +181,6 @@ export type BroadcastRecipientSummary = {
   members: number;
   missingEmailMembers: readonly BroadcastRecipientMember[];
 };
-
-/**
- * A member's broadcast address: the institutional email if valid, then the alternative email. The
- * sign-in email is not used because Account and Member are different identities.
- */
-export function broadcastMemberEmail(member: NexusMemberRecord) {
-  const candidates = [
-    member.contact.institutionalEmail,
-    member.contact.alternateEmail,
-  ];
-  return candidates
-    .map((candidate) => candidate?.trim())
-    .find((candidate): candidate is string =>
-      Boolean(candidate && nexusValidEmail(candidate)),
-    );
-}
-
-export function summarizeBroadcastRecipients(
-  members: readonly NexusMemberRecord[],
-): BroadcastRecipientSummary {
-  const eligibleMembers: BroadcastRecipientMember[] = [];
-  const excludedMembers: BroadcastRecipientMember[] = [];
-  const missingEmailMembers: BroadcastRecipientMember[] = [];
-  const addresses = new Set<string>();
-
-  for (const member of members) {
-    const status = member.membership.status;
-    const email = broadcastMemberEmail(member);
-    const recipient: BroadcastRecipientMember = {
-      ...(email ? { email } : {}),
-      memberId: member.id,
-      name: member.name,
-      status,
-    };
-
-    if (status !== "active") {
-      excludedMembers.push(recipient);
-    } else if (!email) {
-      missingEmailMembers.push(recipient);
-    } else {
-      eligibleMembers.push(recipient);
-      addresses.add(email.toLowerCase());
-    }
-  }
-
-  return {
-    activeMembers: eligibleMembers.length + missingEmailMembers.length,
-    addresses: [...addresses],
-    eligibleMembers,
-    excludedMembers,
-    members: members.length,
-    missingEmailMembers,
-  };
-}
 
 /* ------------------------------------------------------------------ */
 /* Kesiapan                                                            */

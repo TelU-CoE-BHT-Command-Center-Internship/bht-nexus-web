@@ -436,14 +436,6 @@ export function normalizeMetadataCompletionResolution(
   };
 }
 
-export function metadataCompletionProvidedValue(
-  resolutions: MetadataCompletionResolutions,
-  key: MetadataCompletionFieldKey,
-) {
-  const resolution = resolutions[key];
-  return resolution?.status === "provided" ? resolution.value : undefined;
-}
-
 export function areMetadataCompletionResolutionsEqual(
   first: MetadataCompletionResolution,
   second: MetadataCompletionResolution,

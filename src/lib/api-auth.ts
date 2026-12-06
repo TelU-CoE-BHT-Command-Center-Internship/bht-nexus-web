@@ -1,14 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
 
-export type ApiSessionUser = Record<string, unknown>;
-export type ApiSession = Record<string, unknown>;
-
-export type OtpPurpose =
-  | "change-email"
-  | "email-verification"
-  | "forget-password"
-  | "sign-in";
-
 /**
  * Result of signing in with email and password. The server may ask for a second step: an email OTP
  * code for a newly invited account, or an authenticator (TOTP) code for an account with two-factor
@@ -18,13 +9,6 @@ export type SignInOutcome =
   | { kind: "signed-in" }
   | { kind: "otp-required" }
   | { kind: "totp-required" };
-
-export function fetchActiveSession(): Promise<{
-  user: ApiSessionUser;
-  session: ApiSession;
-}> {
-  return apiFetch("/auth/me");
-}
 
 export async function signInWithEmail(input: {
   email: string;
@@ -61,23 +45,6 @@ export async function verifyTotpSignIn(code: string): Promise<void> {
   });
 }
 
-export function signUpWithEmail(input: {
-  email: string;
-  name: string;
-  password: string;
-  phoneNumber?: string;
-}): Promise<{ token: string | null; user: ApiSessionUser }> {
-  return apiFetch("/auth/sign-up/email", {
-    body: JSON.stringify({
-      email: input.email,
-      name: input.name,
-      password: input.password,
-      phone_number: input.phoneNumber,
-    }),
-    method: "POST",
-  });
-}
-
 export function signOut(): Promise<void> {
   return apiFetch("/auth/sign-out", { method: "POST" });
 }
@@ -95,26 +62,6 @@ export function resetPasswordWithOtp(input: {
   password: string;
 }): Promise<void> {
   return apiFetch("/auth/email-otp/reset-password", {
-    body: JSON.stringify(input),
-    method: "POST",
-  });
-}
-
-export function sendVerificationOtp(
-  email: string,
-  type: OtpPurpose = "email-verification",
-): Promise<void> {
-  return apiFetch("/auth/email-otp/send-verification-otp", {
-    body: JSON.stringify({ email, type }),
-    method: "POST",
-  });
-}
-
-export function verifyEmailWithOtp(input: {
-  email: string;
-  otp: string;
-}): Promise<void> {
-  return apiFetch("/auth/email-otp/verify-email", {
     body: JSON.stringify(input),
     method: "POST",
   });

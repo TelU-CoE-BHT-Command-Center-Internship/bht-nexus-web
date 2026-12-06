@@ -182,11 +182,3 @@ export function submitReviewEdit(
     method: "PATCH",
   });
 }
-
-export function restoreReviewCandidate(
-  publicId: string,
-): Promise<ReviewCaseDetail> {
-  return apiFetch(`/reviews/cases/${encodeURIComponent(publicId)}/restore`, {
-    method: "POST",
-  });
-}

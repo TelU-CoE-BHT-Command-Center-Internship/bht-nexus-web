@@ -196,7 +196,6 @@ export function NexusManualSubmissionSuccess({
             <strong>{record.id}</strong>
             <button
               aria-label={fill(text.copyCodeAria, { id: record.id })}
-              className={styles.copyButton}
               data-copied={copyStatus === "copied" || undefined}
               onClick={copySubmissionCode}
               title={text.copyCodeTitle}

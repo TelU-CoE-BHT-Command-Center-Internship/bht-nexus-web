@@ -175,16 +175,6 @@
   font-weight: 660;
 }
 
-.roleListInactive {
-  padding: 0.1rem 0.35rem;
-  border: 1px solid #e5c8cd;
-  border-radius: 0.35rem;
-  background: #fdf1f2;
-  color: var(--color-nexus-danger);
-  font-size: 0.62rem;
-  font-weight: 650;
-}
-
 .rolePanelEmpty {
   display: grid;
   justify-items: start;
