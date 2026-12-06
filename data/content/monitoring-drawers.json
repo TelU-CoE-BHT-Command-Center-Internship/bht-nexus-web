@@ -171,6 +171,21 @@
       "yearFormatError": "Isi tahun dengan empat angka.",
       "yearHint": "Tahun menentukan apakah rekam termasuk periode evaluasi.",
       "yearLabel": "Tahun"
+    },
+    "manualValueCard": {
+      "title": "Catat Realisasi KPI",
+      "description": "Catat realisasi konsolidasi atau status kelembagaan secara teraudit ke buku besar KPI.",
+      "quarterLabel": "Periode / Triwulan",
+      "annualOption": "Total Tahunan",
+      "valueLabel": "Nilai realisasi",
+      "reasonLabel": "Catatan sumber / alasan",
+      "reasonPlaceholder": "mis. Laporan keuangan TW2",
+      "submitLabel": "Simpan realisasi",
+      "savingLabel": "Menyimpan...",
+      "invalidValueError": "Masukkan angka realisasi non-negatif yang valid.",
+      "shortReasonError": "Tuliskan alasan pencatatan minimal 3 karakter.",
+      "savedNotice": "Realisasi {code} ({quarter}) berhasil disimpan.",
+      "saveErrorFallback": "Gagal menyimpan nilai realisasi."
     }
   },
   "en": {
@@ -345,6 +360,21 @@
       "yearFormatError": "Enter the year as four digits.",
       "yearHint": "The year determines whether the record falls within the evaluation period.",
       "yearLabel": "Year"
+    },
+    "manualValueCard": {
+      "title": "Record Realization",
+      "description": "Record consolidated or programmatic realization audited in the workspace KPI ledger.",
+      "quarterLabel": "Reporting period",
+      "annualOption": "Annual total",
+      "valueLabel": "Realization value",
+      "reasonLabel": "Audit note / source",
+      "reasonPlaceholder": "e.g. RKA Q2 report",
+      "submitLabel": "Save realization",
+      "savingLabel": "Saving...",
+      "invalidValueError": "Enter a valid non-negative number.",
+      "shortReasonError": "Provide an audit reason of at least 3 characters.",
+      "savedNotice": "Realization for {code} ({quarter}) saved.",
+      "saveErrorFallback": "Failed to save realization."
     }
   }
 }

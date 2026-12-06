@@ -22,10 +22,7 @@ export function NexusDashboardRecentProjects({
   const words = dashboardText(locale).recentProjects;
 
   return (
-    <section
-      aria-labelledby="recent-projects-title"
-      className={styles.panel}
-    >
+    <section aria-labelledby="recent-projects-title" className={styles.panel}>
       <div className={styles.projectsHeader}>
         <h2 id="recent-projects-title">{content.recentProjectsTitle}</h2>
         {content.recentProjects.length > 0 ? (

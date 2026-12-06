@@ -32,8 +32,14 @@ jobs:
       - name: Memeriksa konfigurasi repository
         run: npm run validate:config
 
+      - name: Memeriksa rute dan peran
+        run: npm run check:routes && npm run check:roles && npm run check:i18n
+
       - name: Memeriksa kontras token warna
         run: npm run validate:contrast
+
+      - name: Memeriksa kebocoran rahasia
+        run: npm run check:leaks
 
       - name: Memeriksa format dan pola kode
         run: npm run lint

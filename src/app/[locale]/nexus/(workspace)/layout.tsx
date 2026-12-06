@@ -12,6 +12,7 @@ import { pageLocale } from "@/i18n/page-locale";
 import { pageText } from "@/i18n/page-text";
 import { nexusSignInHref } from "@/lib/api-client";
 import type { NexusDivision } from "@/lib/api-divisions";
+import { loadWorkspaceNotifications } from "@/lib/api-notifications";
 import {
   getRequestPath,
   getServerData,
@@ -44,17 +45,19 @@ export default async function NexusWorkspaceLayout({
   const shouldLoadDivisions =
     session.dataScope?.kind === "all" &&
     session.permissions?.includes("member.read");
-  const [access, divisions] = await Promise.all([
+  const [access, divisions, notifications] = await Promise.all([
     getNexusWorkspaceAccess(),
     shouldLoadDivisions
       ? getServerData<NexusDivision[]>("/divisions")
       : Promise.resolve([]),
+    loadWorkspaceNotifications(locale),
   ]);
   const initialDivisionPublicId = (await cookies()).get(
     NEXUS_CLUSTER_COOKIE,
   )?.value;
   const content = getNexusDashboardShellPreviewContent(locale, access);
-  content.viewer = deriveDashboardViewer(session.user, session.roles);
+  content.viewer = deriveDashboardViewer(session.user, session.roles, locale);
+  content.notifications = notifications;
   const actor = {
     id: content.viewer.id,
     name: content.viewer.name,

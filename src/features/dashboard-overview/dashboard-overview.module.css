@@ -652,7 +652,8 @@
         rgb(250 252 254 / 100%) 0%,
         rgb(250 252 254 / 94%) 42%,
         rgb(248 251 254 / 34%) 76%
-      ), linear-gradient(180deg, transparent 48%, rgb(244 249 253 / 86%) 100%);
+      ),
+      linear-gradient(180deg, transparent 48%, rgb(244 249 253 / 86%) 100%);
   }
 }
 

@@ -2,7 +2,7 @@
 
 import type { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/i18n/use-locale";
 import styles from "./monitoring.module.css";
 import { monitoringUiText } from "./monitoring-ui-text";
@@ -108,133 +108,142 @@ export function MonitoringDomainTargetChart({
 }) {
   const ui = monitoringUiText(useLocale());
   const reducedMotion = useReducedMotion();
-  const options: ApexOptions = {
-    ...baseOptions(reducedMotion),
-    chart: {
-      ...baseOptions(reducedMotion).chart,
-      selection: { enabled: false },
-      stacked: true,
-      toolbar: { show: false },
-      zoom: {
-        allowMouseWheelZoom: false,
-        enabled: false,
-        pinch: false,
+  const options = useMemo<ApexOptions>(() => {
+    const base = baseOptions(reducedMotion);
+    return {
+      ...base,
+      chart: {
+        ...base.chart,
+        selection: { enabled: false },
+        stacked: true,
+        toolbar: { show: false },
+        zoom: {
+          allowMouseWheelZoom: false,
+          enabled: false,
+          pinch: false,
+        },
       },
-    },
-    colors: [
-      MONITORING_REACHED_COLOR,
-      MONITORING_NOT_REACHED_COLOR,
-      MONITORING_UNAVAILABLE_COLOR,
-    ],
-    dataLabels: {
-      enabled: true,
-      formatter: (value: number) => (value > 0 ? wholeNumberLabel(value) : ""),
-      style: {
-        colors: ["#ffffff", "#5f3b00", "#344054"],
-        fontSize: "11px",
-        fontWeight: 600,
+      colors: [
+        MONITORING_REACHED_COLOR,
+        MONITORING_NOT_REACHED_COLOR,
+        MONITORING_UNAVAILABLE_COLOR,
+      ],
+      dataLabels: {
+        enabled: true,
+        formatter: (value: number) =>
+          value > 0 ? wholeNumberLabel(value) : "",
+        style: {
+          colors: ["#ffffff", "#5f3b00", "#344054"],
+          fontSize: "11px",
+          fontWeight: 600,
+        },
       },
-    },
-    fill: { opacity: 1 },
-    legend: {
-      ...baseOptions(reducedMotion).legend,
-      horizontalAlign: "center",
-      itemMargin: { horizontal: 10, vertical: 4 },
-      position: "bottom",
-    },
-    plotOptions: {
-      bar: {
-        borderRadius: 5,
-        borderRadiusApplication: "end",
-        columnWidth: "58%",
-        horizontal: false,
+      fill: { opacity: 1 },
+      legend: {
+        ...base.legend,
+        horizontalAlign: "center",
+        itemMargin: { horizontal: 10, vertical: 4 },
+        position: "bottom",
       },
-    },
-    responsive: [
-      {
-        breakpoint: 640,
-        options: {
-          dataLabels: { style: { fontSize: "10px" } },
-          legend: {
-            fontSize: "10px",
-            itemMargin: { horizontal: 5, vertical: 3 },
-          },
-          plotOptions: { bar: { columnWidth: "66%" } },
-          xaxis: {
-            labels: {
-              hideOverlappingLabels: false,
-              maxHeight: 64,
-              rotate: -52,
-              rotateAlways: true,
-              style: { fontSize: "9px" },
-              trim: false,
+      plotOptions: {
+        bar: {
+          borderRadius: 5,
+          borderRadiusApplication: "end",
+          columnWidth: "58%",
+          horizontal: false,
+        },
+      },
+      responsive: [
+        {
+          breakpoint: 640,
+          options: {
+            dataLabels: { style: { fontSize: "10px" } },
+            legend: {
+              fontSize: "10px",
+              itemMargin: { horizontal: 5, vertical: 3 },
+            },
+            plotOptions: { bar: { columnWidth: "66%" } },
+            xaxis: {
+              labels: {
+                hideOverlappingLabels: false,
+                maxHeight: 64,
+                rotate: -52,
+                rotateAlways: true,
+                style: { fontSize: "9px" },
+                trim: false,
+              },
             },
           },
         },
+      ],
+      stroke: { show: false, width: 0 },
+      tooltip: {
+        ...base.tooltip,
+        intersect: false,
+        shared: true,
+        y: {
+          formatter: (value: number) =>
+            `${wholeNumberLabel(value)} ${ui.common.indicatorUnit}`,
+        },
+      },
+      xaxis: {
+        axisBorder: { show: false },
+        axisTicks: { show: false },
+        categories: points.map((point) => point.label),
+        labels: {
+          hideOverlappingLabels: false,
+          offsetX: 0,
+          rotate: 0,
+          rotateAlways: false,
+          style: { colors: "#667085", fontSize: "11px" },
+          trim: false,
+        },
+        offsetX: 0,
+        tickPlacement: "on",
+      },
+      yaxis: {
+        forceNiceScale: false,
+        labels: {
+          formatter: wholeNumberLabel,
+          style: { colors: "#667085", fontSize: "11px" },
+        },
+        max: Math.max(
+          1,
+          ...points.map(
+            (point) => point.reached + point.notReached + point.unavailable,
+          ),
+        ),
+        min: 0,
+        tickAmount: 5,
+      },
+    };
+  }, [points, reducedMotion, ui.common.indicatorUnit]);
+
+  const series = useMemo(
+    () => [
+      {
+        data: points.map((point) => point.reached),
+        name: ui.charts.seriesReached,
+      },
+      {
+        data: points.map((point) => point.notReached),
+        name: ui.charts.seriesNotReached,
+      },
+      {
+        data: points.map((point) => point.unavailable),
+        name: ui.charts.seriesUnavailable,
       },
     ],
-    stroke: { show: false, width: 0 },
-    tooltip: {
-      ...baseOptions(reducedMotion).tooltip,
-      intersect: false,
-      shared: true,
-      y: {
-        formatter: (value: number) =>
-          `${wholeNumberLabel(value)} ${ui.common.indicatorUnit}`,
-      },
-    },
-    xaxis: {
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-      categories: points.map((point) => point.label),
-      labels: {
-        hideOverlappingLabels: false,
-        offsetX: 0,
-        rotate: 0,
-        rotateAlways: false,
-        style: { colors: "#667085", fontSize: "11px" },
-        trim: false,
-      },
-      offsetX: 0,
-      tickPlacement: "on",
-    },
-    yaxis: {
-      forceNiceScale: false,
-      labels: {
-        formatter: wholeNumberLabel,
-        style: { colors: "#667085", fontSize: "11px" },
-      },
-      max: Math.max(
-        1,
-        ...points.map(
-          (point) => point.reached + point.notReached + point.unavailable,
-        ),
-      ),
-      min: 0,
-      tickAmount: 5,
-    },
-  };
+    [
+      points,
+      ui.charts.seriesNotReached,
+      ui.charts.seriesReached,
+      ui.charts.seriesUnavailable,
+    ],
+  );
 
   return (
-    <ApexChart
-      height={height}
-      options={options}
-      series={[
-        {
-          data: points.map((point) => point.reached),
-          name: ui.charts.seriesReached,
-        },
-        {
-          data: points.map((point) => point.notReached),
-          name: ui.charts.seriesNotReached,
-        },
-        {
-          data: points.map((point) => point.unavailable),
-          name: ui.charts.seriesUnavailable,
-        },
-      ]}
-      type="bar"
-    />
+    <ApexChart height={height} options={options} series={series} type="bar" />
   );
 }
 
@@ -260,54 +269,66 @@ export function MonitoringRadialChart({
   const ui = monitoringUiText(useLocale());
   const reducedMotion = useReducedMotion();
   const value = Math.min(Math.max(share, 0), 1) * 100;
-  const options: ApexOptions = {
-    chart: {
-      animations: {
-        dynamicAnimation: { enabled: !reducedMotion, speed: 350 },
-        enabled: !reducedMotion,
-        easing: "easeinout",
-        speed: 800,
-      },
-      fontFamily: "inherit",
-      height,
-      sparkline: { enabled: true },
-      type: "radialBar",
-    },
-    colors: [MONITORING_SERIES_COLOR],
-    fill: { colors: [MONITORING_SERIES_COLOR], type: "solid" },
-    labels: [centerLabel ?? ui.charts.radialFallbackLabel],
-    plotOptions: {
-      radialBar: {
-        dataLabels: {
-          name: {
-            color: "#667085",
-            fontSize: "12px",
-            fontWeight: 500,
-            offsetY: nameOffsetY,
-            show: Boolean(centerLabel),
-          },
-          value: {
-            color: "#1d2939",
-            fontSize: "36px",
-            fontWeight: "600",
-            formatter: (val: number) => valueLabel ?? `${Math.round(val)}%`,
-            offsetY: valueOffsetY,
-          },
+  const options = useMemo<ApexOptions>(
+    () => ({
+      chart: {
+        animations: {
+          dynamicAnimation: { enabled: !reducedMotion, speed: 350 },
+          enabled: !reducedMotion,
+          easing: "easeinout",
+          speed: 800,
         },
-        endAngle: 85,
-        hollow: { size: "80%" },
-        startAngle: -85,
-        track: { background: TRACK_COLOR, margin: 5, strokeWidth: "100%" },
+        fontFamily: "inherit",
+        height,
+        sparkline: { enabled: true },
+        type: "radialBar",
       },
-    },
-    stroke: { lineCap: "round" },
-  };
+      colors: [MONITORING_SERIES_COLOR],
+      fill: { colors: [MONITORING_SERIES_COLOR], type: "solid" },
+      labels: [centerLabel ?? ui.charts.radialFallbackLabel],
+      plotOptions: {
+        radialBar: {
+          dataLabels: {
+            name: {
+              color: "#667085",
+              fontSize: "12px",
+              fontWeight: 500,
+              offsetY: nameOffsetY,
+              show: Boolean(centerLabel),
+            },
+            value: {
+              color: "#1d2939",
+              fontSize: "36px",
+              fontWeight: "600",
+              formatter: (val: number) => valueLabel ?? `${Math.round(val)}%`,
+              offsetY: valueOffsetY,
+            },
+          },
+          endAngle: 85,
+          hollow: { size: "80%" },
+          startAngle: -85,
+          track: { background: TRACK_COLOR, margin: 5, strokeWidth: "100%" },
+        },
+      },
+      stroke: { lineCap: "round" },
+    }),
+    [
+      centerLabel,
+      height,
+      nameOffsetY,
+      reducedMotion,
+      ui.charts.radialFallbackLabel,
+      valueLabel,
+      valueOffsetY,
+    ],
+  );
+  const series = useMemo(() => [Number(value.toFixed(2))], [value]);
 
   return (
     <ApexChart
       height={height}
       options={options}
-      series={[Number(value.toFixed(2))]}
+      series={series}
       type="radialBar"
     />
   );
@@ -340,91 +361,92 @@ export function MonitoringCompositionChart({
 }) {
   const reducedMotion = useReducedMotion();
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
-  /*
-   * The event handler is only included when the slice can be pressed. Setting the `events` key to
-   * `undefined` makes the chart library overwrite its default handler with an empty value, so the
-   * ring fails to draw on cards whose slices have no link.
-   */
-  const selectionEvents: NonNullable<ApexOptions["chart"]>["events"] = onSelect
-    ? {
-        dataPointSelection: (_event, _context, config) => {
-          const index = config?.dataPointIndex;
-          const slice = typeof index === "number" ? slices[index] : undefined;
-          if (slice) onSelect(slice.id);
-        },
-      }
-    : undefined;
+  const options = useMemo<ApexOptions>(() => {
+    /*
+     * The event handler is only included when the slice can be pressed. Setting the `events` key to
+     * `undefined` makes the chart library overwrite its default handler with an empty value, so the
+     * ring fails to draw on cards whose slices have no link.
+     */
+    const selectionEvents: NonNullable<ApexOptions["chart"]>["events"] =
+      onSelect
+        ? {
+            dataPointSelection: (_event, _context, config) => {
+              const index = config?.dataPointIndex;
+              const slice =
+                typeof index === "number" ? slices[index] : undefined;
+              if (slice) onSelect(slice.id);
+            },
+          }
+        : undefined;
 
-  const options: ApexOptions = {
-    chart: {
-      animations: {
-        animateGradually: { delay: 120, enabled: !reducedMotion },
-        dynamicAnimation: { enabled: !reducedMotion, speed: 350 },
-        enabled: !reducedMotion,
-        easing: "easeinout",
-        speed: 700,
-      },
-      ...(selectionEvents ? { events: selectionEvents } : {}),
-      fontFamily: "inherit",
-      toolbar: { show: false },
-    },
-    colors: [...MONITORING_COMPOSITION_COLORS],
-    dataLabels: { enabled: false },
-    labels: slices.map((slice) => slice.label),
-    legend: { show: false },
-    plotOptions: {
-      pie: {
-        donut: {
-          labels: {
-            name: {
-              color: "#667085",
-              fontSize: "12px",
-              fontWeight: 500,
-              offsetY: 18,
-            },
-            show: true,
-            total: {
-              color: "#667085",
-              fontSize: "12px",
-              fontWeight: 500,
-              formatter: () => wholeNumberLabel(total),
-              label: centerLabel,
-              show: true,
-              showAlways: true,
-            },
-            value: {
-              color: "#1d2939",
-              fontSize: "28px",
-              fontWeight: 600,
-              formatter: wholeNumberLabel,
-              offsetY: -18,
-            },
-          },
-          size: "68%",
+    return {
+      chart: {
+        animations: {
+          animateGradually: { delay: 120, enabled: !reducedMotion },
+          dynamicAnimation: { enabled: !reducedMotion, speed: 350 },
+          enabled: !reducedMotion,
+          easing: "easeinout",
+          speed: 700,
         },
-        expandOnClick: false,
+        ...(selectionEvents ? { events: selectionEvents } : {}),
+        fontFamily: "inherit",
+        toolbar: { show: false },
       },
-    },
-    states: {
-      active: { filter: { type: "none" } },
-      hover: { filter: { type: "lighten", value: 0.12 } },
-    },
-    stroke: { colors: ["#ffffff"], width: 2 },
-    tooltip: {
-      ...baseOptions(reducedMotion).tooltip,
-      y: {
-        formatter: (value: number) => `${wholeNumberLabel(value)} ${unitLabel}`,
+      colors: [...MONITORING_COMPOSITION_COLORS],
+      dataLabels: { enabled: false },
+      labels: slices.map((slice) => slice.label),
+      legend: { show: false },
+      plotOptions: {
+        pie: {
+          donut: {
+            labels: {
+              name: {
+                color: "#667085",
+                fontSize: "12px",
+                fontWeight: 500,
+                offsetY: 18,
+              },
+              show: true,
+              total: {
+                color: "#667085",
+                fontSize: "12px",
+                fontWeight: 500,
+                formatter: () => wholeNumberLabel(total),
+                label: centerLabel,
+                show: true,
+                showAlways: true,
+              },
+              value: {
+                color: "#1d2939",
+                fontSize: "28px",
+                fontWeight: 600,
+                formatter: wholeNumberLabel,
+                offsetY: -18,
+              },
+            },
+            size: "68%",
+          },
+          expandOnClick: false,
+        },
       },
-    },
-  };
+      states: {
+        active: { filter: { type: "none" } },
+        hover: { filter: { type: "lighten", value: 0.12 } },
+      },
+      stroke: { colors: ["#ffffff"], width: 2 },
+      tooltip: {
+        ...baseOptions(reducedMotion).tooltip,
+        y: {
+          formatter: (value: number) =>
+            `${wholeNumberLabel(value)} ${unitLabel}`,
+        },
+      },
+    };
+  }, [centerLabel, onSelect, reducedMotion, slices, total, unitLabel]);
+  const series = useMemo(() => slices.map((slice) => slice.value), [slices]);
 
   return (
-    <ApexChart
-      height={height}
-      options={options}
-      series={slices.map((slice) => slice.value)}
-      type="donut"
-    />
+    <ApexChart height={height} options={options} series={series} type="donut" />
   );
 }
 
@@ -449,73 +471,74 @@ export function MonitoringQuarterChart({
   unitLabel: string;
 }) {
   const reducedMotion = useReducedMotion();
-  const base = baseOptions(reducedMotion);
-  /*
-   * The record count axis may only stop at whole numbers. The number of ticks is limited by the
-   * highest value so the axis for one record does not show fractions rounded into duplicate labels.
-   */
-  const highest = Math.max(1, ...columns.map((column) => column.value));
-  const step = Math.max(1, Math.ceil(highest / 4));
-  const axisMax = Math.ceil((highest + 1) / step) * step;
-  const options: ApexOptions = {
-    ...base,
-    chart: {
-      ...base.chart,
-      toolbar: { show: false },
-      zoom: { allowMouseWheelZoom: false, enabled: false, pinch: false },
-    },
-    colors: [MONITORING_SERIES_COLOR],
-    dataLabels: {
-      enabled: true,
-      formatter: (value: number) => (value > 0 ? wholeNumberLabel(value) : ""),
-      offsetY: -22,
-      style: { colors: ["#344054"], fontSize: "12px", fontWeight: 600 },
-    },
-    fill: { opacity: 1 },
-    legend: { show: false },
-    plotOptions: {
-      bar: {
-        borderRadius: 6,
-        borderRadiusApplication: "end",
-        columnWidth: "32%",
-        dataLabels: { position: "top" },
-        horizontal: false,
+  const options = useMemo<ApexOptions>(() => {
+    const base = baseOptions(reducedMotion);
+    /*
+     * The record count axis may only stop at whole numbers. The number of ticks is limited by the
+     * highest value so the axis for one record does not show fractions rounded into duplicate labels.
+     */
+    const highest = Math.max(1, ...columns.map((column) => column.value));
+    const step = Math.max(1, Math.ceil(highest / 4));
+    const axisMax = Math.ceil((highest + 1) / step) * step;
+    return {
+      ...base,
+      chart: {
+        ...base.chart,
+        toolbar: { show: false },
+        zoom: { allowMouseWheelZoom: false, enabled: false, pinch: false },
       },
-    },
-    stroke: { show: false, width: 0 },
-    tooltip: {
-      ...base.tooltip,
-      y: {
-        formatter: (value: number) => `${wholeNumberLabel(value)} ${unitLabel}`,
+      colors: [MONITORING_SERIES_COLOR],
+      dataLabels: {
+        enabled: true,
+        formatter: (value: number) =>
+          value > 0 ? wholeNumberLabel(value) : "",
+        offsetY: -22,
+        style: { colors: ["#344054"], fontSize: "12px", fontWeight: 600 },
       },
-    },
-    xaxis: {
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-      categories: columns.map((column) => column.label),
-      labels: { style: { colors: "#667085", fontSize: "12px" } },
-      tickPlacement: "on",
-    },
-    yaxis: {
-      forceNiceScale: false,
-      labels: {
-        formatter: wholeNumberLabel,
-        style: { colors: "#667085", fontSize: "11px" },
+      fill: { opacity: 1 },
+      legend: { show: false },
+      plotOptions: {
+        bar: {
+          borderRadius: 6,
+          borderRadiusApplication: "end",
+          columnWidth: "32%",
+          dataLabels: { position: "top" },
+          horizontal: false,
+        },
       },
-      max: axisMax,
-      min: 0,
-      tickAmount: axisMax / step,
-    },
-  };
+      stroke: { show: false, width: 0 },
+      tooltip: {
+        ...base.tooltip,
+        y: {
+          formatter: (value: number) =>
+            `${wholeNumberLabel(value)} ${unitLabel}`,
+        },
+      },
+      xaxis: {
+        axisBorder: { show: false },
+        axisTicks: { show: false },
+        categories: columns.map((column) => column.label),
+        labels: { style: { colors: "#667085", fontSize: "12px" } },
+        tickPlacement: "on",
+      },
+      yaxis: {
+        forceNiceScale: false,
+        labels: {
+          formatter: wholeNumberLabel,
+          style: { colors: "#667085", fontSize: "11px" },
+        },
+        max: axisMax,
+        min: 0,
+        tickAmount: axisMax / step,
+      },
+    };
+  }, [columns, reducedMotion, unitLabel]);
+  const series = useMemo(
+    () => [{ data: columns.map((column) => column.value), name: unitLabel }],
+    [columns, unitLabel],
+  );
 
   return (
-    <ApexChart
-      height={height}
-      options={options}
-      series={[
-        { data: columns.map((column) => column.value), name: unitLabel },
-      ]}
-      type="bar"
-    />
+    <ApexChart height={height} options={options} series={series} type="bar" />
   );
 }

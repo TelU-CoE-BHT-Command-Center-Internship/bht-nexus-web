@@ -13,7 +13,10 @@ import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
 import { accountsText } from "@/shared/accounts/accounts-text";
 import { NexusAcademicIdentifierValue } from "@/shared/members/member-academic";
-import { relatedDataHref } from "@/shared/members/member-identity";
+import {
+  relatedDataHref,
+  sintaProfileUrl,
+} from "@/shared/members/member-identity";
 import {
   displayMemberDate,
   displayMemberValue,
@@ -51,9 +54,6 @@ const relatedCatalogs = [
 ] as const;
 
 export type MemberRelatedCatalogId = (typeof relatedCatalogs)[number]["id"];
-
-const SINTA_PROFILE_URL =
-  "https://sinta.kemdiktisaintek.go.id/authors/profile/";
 
 type MemberDetailProps = {
   /** Account management from the Members page; when unavailable, the button shows as "Soon". */
@@ -101,11 +101,9 @@ export function NexusMemberDetail({
     member: member.id,
     name: member.name,
   });
-  if (member.academic.sintaId) {
-    collectionParams.set(
-      "sinta",
-      `${SINTA_PROFILE_URL}${member.academic.sintaId}`,
-    );
+  const resolvedSintaUrl = sintaProfileUrl(member.academic.sintaId);
+  if (resolvedSintaUrl) {
+    collectionParams.set("sinta", resolvedSintaUrl);
   }
   if (member.academic.googleScholar) {
     collectionParams.set("scholar", member.academic.googleScholar);
@@ -214,7 +212,9 @@ export function NexusMemberDetail({
           </div>
           <div>
             <dt>{text.bergabungSejak}</dt>
-            <dd>{displayMemberDate(text, member.membership.joinedAt)}</dd>
+            <dd>
+              {displayMemberDate(text, member.membership.joinedAt, locale)}
+            </dd>
           </div>
           <div>
             <dt>{text.idAnggota}</dt>
@@ -332,7 +332,11 @@ export function NexusMemberDetail({
                 },
                 {
                   label: text.bergabungSejak,
-                  value: displayMemberDate(text, member.membership.joinedAt),
+                  value: displayMemberDate(
+                    text,
+                    member.membership.joinedAt,
+                    locale,
+                  ),
                 },
                 {
                   label: text.profilPublik,

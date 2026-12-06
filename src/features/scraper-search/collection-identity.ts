@@ -1,5 +1,9 @@
 import { normalizeWorkspaceSearch } from "@/components/workspace/workspace-format";
-import type { NexusMemberId } from "@/shared/members/member-identity";
+import {
+  type NexusMemberId,
+  parseGoogleScholarUserId,
+  parseSintaAuthorId,
+} from "@/shared/members/member-identity";
 import type { CollectionSource } from "./scraper-search-content";
 
 export type CollectionMemberBinding = {
@@ -21,22 +25,9 @@ export function collectionSourcePersonId(
   urlValue: string,
   source: CollectionSource,
 ) {
-  try {
-    const url = new URL(urlValue);
-    if (url.protocol !== "https:") return undefined;
-
-    if (source === "sinta") {
-      if (url.hostname !== "sinta.kemdiktisaintek.go.id") return undefined;
-      const match = url.pathname.match(/^\/authors\/profile\/(\d+)\/?$/);
-      return match?.[1];
-    }
-
-    if (url.hostname !== "scholar.google.com") return undefined;
-    const personId = url.searchParams.get("user")?.trim();
-    return personId || undefined;
-  } catch {
-    return undefined;
-  }
+  return source === "sinta"
+    ? parseSintaAuthorId(urlValue)
+    : parseGoogleScholarUserId(urlValue);
 }
 
 export function createCollectionMemberBinding(

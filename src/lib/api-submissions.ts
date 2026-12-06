@@ -70,3 +70,55 @@ export function submitManualSubmission(
     method: "POST",
   });
 }
+
+export type SpreadsheetPreviewRow = {
+  duplicates: { matchReason: { en: string; id: string }; title: string }[];
+  errors: string[];
+  evaluationPeriod?: string;
+  evidenceUrl?: string;
+  note?: string;
+  recordType: string;
+  rowNumber: number;
+  status: "duplicate" | "invalid" | "valid";
+  title: string;
+  values: Record<string, string>;
+};
+
+export type SpreadsheetImportPreview = {
+  domain: ManualSubmissionInput["domain"];
+  duplicateCount: number;
+  errorCount: number;
+  errorCsv: string;
+  fileName: string;
+  rows: SpreadsheetPreviewRow[];
+  totalRows: number;
+  validCount: number;
+};
+
+export type SpreadsheetConfirmResponse = {
+  receipts: ManualSubmissionReceipt[];
+  submittedCount: number;
+};
+
+export function previewSpreadsheetImport(
+  domain: ManualSubmissionInput["domain"],
+  file: File,
+): Promise<SpreadsheetImportPreview> {
+  const form = new FormData();
+  form.append("domain", domain);
+  form.append("file", file);
+  return apiFetch<SpreadsheetImportPreview>("/submissions/import/preview", {
+    body: form,
+    method: "POST",
+  });
+}
+
+export function confirmSpreadsheetImport(
+  domain: ManualSubmissionInput["domain"],
+  items: Omit<ManualSubmissionInput, "domain">[],
+): Promise<SpreadsheetConfirmResponse> {
+  return apiFetch<SpreadsheetConfirmResponse>("/submissions/import/confirm", {
+    body: JSON.stringify({ domain, items }),
+    method: "POST",
+  });
+}

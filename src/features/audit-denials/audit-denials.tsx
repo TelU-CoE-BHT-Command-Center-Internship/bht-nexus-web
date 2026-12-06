@@ -245,7 +245,7 @@ export function NexusAuditDenials({
     <NexusWorkspacePage
       description={text.description}
       descriptionId="audit-denials-description"
-      meta={loadedAt ? formatPageUpdatedLabel(loadedAt) : undefined}
+      meta={loadedAt ? formatPageUpdatedLabel(loadedAt, locale) : undefined}
       title={text.title}
       titleId="audit-denials-title"
     >

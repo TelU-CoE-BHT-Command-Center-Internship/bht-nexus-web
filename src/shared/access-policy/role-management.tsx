@@ -37,6 +37,7 @@ import {
 } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import type { NexusPermissionId } from "@/shared/access-policy/access-policy";
 import type { NexusRoleDraftInput } from "@/shared/access-policy/access-policy-session";
@@ -1154,8 +1155,8 @@ export function NexusRoleManagement({
 
       {pendingDialog?.kind === "discard" ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan menyunting"
-          confirmLabel="Buang perubahan"
+          cancelLabel={pageText(locale).common.continueEditing}
+          confirmLabel={pageText(locale).common.discardChanges}
           description={discardDescription}
           onCancel={() => setPendingDialog(null)}
           onConfirm={() => {

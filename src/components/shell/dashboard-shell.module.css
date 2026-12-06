@@ -1181,12 +1181,16 @@
     background: rgb(7 17 33 / 48%);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 180ms ease;
+    visibility: hidden;
+    transition:
+      opacity 180ms ease,
+      visibility 180ms ease;
   }
 
   .shell[data-mobile-menu-open="true"] .backdrop {
     opacity: 1;
     pointer-events: auto;
+    visibility: visible;
   }
 
   .header,

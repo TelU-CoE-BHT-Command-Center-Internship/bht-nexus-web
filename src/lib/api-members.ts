@@ -1,5 +1,5 @@
 import { MAX_PAGE_SIZE } from "@configs/limits";
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 
 export type MembershipStatus = "active" | "inactive" | "on_leave";
 
@@ -113,23 +113,18 @@ export function listMembers(
  * The whole member directory, read page by page as far as the server allows. The CoE directory is
  * small, so search and filter run on the page without losing per-status counts.
  */
-export async function listAllMembers(
+export function listAllMembers(
   params: Pick<ListMembersParams, "divisionPublicId"> = {},
 ): Promise<MemberSummary[]> {
-  const members: MemberSummary[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await listMembers({
+  return fetchAllPages((page) =>
+    listMembers({
       ...params,
       limit: MAX_PAGE_SIZE,
       page,
       sortBy: "name",
       sortOrder: "asc",
-    });
-    members.push(...result.data);
-    if (result.data.length === 0 || members.length >= result.meta.total) {
-      return members;
-    }
-  }
+    }),
+  );
 }
 
 /** Member fields the server accepts when creating or changing a member. */

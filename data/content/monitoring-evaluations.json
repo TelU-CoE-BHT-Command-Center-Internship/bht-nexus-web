@@ -6,9 +6,7 @@
     "evidenceReference": "Workbook KM 2026 · List KM kolom Eviden",
     "workbookRowTemplate": "Workbook KM 2026 · Evaluasi 2026 baris {row}",
     "previousPeriodLabel": "2025",
-    "unavailableReasons": {
-      "KM-30": "Indikator ini mengukur kapasitas magang, bukan jumlah peserta; rekam peserta magang hanya menjadi bukti operasional."
-    },
+    "unavailableReasons": {},
     "indicators": {
       "KM-9": {
         "businessDateLabel": "Tanggal kegiatan",
@@ -177,6 +175,114 @@
         "calculation": "Proposal non-riset diajukan dosen CoE (pelatihan, transfer teknologi, konsultasi, dan pengabdian).",
         "definition": "Proposal non-riset: pelatihan, transfer teknologi, konsultasi, hilirisasi keahlian, serta abdimas CSR dan DRPM.",
         "purpose": "Mengukur upaya lembaga menginisiasi kontrak non-riset."
+      },
+      "KM-1": {
+        "businessDateLabel": "Tanggal mulai kontrak",
+        "calculation": "Jumlah nilai pendanaan kontrak riset nasional dan internasional.",
+        "definition": "Semua pendapatan hibah dan kontrak untuk riset baik murni maupun komersial.",
+        "purpose": "Mengukur kemampuan lembaga dalam pencapaian akselerasi riset."
+      },
+      "KM-2": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Rata-rata rasio operating dan persentase piutang tertagih konsolidasi.",
+        "definition": "Common Indicator Operating Ratio & Cash Collection Telkom University.",
+        "purpose": "Mengukur kemampuan menjaga rasio pendapatan, beban, dan piutang tertagih."
+      },
+      "KM-3": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Persentase realisasi penyerapan anggaran beban total terhadap target RKA.",
+        "definition": "Realisasi penyerapan total anggaran CoE dibanding target RKA tahun berjalan.",
+        "purpose": "Mengukur pengendalian penyerapan anggaran total CoE."
+      },
+      "KM-4": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Persentase realisasi penyerapan anggaran pengembangan CoE terhadap anggaran pengembangan.",
+        "definition": "Realisasi penyerapan anggaran pengembangan CoE dibanding total RKA pengembangan.",
+        "purpose": "Mengukur pengendalian penyerapan anggaran pengembangan CoE."
+      },
+      "KM-5": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Persentase pendapatan dari komersialisasi inovasi terhadap RKA pendapatan.",
+        "definition": "Realisasi pendapatan yang bersumber dari inovasi tim CoE.",
+        "purpose": "Mengukur pendapatan dari komersialisasi hasil penelitian CoE."
+      },
+      "KM-6": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Persentase pendapatan hibah eksternal di luar DRPM dan LPDP terhadap RKA.",
+        "definition": "Realisasi pendapatan hibah riset eksternal non-DRPM dan non-LPDP.",
+        "purpose": "Mengukur perolehan hibah eksternal di luar skema DRPM/LPDP."
+      },
+      "KM-7": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Jumlah pendapatan (Juta Rp) dari inovasi ber-HKI atau spin-off/startup.",
+        "definition": "Revenue generating dari inovasi ber-HKI atau spin-off/startup.",
+        "purpose": "Mengukur pendapatan dari hilirisasi inovasi ber-HKI atau spin-off."
+      },
+      "KM-8": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Jumlah total pendapatan (Milyar Rp) dari riset, non-riset, dan komersialisasi.",
+        "definition": "Total revenue generating dari berbagai sumber kegiatan CoE.",
+        "purpose": "Mengukur kemampuan CoE menghasilkan pendapatan multi-sumber."
+      },
+      "KM-34": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Jumlah produk inovasi yang memanfaatkan sumber daya dalam negeri.",
+        "definition": "Produk berbasis sumber daya dalam negeri (TKDN/lokal).",
+        "purpose": "Mengukur kontribusi produk CoE berbasis sumber daya nasional."
+      },
+      "KM-35": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Jumlah produk hasil riset CoE yang berhasil dilisensikan ke mitra.",
+        "definition": "Produk hasil riset/HKI CoE yang berlisensi komersial atau pemanfaatan mitra.",
+        "purpose": "Mengukur adopsi dan lisensi produk inovasi CoE."
+      },
+      "KM-36": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Jumlah pegawai CoE yang menuntaskan kewajiban peningkatan kompetensi SDM.",
+        "definition": "Pegawai yang mengikuti dan menuntaskan pelatihan/sertifikasi kompetensi SDM.",
+        "purpose": "Mengukur pemenuhan peningkatan kompetensi sumber daya manusia CoE."
+      },
+      "KM-40": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Status ketersediaan dan pengelolaan dokumen Roadmap Penelitian dan Roadmap Lembaga (1 = Terkelola).",
+        "definition": "Keberadaan dan pemutakhiran roadmap riset serta kelembagaan CoE.",
+        "purpose": "Memastikan arah strategis riset dan pengembangan CoE terkelola."
+      },
+      "KM-41": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Status penerapan dokumen acuan tata kelola internal CoE (1 = Terimplementasi).",
+        "definition": "Dokumen pedoman tata kelola internal CoE beserta penerapannya.",
+        "purpose": "Menjamin tata kelola operasional CoE berjalan sesuai acuan."
+      },
+      "KM-42": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Status keterkelolaan situs web resmi CoE secara aktif (1 = Terkelola).",
+        "definition": "Situs web resmi CoE yang aktif dan terkelola.",
+        "purpose": "Memastikan visibilitas dan informasi publik CoE terjaga."
+      },
+      "KM-43": {
+        "businessDateLabel": "Periode pencatatan",
+        "calculation": "Status kelengkapan sarana dan prasarana operasional CoE (1 = Tersedia).",
+        "definition": "Kelengkapan sarana dan prasarana penunjang riset CoE.",
+        "purpose": "Memastikan fasilitas riset dan laboratorium CoE siap pakai."
+      },
+      "KM-44": {
+        "businessDateLabel": "Tanggal mulai kontrak",
+        "calculation": "Rasio anggota aktif yang menjadi ketua riset/kontrak dibanding total anggota aktif.",
+        "definition": "Produktivitas riset berdasarkan partisipasi ketua peneliti dari seluruh anggota CoE.",
+        "purpose": "Mengukur pemerataan kepemimpinan riset di antara anggota CoE."
+      },
+      "KM-45": {
+        "businessDateLabel": "Tanggal terbit",
+        "calculation": "Rasio anggota aktif yang menjadi penulis pertama pada publikasi resmi dibanding total anggota aktif.",
+        "definition": "Produktivitas publikasi dengan anggota sebagai first/corresponding author.",
+        "purpose": "Mengukur kontribusi utama anggota pada publikasi ilmiah CoE."
+      },
+      "KM-46": {
+        "businessDateLabel": "Tanggal mulai kontrak",
+        "calculation": "Keberagaman skema hibah/kontrak aktif yang diikuti anggota CoE (indeks spektrum skema).",
+        "definition": "Spektrum dan keberagaman skema pendanaan riset dan kerja sama.",
+        "purpose": "Mengukur diversifikasi skema pendanaan yang diikuti CoE."
       }
     }
   },
@@ -187,9 +293,7 @@
     "evidenceReference": "KM 2026 Workbook · List KM Evidence column",
     "workbookRowTemplate": "KM 2026 Workbook · 2026 Evaluation row {row}",
     "previousPeriodLabel": "2025",
-    "unavailableReasons": {
-      "KM-30": "Measures internship capacity rather than headcount; intern records serve as proof and are not summed."
-    },
+    "unavailableReasons": {},
     "indicators": {
       "KM-9": {
         "businessDateLabel": "Activity date",
@@ -358,6 +462,114 @@
         "calculation": "Non-research proposals submitted by CoE lecturers (training, tech transfer, consultancy, community service).",
         "definition": "Non-research proposals: training, tech transfer, consultancy, expertise downstreaming, and CSR/DRPM service.",
         "purpose": "Measures the institution's effort to initiate non-research contracts."
+      },
+      "KM-1": {
+        "businessDateLabel": "Contract start date",
+        "calculation": "Sum of national and international research contract funding amounts.",
+        "definition": "All grant and contract research income from pure and commercial schemes.",
+        "purpose": "Measures the unit capability to accelerate research income."
+      },
+      "KM-2": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Consolidated average operating ratio and cash collection percentage.",
+        "definition": "Common Indicator Operating Ratio & Cash Collection Telkom University.",
+        "purpose": "Measures capability to maintain revenue-expense ratio and cash collection."
+      },
+      "KM-3": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Percentage realization of total CoE expenditure against annual RKA budget.",
+        "definition": "Total budget absorption against the current year CoE RKA target.",
+        "purpose": "Measures control of total CoE budget absorption."
+      },
+      "KM-4": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Percentage realization of development budget absorption against development RKA.",
+        "definition": "Development budget absorption against total CoE development allocation.",
+        "purpose": "Measures control of CoE development budget absorption."
+      },
+      "KM-5": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Percentage of revenue from innovation commercialization against RKA revenue.",
+        "definition": "Revenue realization sourced from innovations initiated by CoE.",
+        "purpose": "Measures revenue generated from commercialization of CoE research outcomes."
+      },
+      "KM-6": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Percentage of external non-DRPM and non-LPDP research grant revenue against RKA.",
+        "definition": "External research grant revenue excluding DRPM and LPDP schemes.",
+        "purpose": "Measures diversification into external grants outside DRPM/LPDP."
+      },
+      "KM-7": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Total income (Million IDR) from IP-backed innovations or spin-off/startups.",
+        "definition": "Revenue generating from IP-backed innovations or spin-off/startups.",
+        "purpose": "Measures revenue from commercialized IP innovations and spin-offs."
+      },
+      "KM-8": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Total revenue (Billion IDR) from research, non-research, and commercialization.",
+        "definition": "Consolidated revenue generating across CoE activities.",
+        "purpose": "Measures overall multi-source revenue generation capability."
+      },
+      "KM-34": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Number of innovation products utilizing domestic resources.",
+        "definition": "Products based on domestic/local resources.",
+        "purpose": "Measures contribution of CoE products built with domestic resources."
+      },
+      "KM-35": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Number of CoE products licensed to external partners.",
+        "definition": "CoE research products licensed for partner utilization or commercialization.",
+        "purpose": "Measures external licensing and adoption of CoE innovations."
+      },
+      "KM-36": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Number of CoE staff completing mandatory HR competency development.",
+        "definition": "Personnel completing required competency trainings or certifications.",
+        "purpose": "Measures fulfillment of CoE human capital development obligations."
+      },
+      "KM-40": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Governance status of Research and Institutional Roadmaps (1 = Managed).",
+        "definition": "Availability and management of CoE research and institutional roadmaps.",
+        "purpose": "Ensures CoE strategic research direction is documented and managed."
+      },
+      "KM-41": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Implementation status of internal CoE governance documents (1 = Implemented).",
+        "definition": "Existence and implementation of internal CoE governance guidelines.",
+        "purpose": "Ensures CoE operations follow structured internal governance."
+      },
+      "KM-42": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Operational management status of the official CoE website (1 = Managed).",
+        "definition": "Active management of the official CoE web portal.",
+        "purpose": "Maintains public visibility and accurate unit information."
+      },
+      "KM-43": {
+        "businessDateLabel": "Reporting period",
+        "calculation": "Readiness status of CoE infrastructure and facilities (1 = Available).",
+        "definition": "Completeness of supporting research infrastructure and facilities.",
+        "purpose": "Ensures research facilities meet operational requirements."
+      },
+      "KM-44": {
+        "businessDateLabel": "Contract start date",
+        "calculation": "Ratio of active members serving as lead investigator to total active members.",
+        "definition": "Research productivity ratio based on principal investigator participation.",
+        "purpose": "Measures distribution of research leadership across CoE members."
+      },
+      "KM-45": {
+        "businessDateLabel": "Publication date",
+        "calculation": "Ratio of active members serving as first author on official publications to total active members.",
+        "definition": "Publication productivity based on first/corresponding authorship.",
+        "purpose": "Measures primary research output across CoE members."
+      },
+      "KM-46": {
+        "businessDateLabel": "Contract start date",
+        "calculation": "Diversity index of distinct grant/contract schemes participated by CoE.",
+        "definition": "Spectrum and diversity of active funding schemes.",
+        "purpose": "Measures diversification of funding schemes pursued by CoE."
       }
     }
   }

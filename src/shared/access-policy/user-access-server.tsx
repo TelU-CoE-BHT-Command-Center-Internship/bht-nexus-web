@@ -141,11 +141,15 @@ function useNexusUserAccessDirectory(
            * Defaults are read from the account's own permission answer, so they stay correct for an
            * account with several roles.
            */
-          roles: nexusAccountRoles(accountsText(locale), accounts).map(
-            (role) =>
-              role.id === accountRoleId
-                ? { ...role, permissions: inherited }
-                : role,
+          roles: nexusAccountRoles(
+            accountsText(locale),
+            accounts,
+            [],
+            locale,
+          ).map((role) =>
+            role.id === accountRoleId
+              ? { ...role, permissions: inherited }
+              : role,
           ),
         });
         setVersion((current) => current + 1);

@@ -9,6 +9,7 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { displayRecordId } from "@/components/workspace/workspace-format";
+import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusAccessSummaryModule,
@@ -205,7 +206,10 @@ function AccountRelationshipSummary({
           <div className={styles.relationCardActions}>
             {canOpenMembers ? (
               <NexusWorkspaceLinkButton
-                href={relatedDataHref("/nexus/anggota", relationship.member.id)}
+                href={relatedDataHref(
+                  workspaceHref(locale, "members"),
+                  relationship.member.id,
+                )}
               >
                 {text.bukaAnggota}
               </NexusWorkspaceLinkButton>
@@ -245,7 +249,7 @@ function AccountRelationshipSummary({
         {canOpenMembers || manageRelationshipAction ? (
           <div className={styles.relationCardActions}>
             {canOpenMembers ? (
-              <NexusWorkspaceLinkButton href="/nexus/anggota">
+              <NexusWorkspaceLinkButton href={workspaceHref(locale, "members")}>
                 {text.bukaDirektoriAnggota}
               </NexusWorkspaceLinkButton>
             ) : null}

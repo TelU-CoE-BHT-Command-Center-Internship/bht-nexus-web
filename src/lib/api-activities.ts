@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 import type { CompletionProposalItem } from "@/lib/api-publications";
 
 export type ActivityType =
@@ -69,23 +69,18 @@ export function listActivities(
 }
 
 /** All official activities, read page by page as far as the server allows. */
-export async function listAllActivities(
+export function listAllActivities(
   params: Pick<ListActivitiesParams, "divisionPublicId"> = {},
 ): Promise<ActivitySummary[]> {
-  const activities: ActivitySummary[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await listActivities({
+  return fetchAllPages((page) =>
+    listActivities({
       ...params,
       limit: 100,
       page,
       sortBy: "periodStart",
       sortOrder: "desc",
-    });
-    activities.push(...result.data);
-    if (result.data.length === 0 || activities.length >= result.meta.total) {
-      return activities;
-    }
-  }
+    }),
+  );
 }
 
 export function getActivity(publicId: string): Promise<ActivityDetail> {

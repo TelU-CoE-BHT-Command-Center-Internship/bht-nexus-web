@@ -100,7 +100,12 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
             ? members.map(nexusMemberFromSummary)
             : accounts.flatMap(nexusLinkedMemberFromAccount),
           membersKnown: members !== undefined,
-          roles: nexusAccountRoles(accountsText(locale), accounts, catalogue),
+          roles: nexusAccountRoles(
+            accountsText(locale),
+            accounts,
+            catalogue,
+            locale,
+          ),
         });
         setVersion((current) => current + 1);
         setState("ready");

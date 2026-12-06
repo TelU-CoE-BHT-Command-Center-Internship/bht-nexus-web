@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 
 import {
   createContext,
-  Fragment,
   type ReactNode,
   useCallback,
   useContext,
@@ -116,7 +115,7 @@ export function NexusClusterScopeProvider({
 
   return (
     <NexusClusterScopeContext.Provider value={value}>
-      <Fragment key={value.scopeKey}>{children}</Fragment>
+      {children}
     </NexusClusterScopeContext.Provider>
   );
 }

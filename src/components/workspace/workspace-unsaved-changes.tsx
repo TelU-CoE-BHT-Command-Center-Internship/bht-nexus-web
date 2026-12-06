@@ -12,6 +12,8 @@ import {
   useState,
 } from "react";
 import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-confirm-dialog";
+import { pageText } from "@/i18n/page-text";
+import { useLocale } from "@/i18n/use-locale";
 
 type UnsavedChangesCopy = {
   confirmLabel: string;
@@ -44,6 +46,7 @@ export function NexusWorkspaceUnsavedChangesProvider({
 }: {
   children: ReactNode;
 }) {
+  const locale = useLocale();
   const router = useRouter();
   const [registrations, setRegistrations] = useState<
     UnsavedChangesRegistration[]
@@ -129,7 +132,7 @@ export function NexusWorkspaceUnsavedChangesProvider({
       {children}
       {pendingNavigation ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan menyunting"
+          cancelLabel={pageText(locale).common.continueEditing}
           confirmLabel={pendingNavigation.confirmLabel}
           description={pendingNavigation.description}
           onCancel={() => setPendingNavigation(null)}

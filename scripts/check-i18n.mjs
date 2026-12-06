@@ -44,7 +44,7 @@ const marker = /locale="id"|\bisId\b|\(\s*"id"\s*[,)]/;
 const indonesian =
   /"[^"\n]*\b(dan|yang|untuk|tidak|belum|akan|dari|pada|atau|dengan|sudah|Memuat|Kembali|Nomor|Dana|Tanggal|Nama|Jenis|Judul|Pihak|Kegiatan|Rekam|Sumber|Bukti|Masyarakat|Mitra|Lihat|Buka|Tutup|Cari|Pilih|Simpan|Batal|Hapus|Ubah|Tambah|Semua|Halaman|Daftar|Periode|Tahun|Lengkap)\b[^"\n]*"/;
 
-for (const dir of convertedDirs) {
+for (const dir of [...convertedDirs, "src/components"]) {
   for (const file of walk(dir).filter((f) => /\.tsx?$/.test(f))) {
     readFileSync(file, "utf8")
       .split("\n")
@@ -52,7 +52,7 @@ for (const dir of convertedDirs) {
         if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
         if (marker.test(line))
           problems.push(`${file}:${index + 1}: fixed-language marker`);
-        else if (indonesian.test(line))
+        else if (dir !== "src/components" && indonesian.test(line))
           problems.push(`${file}:${index + 1}: Indonesian word in code`);
       });
   }

@@ -17,6 +17,7 @@ import {
   downloadDashboardExport,
 } from "@/lib/api-dashboard-export";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
+import { monitoringRealizationMode } from "@/shared/content/monitoring-workbook";
 import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import {
   nexusIndicatorEvaluation,
@@ -26,6 +27,7 @@ import { applyMonitoringCorrection } from "./monitoring-correction";
 import { useNexusMonitoringData } from "./monitoring-data";
 import { NexusMonitoringHeaderActions } from "./monitoring-header-actions";
 import { NexusMonitoringIndicator } from "./monitoring-indicator";
+import { MonitoringManualValueCard } from "./monitoring-manual-value-card";
 import {
   NEXUS_DEFAULT_MONITORING_PERIOD_ID,
   nexusMonitoringPeriodHref,
@@ -193,6 +195,19 @@ function NexusMonitoringIndicatorScreenContent({
           title={fill(ui.unregisteredPeriod.title, { period: periodId })}
         />
       )}
+
+      {isKnownPeriod &&
+      capabilities.canManageTargets &&
+      monitoringRealizationMode(indicatorId) === "manual" ? (
+        <MonitoringManualValueCard
+          indicatorId={indicatorId}
+          onSaved={(message) => {
+            void refresh();
+            setNotice({ id: Date.now(), message });
+          }}
+          year={Number(period.year)}
+        />
+      ) : null}
 
       {targetDrawerOpen ? (
         <NexusMonitoringTargetDrawer

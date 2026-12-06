@@ -193,15 +193,15 @@ type NexusServerPermission =
   | "user_role.manage"
   | "user_role.read";
 
-const serverRoleLabels: Record<NexusServerRoleName, string> = {
-  admin: "Admin",
-  auditor: "Auditor",
-  cluster_head: "Ketua Klaster",
-  director: "Pimpinan",
-  external_partner: "Mitra Eksternal",
-  intern: "Magang",
-  member: "Anggota",
-  officer: "Pengurus",
+const serverRoleLabels: Record<NexusServerRoleName, Record<Locale, string>> = {
+  admin: { en: "Admin", id: "Admin" },
+  auditor: { en: "Auditor", id: "Auditor" },
+  cluster_head: { en: "Cluster Head", id: "Ketua Klaster" },
+  director: { en: "Director", id: "Pimpinan" },
+  external_partner: { en: "External Partner", id: "Mitra Eksternal" },
+  intern: { en: "Intern", id: "Magang" },
+  member: { en: "Member", id: "Anggota" },
+  officer: { en: "Officer", id: "Pengurus" },
 };
 
 function isServerRoleName(value: string): value is NexusServerRoleName {
@@ -219,8 +219,13 @@ const serverRolePermissions = new Map<string, readonly string[]>(
 );
 
 /** Role label for the user identity; roles outside the system catalogue are shown as they are. */
-export function nexusServerRoleLabel(roleName: string): string {
-  return isServerRoleName(roleName) ? serverRoleLabels[roleName] : roleName;
+export function nexusServerRoleLabel(
+  roleName: string,
+  locale: Locale = "id",
+): string {
+  return isServerRoleName(roleName)
+    ? serverRoleLabels[roleName][locale]
+    : roleName;
 }
 
 const systemRolePriority: readonly NexusServerRoleName[] = [

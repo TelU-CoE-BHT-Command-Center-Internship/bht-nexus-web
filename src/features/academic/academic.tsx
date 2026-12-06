@@ -526,7 +526,9 @@ export function NexusAcademic({
       description={content.description}
       descriptionId="academic-description"
       meta={
-        catalog.loadedAt ? formatPageUpdatedLabel(catalog.loadedAt) : undefined
+        catalog.loadedAt
+          ? formatPageUpdatedLabel(catalog.loadedAt, locale)
+          : undefined
       }
       title={content.title}
       titleId="academic-title"

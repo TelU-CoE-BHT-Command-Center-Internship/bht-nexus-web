@@ -1,8 +1,10 @@
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import type { NexusServerKpiIndicator } from "@/lib/api-kpi";
 import {
   MONITORING_INDICATOR_STATUS_TONES,
   MONITORING_STATUS,
+  monitoringRealizationMode,
   type NexusIndicatorStatus,
 } from "@/shared/content/monitoring-workbook";
 import type {
@@ -41,6 +43,7 @@ import type { NexusMonitoringTargetLookup } from "./monitoring-targets";
 export type NexusMonitoringInput = {
   period: NexusEvaluationPeriodId;
   records: readonly NexusMonitoringRecord[];
+  serverIndicators?: ReadonlyMap<NexusKmIndicatorId, NexusServerKpiIndicator>;
   targets: NexusMonitoringTargetLookup;
 };
 
@@ -301,7 +304,15 @@ export function measureIndicator(
     .filter((item) => item.counting.state === "counted")
     .map((item) => item.record);
 
-  const realization = countable ? contributing.length : null;
+  const serverOverride =
+    monitoringRealizationMode(indicatorId) !== "records"
+      ? input.serverIndicators?.get(indicatorId)
+      : undefined;
+  const realization = serverOverride
+    ? serverOverride.realizedValue
+    : countable
+      ? contributing.length
+      : null;
   const target = targetDefinition.value;
   const progress =
     realization !== null && target !== null && target > 0
@@ -309,7 +320,7 @@ export function measureIndicator(
       : null;
 
   return {
-    computable: countable,
+    computable: serverOverride ? true : countable,
     contributing,
     difference:
       realization !== null && target !== null ? realization - target : null,
@@ -322,18 +333,30 @@ export function measureIndicator(
       .length,
     period,
     progress,
-    quarterly: countable
-      ? quarterBreakdown(
-          evalText.businessDateLabel,
-          period,
-          contributing,
-          locale,
-        )
-      : {
-          available: false,
+    quarterly: serverOverride
+      ? {
+          available: true,
+          counts: {
+            1: serverOverride.quarters.tw1,
+            2: serverOverride.quarters.tw2,
+            3: serverOverride.quarters.tw3,
+            4: serverOverride.quarters.tw4,
+          },
           field: evalText.businessDateLabel,
-          reason: unavailableReason ?? "",
-        },
+          undated: 0,
+        }
+      : countable
+        ? quarterBreakdown(
+            evalText.businessDateLabel,
+            period,
+            contributing,
+            locale,
+          )
+        : {
+            available: false,
+            field: evalText.businessDateLabel,
+            reason: unavailableReason ?? "",
+          },
     realization,
     status: resolveStatus(realization, targetDefinition),
     target: targetDefinition,

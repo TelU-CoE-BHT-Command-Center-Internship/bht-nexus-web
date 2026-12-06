@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import {
+  Fragment,
   type ReactNode,
   type TransitionEvent,
   useEffect,
@@ -13,6 +14,8 @@ import styles from "@/components/shell/dashboard-shell.module.css";
 import type { NexusDashboardShellContent } from "@/components/shell/dashboard-shell-content";
 import { NexusDashboardSidebar } from "@/components/shell/dashboard-sidebar";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
+import { useLocale } from "@/i18n/use-locale";
+import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
 
 type NexusDashboardShellProps = {
   children: ReactNode;
@@ -25,7 +28,9 @@ export function NexusDashboardShell({
   children,
   content,
 }: NexusDashboardShellProps) {
+  const locale = useLocale();
   const pathname = usePathname();
+  const { scopeKey } = useNexusClusterScope();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isSidebarTransitioning, setIsSidebarTransitioning] = useState(false);
@@ -110,9 +115,11 @@ export function NexusDashboardShell({
       onTransitionEnd={finishSidebarTransition}
     >
       <button
+        aria-hidden={!isMobileMenuOpen}
         aria-label={content.closeMenuLabel}
         className={styles.backdrop}
         onClick={closeTransientUi}
+        tabIndex={isMobileMenuOpen ? 0 : -1}
         type="button"
       />
 
@@ -138,7 +145,7 @@ export function NexusDashboardShell({
       <main className={styles.main} id="main-content" tabIndex={-1}>
         {accessDenied ? (
           <NexusWorkspaceNoAccess
-            locale="id"
+            locale={locale}
             description={content.accessDeniedDescription}
             eyebrow={content.accessDeniedEyebrow}
             returnHref={content.homeHref}
@@ -146,7 +153,7 @@ export function NexusDashboardShell({
             title={content.accessDeniedTitle}
           />
         ) : (
-          children
+          <Fragment key={scopeKey}>{children}</Fragment>
         )}
       </main>
     </div>

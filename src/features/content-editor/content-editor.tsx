@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import type { NexusContentCapabilities } from "@/components/shell/workspace-access";
+import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-confirm-dialog";
 import {
   NexusWorkspaceButton,
   NexusWorkspaceCard,
@@ -12,6 +13,7 @@ import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
@@ -433,6 +435,12 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [publishTitle, setPublishTitle] = useState("");
   const [publishedPrUrl, setPublishedPrUrl] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<
+    | null
+    | { type: "discard" }
+    | { type: "reload" }
+    | { type: "switch"; key: string }
+  >(null);
   const listRequestRef = useRef(0);
   const fileRequestRef = useRef(0);
 
@@ -532,12 +540,8 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
     }
   }
 
-  async function discardDraft() {
+  async function performDiscardDraft() {
     if (!activeKey || !capabilities.canEdit || version === 0) return;
-    if (
-      !window.confirm(fill(text.discardConfirm, { key: labelFor(activeKey) }))
-    )
-      return;
     setBusyAction("discard");
     setFeedback(null);
     try {
@@ -552,6 +556,32 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
     } finally {
       setBusyAction(null);
     }
+  }
+
+  function discardDraft() {
+    if (!activeKey || !capabilities.canEdit || version === 0) return;
+    setPendingAction({ type: "discard" });
+  }
+
+  function selectContentFile(nextKey: string) {
+    if (nextKey === activeKey) return;
+    if (hasUnsavedChanges) {
+      setPendingAction({ key: nextKey, type: "switch" });
+      return;
+    }
+    setActiveKey(nextKey);
+    setFeedback(null);
+    loadFile(nextKey);
+  }
+
+  function reloadActiveFile() {
+    if (!activeKey) return;
+    if (hasUnsavedChanges) {
+      setPendingAction({ type: "reload" });
+      return;
+    }
+    setFeedback(null);
+    loadFile(activeKey);
   }
 
   async function publishDrafts() {
@@ -613,12 +643,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
                     className={styles.fileButton}
                     data-active={entry.key === activeKey}
                     key={entry.key}
-                    onClick={() => {
-                      if (entry.key === activeKey) return;
-                      setActiveKey(entry.key);
-                      setFeedback(null);
-                      loadFile(entry.key);
-                    }}
+                    onClick={() => selectContentFile(entry.key)}
                     type="button"
                   >
                     <span className={styles.fileTitle}>
@@ -711,7 +736,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
                 {activeKey ? (
                   <NexusWorkspaceButton
                     disabled={busyAction !== null}
-                    onClick={() => loadFile(activeKey)}
+                    onClick={reloadActiveFile}
                     type="button"
                   >
                     {text.reloadFile}
@@ -720,7 +745,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
                 {capabilities.canEdit && version > 0 ? (
                   <NexusWorkspaceButton
                     disabled={busyAction !== null}
-                    onClick={() => void discardDraft()}
+                    onClick={discardDraft}
                     tone="danger"
                     type="button"
                   >
@@ -795,6 +820,47 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
           </NexusWorkspaceCard>
         </div>
       )}
+
+      {pendingAction ? (
+        <NexusWorkspaceConfirmDialog
+          cancelLabel={pageText(locale).common.continueEditing}
+          confirmLabel={
+            pendingAction.type === "discard"
+              ? text.discardDraft
+              : text.unsavedConfirm
+          }
+          description={
+            pendingAction.type === "discard" && activeKey
+              ? fill(text.discardConfirm, { key: labelFor(activeKey) })
+              : text.unsavedDescription
+          }
+          onCancel={() => setPendingAction(null)}
+          onConfirm={() => {
+            const action = pendingAction;
+            setPendingAction(null);
+            if (action.type === "discard") {
+              void performDiscardDraft();
+              return;
+            }
+            if (action.type === "switch") {
+              setActiveKey(action.key);
+              setFeedback(null);
+              loadFile(action.key);
+              return;
+            }
+            if (activeKey) {
+              setFeedback(null);
+              loadFile(activeKey);
+            }
+          }}
+          title={
+            pendingAction.type === "discard"
+              ? text.discardDraft
+              : text.unsavedTitle
+          }
+          tone={pendingAction.type === "discard" ? "danger" : "warning"}
+        />
+      ) : null}
     </NexusWorkspacePage>
   );
 }

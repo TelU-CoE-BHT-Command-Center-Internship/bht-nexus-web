@@ -52,7 +52,7 @@ export function nexusAccountFromServer(
   membersKnown: boolean,
 ): NexusAccountDirectoryRecord {
   return {
-    createdAt: formatAuditTimestamp(account.createdAt),
+    createdAt: formatAuditTimestamp(account.createdAt, locale),
     createdBy: accountsText(locale).belumTersedia,
     displayName: account.name,
     email: account.email,
@@ -108,6 +108,7 @@ export function nexusAccountRoles(
   text: AccountsText,
   accounts: readonly AccountSummary[],
   catalogue: readonly NexusRoleRecord[] = [],
+  locale: Locale = "id",
 ): NexusRoleRecord[] {
   const roles = new Map(catalogue.map((role) => [role.id, role]));
   for (const account of accounts) {
@@ -117,7 +118,7 @@ export function nexusAccountRoles(
         description: "",
         id: role.publicId,
         kind: "SYSTEM",
-        label: nexusServerRoleLabel(role.name),
+        label: nexusServerRoleLabel(role.name, locale),
         permissions: [],
         status: "ACTIVE",
       });

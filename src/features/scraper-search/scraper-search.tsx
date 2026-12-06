@@ -57,7 +57,7 @@ import { fill } from "@/i18n/fill";
 import { INTL_LOCALE } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
+import { ApiRequestError, apiErrorMessage } from "@/lib/api-client";
 import {
   createJob,
   getJob,
@@ -70,6 +70,7 @@ import {
 } from "@/lib/api-jobs";
 import { getAutomationStatusLabel } from "@/shared/automation-status/automation-status-content";
 import { NexusMemberContext } from "@/shared/members/member-context";
+import { isValidScraperPersonName } from "@/shared/members/member-identity";
 import {
   collectionMemberBindingMatches,
   collectionProfileMatchesSource,
@@ -615,13 +616,27 @@ export function NexusScraperSearch({
     polledJobIds.current.add(publicId);
     const wait = (ms: number) =>
       new Promise((resolve) => setTimeout(resolve, ms));
+    let consecutiveFailures = 0;
     try {
       while (isMounted.current) {
         let record: JobRecord;
         try {
           record = await getJob(publicId);
-        } catch {
-          await wait(COLLECTION_POLL_RETRY_MS);
+          consecutiveFailures = 0;
+        } catch (error: unknown) {
+          if (
+            error instanceof ApiRequestError &&
+            (error.status === 401 ||
+              error.status === 403 ||
+              error.status === 404)
+          ) {
+            return;
+          }
+          consecutiveFailures += 1;
+          if (consecutiveFailures >= 5) {
+            return;
+          }
+          await wait(COLLECTION_POLL_RETRY_MS * consecutiveFailures);
           continue;
         }
         if (!isMounted.current) return;
@@ -666,7 +681,7 @@ export function NexusScraperSearch({
     const cleanSintaUrl = sintaUrl.trim();
     const cleanScholarUrl = scholarUrl.trim();
     if (
-      !cleanName ||
+      !isValidScraperPersonName(cleanName) ||
       !collectionProfileMatchesSource(cleanSintaUrl, "sinta") ||
       !collectionProfileMatchesSource(cleanScholarUrl, "scholar")
     ) {
@@ -676,6 +691,7 @@ export function NexusScraperSearch({
 
     setIsSubmitting(true);
     createJob({
+      memberPublicId: activeMemberBinding?.memberId,
       name: cleanName,
       scholarUrl: cleanScholarUrl,
       sintaUrl: cleanSintaUrl,

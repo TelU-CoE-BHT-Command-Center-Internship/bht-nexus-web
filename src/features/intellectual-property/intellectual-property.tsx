@@ -526,7 +526,9 @@ export function NexusIntellectualProperty({
       description={content.description}
       descriptionId="intellectual-property-description"
       meta={
-        catalog.loadedAt ? formatPageUpdatedLabel(catalog.loadedAt) : undefined
+        catalog.loadedAt
+          ? formatPageUpdatedLabel(catalog.loadedAt, locale)
+          : undefined
       }
       title={content.title}
       titleId="intellectual-property-title"

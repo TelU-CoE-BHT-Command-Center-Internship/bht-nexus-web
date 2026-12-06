@@ -170,7 +170,7 @@
 
 .desktopMatrix table {
   width: 100%;
-  min-width: 45rem;
+  min-width: 38.5rem;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -193,7 +193,7 @@
 
 .desktopMatrix thead th[data-action],
 .desktopMatrix tbody td[data-action] {
-  width: 4.7rem;
+  width: 4.1rem;
   text-align: center;
 }
 

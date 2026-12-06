@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "@/i18n/use-locale";
+import { type NexusServerKpiIndicator, readKpiIndicators } from "@/lib/api-kpi";
+import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
+import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import { useNexusOfficialRecords } from "@/shared/official-records/official-records-hooks";
 import type { NexusMonitoringInput } from "./monitoring-measurement";
 import {
@@ -24,15 +27,14 @@ export type NexusMonitoringData = {
   loadState: "error" | "loading" | "ready";
   period: NexusMonitoringPeriod;
   periodOptions: readonly NexusMonitoringPeriod[];
-  /** Reads official records again without a loading state, for example after a correction. */
+  /** Reads official records and server indicators again, e.g. after a correction or manual realization update. */
   refresh: () => Promise<void>;
   retry: () => void;
 };
 
 /**
- * Monitoring measurement input for one period: official records from the server, the latest target
- * version of the period and the list of registered periods. All Monitoring pages read this hook so
- * figures are always the same.
+ * Monitoring measurement input for one period: official records, server-computed KPI realizations,
+ * and period targets. All Monitoring pages read this hook so figures share one source of truth.
  */
 export function useNexusMonitoringData(
   requestedPeriodId: string = NEXUS_DEFAULT_MONITORING_PERIOD_ID,
@@ -40,7 +42,37 @@ export function useNexusMonitoringData(
   const locale = useLocale();
   const official = useNexusOfficialRecords();
   const targetsSession = useNexusMonitoringSession();
+  const { divisionPublicId } = useNexusClusterScope();
   const { periods, targetVersions } = targetsSession;
+  const activeYear = Number(requestedPeriodId);
+  const [serverIndicators, setServerIndicators] = useState<
+    ReadonlyMap<NexusKmIndicatorId, NexusServerKpiIndicator>
+  >(() => new Map());
+  const requestSeq = useRef(0);
+
+  const loadServerIndicators = useCallback(async () => {
+    if (!Number.isInteger(activeYear) || activeYear <= 0) return;
+    const seq = ++requestSeq.current;
+    try {
+      const response = await readKpiIndicators(activeYear, divisionPublicId);
+      if (seq !== requestSeq.current) return;
+      setServerIndicators(
+        new Map(
+          response.indicators.map((item) => [
+            item.code as NexusKmIndicatorId,
+            item,
+          ]),
+        ),
+      );
+    } catch {
+      /* Official record counts still load independently when server aggregate lookup fails. */
+    }
+  }, [activeYear, divisionPublicId]);
+
+  useEffect(() => {
+    void loadServerIndicators();
+  }, [loadServerIndicators]);
+
   const records = useMemo(
     () => nexusMonitoringRecordsFrom(official.records, locale),
     [official.records, locale],
@@ -64,9 +96,13 @@ export function useNexusMonitoringData(
     [requestedPeriodId, targetVersions, locale],
   );
   const input = useMemo(
-    () => ({ period: requestedPeriodId, records, targets }),
-    [records, requestedPeriodId, targets],
+    () => ({ period: requestedPeriodId, records, serverIndicators, targets }),
+    [records, requestedPeriodId, serverIndicators, targets],
   );
+
+  const refresh = useCallback(async () => {
+    await Promise.all([official.refresh(), loadServerIndicators()]);
+  }, [official, loadServerIndicators]);
 
   return {
     errorMessage: targetsSession.errorMessage ?? official.errorMessage,
@@ -80,10 +116,11 @@ export function useNexusMonitoringData(
           : "ready",
     period,
     periodOptions,
-    refresh: official.refresh,
+    refresh,
     retry: () => {
       official.retry();
       targetsSession.retry();
+      void loadServerIndicators();
     },
   };
 }

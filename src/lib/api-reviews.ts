@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 
 export type ReviewCandidateType =
   | "rag_extraction_candidate"
@@ -129,17 +129,10 @@ export function listReviewCases(
  * All review cases in one status, read page by page. The server uses the pending status when none
  * is sent, so the status is always stated.
  */
-export async function listAllReviewCases(
+export function listAllReviewCases(
   status: ReviewCaseStatus,
 ): Promise<ReviewCaseRecord[]> {
-  const cases: ReviewCaseRecord[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await listReviewCases({ limit: 100, page, status });
-    cases.push(...result.data);
-    if (result.data.length === 0 || cases.length >= result.meta.total) {
-      return cases;
-    }
-  }
+  return fetchAllPages((page) => listReviewCases({ limit: 100, page, status }));
 }
 
 export function getReviewCase(publicId: string): Promise<ReviewCaseDetail> {

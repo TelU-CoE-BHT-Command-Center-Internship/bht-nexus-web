@@ -357,6 +357,10 @@
       "user_role": {
         "label": "Peran akun",
         "description": "Peran yang melekat pada setiap akun."
+      },
+      "kpi.target": {
+        "label": "Target KM",
+        "description": "Pengaturan target tahunan indikator KM."
       }
     },
     "separateSuffixes": {
@@ -723,7 +727,7 @@
         "description": "Public profile collection jobs and their history."
       },
       "kpi": {
-        "label": "Monitoring KM",
+        "label": "KM Monitoring",
         "description": "KM indicator achievement and its forming records."
       },
       "member": {
@@ -757,6 +761,10 @@
       "user_role": {
         "label": "Account roles",
         "description": "The roles attached to each account."
+      },
+      "kpi.target": {
+        "label": "KM Targets",
+        "description": "Annual targets for KM indicators."
       }
     },
     "separateSuffixes": {

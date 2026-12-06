@@ -43,6 +43,7 @@ export type JobRecord = {
 
 export type CreateJobInput = {
   kind?: string;
+  memberPublicId?: string;
   name: string;
   scholarUrl: string;
   sintaUrl: string;

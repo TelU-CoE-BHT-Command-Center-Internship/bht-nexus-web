@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nexusServerRoleLabel } from "@/components/shell/workspace-access";
 import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
+import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import {
@@ -15,6 +16,7 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 import type { NexusAccountStatus } from "@/shared/accounts/account-directory";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
+import { scholarProfileUrl } from "@/shared/members/member-identity";
 import type {
   NexusMemberAccountAccess,
   NexusMemberRecord,
@@ -33,10 +35,7 @@ function optional(value: string | null | undefined): string | undefined {
 }
 
 function googleScholarUrl(id: string | null | undefined): string | undefined {
-  const value = optional(id);
-  return value
-    ? `https://scholar.google.com/citations?user=${encodeURIComponent(value)}`
-    : undefined;
+  return scholarProfileUrl(id);
 }
 
 function accountStatus(value: string): NexusAccountStatus | undefined {
@@ -66,9 +65,12 @@ function summaryAccess(
 
 function detailAccess(
   access: MemberDetail["accountAccess"],
+  locale: Locale = "id",
 ): NexusMemberAccountAccess {
   if (access.kind === "LINKED" && access.account) {
-    const roleLabels = access.account.roles.map(nexusServerRoleLabel);
+    const roleLabels = access.account.roles.map((roleName) =>
+      nexusServerRoleLabel(roleName, locale),
+    );
     return {
       account: {
         email: access.account.email,
@@ -165,6 +167,7 @@ export function nexusMemberFromSummary(
 
 export function nexusMemberFromDetail(
   detail: MemberDetail,
+  locale: Locale = "id",
 ): NexusMemberViewRecord {
   return {
     division: detail.division ?? undefined,
@@ -175,7 +178,7 @@ export function nexusMemberFromDetail(
       scopusAuthorId: optional(detail.academic.scopusId),
       sintaId: optional(detail.academic.sintaId),
     },
-    accountAccess: detailAccess(detail.accountAccess),
+    accountAccess: detailAccess(detail.accountAccess, locale),
     affiliation: {
       institution: detail.affiliation.institution,
       office: optional(detail.affiliation.office),
@@ -205,7 +208,7 @@ export function nexusMemberFromDetail(
       status: detail.membership.status,
     },
     name: detail.name,
-    updatedAt: formatAuditTimestamp(detail.updatedAt),
+    updatedAt: formatAuditTimestamp(detail.updatedAt, locale),
   };
 }
 
@@ -258,7 +261,8 @@ type DetailState = {
 
 /** Detail of one member; the result is kept while the page is open. */
 export function useNexusMemberDetail(publicId: string | undefined) {
-  const text = membersText(useLocale());
+  const locale = useLocale();
+  const text = membersText(locale);
   const cache = useRef(new Map<string, NexusMemberViewRecord>());
   const latestRequest = useRef(0);
   const [detail, setDetail] = useState<DetailState>({ state: "idle" });
@@ -279,7 +283,7 @@ export function useNexusMemberDetail(publicId: string | undefined) {
       getMember(memberId)
         .then((member) => {
           if (request !== latestRequest.current) return;
-          const record = nexusMemberFromDetail(member);
+          const record = nexusMemberFromDetail(member, locale);
           cache.current.set(memberId, record);
           setDetail({ record, state: "ready" });
         })
@@ -289,13 +293,14 @@ export function useNexusMemberDetail(publicId: string | undefined) {
             errorMessage: apiErrorMessage(
               error,
               text.rincianAnggotaBelumDapatDimuat,
+              locale,
             ),
             notFound: apiErrorKind(error) === "not-found",
             state: "error",
           });
         });
     },
-    [text.rincianAnggotaBelumDapatDimuat],
+    [locale, text.rincianAnggotaBelumDapatDimuat],
   );
 
   useEffect(() => {

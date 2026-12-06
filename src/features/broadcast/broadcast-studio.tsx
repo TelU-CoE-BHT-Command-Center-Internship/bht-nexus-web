@@ -6,6 +6,7 @@ import {
 } from "@configs/limits";
 import { NEXUS_BRAND } from "@configs/navigation";
 import type { JSONContent } from "@tiptap/react";
+import dynamic from "next/dynamic";
 import {
   useCallback,
   useDeferredValue,
@@ -51,10 +52,14 @@ import {
   summarizeBroadcastDocument,
 } from "./broadcast-content";
 import { NexusBroadcastDialog } from "./broadcast-dialog";
-import {
-  type BroadcastEditorHandle,
-  NexusBroadcastEditor,
-} from "./broadcast-editor";
+import type { BroadcastEditorHandle } from "./broadcast-editor";
+
+const NexusBroadcastEditor = dynamic(
+  () =>
+    import("./broadcast-editor").then((module) => module.NexusBroadcastEditor),
+  { ssr: false },
+);
+
 import { NexusBroadcastEmailPreview } from "./broadcast-email";
 import { NexusBroadcastIcon } from "./broadcast-icons";
 import {
@@ -768,7 +773,7 @@ export function NexusBroadcastStudio({
                 labelId={ids.contentLabel}
                 onContentChange={handleContentChange}
                 onImageAdd={handleImageAdd}
-                ref={editorRef}
+                editorRef={editorRef}
                 subject={draft.subject}
               />
               {contentError ? (

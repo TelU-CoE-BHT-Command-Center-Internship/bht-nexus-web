@@ -26,7 +26,10 @@
       "retry": "Coba lagi",
       "returnToAdministration": "Kembali ke Administrasi",
       "defaultRoleLabel": "Pengguna BHT Nexus",
-      "loadingWorkspace": "Memuat ruang kerja…"
+      "loadingWorkspace": "Memuat ruang kerja…",
+      "continueEditing": "Lanjutkan menyunting",
+      "discardChanges": "Buang perubahan",
+      "saving": "Menyimpan…"
     },
     "administration": {
       "title": "Administrasi",
@@ -214,7 +217,10 @@
       "retry": "Try again",
       "returnToAdministration": "Back to Administration",
       "defaultRoleLabel": "BHT Nexus User",
-      "loadingWorkspace": "Loading workspace…"
+      "loadingWorkspace": "Loading workspace…",
+      "continueEditing": "Continue editing",
+      "discardChanges": "Discard changes",
+      "saving": "Saving…"
     },
     "administration": {
       "title": "Administration",

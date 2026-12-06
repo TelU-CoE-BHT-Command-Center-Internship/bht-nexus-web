@@ -51,6 +51,7 @@ const publicationTypes = new Set([
 ]);
 
 function formatDate(value: string, locale: Locale) {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return value;
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], {

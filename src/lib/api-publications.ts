@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 
 export type WorkType =
   | "book"
@@ -77,26 +77,21 @@ export function listPublications(
  * All official publications matching the server filter, read page by page as far as the server
  * allows so the page's filters and summary stay complete.
  */
-export async function listAllPublications(
+export function listAllPublications(
   params: Pick<
     ListPublicationsParams,
     "divisionPublicId" | "memberPublicId"
   > = {},
 ): Promise<PublicationSummary[]> {
-  const publications: PublicationSummary[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await listPublications({
+  return fetchAllPages((page) =>
+    listPublications({
       ...params,
       limit: 100,
       page,
       sortBy: "year",
       sortOrder: "desc",
-    });
-    publications.push(...result.data);
-    if (result.data.length === 0 || publications.length >= result.meta.total) {
-      return publications;
-    }
-  }
+    }),
+  );
 }
 
 export function getPublication(publicId: string): Promise<PublicationDetail> {

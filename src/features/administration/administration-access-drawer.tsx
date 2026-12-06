@@ -10,6 +10,7 @@ import {
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusAccessSummaryModule,
@@ -196,7 +197,7 @@ export function NexusAdministrationAccessDrawer({
               tone="primary"
               type="submit"
             >
-              {isSaving ? "Menyimpan…" : text.simpanPerubahan}
+              {isSaving ? pageText(locale).common.saving : text.simpanPerubahan}
             </NexusWorkspaceButton>
           </footer>
         </form>
@@ -204,8 +205,8 @@ export function NexusAdministrationAccessDrawer({
 
       {isDiscardConfirmationOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan menyunting"
-          confirmLabel="Buang perubahan"
+          cancelLabel={pageText(locale).common.continueEditing}
+          confirmLabel={pageText(locale).common.discardChanges}
           description={text.peranYangBaruDipilihBelum2}
           onCancel={() => setIsDiscardConfirmationOpen(false)}
           onConfirm={() => {

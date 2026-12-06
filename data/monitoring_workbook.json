@@ -1,6 +1,110 @@
 {
   "indicators": [
     {
+      "id": "KM-1",
+      "row": 5,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 2518604750,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "derived"
+    },
+    {
+      "id": "KM-2",
+      "row": 6,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-3",
+      "row": 7,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-4",
+      "row": 8,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-5",
+      "row": 9,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-6",
+      "row": 10,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-7",
+      "row": 11,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-8",
+      "row": 12,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
       "hasCustomUnit": false,
       "hasUnavailableRealization": false,
       "hasUnit": true,
@@ -10,7 +114,8 @@
       "row": 15,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -22,7 +127,8 @@
       "row": 16,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -34,7 +140,8 @@
       "row": 17,
       "sourceFamily": "publications",
       "targetLiteral": null,
-      "targetValue": 26
+      "targetValue": 26,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -46,7 +153,8 @@
       "row": 18,
       "sourceFamily": "publications",
       "targetLiteral": null,
-      "targetValue": 5
+      "targetValue": 5,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -58,7 +166,8 @@
       "row": 19,
       "sourceFamily": "publications",
       "targetLiteral": null,
-      "targetValue": 13
+      "targetValue": 13,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -70,7 +179,8 @@
       "row": 20,
       "sourceFamily": "publications",
       "targetLiteral": null,
-      "targetValue": 6
+      "targetValue": 6,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -82,7 +192,8 @@
       "row": 21,
       "sourceFamily": "intellectual-property",
       "targetLiteral": null,
-      "targetValue": 41
+      "targetValue": 41,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -94,7 +205,8 @@
       "row": 22,
       "sourceFamily": "intellectual-property",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -106,7 +218,8 @@
       "row": 23,
       "sourceFamily": "contracts",
       "targetLiteral": null,
-      "targetValue": 2
+      "targetValue": 2,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -118,7 +231,8 @@
       "row": 24,
       "sourceFamily": "contracts",
       "targetLiteral": null,
-      "targetValue": 3
+      "targetValue": 3,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -130,7 +244,8 @@
       "row": 26,
       "sourceFamily": "contracts",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -142,7 +257,8 @@
       "row": 27,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -154,7 +270,8 @@
       "row": 28,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -166,7 +283,8 @@
       "row": 30,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": true,
@@ -178,7 +296,8 @@
       "row": 31,
       "sourceFamily": "activities",
       "targetLiteral": "9/1M",
-      "targetValue": null
+      "targetValue": null,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -190,7 +309,8 @@
       "row": 32,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": null
+      "targetValue": null,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -202,7 +322,8 @@
       "row": 33,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": null
+      "targetValue": null,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -214,7 +335,8 @@
       "row": 34,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": null
+      "targetValue": null,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -226,7 +348,8 @@
       "row": 35,
       "sourceFamily": "activities",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -238,7 +361,8 @@
       "row": 37,
       "sourceFamily": "academic",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -250,11 +374,12 @@
       "row": 38,
       "sourceFamily": "academic",
       "targetLiteral": null,
-      "targetValue": 2
+      "targetValue": 2,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
-      "hasUnavailableRealization": true,
+      "hasUnavailableRealization": false,
       "hasUnit": true,
       "id": "KM-30",
       "previousPeriodValue": 5,
@@ -262,7 +387,8 @@
       "row": 39,
       "sourceFamily": "academic",
       "targetLiteral": null,
-      "targetValue": 18
+      "targetValue": 18,
+      "realizationMode": "manual"
     },
     {
       "hasCustomUnit": false,
@@ -274,7 +400,8 @@
       "row": 40,
       "sourceFamily": "academic",
       "targetLiteral": null,
-      "targetValue": 84
+      "targetValue": 84,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -286,7 +413,8 @@
       "row": 41,
       "sourceFamily": "academic",
       "targetLiteral": null,
-      "targetValue": 2
+      "targetValue": 2,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -298,7 +426,47 @@
       "row": 42,
       "sourceFamily": "publications",
       "targetLiteral": null,
-      "targetValue": 1
+      "targetValue": 1,
+      "realizationMode": "records"
+    },
+    {
+      "id": "KM-34",
+      "row": 44,
+      "sourceFamily": "intellectual-property",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 1,
+      "targetLiteral": null,
+      "previousPeriodValue": 0,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-35",
+      "row": 45,
+      "sourceFamily": "intellectual-property",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 1,
+      "targetLiteral": null,
+      "previousPeriodValue": 13,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-36",
+      "row": 47,
+      "sourceFamily": "activities",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": null,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
     },
     {
       "hasCustomUnit": false,
@@ -310,7 +478,8 @@
       "row": 49,
       "sourceFamily": "contracts",
       "targetLiteral": null,
-      "targetValue": 8
+      "targetValue": 8,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -322,7 +491,8 @@
       "row": 50,
       "sourceFamily": "contracts",
       "targetLiteral": null,
-      "targetValue": 11
+      "targetValue": 11,
+      "realizationMode": "records"
     },
     {
       "hasCustomUnit": false,
@@ -334,7 +504,99 @@
       "row": 51,
       "sourceFamily": "contracts",
       "targetLiteral": null,
-      "targetValue": 36
+      "targetValue": 36,
+      "realizationMode": "records"
+    },
+    {
+      "id": "KM-40",
+      "row": 53,
+      "sourceFamily": "activities",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 1,
+      "targetLiteral": "Terkelola",
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-41",
+      "row": 54,
+      "sourceFamily": "activities",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 1,
+      "targetLiteral": "Terimplementasi",
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-42",
+      "row": 55,
+      "sourceFamily": "activities",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 1,
+      "targetLiteral": "Terkelola",
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-43",
+      "row": 56,
+      "sourceFamily": "activities",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 1,
+      "targetLiteral": "Tersedia",
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "manual"
+    },
+    {
+      "id": "KM-44",
+      "row": 57,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 0.5,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "derived"
+    },
+    {
+      "id": "KM-45",
+      "row": 58,
+      "sourceFamily": "publications",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 0.5,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "derived"
+    },
+    {
+      "id": "KM-46",
+      "row": 59,
+      "sourceFamily": "contracts",
+      "hasUnit": true,
+      "hasCustomUnit": false,
+      "targetValue": 0.1,
+      "targetLiteral": null,
+      "previousPeriodValue": null,
+      "hasUnavailableRealization": false,
+      "quarterly": [null, null, null, null],
+      "realizationMode": "derived"
     }
   ],
   "monthNames": {

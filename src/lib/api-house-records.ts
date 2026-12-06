@@ -1,5 +1,5 @@
 import { MAX_PAGE_SIZE } from "@configs/limits";
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 import type { CompletionProposalItem } from "@/lib/api-publications";
 
 type HouseSummary = {
@@ -115,29 +115,24 @@ const sortByHouse: { [House in OfficialHouse]: HouseRecords[House]["sortBy"] } =
  * All records of one official data home, read page by page as far as the server allows. The server
  * applies the member filter.
  */
-export async function listAllHouseRecords<House extends OfficialHouse>(
+export function listAllHouseRecords<House extends OfficialHouse>(
   house: House,
   {
     divisionPublicId,
     memberPublicId,
   }: { divisionPublicId?: string; memberPublicId?: string } = {},
 ): Promise<HouseRecords[House]["summary"][]> {
-  const records: HouseRecords[House]["summary"][] = [];
   const memberFilter = memberPublicId
     ? `&memberPublicId=${encodeURIComponent(memberPublicId)}`
     : "";
   const divisionFilter = divisionPublicId
     ? `&divisionPublicId=${encodeURIComponent(divisionPublicId)}`
     : "";
-  for (let page = 1; ; page += 1) {
-    const result = await apiFetchPaginated<HouseRecords[House]["summary"]>(
+  return fetchAllPages((page) =>
+    apiFetchPaginated<HouseRecords[House]["summary"]>(
       `/${house}?limit=${MAX_PAGE_SIZE}&page=${page}&sortBy=${sortByHouse[house]}&sortOrder=desc${memberFilter}${divisionFilter}`,
-    );
-    records.push(...result.data);
-    if (result.data.length === 0 || records.length >= result.meta.total) {
-      return records;
-    }
-  }
+    ),
+  );
 }
 
 export function getHouseRecord<House extends OfficialHouse>(

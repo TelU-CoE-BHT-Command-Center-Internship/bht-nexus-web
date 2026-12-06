@@ -31,26 +31,26 @@ npm run audit:deps
 
 Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and timings are in `configs/limits.ts`, server addresses in `configs/api.ts`; change values there, not in components.
 
-| Variable | Use |
-|---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | API address called by the browser |
-| `API_INTERNAL_BASE_URL` | Optional, API address called by the Next.js server |
-| `API_PROXY_TARGET` | Optional, forwards `/api/*` to that server so the session cookie stays on the web address |
-| `NEXT_PUBLIC_LANDING_URL` | Optional, address of the public landing page (default `https://coe-bht.vercel.app`) |
+| Variable                   | Use                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_BASE_URL` | API address called by the browser                                                         |
+| `API_INTERNAL_BASE_URL`    | Optional, API address called by the Next.js server                                        |
+| `API_PROXY_TARGET`         | Optional, forwards `/api/*` to that server so the session cookie stays on the web address |
+| `NEXT_PUBLIC_LANDING_URL`  | Optional, address of the public landing page (default `https://coe-bht.vercel.app`)       |
 
 ## Folders
 
-| Folder | Holds |
-|---|---|
-| `src/app/` | One route tree, `[locale]/nexus/...`, for both languages; global styles and colour tokens |
-| `src/features/` | One folder per screen feature: its parts, server adapter, types and logic (isolated; no cross-feature imports) |
-| `src/shared/` | Shared cross-feature modules (`members`, `official-records`, `review-session`, `accounts`, `access-policy`, `cluster-scope`, `dashboard`, `content` helpers) |
-| `src/components/` | Shared UI parts: `workspace/` (tables, forms, drawer, states) and `shell/` (header, sidebar) |
-| `src/i18n/` | Locales, dictionary readers, text interpolation, and workspace route helpers (`nexus-routes.ts`) |
-| `src/lib/` | Server API client and session helpers |
-| `data/` | `assets/` (brand, icons, posters, stock images), `content/` (`{ id, en }` `.json` dictionaries), and root `.json` reference data |
-| `configs/` | Settings: limits, server addresses, landing page address, and `routes.ts` (page addresses in both languages) |
-| `scripts/` | Quality checks, including `check-routes.mjs`, `check-roles.mjs`, and `check-i18n.mjs` |
+| Folder            | Holds                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/`        | One route tree, `[locale]/nexus/...`, for both languages; global styles and colour tokens                                                                    |
+| `src/features/`   | One folder per screen feature: its parts, server adapter, types and logic (isolated; no cross-feature imports)                                               |
+| `src/shared/`     | Shared cross-feature modules (`members`, `official-records`, `review-session`, `accounts`, `access-policy`, `cluster-scope`, `dashboard`, `content` helpers) |
+| `src/components/` | Shared UI parts: `workspace/` (tables, forms, drawer, states) and `shell/` (header, sidebar)                                                                 |
+| `src/i18n/`       | Locales, dictionary readers, text interpolation, and workspace route helpers (`nexus-routes.ts`)                                                             |
+| `src/lib/`        | Server API client and session helpers                                                                                                                        |
+| `data/`           | `assets/` (brand, icons, posters, stock images), `content/` (`{ id, en }` `.json` dictionaries), and root `.json` reference data                             |
+| `configs/`        | Settings: limits, server addresses, landing page address, and `routes.ts` (page addresses in both languages)                                                 |
+| `scripts/`        | Quality checks, including `check-routes.mjs`, `check-roles.mjs`, and `check-i18n.mjs`                                                                        |
 
 Server data enters through small adapters (for example `src/shared/members/member-server.ts`), which translate API answers into the shape the components already use.
 

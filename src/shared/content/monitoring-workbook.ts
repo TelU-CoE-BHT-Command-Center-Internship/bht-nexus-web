@@ -21,6 +21,8 @@ export const MONITORING_SOURCE_ROUTES: Record<MonitoringSourceFamily, string> =
     publications: "publications",
   };
 
+export type MonitoringRealizationMode = "derived" | "manual" | "records";
+
 export type MonitoringWorkbookIndicator = {
   hasCustomUnit: boolean;
   hasUnavailableRealization: boolean;
@@ -28,6 +30,7 @@ export type MonitoringWorkbookIndicator = {
   id: NexusKmIndicatorId;
   previousPeriodValue: number | null;
   quarterly: readonly (number | null)[];
+  realizationMode?: MonitoringRealizationMode;
   row: number;
   sourceFamily: MonitoringSourceFamily;
   targetLiteral: string | null;
@@ -36,6 +39,22 @@ export type MonitoringWorkbookIndicator = {
 
 export const MONITORING_WORKBOOK_INDICATORS =
   monitoringWorkbookData.indicators as readonly MonitoringWorkbookIndicator[];
+
+const realizationModeById = new Map<
+  NexusKmIndicatorId,
+  MonitoringRealizationMode
+>(
+  MONITORING_WORKBOOK_INDICATORS.map((item) => [
+    item.id,
+    item.realizationMode ?? "records",
+  ]),
+);
+
+export function monitoringRealizationMode(
+  id: NexusKmIndicatorId,
+): MonitoringRealizationMode {
+  return realizationModeById.get(id) ?? "records";
+}
 
 export const MONITORING_MONTH_NAMES: Record<string, number> =
   monitoringWorkbookData.monthNames;

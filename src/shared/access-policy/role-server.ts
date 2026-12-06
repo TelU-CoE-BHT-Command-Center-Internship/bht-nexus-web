@@ -317,7 +317,7 @@ export function nexusRoleFromServer(
     label:
       role.displayName?.[locale] ??
       role.displayName?.id ??
-      nexusServerRoleLabel(role.name),
+      nexusServerRoleLabel(role.name, locale),
     name: role.name,
     permissions,
     status: "ACTIVE",

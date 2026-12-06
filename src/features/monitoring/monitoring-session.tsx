@@ -25,11 +25,13 @@ import type {
   NexusMonitoringPeriodRecord,
 } from "./monitoring-targets";
 import { nexusCurrentTargetVersion } from "./monitoring-targets";
+
 export type NexusTargetChange = {
   indicatorId: NexusKmIndicatorId;
   literal: string | null;
   value: number | null;
 };
+
 type NexusMonitoringSessionValue = {
   addPeriod: (input: {
     copyFromPeriodId?: string;
@@ -47,8 +49,10 @@ type NexusMonitoringSessionValue = {
   errorMessage?: string;
   retry: () => void;
 };
+
 const NexusMonitoringSessionContext =
   createContext<NexusMonitoringSessionValue | null>(null);
+
 export function NexusMonitoringSessionProvider({
   children,
   canReadTargets,
@@ -67,6 +71,7 @@ export function NexusMonitoringSessionProvider({
   );
   const [errorMessage, setErrorMessage] = useState<string>();
   const latestRequest = useRef(0);
+
   const load = useCallback(() => {
     if (!canReadTargets) return;
     const request = ++latestRequest.current;
@@ -84,7 +89,9 @@ export function NexusMonitoringSessionProvider({
         setState("error");
       });
   }, [canReadTargets, divisionPublicId, text.loadError]);
+
   useLoadEffect(load);
+
   const saveTargets = useCallback<NexusMonitoringSessionValue["saveTargets"]>(
     async ({ changes, periodId, reason }) => {
       const response = await saveKpiTargets({
@@ -111,6 +118,7 @@ export function NexusMonitoringSessionProvider({
     },
     [data.targetVersions, divisionPublicId],
   );
+
   const addPeriod = useCallback<NexusMonitoringSessionValue["addPeriod"]>(
     async ({ copyFromPeriodId, reason, year }) => {
       const response = await createKpiPeriod({
@@ -129,6 +137,7 @@ export function NexusMonitoringSessionProvider({
     },
     [divisionPublicId, text.missingPeriodError],
   );
+
   const value = useMemo(
     () => ({
       addPeriod,
@@ -141,12 +150,14 @@ export function NexusMonitoringSessionProvider({
     }),
     [addPeriod, data, saveTargets, state, errorMessage, load],
   );
+
   return (
     <NexusMonitoringSessionContext.Provider value={value}>
       {children}
     </NexusMonitoringSessionContext.Provider>
   );
 }
+
 export function useNexusMonitoringSession() {
   const session = useContext(NexusMonitoringSessionContext);
   if (!session)

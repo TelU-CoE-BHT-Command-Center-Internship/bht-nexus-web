@@ -49,6 +49,7 @@ const NO_COPY = "none";
 function parseTarget(
   value: string,
   composite: boolean,
+  allowDecimal: boolean,
   text: TargetDrawerText,
 ) {
   const trimmed = value.trim();
@@ -74,7 +75,10 @@ function parseTarget(
     };
   }
   const numeric = Number(trimmed.replace(",", "."));
-  if (!Number.isSafeInteger(numeric) || numeric < 0) {
+  const isValidNumber = allowDecimal
+    ? Number.isFinite(numeric) && numeric >= 0
+    : Number.isSafeInteger(numeric) && numeric >= 0;
+  if (!isValidNumber) {
     return { empty: false as const, error: text.integerError };
   }
   return { empty: false as const, literal: null, value: numeric };
@@ -159,10 +163,18 @@ export function NexusMonitoringTargetDrawer({
     [focusIndicatorId],
   );
 
-  const parsed = Object.entries(drafts).map(([indicatorId, value]) => ({
-    indicatorId: indicatorId as NexusKmIndicatorId,
-    parsed: parseTarget(value, indicatorId === "KM-23", text),
-  }));
+  const parsed = Object.entries(drafts).map(([indicatorId, value]) => {
+    const num = Number(indicatorId.slice(3));
+    return {
+      indicatorId: indicatorId as NexusKmIndicatorId,
+      parsed: parseTarget(
+        value,
+        indicatorId === "KM-23",
+        num <= 8 || num >= 40,
+        text,
+      ),
+    };
+  });
   const changes = parsed.flatMap((item) =>
     "value" in item.parsed && item.parsed.value !== undefined
       ? [

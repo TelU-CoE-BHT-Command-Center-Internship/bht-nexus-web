@@ -9,7 +9,10 @@ RUN npm ci
 FROM node:24.18.0-slim AS builder
 WORKDIR /app
 
-ENV NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
+ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
+ARG API_PROXY_TARGET=
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+ENV API_PROXY_TARGET=$API_PROXY_TARGET
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -21,10 +24,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-ENV NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
 ENV API_INTERNAL_BASE_URL=http://app:3000/api
+ENV API_PROXY_TARGET=$API_PROXY_TARGET
 
-COPY --from=builder --chown=nonroot:nonroot /app/public ./public
 COPY --from=builder --chown=nonroot:nonroot /app/.next/standalone ./
 COPY --from=builder --chown=nonroot:nonroot /app/.next/static ./.next/static
 

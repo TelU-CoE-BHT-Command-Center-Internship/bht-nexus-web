@@ -132,8 +132,15 @@ function readCookie(name: string): string | undefined {
     return undefined;
   }
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : undefined;
+  if (!match) return undefined;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return undefined;
+  }
 }
+
+let inFlightCsrf: Promise<void> | null = null;
 
 // nexus-server sets csrf_token on any request, including a 404, since the
 // middleware runs before routing. A visitor whose first request is a
@@ -144,7 +151,17 @@ async function ensureCsrfToken(): Promise<string | undefined> {
   if (existing !== undefined) {
     return existing;
   }
-  await fetch(API_BASE_URL, { credentials: "include" }).catch(() => null);
+  if (inFlightCsrf === null) {
+    inFlightCsrf = fetch(`${API_BASE_URL}/auth/me`, {
+      credentials: "include",
+    })
+      .catch(() => null)
+      .then(() => undefined)
+      .finally(() => {
+        inFlightCsrf = null;
+      });
+  }
+  await inFlightCsrf;
   return readCookie(CSRF_COOKIE_NAME);
 }
 
@@ -286,4 +303,38 @@ export async function apiFetchPaginated<T>(
     );
   }
   return { data: body.data, meta: body.meta };
+}
+
+export async function fetchAllPages<T>(
+  fetchPage: (
+    page: number,
+  ) => Promise<{ data: T[]; meta: { total: number; totalPages?: number } }>,
+  concurrency = 4,
+): Promise<T[]> {
+  const first = await fetchPage(1);
+  const all = [...first.data];
+  if (first.data.length === 0 || all.length >= first.meta.total) {
+    return all;
+  }
+  const totalPages =
+    first.meta.totalPages ??
+    Math.ceil(first.meta.total / Math.max(first.data.length, 1));
+  for (let start = 2; start <= totalPages; start += concurrency) {
+    const end = Math.min(totalPages, start + concurrency - 1);
+    const pages = Array.from(
+      { length: end - start + 1 },
+      (_, offset) => start + offset,
+    );
+    const results = await Promise.all(pages.map((page) => fetchPage(page)));
+    for (const result of results) {
+      all.push(...result.data);
+    }
+    if (
+      all.length >= first.meta.total ||
+      results.some((r) => r.data.length === 0)
+    ) {
+      break;
+    }
+  }
+  return all;
 }

@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { nexusServerRoleLabel } from "@/components/shell/workspace-access";
 import { personInitials } from "@/components/workspace/workspace-format";
 import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import { listAllMembers } from "@/lib/api-members";
@@ -27,6 +28,7 @@ import type {
 } from "@/shared/accounts/profile-model";
 import { type ProfileText, profileText } from "@/shared/accounts/profile-text";
 import { DEFAULT_MEMBER_AVATAR_POSITION } from "@/shared/members/member-avatar";
+import { scholarProfileUrl } from "@/shared/members/member-identity";
 import { nexusMemberFromSummary } from "@/shared/members/member-server";
 import type { NexusMemberRecord } from "@/shared/members/members-content";
 import {
@@ -54,13 +56,13 @@ function optional(value: string | null | undefined): string {
 }
 
 function googleScholarUrl(id: string | null): string | undefined {
-  const value = optional(id);
-  return value
-    ? `https://scholar.google.com/citations?user=${encodeURIComponent(value)}`
-    : undefined;
+  return scholarProfileUrl(id);
 }
 
-function roleResolution(profile: MyProfile): NexusRoleResolution {
+function roleResolution(
+  profile: MyProfile,
+  locale: Locale = "id",
+): NexusRoleResolution {
   if (profile.roles.length === 0) return { kind: "UNASSIGNED" };
   return {
     kind: "KNOWN",
@@ -69,7 +71,7 @@ function roleResolution(profile: MyProfile): NexusRoleResolution {
       id: profile.roles[0].name,
       kind: "SYSTEM",
       label: profile.roles
-        .map((role) => nexusServerRoleLabel(role.name))
+        .map((role) => nexusServerRoleLabel(role.name, locale))
         .join(", "),
       permissions: [],
       status: "ACTIVE",
@@ -131,6 +133,7 @@ function missingRequiredFields(fullName: string, phone: string) {
 export function nexusProfileFromServer(
   profile: MyProfile,
   linkedMember?: NexusMemberRecord,
+  locale: Locale = "id",
 ): NexusProfileView {
   const member = linkedMember ?? memberFromProfile(profile);
   /*
@@ -183,7 +186,7 @@ export function nexusProfileFromServer(
     phone,
     preferredName,
     relationship: member ? { kind: "LINKED", member } : { kind: "NON_MEMBER" },
-    role: roleResolution(profile),
+    role: roleResolution(profile, locale),
     source: member ? "MEMBER" : "ACCOUNT",
   };
 }
@@ -254,7 +257,7 @@ export function useNexusSessionProfile() {
       .then((me) => {
         if (request !== latestRequest.current) return;
         latestProfile.current = me;
-        setProfile(nexusProfileFromServer(me));
+        setProfile(nexusProfileFromServer(me, undefined, locale));
         setState("ready");
       })
       .catch((error: unknown) => {
@@ -264,7 +267,7 @@ export function useNexusSessionProfile() {
         );
         setState("error");
       });
-  }, [text]);
+  }, [locale, text]);
 
   useLoadEffect(load);
 

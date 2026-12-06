@@ -512,7 +512,9 @@ export function NexusContractProposals({
       description={content.description}
       descriptionId="contract-proposals-description"
       meta={
-        catalog.loadedAt ? formatPageUpdatedLabel(catalog.loadedAt) : undefined
+        catalog.loadedAt
+          ? formatPageUpdatedLabel(catalog.loadedAt, locale)
+          : undefined
       }
       title={content.title}
       titleId="contract-proposals-title"

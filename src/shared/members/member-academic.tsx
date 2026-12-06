@@ -2,6 +2,7 @@
 
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
+import { sintaProfileUrl } from "@/shared/members/member-identity";
 import type { NexusMemberRecord } from "@/shared/members/members-content";
 import { membersText } from "@/shared/members/members-text";
 
@@ -21,9 +22,7 @@ export function nexusAcademicProfileUrl(
 
   if (identifier === "googleScholar") return trimmed;
   if (identifier === "orcid") return `https://orcid.org/${trimmed}`;
-  if (identifier === "sintaId") {
-    return `https://sinta.kemdiktisaintek.go.id/authors/profile/${trimmed}`;
-  }
+  if (identifier === "sintaId") return sintaProfileUrl(trimmed);
   if (identifier === "scopusAuthorId") {
     return `https://www.scopus.com/authid/detail.uri?authorId=${trimmed}`;
   }

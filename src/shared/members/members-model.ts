@@ -7,6 +7,7 @@ import {
   DEFAULT_MEMBER_AVATAR_POSITION,
   type NexusMemberAvatarPosition,
 } from "@/shared/members/member-avatar";
+import { parseGoogleScholarUserId } from "@/shared/members/member-identity";
 import type {
   NexusMemberRecord,
   NexusMemberStatus,
@@ -167,17 +168,9 @@ function validOrcid(value: string) {
 }
 
 function validGoogleScholar(value: string) {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === "https:" &&
-      url.hostname === "scholar.google.com" &&
-      url.pathname === "/citations" &&
-      Boolean(url.searchParams.get("user"))
-    );
-  } catch {
-    return false;
-  }
+  return Boolean(
+    parseGoogleScholarUserId(value, { requireCitationsPath: true }),
+  );
 }
 
 function duplicateOwner(
@@ -226,8 +219,7 @@ export function validateMemberProfile(
     errors.orcid = text.orcidIdTidakValidPeriksa;
   }
   if (draft.googleScholar.trim() && !validGoogleScholar(draft.googleScholar)) {
-    errors.googleScholar =
-      "Gunakan URL profil https://scholar.google.com/citations?user=…";
+    errors.googleScholar = text.gunakanUrlProfilScholar;
   }
   if (
     draft.scopusAuthorId.trim() &&

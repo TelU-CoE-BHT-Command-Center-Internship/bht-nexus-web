@@ -752,7 +752,9 @@ export function NexusPublications({
       description={content.description}
       descriptionId="publications-description"
       meta={
-        catalog.loadedAt ? formatPageUpdatedLabel(catalog.loadedAt) : undefined
+        catalog.loadedAt
+          ? formatPageUpdatedLabel(catalog.loadedAt, locale)
+          : undefined
       }
       title={content.title}
       titleId="publications-title"

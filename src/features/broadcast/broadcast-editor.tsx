@@ -1188,6 +1188,7 @@ type NexusBroadcastEditorProps = {
   labelId: string;
   onContentChange: (content: JSONContent) => void;
   onImageAdd: (image: BroadcastLocalImage) => void;
+  editorRef?: Ref<BroadcastEditorHandle>;
   ref?: Ref<BroadcastEditorHandle>;
   /** Email title, shown on the writing paper as in the email received. */
   subject: string;
@@ -1225,6 +1226,7 @@ export function NexusBroadcastEditor({
   labelId,
   onContentChange,
   onImageAdd,
+  editorRef,
   ref,
   subject,
 }: NexusBroadcastEditorProps) {
@@ -1403,7 +1405,7 @@ export function NexusBroadcastEditor({
     });
   }
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle(editorRef ?? ref, () => ({
     focus: () => editor?.chain().focus().run(),
     reviewImages: () => {
       if (!editor) return;

@@ -3,16 +3,19 @@ import type {
   NexusMonitoringPeriodRecord,
 } from "@/features/monitoring/monitoring-targets";
 import { apiFetch } from "@/lib/api-client";
+
 export type NexusTargetState = {
   periods: NexusMonitoringPeriodRecord[];
   targetVersions: NexusIndicatorTargetVersion[];
 };
+
 export function readKpiTargets(divisionPublicId?: string) {
   const query = divisionPublicId
     ? `?divisionPublicId=${encodeURIComponent(divisionPublicId)}`
     : "";
   return apiFetch<NexusTargetState>(`/kpi/targets${query}`);
 }
+
 export function saveKpiTargets(body: {
   year: number;
   divisionPublicId?: string;
@@ -29,6 +32,7 @@ export function saveKpiTargets(body: {
     body: JSON.stringify(body),
   });
 }
+
 export function createKpiPeriod(body: {
   year: number;
   divisionPublicId?: string;

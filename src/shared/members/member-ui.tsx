@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { personInitials } from "@/components/workspace/workspace-format";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { DEFAULT_MEMBER_AVATAR_POSITION } from "@/shared/members/member-avatar";
 import styles from "@/shared/members/members.module.css";
@@ -92,11 +93,15 @@ export function displayMemberValue(text: MembersText, value?: string) {
   return value?.trim() || text.belumTercatat;
 }
 
-export function displayMemberDate(text: MembersText, value?: string) {
+export function displayMemberDate(
+  text: MembersText,
+  value?: string,
+  locale: Locale = "id",
+) {
   if (!value) return text.belumTercatat;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     year: "numeric",

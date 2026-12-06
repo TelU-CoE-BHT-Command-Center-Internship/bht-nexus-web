@@ -58,12 +58,16 @@ function accessSwitchLabel(
  * when the label changes.
  */
 function AccessSwitch({
+  activeLabel,
+  inactiveLabel,
   isGranted,
   isReadOnly,
   label,
   onToggle,
   title,
 }: {
+  activeLabel: string;
+  inactiveLabel: string;
   isGranted: boolean;
   isReadOnly: boolean;
   label: string;
@@ -92,7 +96,7 @@ function AccessSwitch({
         </span>
       </span>
       <span aria-hidden="true" className={styles.switchState}>
-        {isGranted ? "Aktif" : "Nonaktif"}
+        {isGranted ? activeLabel : inactiveLabel}
       </span>
     </label>
   );
@@ -151,6 +155,8 @@ export function NexusPermissionMatrix({
                     <td data-action={action.id} key={action.id}>
                       {permission ? (
                         <AccessSwitch
+                          activeLabel={text.aktif}
+                          inactiveLabel={text.nonaktif}
                           isGranted={granted.has(permission.id)}
                           isReadOnly={isReadOnly}
                           label={accessSwitchLabel(
@@ -204,6 +210,8 @@ export function NexusPermissionMatrix({
                 return (
                   <li key={action.id}>
                     <AccessSwitch
+                      activeLabel={text.aktif}
+                      inactiveLabel={text.nonaktif}
                       isGranted={granted.has(permission.id)}
                       isReadOnly={isReadOnly}
                       label={accessSwitchLabel(

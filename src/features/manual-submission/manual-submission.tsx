@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-confirm-dialog";
 import {
   NexusWorkspaceBackLink,
   NexusWorkspaceButton,
@@ -18,8 +19,10 @@ import {
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
+import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { pageText as workspacePageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
@@ -49,6 +52,7 @@ import { manualSubmissionText } from "@/shared/review-session/manual-submission-
 import { useNexusReviewSession } from "@/shared/review-session/review-session";
 import styles from "./manual-submission.module.css";
 import { NexusManualSubmissionSuccess } from "./manual-submission-success";
+import { SpreadsheetImportPanel } from "./spreadsheet-import-panel";
 
 type NexusManualSubmissionPageProps = {
   domain: ManualSubmissionDomain;
@@ -233,6 +237,7 @@ export function NexusManualSubmissionPage({
   const [reviewHref, setReviewHref] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
+  const [entryMode, setEntryMode] = useState<"form" | "spreadsheet">("form");
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [draftRestored, setDraftRestored] = useState(false);
   const [draftNotice, setDraftNotice] = useState<{
@@ -416,7 +421,6 @@ export function NexusManualSubmissionPage({
         JSON.stringify({ savedAt, values } satisfies StoredManualDraft),
       );
       if (updateUi) {
-        setSavedSnapshot(serializedValues(values));
         setDraftSavedAt(savedAt);
       }
     };
@@ -542,8 +546,18 @@ export function NexusManualSubmissionPage({
     }
   }
 
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+
+  useNexusWorkspaceUnsavedChanges({
+    confirmLabel: workspacePageText(locale).common.discardChanges,
+    description: pageText.confirmCancel,
+    isDirty: storageReady && isDirty && !submittedRecord,
+    title: workspacePageText(locale).common.discardChanges,
+  });
+
   function cancelSubmission() {
-    if (isDirty && !window.confirm(pageText.confirmCancel)) {
+    if (isDirty) {
+      setConfirmCancelOpen(true);
       return;
     }
     router.push(route.officialHref);
@@ -658,357 +672,400 @@ export function NexusManualSubmissionPage({
           </span>
           <span className={styles.introLine}>{pageText.introSecondary}</span>
         </p>
+        <div className={styles.importModeTabs}>
+          <NexusWorkspaceButton
+            onClick={() => setEntryMode("form")}
+            tone={entryMode === "form" ? "primary" : "secondary"}
+            type="button"
+          >
+            {text.spreadsheetImport.singleFormTab}
+          </NexusWorkspaceButton>
+          <NexusWorkspaceButton
+            onClick={() => setEntryMode("spreadsheet")}
+            tone={entryMode === "spreadsheet" ? "primary" : "secondary"}
+            type="button"
+          >
+            {text.spreadsheetImport.spreadsheetTab}
+          </NexusWorkspaceButton>
+        </div>
       </header>
 
-      {draftRestored ? (
-        <NexusWorkspaceNotice>
-          {pageText.draftRestoredNotice}
-        </NexusWorkspaceNotice>
-      ) : null}
+      {entryMode === "spreadsheet" ? (
+        <SpreadsheetImportPanel domain={domain} noun={definition.noun} />
+      ) : (
+        <>
+          {draftRestored ? (
+            <NexusWorkspaceNotice>
+              {pageText.draftRestoredNotice}
+            </NexusWorkspaceNotice>
+          ) : null}
 
-      {draftNotice ? (
-        <NexusWorkspaceNotice tone={draftNotice.tone}>
-          {draftNotice.message}
-        </NexusWorkspaceNotice>
-      ) : null}
+          {draftNotice ? (
+            <NexusWorkspaceNotice tone={draftNotice.tone}>
+              {draftNotice.message}
+            </NexusWorkspaceNotice>
+          ) : null}
 
-      <form className={styles.form} noValidate onSubmit={handleSubmit}>
-        <div className={styles.contentGrid}>
-          <div className={styles.sectionStack}>
-            <FormSection
-              number={1}
-              title={fill(pageText.sectionInfo, { label: route.officialLabel })}
-            >
-              <div className={styles.fieldGrid}>
-                <ManualField
-                  error={errors.recordType}
-                  field={{
-                    choices: definition.subtypes.map((item) => ({
-                      label: item.label,
-                      value: item.id,
-                    })),
-                    key: "recordType",
-                    label: fill(text.fields.recordType.label, {
-                      noun: definition.noun,
-                    }),
-                    required: true,
-                    type: "select",
-                  }}
-                  locale={locale}
-                  onChange={changeValue}
-                  value={values.recordType}
-                />
-                {subtype ? (
-                  <>
-                    {titleVisible ? (
-                      <ManualField
-                        error={errors.title}
-                        field={{
-                          key: "title",
-                          label: titleFieldLabel,
-                          placeholder: titlePlaceholder,
-                          required: titleRequired,
-                          type: "text",
-                        }}
-                        locale={locale}
-                        onChange={changeValue}
-                        value={values.title}
-                      />
-                    ) : null}
-                    {firstPublicationInformationField ? (
-                      <ManualField
-                        error={errors[firstPublicationInformationField.key]}
-                        field={{
-                          ...firstPublicationInformationField,
-                          wide: false,
-                        }}
-                        locale={locale}
-                        onChange={changeValue}
-                        value={
-                          values[firstPublicationInformationField.key] ?? ""
-                        }
-                      />
-                    ) : null}
+          <form className={styles.form} noValidate onSubmit={handleSubmit}>
+            <div className={styles.contentGrid}>
+              <div className={styles.sectionStack}>
+                <FormSection
+                  number={1}
+                  title={fill(pageText.sectionInfo, {
+                    label: route.officialLabel,
+                  })}
+                >
+                  <div className={styles.fieldGrid}>
                     <ManualField
-                      error={errors.evaluationPeriod}
+                      error={errors.recordType}
                       field={{
-                        hint: text.fields.evaluationPeriod.hint,
-                        key: "evaluationPeriod",
-                        label: text.fields.evaluationPeriod.label,
-                        min: "2000",
-                        placeholder: text.fields.evaluationPeriod.placeholder,
+                        choices: definition.subtypes.map((item) => ({
+                          label: item.label,
+                          value: item.id,
+                        })),
+                        key: "recordType",
+                        label: fill(text.fields.recordType.label, {
+                          noun: definition.noun,
+                        }),
                         required: true,
-                        type: "number",
+                        type: "select",
                       }}
                       locale={locale}
                       onChange={changeValue}
-                      value={values.evaluationPeriod}
+                      value={values.recordType}
                     />
-                    <ManualField
-                      error={errors.reportedQuarter}
-                      field={reportedQuarterField}
-                      locale={locale}
-                      onChange={changeValue}
-                      value={values.reportedQuarter ?? ""}
-                    />
-                    {remainingInformationFields.map((field) => (
-                      <ManualField
-                        error={errors[field.key]}
-                        field={field}
-                        key={field.key}
-                        locale={locale}
-                        onChange={changeValue}
-                        value={values[field.key] ?? ""}
-                      />
-                    ))}
-                  </>
-                ) : (
-                  <p className={styles.sectionPlaceholder}>
-                    {pageText.selectRecordTypeFirst}
-                  </p>
-                )}
-              </div>
-            </FormSection>
-
-            <FormSection
-              number={2}
-              title={
-                domain === "publication"
-                  ? pageText.sectionPublicationInvolvement
-                  : pageText.sectionOtherInvolvement
-              }
-            >
-              {involvementFields.length > 0 ? (
-                <div className={styles.fieldGrid}>
-                  {involvementFields.map((field) => (
-                    <ManualField
-                      error={errors[field.key]}
-                      field={field}
-                      key={field.key}
-                      locale={locale}
-                      onChange={changeValue}
-                      value={values[field.key] ?? ""}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <p className={styles.sectionPlaceholder}>
-                  {subtype
-                    ? pageText.noExtraInvolvement
-                    : pageText.selectForInvolvement}
-                </p>
-              )}
-            </FormSection>
-
-            <FormSection number={3} title={pageText.sectionEvidence}>
-              {subtype ? (
-                <div className={styles.fieldGrid}>
-                  <ManualField
-                    error={errors.evidenceUrl}
-                    field={{
-                      key: "evidenceUrl",
-                      label: text.fields.evidenceUrl.label,
-                      placeholder: text.fields.evidenceUrl.placeholder,
-                      required: true,
-                      type: "url",
-                    }}
-                    locale={locale}
-                    onChange={changeValue}
-                    value={values.evidenceUrl}
-                  />
-                  <div className={styles.evidenceGuide}>
-                    <span>{pageText.evidenceAccessLabel}</span>
-                    <div>
-                      <span className={styles.evidenceGuideIcon}>
-                        <LinkEvidenceIcon />
-                      </span>
-                      <p>
-                        <strong>{pageText.evidenceAccessTitle}</strong>
-                        <small>{pageText.evidenceAccessHint}</small>
-                      </p>
-                    </div>
-                  </div>
-                  <ManualField
-                    error={errors.note}
-                    field={{
-                      key: "note",
-                      label: text.fields.note.label,
-                      placeholder: text.fields.note.placeholder,
-                      required: false,
-                      type: "textarea",
-                      wide: true,
-                    }}
-                    locale={locale}
-                    onChange={changeValue}
-                    value={values.note}
-                  />
-                </div>
-              ) : (
-                <p className={styles.sectionPlaceholder}>
-                  {pageText.selectForEvidence}
-                </p>
-              )}
-            </FormSection>
-
-            <FormSection number={4} title={pageText.sectionEvaluation}>
-              {subtype ? (
-                <div
-                  aria-live="polite"
-                  className={styles.suggestion}
-                  data-available={Boolean(kmSuggestion)}
-                >
-                  <span className={styles.suggestionIcon}>
-                    <SuggestionIcon />
-                  </span>
-                  <div>
-                    {kmSuggestion ? (
+                    {subtype ? (
                       <>
-                        <span>
-                          {fill(pageText.suggestedIndicator, {
-                            id: kmSuggestion.indicator.id,
-                            label: kmSuggestion.indicator.label,
-                          })}
-                        </span>
-                        <b>{pageText.verifiedInReview}</b>
-                        <p>{kmSuggestion.reason}</p>
+                        {titleVisible ? (
+                          <ManualField
+                            error={errors.title}
+                            field={{
+                              key: "title",
+                              label: titleFieldLabel,
+                              placeholder: titlePlaceholder,
+                              required: titleRequired,
+                              type: "text",
+                            }}
+                            locale={locale}
+                            onChange={changeValue}
+                            value={values.title}
+                          />
+                        ) : null}
+                        {firstPublicationInformationField ? (
+                          <ManualField
+                            error={errors[firstPublicationInformationField.key]}
+                            field={{
+                              ...firstPublicationInformationField,
+                              wide: false,
+                            }}
+                            locale={locale}
+                            onChange={changeValue}
+                            value={
+                              values[firstPublicationInformationField.key] ?? ""
+                            }
+                          />
+                        ) : null}
+                        <ManualField
+                          error={errors.evaluationPeriod}
+                          field={{
+                            hint: text.fields.evaluationPeriod.hint,
+                            key: "evaluationPeriod",
+                            label: text.fields.evaluationPeriod.label,
+                            min: "2000",
+                            placeholder:
+                              text.fields.evaluationPeriod.placeholder,
+                            required: true,
+                            type: "number",
+                          }}
+                          locale={locale}
+                          onChange={changeValue}
+                          value={values.evaluationPeriod}
+                        />
+                        <ManualField
+                          error={errors.reportedQuarter}
+                          field={reportedQuarterField}
+                          locale={locale}
+                          onChange={changeValue}
+                          value={values.reportedQuarter ?? ""}
+                        />
+                        {remainingInformationFields.map((field) => (
+                          <ManualField
+                            error={errors[field.key]}
+                            field={field}
+                            key={field.key}
+                            locale={locale}
+                            onChange={changeValue}
+                            value={values[field.key] ?? ""}
+                          />
+                        ))}
                       </>
                     ) : (
-                      <>
-                        <span>{pageText.noKmSuggestion}</span>
-                        <b>{pageText.stillSubmittable}</b>
-                        <p>{pageText.noKmSuggestionDetail}</p>
-                      </>
+                      <p className={styles.sectionPlaceholder}>
+                        {pageText.selectRecordTypeFirst}
+                      </p>
                     )}
                   </div>
-                </div>
-              ) : (
-                <p className={styles.sectionPlaceholder}>
-                  {pageText.selectForEvaluation}
-                </p>
-              )}
-            </FormSection>
-          </div>
+                </FormSection>
 
-          <aside className={styles.summaryRail}>
-            <section className={styles.summaryCard}>
-              <h3>{pageText.summaryTitle}</h3>
-              <div className={styles.draftStatus}>
-                <span>{pageText.draftLabel}</span>
-                <p>{draftSavedAt ?? pageText.notSentToReview}</p>
-              </div>
-              <div className={styles.progressHeader}>
-                <span>{pageText.completenessLabel}</span>
-                <strong>{completionPercentage}%</strong>
-              </div>
-              <div
-                aria-label={fill(pageText.completenessAria, {
-                  percent: completionPercentage,
-                })}
-                aria-valuemax={100}
-                aria-valuemin={0}
-                aria-valuenow={completionPercentage}
-                className={styles.progressTrack}
-                role="progressbar"
-              >
-                <span style={{ width: `${completionPercentage}%` }} />
-              </div>
-              <div className={styles.summaryDivider} />
-              <h4>{pageText.checklistTitle}</h4>
-              <ul className={styles.checklist}>
-                <ChecklistItem
-                  completed={completedInformationTotal}
-                  current={completedInformationTotal === informationTotal}
-                  label={fill(pageText.checklistInfo, {
-                    noun: definition.noun,
-                  })}
-                  total={informationTotal}
-                />
-                <ChecklistItem
-                  completed={involvementCompleted}
-                  current={
-                    requiredInvolvementFields.length > 0 &&
-                    involvementCompleted === requiredInvolvementFields.length
-                  }
-                  label={
+                <FormSection
+                  number={2}
+                  title={
                     domain === "publication"
-                      ? pageText.checklistPublicationInvolvement
-                      : pageText.checklistOtherInvolvement
+                      ? pageText.sectionPublicationInvolvement
+                      : pageText.sectionOtherInvolvement
                   }
-                  total={requiredInvolvementFields.length}
-                />
-                <ChecklistItem
-                  completed={evidenceCompleted}
-                  current={evidenceCompleted === 1}
-                  label={pageText.checklistEvidence}
-                  total={1}
-                />
-                <ChecklistItem
-                  completed={evaluationCompleted}
-                  current={evaluationCompleted === 1}
-                  label={pageText.checklistEvaluation}
-                  total={1}
-                />
-              </ul>
-            </section>
+                >
+                  {involvementFields.length > 0 ? (
+                    <div className={styles.fieldGrid}>
+                      {involvementFields.map((field) => (
+                        <ManualField
+                          error={errors[field.key]}
+                          field={field}
+                          key={field.key}
+                          locale={locale}
+                          onChange={changeValue}
+                          value={values[field.key] ?? ""}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className={styles.sectionPlaceholder}>
+                      {subtype
+                        ? pageText.noExtraInvolvement
+                        : pageText.selectForInvolvement}
+                    </p>
+                  )}
+                </FormSection>
 
-            <section className={styles.reviewInfoCard}>
-              <span className={styles.reviewInfoIcon}>
-                <ReviewIcon />
-              </span>
-              <div>
-                <h3>{pageText.reviewCardTitle}</h3>
-                <p>
-                  {pageText.reviewCardBeforeSubmit}
-                  <strong>{pageText.reviewCardButtonName}</strong>
-                  {pageText.reviewCardMiddle}
-                  <b>{pageText.reviewCardStatusName}</b>
-                  {pageText.reviewCardEnd}
-                </p>
+                <FormSection number={3} title={pageText.sectionEvidence}>
+                  {subtype ? (
+                    <div className={styles.fieldGrid}>
+                      <ManualField
+                        error={errors.evidenceUrl}
+                        field={{
+                          key: "evidenceUrl",
+                          label: text.fields.evidenceUrl.label,
+                          placeholder: text.fields.evidenceUrl.placeholder,
+                          required: true,
+                          type: "url",
+                        }}
+                        locale={locale}
+                        onChange={changeValue}
+                        value={values.evidenceUrl}
+                      />
+                      <div className={styles.evidenceGuide}>
+                        <span>{pageText.evidenceAccessLabel}</span>
+                        <div>
+                          <span className={styles.evidenceGuideIcon}>
+                            <LinkEvidenceIcon />
+                          </span>
+                          <p>
+                            <strong>{pageText.evidenceAccessTitle}</strong>
+                            <small>{pageText.evidenceAccessHint}</small>
+                          </p>
+                        </div>
+                      </div>
+                      <ManualField
+                        error={errors.note}
+                        field={{
+                          key: "note",
+                          label: text.fields.note.label,
+                          placeholder: text.fields.note.placeholder,
+                          required: false,
+                          type: "textarea",
+                          wide: true,
+                        }}
+                        locale={locale}
+                        onChange={changeValue}
+                        value={values.note}
+                      />
+                    </div>
+                  ) : (
+                    <p className={styles.sectionPlaceholder}>
+                      {pageText.selectForEvidence}
+                    </p>
+                  )}
+                </FormSection>
+
+                <FormSection number={4} title={pageText.sectionEvaluation}>
+                  {subtype ? (
+                    <div
+                      aria-live="polite"
+                      className={styles.suggestion}
+                      data-available={Boolean(kmSuggestion)}
+                    >
+                      <span className={styles.suggestionIcon}>
+                        <SuggestionIcon />
+                      </span>
+                      <div>
+                        {kmSuggestion ? (
+                          <>
+                            <span>
+                              {fill(pageText.suggestedIndicator, {
+                                id: kmSuggestion.indicator.id,
+                                label: kmSuggestion.indicator.label,
+                              })}
+                            </span>
+                            <b>{pageText.verifiedInReview}</b>
+                            <p>{kmSuggestion.reason}</p>
+                          </>
+                        ) : (
+                          <>
+                            <span>{pageText.noKmSuggestion}</span>
+                            <b>{pageText.stillSubmittable}</b>
+                            <p>{pageText.noKmSuggestionDetail}</p>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className={styles.sectionPlaceholder}>
+                      {pageText.selectForEvaluation}
+                    </p>
+                  )}
+                </FormSection>
               </div>
-            </section>
-          </aside>
-        </div>
 
-        <footer className={styles.actionBar}>
-          <div className={styles.actionNotice}>
-            {submitError ? (
-              <NexusWorkspaceNotice tone="danger">
-                {submitError}
-              </NexusWorkspaceNotice>
-            ) : (
-              <NexusWorkspaceNotice>
-                {pageText.actionNoticeDefault}
-              </NexusWorkspaceNotice>
-            )}
-          </div>
-          <div className={styles.actionButtons}>
-            <button
-              className={styles.cancelButton}
-              onClick={cancelSubmission}
-              type="button"
-            >
-              {pageText.cancelButton}
-            </button>
-            <NexusWorkspaceButton
-              disabled={isSavingDraft}
-              onClick={saveDraft}
-              type="button"
-            >
-              {isSavingDraft ? pageText.savingDraft : pageText.saveDraftButton}
-            </NexusWorkspaceButton>
-            <NexusWorkspaceButton
-              disabled={isSubmitting}
-              tone="primary"
-              type="submit"
-            >
-              <span className={styles.sendIcon}>
-                <SendIcon />
-              </span>
-              {isSubmitting ? pageText.submitting : pageText.submitButton}
-            </NexusWorkspaceButton>
-          </div>
-        </footer>
-      </form>
+              <aside className={styles.summaryRail}>
+                <section className={styles.summaryCard}>
+                  <h3>{pageText.summaryTitle}</h3>
+                  <div className={styles.draftStatus}>
+                    <span>{pageText.draftLabel}</span>
+                    <p>{draftSavedAt ?? pageText.notSentToReview}</p>
+                  </div>
+                  <div className={styles.progressHeader}>
+                    <span>{pageText.completenessLabel}</span>
+                    <strong>{completionPercentage}%</strong>
+                  </div>
+                  <div
+                    aria-label={fill(pageText.completenessAria, {
+                      percent: completionPercentage,
+                    })}
+                    aria-valuemax={100}
+                    aria-valuemin={0}
+                    aria-valuenow={completionPercentage}
+                    className={styles.progressTrack}
+                    role="progressbar"
+                  >
+                    <span style={{ width: `${completionPercentage}%` }} />
+                  </div>
+                  <div className={styles.summaryDivider} />
+                  <h4>{pageText.checklistTitle}</h4>
+                  <ul className={styles.checklist}>
+                    <ChecklistItem
+                      completed={completedInformationTotal}
+                      current={completedInformationTotal === informationTotal}
+                      label={fill(pageText.checklistInfo, {
+                        noun: definition.noun,
+                      })}
+                      total={informationTotal}
+                    />
+                    <ChecklistItem
+                      completed={involvementCompleted}
+                      current={
+                        requiredInvolvementFields.length > 0 &&
+                        involvementCompleted ===
+                          requiredInvolvementFields.length
+                      }
+                      label={
+                        domain === "publication"
+                          ? pageText.checklistPublicationInvolvement
+                          : pageText.checklistOtherInvolvement
+                      }
+                      total={requiredInvolvementFields.length}
+                    />
+                    <ChecklistItem
+                      completed={evidenceCompleted}
+                      current={evidenceCompleted === 1}
+                      label={pageText.checklistEvidence}
+                      total={1}
+                    />
+                    <ChecklistItem
+                      completed={evaluationCompleted}
+                      current={evaluationCompleted === 1}
+                      label={pageText.checklistEvaluation}
+                      total={1}
+                    />
+                  </ul>
+                </section>
+
+                <section className={styles.reviewInfoCard}>
+                  <span className={styles.reviewInfoIcon}>
+                    <ReviewIcon />
+                  </span>
+                  <div>
+                    <h3>{pageText.reviewCardTitle}</h3>
+                    <p>
+                      {pageText.reviewCardBeforeSubmit}
+                      <strong>{pageText.reviewCardButtonName}</strong>
+                      {pageText.reviewCardMiddle}
+                      <b>{pageText.reviewCardStatusName}</b>
+                      {pageText.reviewCardEnd}
+                    </p>
+                  </div>
+                </section>
+              </aside>
+            </div>
+
+            <footer className={styles.actionBar}>
+              <div className={styles.actionNotice}>
+                {submitError ? (
+                  <NexusWorkspaceNotice tone="danger">
+                    {submitError}
+                  </NexusWorkspaceNotice>
+                ) : (
+                  <NexusWorkspaceNotice>
+                    {pageText.actionNoticeDefault}
+                  </NexusWorkspaceNotice>
+                )}
+              </div>
+              <div className={styles.actionButtons}>
+                <button
+                  className={styles.cancelButton}
+                  onClick={cancelSubmission}
+                  type="button"
+                >
+                  {pageText.cancelButton}
+                </button>
+                <NexusWorkspaceButton
+                  disabled={isSavingDraft}
+                  onClick={saveDraft}
+                  type="button"
+                >
+                  {isSavingDraft
+                    ? pageText.savingDraft
+                    : pageText.saveDraftButton}
+                </NexusWorkspaceButton>
+                <NexusWorkspaceButton
+                  disabled={isSubmitting}
+                  tone="primary"
+                  type="submit"
+                >
+                  <span className={styles.sendIcon}>
+                    <SendIcon />
+                  </span>
+                  {isSubmitting ? pageText.submitting : pageText.submitButton}
+                </NexusWorkspaceButton>
+              </div>
+            </footer>
+          </form>
+        </>
+      )}
+
+      {confirmCancelOpen ? (
+        <NexusWorkspaceConfirmDialog
+          cancelLabel={workspacePageText(locale).common.continueEditing}
+          confirmLabel={workspacePageText(locale).common.discardChanges}
+          description={pageText.confirmCancel}
+          onCancel={() => setConfirmCancelOpen(false)}
+          onConfirm={() => {
+            setConfirmCancelOpen(false);
+            router.push(route.officialHref);
+          }}
+          title={workspacePageText(locale).common.discardChanges}
+          tone="warning"
+        />
+      ) : null}
     </section>
   );
 }

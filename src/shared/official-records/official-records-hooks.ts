@@ -23,6 +23,7 @@ import { useNexusReviewSession } from "@/shared/review-session/review-session";
 let cached:
   | { at: number; key: string; records: NexusOfficialRecordSet }
   | undefined;
+const inFlight = new Map<string, Promise<NexusOfficialRecordSet>>();
 
 async function loadOfficialRecords(
   key: string,
@@ -36,33 +37,43 @@ async function loadOfficialRecords(
     Date.now() - cached.at < OFFICIAL_RECORDS_CACHE_TTL_MS
   )
     return cached.records;
-  const [publications, activities, properties, contracts, academics] =
-    await Promise.all([
-      listAllPublications({ divisionPublicId }),
-      listAllActivities({ divisionPublicId }),
-      listAllHouseRecords("intellectual-properties", { divisionPublicId }),
-      listAllHouseRecords("contracts-proposals", { divisionPublicId }),
-      listAllHouseRecords("academics", { divisionPublicId }),
-    ]);
-  const records: NexusOfficialRecordSet = {
-    academic: academics.map((record) =>
-      nexusAcademicFromServer(locale, record),
-    ),
-    activities: activities
-      .filter((record) => !belongsToActivityHouse(record.metadata ?? {}))
-      .map((record) => nexusActivityFromServer(locale, record)),
-    contracts: contracts.map((record) =>
-      nexusContractProposalFromServer(locale, record),
-    ),
-    intellectualProperty: properties.map((record) =>
-      nexusIntellectualPropertyFromServer(locale, record),
-    ),
-    publications: publications.map((record) =>
-      nexusPublicationFromServer(locale, record),
-    ),
-  };
-  cached = { at: Date.now(), key, records };
-  return records;
+  const existing = !fresh ? inFlight.get(key) : undefined;
+  if (existing) return existing;
+
+  const task = (async () => {
+    const [publications, activities, properties, contracts, academics] =
+      await Promise.all([
+        listAllPublications({ divisionPublicId }),
+        listAllActivities({ divisionPublicId }),
+        listAllHouseRecords("intellectual-properties", { divisionPublicId }),
+        listAllHouseRecords("contracts-proposals", { divisionPublicId }),
+        listAllHouseRecords("academics", { divisionPublicId }),
+      ]);
+    const records: NexusOfficialRecordSet = {
+      academic: academics.map((record) =>
+        nexusAcademicFromServer(locale, record),
+      ),
+      activities: activities
+        .filter((record) => !belongsToActivityHouse(record.metadata ?? {}))
+        .map((record) => nexusActivityFromServer(locale, record)),
+      contracts: contracts.map((record) =>
+        nexusContractProposalFromServer(locale, record),
+      ),
+      intellectualProperty: properties.map((record) =>
+        nexusIntellectualPropertyFromServer(locale, record),
+      ),
+      publications: publications.map((record) =>
+        nexusPublicationFromServer(locale, record),
+      ),
+    };
+    cached = { at: Date.now(), key, records };
+    return records;
+  })().finally(() => {
+    inFlight.delete(key);
+  });
+
+  if (!fresh) inFlight.set(key, task);
+  return task;
 }
 
 const emptyRecords: NexusOfficialRecordSet = {

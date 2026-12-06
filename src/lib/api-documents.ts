@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 
 export type DocumentClassification =
   | "confidential"
@@ -46,15 +46,8 @@ export function listDocuments(
 }
 
 /** All documents this account may read, read page by page. */
-export async function listAllDocuments(): Promise<DocumentSummary[]> {
-  const documents: DocumentSummary[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await listDocuments({ limit: 100, page });
-    documents.push(...result.data);
-    if (result.data.length === 0 || documents.length >= result.meta.total) {
-      return documents;
-    }
-  }
+export function listAllDocuments(): Promise<DocumentSummary[]> {
+  return fetchAllPages((page) => listDocuments({ limit: 100, page }));
 }
 
 /** Queues the index of a document whose indexing failed again. */

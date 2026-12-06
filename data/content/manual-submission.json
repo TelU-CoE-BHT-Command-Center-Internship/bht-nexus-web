@@ -785,6 +785,35 @@
       "returnToOfficial": "Kembali ke {label}",
       "submitAnother": "Ajukan {noun} lain",
       "hint": "Cari kandidat di Tinjauan menggunakan judul atau kode pengajuan."
+    },
+    "spreadsheetImport": {
+      "singleFormTab": "Formulir satuan",
+      "spreadsheetTab": "Impor spreadsheet (XLSX / CSV)",
+      "intro": "Unggah berkas .xlsx atau .csv berisi daftar {noun} (kolom seperti title/judul, recordType/jenis, evaluationPeriod/tahun, doi, authors/penulis, venue/jurnal, evidenceUrl/tautanBukti). Setiap baris divalidasi dan dicek duplikatnya sebelum masuk antrean Tinjauan.",
+      "chooseFile": "Pilih berkas XLSX / CSV",
+      "readingFile": "Membaca spreadsheet...",
+      "downloadErrorCsv": "Unduh ringkasan galat (CSV)",
+      "submitValidRows": "Kirim {count} baris valid ke Tinjauan",
+      "submittingRows": "Mengirim ke Review...",
+      "parseErrorFallback": "Berkas XLSX/CSV gagal dibaca untuk pratinjau.",
+      "confirmErrorFallback": "Gagal mengirim baris spreadsheet ke antrean tinjauan.",
+      "successMessage": "{count} baris berhasil masuk ke antrean Tinjauan.",
+      "openReviewQueue": "Buka Antrean Tinjauan",
+      "summaryLine": "{fileName}: {total} baris ({valid} valid, {duplicate} duplikat, {error} perlu perbaikan).",
+      "tableCaption": "Pratinjau validasi impor spreadsheet",
+      "columns": {
+        "row": "Baris",
+        "title": "Judul",
+        "type": "Jenis / Tahun",
+        "status": "Status",
+        "notes": "Keterangan"
+      },
+      "untitledRow": "(Tanpa judul)",
+      "statuses": {
+        "valid": "Valid",
+        "duplicate": "Duplikat",
+        "invalid": "Perlu Perbaikan"
+      }
     }
   },
   "en": {
@@ -1573,6 +1602,35 @@
       "returnToOfficial": "Back to {label}",
       "submitAnother": "Submit another {noun}",
       "hint": "Find the candidate in Review using its title or submission code."
+    },
+    "spreadsheetImport": {
+      "singleFormTab": "Single entry form",
+      "spreadsheetTab": "Import spreadsheet (XLSX / CSV)",
+      "intro": "Upload a .xlsx or .csv file containing {noun} records (columns such as title, recordType, evaluationPeriod, doi, authors, venue, evidenceUrl). Rows are validated and checked for duplicates before entering Review.",
+      "chooseFile": "Choose XLSX / CSV file",
+      "readingFile": "Reading spreadsheet...",
+      "downloadErrorCsv": "Download error & duplicate CSV",
+      "submitValidRows": "Submit {count} valid rows to Review",
+      "submittingRows": "Submitting...",
+      "parseErrorFallback": "Unable to parse the uploaded XLSX/CSV file.",
+      "confirmErrorFallback": "Failed to submit spreadsheet rows for review.",
+      "successMessage": "{count} rows submitted cleanly to the Review queue.",
+      "openReviewQueue": "Open Review queue",
+      "summaryLine": "{fileName}: {total} rows ({valid} valid, {duplicate} duplicates, {error} errors).",
+      "tableCaption": "Spreadsheet import validation preview",
+      "columns": {
+        "row": "Row",
+        "title": "Title",
+        "type": "Type / Year",
+        "status": "Status",
+        "notes": "Notes"
+      },
+      "untitledRow": "(Untitled)",
+      "statuses": {
+        "valid": "Valid",
+        "duplicate": "Duplicate",
+        "invalid": "Invalid"
+      }
     }
   }
 }

@@ -49,6 +49,7 @@ import {
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-table";
 import { fill } from "@/i18n/fill";
+import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusAccessSummaryModule,
@@ -762,12 +763,16 @@ export function NexusAdministration({
         capabilities.canInviteAccount ? (
           <div className={styles.headerActions}>
             {canOpenAudit ? (
-              <NexusWorkspaceLinkButton href="/nexus/administrasi/audit">
+              <NexusWorkspaceLinkButton
+                href={workspaceHref(locale, "administration/denials")}
+              >
                 {text.penolakanAkses}
               </NexusWorkspaceLinkButton>
             ) : null}
             {canOpenRoleManagement ? (
-              <NexusWorkspaceLinkButton href="/nexus/administrasi/peran">
+              <NexusWorkspaceLinkButton
+                href={workspaceHref(locale, "administration/roles")}
+              >
                 {text.peranAmpHakAkses}
               </NexusWorkspaceLinkButton>
             ) : null}

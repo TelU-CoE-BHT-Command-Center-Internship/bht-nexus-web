@@ -1,5 +1,5 @@
 import { MAX_PAGE_SIZE } from "@configs/limits";
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 import type { ProfileAccountStatus } from "@/lib/api-profile";
 
 /** Account summary in the Administration list, as the server answers it. */
@@ -29,15 +29,8 @@ export function listAccounts(
  * All registered accounts. The CoE account directory is small, so search and filter run on the page
  * without losing the summary counts.
  */
-export async function listAllAccounts(): Promise<AccountSummary[]> {
-  const accounts: AccountSummary[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await listAccounts({ limit: MAX_PAGE_SIZE, page });
-    accounts.push(...result.data);
-    if (result.data.length === 0 || accounts.length >= result.meta.total) {
-      return accounts;
-    }
-  }
+export function listAllAccounts(): Promise<AccountSummary[]> {
+  return fetchAllPages((page) => listAccounts({ limit: MAX_PAGE_SIZE, page }));
 }
 
 /** Account as the server answers after a change. */
