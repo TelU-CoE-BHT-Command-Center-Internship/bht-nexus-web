@@ -515,9 +515,10 @@
 .mobileBrandLabel {
   display: none;
   color: var(--color-brand-navy-dark);
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 

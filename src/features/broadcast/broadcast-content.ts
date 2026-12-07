@@ -337,9 +337,9 @@ export function broadcastEditorContent(
       return {
         type: value.style === "numbered" ? "orderedList" : "bulletList",
         attrs: { start: value.start },
-        content: value.items.map((item) => ({
+        content: (value.items ?? []).map((item) => ({
           type: "listItem",
-          content: item.blocks.map(block),
+          content: (item.blocks ?? []).map(block),
         })),
       };
     return {
@@ -347,19 +347,18 @@ export function broadcastEditorContent(
       ...(value.kind === "heading"
         ? { attrs: { level: BROADCAST_HEADING_LEVELS[value.style] } }
         : {}),
-      content: value.inlines.map(inline),
+      content: (value.inlines ?? []).map(inline),
     };
   };
+  const blocks = Array.isArray(document?.blocks) ? document.blocks : [];
   return {
     type: "doc",
-    content: document.blocks.length
-      ? document.blocks.map(block)
-      : [{ type: "paragraph" }],
+    content: blocks.length ? blocks.map(block) : [{ type: "paragraph" }],
   };
 }
 
 export function broadcastDocumentIsEmpty(document: BroadcastDocument) {
-  return document.blocks.length === 0;
+  return !Array.isArray(document?.blocks) || document.blocks.length === 0;
 }
 
 export function broadcastWordCount(document: BroadcastDocument) {

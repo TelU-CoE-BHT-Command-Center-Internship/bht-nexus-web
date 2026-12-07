@@ -260,8 +260,8 @@ export function NexusAdministrationRelationshipDrawer({
 
       {discardConfirmationOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan mengisi"
-          confirmLabel="Buang perubahan"
+          cancelLabel={text.lanjutkanMengisi}
+          confirmLabel={text.buangPerubahan}
           description={text.pilihanHubunganAkunYangBelum2}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={onClose}

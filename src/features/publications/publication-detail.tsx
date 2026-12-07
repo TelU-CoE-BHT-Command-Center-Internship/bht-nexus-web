@@ -366,7 +366,6 @@ export function NexusPublicationDetail({
             <span className={detail.sectionIndex}>01</span>
             <h3 id="publication-metadata-title">{text.metadataKarya}</h3>
           </div>
-          <p>{text.identitasBibliografisRekamResmi}</p>
         </div>
         <dl
           aria-label={text.ringkasanRekamResmi}
@@ -417,12 +416,7 @@ export function NexusPublicationDetail({
               {text.klasifikasiPelaporan}
             </h3>
           </div>
-          <p>{text.kuartilDanKeterkaitanIndikatorKm}</p>
         </div>
-
-        <p className={detail.explanation}>
-          {text.klasifikasiHanyaMenentukanBagaimanaPublikasi}
-        </p>
 
         <ul className={detail.kmLinkList}>
           {publication.kmLinks.length === 0 ? (
@@ -500,10 +494,10 @@ export function NexusPublicationDetail({
               </dd>
             </div>
           </dl>
-          <p>
-            {text.kuartilTidakTersediaDiGoogle}
-            {!publication.quartileApplies && publication.sourceReportedQuartile
-              ? publication.type === "unclassified"
+          {!publication.quartileApplies &&
+          publication.sourceReportedQuartile ? (
+            <p>
+              {publication.type === "unclassified"
                 ? fill(text.sumberMencatatSourcereportedquartilePadaKolom, {
                     sourceReportedQuartile: publication.sourceReportedQuartile,
                   })
@@ -511,9 +505,9 @@ export function NexusPublicationDetail({
                     sourceReportedQuartile: publication.sourceReportedQuartile,
                     value:
                       text.types[publication.type].toLocaleLowerCase(locale),
-                  })
-              : ""}
-          </p>
+                  })}
+            </p>
+          ) : null}
         </aside>
 
         <aside
@@ -545,7 +539,6 @@ export function NexusPublicationDetail({
               </dd>
             </div>
           </dl>
-          <p>{text.penyediaMetrikBerbedaDariSumber}</p>
         </aside>
       </section>
 
@@ -569,10 +562,6 @@ export function NexusPublicationDetail({
           </p>
         </div>
 
-        <p className={detail.explanation}>
-          {text.statusLengkapHanyaDapatDiberikan}
-        </p>
-
         <NexusMetadataCompletenessList
           items={metadataItems}
           proposal={proposal}
@@ -594,9 +583,6 @@ export function NexusPublicationDetail({
               : `${publication.authors.length} penulis tercatat`}
           </p>
         </div>
-        <p className={detail.explanation}>
-          {text.urutanPenulisMengikutiPencatatanSumber}
-        </p>
         {authorsState === "error" ? (
           <p className={detail.explanation} role="alert">
             {text.daftarPenulisBelumDapatDimuat}{" "}
@@ -644,7 +630,6 @@ export function NexusPublicationDetail({
             <span className={detail.sectionIndex}>05</span>
             <h3 id="publication-sources-title">{text.sumberDanJejakData}</h3>
           </div>
-          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
@@ -718,7 +703,6 @@ export function NexusPublicationDetail({
             <span className={detail.sectionIndex}>06</span>
             <h3 id="publication-review-title">{text.keputusanTinjauan}</h3>
           </div>
-          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>

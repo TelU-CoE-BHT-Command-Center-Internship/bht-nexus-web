@@ -309,7 +309,6 @@ export function MonitoringRecordDetail({
             <span className={detail.sectionIndex}>02</span>
             <h3 id="monitoring-record-link-title">{text.linkTitle}</h3>
           </div>
-          <p>{text.linkSubtitle}</p>
         </div>
 
         <p className={detail.explanation}>{record.linkNote}</p>
@@ -364,7 +363,6 @@ export function MonitoringRecordDetail({
             <span className={detail.sectionIndex}>03</span>
             <h3 id="monitoring-record-evidence-title">{text.evidenceTitle}</h3>
           </div>
-          <p>{text.evidenceSubtitle}</p>
         </div>
 
         <p className={detail.explanation}>
@@ -409,7 +407,6 @@ export function MonitoringRecordDetail({
             <span className={detail.sectionIndex}>04</span>
             <h3 id="monitoring-record-sources-title">{text.sourcesTitle}</h3>
           </div>
-          <p>{text.sourcesSubtitle}</p>
         </div>
 
         {provenance.length === 0 ? (
@@ -469,7 +466,6 @@ export function MonitoringRecordDetail({
             <span className={detail.sectionIndex}>05</span>
             <h3 id="monitoring-record-review-title">{text.reviewTitle}</h3>
           </div>
-          <p>{text.reviewSubtitle}</p>
         </div>
 
         {review ? (

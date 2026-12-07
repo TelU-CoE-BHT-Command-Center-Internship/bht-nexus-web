@@ -4,6 +4,7 @@ import {
   type NexusWorkspaceIconName,
   NexusWorkspaceIconPaths,
 } from "@/components/workspace/workspace-icons";
+import type { MonitoringNumberFormat } from "@/shared/content/monitoring-workbook";
 import styles from "./monitoring.module.css";
 import { MonitoringNumber } from "./monitoring-number";
 
@@ -68,7 +69,6 @@ export function MonitoringCard({
       <header className={styles.cardHeader} data-inline={inlineHeader}>
         <div className={styles.cardHeading}>
           <h3 id={headingId}>{title}</h3>
-          {description ? <p>{description}</p> : null}
         </div>
         {actions ? <div className={styles.cardActions}>{actions}</div> : null}
       </header>
@@ -83,6 +83,7 @@ type MonitoringMetricCardProps = {
   fallback?: string;
   icon: NexusWorkspaceIconName;
   label: string;
+  numberFormat?: MonitoringNumberFormat;
   signDisplay?: Intl.NumberFormatOptions["signDisplay"];
   tone?: "blue" | "gold" | "green" | "violet";
   unit?: string;
@@ -96,6 +97,7 @@ export function MonitoringMetricCard({
   fallback,
   icon,
   label,
+  numberFormat = "count",
   signDisplay,
   tone = "blue",
   unit,
@@ -120,6 +122,7 @@ export function MonitoringMetricCard({
           >
             <MonitoringNumber
               fallback={fallback}
+              numberFormat={numberFormat}
               signDisplay={signDisplay}
               value={value}
             />

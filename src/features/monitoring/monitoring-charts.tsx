@@ -4,6 +4,8 @@ import type { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/i18n/use-locale";
+import type { MonitoringNumberFormat } from "@/shared/content/monitoring-workbook";
+import { formatMonitoringValue } from "@/shared/official-records/monitoring-evaluation";
 import styles from "./monitoring.module.css";
 import { monitoringUiText } from "./monitoring-ui-text";
 import "apexcharts/dist/apexcharts.css";
@@ -464,14 +466,33 @@ export type MonitoringQuarterColumn = {
 export function MonitoringQuarterChart({
   height = 240,
   columns,
+  locale = "id",
+  numberFormat = "count",
   unitLabel,
 }: {
   columns: readonly MonitoringQuarterColumn[];
   height?: number;
+  locale?: "id" | "en";
+  numberFormat?: MonitoringNumberFormat;
   unitLabel: string;
 }) {
   const reducedMotion = useReducedMotion();
   const options = useMemo<ApexOptions>(() => {
+    const formatQuarterAxisValue = (value: number | string) => {
+      const numeric = typeof value === "number" ? value : Number(value);
+      if (!Number.isFinite(numeric)) return String(value);
+      if (numberFormat === "count") return wholeNumberLabel(numeric);
+      return formatMonitoringValue(numeric, numberFormat, locale);
+    };
+    const formatQuarterTooltipValue = (value: number) => {
+      if (numberFormat === "currency_idr") {
+        return formatMonitoringValue(value, numberFormat, locale);
+      }
+      if (numberFormat === "count") {
+        return `${wholeNumberLabel(value)} ${unitLabel}`;
+      }
+      return `${formatMonitoringValue(value, numberFormat, locale)} ${unitLabel}`.trim();
+    };
     const base = baseOptions(reducedMotion);
     /*
      * The record count axis may only stop at whole numbers. The number of ticks is limited by the
@@ -491,7 +512,7 @@ export function MonitoringQuarterChart({
       dataLabels: {
         enabled: true,
         formatter: (value: number) =>
-          value > 0 ? wholeNumberLabel(value) : "",
+          value > 0 ? formatQuarterAxisValue(value) : "",
         offsetY: -22,
         style: { colors: ["#344054"], fontSize: "12px", fontWeight: 600 },
       },
@@ -510,8 +531,7 @@ export function MonitoringQuarterChart({
       tooltip: {
         ...base.tooltip,
         y: {
-          formatter: (value: number) =>
-            `${wholeNumberLabel(value)} ${unitLabel}`,
+          formatter: formatQuarterTooltipValue,
         },
       },
       xaxis: {
@@ -524,7 +544,7 @@ export function MonitoringQuarterChart({
       yaxis: {
         forceNiceScale: false,
         labels: {
-          formatter: wholeNumberLabel,
+          formatter: formatQuarterAxisValue,
           style: { colors: "#667085", fontSize: "11px" },
         },
         max: axisMax,
@@ -532,7 +552,7 @@ export function MonitoringQuarterChart({
         tickAmount: axisMax / step,
       },
     };
-  }, [columns, reducedMotion, unitLabel]);
+  }, [columns, locale, numberFormat, reducedMotion, unitLabel]);
   const series = useMemo(
     () => [{ data: columns.map((column) => column.value), name: unitLabel }],
     [columns, unitLabel],

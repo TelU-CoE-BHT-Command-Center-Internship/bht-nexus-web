@@ -24,7 +24,10 @@ import type { NexusSelectConfig } from "@/components/workspace/workspace-select"
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
-import { monitoringHref } from "@/shared/official-records/monitoring-evaluation";
+import {
+  formatMonitoringValue,
+  monitoringHref,
+} from "@/shared/official-records/monitoring-evaluation";
 import type { NexusEvaluationQuarter } from "@/shared/official-records/monitoring-quarter";
 import type {
   OfficialRecordCorrectionChange,
@@ -82,33 +85,44 @@ function lowerFirst(value: string, locale: Locale) {
  * Achievement sentence fully determined by numbers. No pace judgement such as "on track" because
  * the KM 2026 workbook sets no such rule.
  */
-function progressSentence(view: MonitoringIndicatorView, ui: MonitoringUiText) {
-  const { difference, progressPercent, realization, target } = view;
+function progressSentence(
+  view: MonitoringIndicatorView,
+  ui: MonitoringUiText,
+  locale: Locale,
+) {
+  const { difference, numberFormat, progressPercent, realization, target } =
+    view;
   if (realization === null || target === null || difference === null) return "";
 
   const share = fill(ui.indicator.progressShare, {
     percent: progressPercent ?? 0,
   });
+  const formattedRealization = formatMonitoringValue(
+    realization,
+    numberFormat,
+    locale,
+  );
+  const formattedTarget = formatMonitoringValue(target, numberFormat, locale);
   if (difference > 0) {
     return fill(ui.indicator.progressExceeded, {
-      difference,
-      realization,
+      difference: formatMonitoringValue(difference, numberFormat, locale),
+      realization: formattedRealization,
       share,
-      target,
+      target: formattedTarget,
     });
   }
   if (difference === 0) {
     return fill(ui.indicator.progressExact, {
-      realization,
+      realization: formattedRealization,
       share,
-      target,
+      target: formattedTarget,
     });
   }
   return fill(ui.indicator.progressShort, {
-    gap: Math.abs(difference),
-    realization,
+    gap: formatMonitoringValue(Math.abs(difference), numberFormat, locale),
+    realization: formattedRealization,
     share,
-    target,
+    target: formattedTarget,
   });
 }
 
@@ -209,6 +223,19 @@ export function NexusMonitoringIndicator({
     setCurrentPage(1);
   }
 
+  const unitSuffix =
+    view.numberFormat === "currency_idr"
+      ? undefined
+      : (view.unit ?? ui.common.recordUnit);
+  const realizationDetail =
+    view.realizationMode === "manual"
+      ? ui.indicator.metrics.realizationManualDetail
+      : view.realizationMode === "derived" && view.counting.linked === 0
+        ? ui.indicator.metrics.realizationDerivedDetail
+        : fill(ui.indicator.metrics.realizationDetail, {
+            count: view.counting.linked,
+          });
+
   return (
     <>
       <div className={styles.indicatorTrail}>
@@ -283,19 +310,20 @@ export function NexusMonitoringIndicator({
           fallback={view.targetLiteral ?? ui.common.notAvailable}
           icon="target"
           label={ui.indicator.metrics.annualTarget}
+          numberFormat={view.numberFormat}
           tone="blue"
+          unit={view.target !== null ? unitSuffix : undefined}
           value={view.target}
           variant="summary"
         />
         <MonitoringMetricCard
-          detail={fill(ui.indicator.metrics.realizationDetail, {
-            count: view.counting.linked,
-          })}
+          detail={realizationDetail}
           fallback={ui.common.notComputable}
           icon="database"
           label={ui.indicator.metrics.realization}
+          numberFormat={view.numberFormat}
           tone="green"
-          unit={ui.common.recordUnit}
+          unit={unitSuffix}
           value={view.realization}
           variant="summary"
         />
@@ -304,9 +332,10 @@ export function NexusMonitoringIndicator({
           fallback={ui.common.notComputable}
           icon="chart"
           label={ui.indicator.metrics.difference}
+          numberFormat={view.numberFormat}
           signDisplay="exceptZero"
           tone="gold"
-          unit={ui.common.recordUnit}
+          unit={unitSuffix}
           value={view.difference}
           variant="summary"
         />
@@ -326,7 +355,7 @@ export function NexusMonitoringIndicator({
         <MonitoringCard
           actions={
             <span className={styles.summaryChartUnit}>
-              {ui.indicator.quarterly.unitHeader}
+              {view.unit ?? ui.indicator.quarterly.unitHeader}
             </span>
           }
           description={fill(ui.indicator.quarterly.description, {
@@ -344,13 +373,22 @@ export function NexusMonitoringIndicator({
                 label={fill(ui.indicator.quarterly.chartAria, {
                   breakdown: quarterly.points
                     .map((point) =>
-                      fill(ui.common.labelRecordCount, {
-                        count: point.value,
+                      fill(ui.common.labelUnitCount, {
+                        count: formatMonitoringValue(
+                          point.value,
+                          view.numberFormat,
+                          locale,
+                        ),
                         label: point.label,
-                      }),
+                        unitLabel: unitSuffix ?? "",
+                      }).trim(),
                     )
                     .join(", "),
-                  count: view.realization ?? 0,
+                  count: formatMonitoringValue(
+                    view.realization ?? 0,
+                    view.numberFormat,
+                    locale,
+                  ),
                   id: view.id,
                   period: periodLabel,
                 })}
@@ -362,7 +400,9 @@ export function NexusMonitoringIndicator({
                     value: point.value,
                   }))}
                   height={180}
-                  unitLabel={ui.common.recordUnit}
+                  locale={locale}
+                  numberFormat={view.numberFormat}
+                  unitLabel={view.unit ?? ui.common.recordUnit}
                 />
               </MonitoringChartFrame>
               <dl className={styles.indicatorQuarterGrid}>
@@ -373,7 +413,17 @@ export function NexusMonitoringIndicator({
                       <span>{point.rangeLabel}</span>
                     </dt>
                     <dd>
-                      {point.value} <small>{ui.common.recordUnit}</small>
+                      {formatMonitoringValue(
+                        point.value,
+                        view.numberFormat,
+                        locale,
+                      )}
+                      {unitSuffix ? (
+                        <>
+                          {" "}
+                          <small>{unitSuffix}</small>
+                        </>
+                      ) : null}
                     </dd>
                   </div>
                 ))}
@@ -424,7 +474,7 @@ export function NexusMonitoringIndicator({
             </div>
           </dl>
           <p className={styles.ruleSource}>
-            {progressSentence(view, ui) ||
+            {progressSentence(view, ui, locale) ||
               view.unavailableReason ||
               ui.indicator.calculation.noComparableTarget}
           </p>
@@ -758,10 +808,7 @@ export function NexusMonitoringIndicator({
       </div>
 
       <details className={styles.indicatorReferences}>
-        <summary>
-          {ui.indicator.rules.summaryTitle}{" "}
-          <span>{ui.indicator.rules.summarySubtitle}</span>
-        </summary>
+        <summary>{ui.indicator.rules.summaryTitle}</summary>
         <div>
           <MonitoringCard
             description={ui.indicator.rules.cardDescription}
@@ -804,7 +851,6 @@ export function NexusMonitoringIndicator({
           </MonitoringCard>
         </div>
       </details>
-      <p className={styles.indicatorMethodNote}>{ui.indicator.methodNote}</p>
       {selectedRecord ? (
         <MonitoringRecordDetail
           businessDateLabel={businessDateColumn}

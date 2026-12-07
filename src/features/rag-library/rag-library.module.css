@@ -75,7 +75,7 @@
 }
 
 .workspace th[data-column="action"] {
-  width: 10.5rem;
+  width: 14rem;
 }
 
 .statusDetail {
@@ -87,7 +87,7 @@
 
 .documentActions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;

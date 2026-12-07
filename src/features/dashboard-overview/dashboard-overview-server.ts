@@ -1,6 +1,6 @@
 import { WORKSPACE_TIME_ZONE } from "@configs/site";
 import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
-import { switchLocaleHref } from "@/i18n/nexus-routes";
+import { resolveNexusRoute, switchLocaleHref } from "@/i18n/nexus-routes";
 import { getServerData } from "@/lib/api-server";
 import type {
   DashboardAnnouncement,
@@ -47,8 +47,19 @@ const publicationTypes = new Set([
   "book_chapter",
   "conference_paper",
   "journal_article",
-  "patent",
 ]);
+
+const intellectualPropertyTypes = new Set([
+  "copyright",
+  "industrial_design",
+  "intellectual_property",
+  "patent",
+  "trademark",
+]);
+
+const contractTypes = new Set(["contract", "contract_proposal", "proposal"]);
+
+const academicTypes = new Set(["internship", "thesis_supervision"]);
 
 function formatDate(value: string, locale: Locale) {
   if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return value;
@@ -106,10 +117,20 @@ function recentActivities(
 
   return items.map((item) => {
     const isPublication = publicationTypes.has(item.type);
+    const isIp = intellectualPropertyTypes.has(item.type);
+    const isContract = contractTypes.has(item.type);
+    const isAcademic = academicTypes.has(item.type);
+    const action = isPublication
+      ? words.recentActivities.publicationAction
+      : isIp
+        ? words.recentActivities.intellectualPropertyAction
+        : isContract
+          ? words.recentActivities.contractAction
+          : isAcademic
+            ? words.recentActivities.academicAction
+            : words.recentActivities.activityAction;
     return {
-      action: isPublication
-        ? words.recentActivities.publicationAction
-        : words.recentActivities.activityAction,
+      action,
       detail: typeLabels[item.type] ?? words.recentActivities.defaultDetail,
       icon: isPublication ? "document" : "project",
       id: item.publicId,
@@ -126,11 +147,16 @@ function usableHref(href: string | null | undefined, locale: Locale) {
   if (!href) return undefined;
   if (/^https?:\/\//.test(href)) return href;
   if (!/^\/(?:en\/)?nexus(?:$|[/?#])/.test(href)) return undefined;
-  if (locale === "en" && (href === "/nexus" || href.startsWith("/nexus/"))) {
-    const [, path = href, suffix = ""] = /^([^?#]*)(.*)$/.exec(href) ?? [];
-    return `${switchLocaleHref(path, locale)}${suffix}`;
+  const [, path = href, suffix = ""] = /^([^?#]*)(.*)$/.exec(href) ?? [];
+  const decision = resolveNexusRoute(path);
+  const canonicalPath = decision.kind === "redirect" ? decision.to : path;
+  if (
+    locale === "en" &&
+    (canonicalPath === "/nexus" || canonicalPath.startsWith("/nexus/"))
+  ) {
+    return `${switchLocaleHref(canonicalPath, locale)}${suffix}`;
   }
-  return href;
+  return `${canonicalPath}${suffix}`;
 }
 
 function announcements(

@@ -12,7 +12,15 @@ export async function generateMetadata({
 
 export default async function DocumentQuestionsPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/nexus/ask-documents">) {
-  const locale = await pageLocale(params);
-  return <NexusRagQa content={getNexusRagQaContent(locale)} />;
+  const [locale, query] = await Promise.all([pageLocale(params), searchParams]);
+  const initialDocumentId =
+    typeof query.document === "string" ? query.document : undefined;
+  return (
+    <NexusRagQa
+      content={getNexusRagQaContent(locale)}
+      initialDocumentId={initialDocumentId}
+    />
+  );
 }

@@ -223,7 +223,6 @@ export function NexusBroadcastRecipientsPanel({
             </span>
             <NexusBroadcastIcon name="chevronDown" />
           </summary>
-          <p>{copy.completeEmailHint}</p>
           <MemberLinks members={recipients.missingEmailMembers} />
         </details>
       ) : null}
@@ -231,8 +230,6 @@ export function NexusBroadcastRecipientsPanel({
       {recipients.members === 0 ? (
         <p className={styles.panelNote}>{copy.noMembersNote}</p>
       ) : null}
-
-      <p className={styles.panelFootnote}>{copy.footnote}</p>
     </BroadcastPanel>
   );
 }

@@ -49,7 +49,6 @@ export function NexusDashboardOverview({
             <h2 id="dashboard-welcome-title">
               {content.greeting} <span aria-hidden="true">👋</span>
             </h2>
-            <p>{content.intro}</p>
           </div>
 
           <div className={styles.dateBlock}>
@@ -119,10 +118,17 @@ export function NexusDashboardOverview({
 
       {insights}
 
-      <div className={styles.dashboardGrid}>
-        <NexusDashboardResearchActivity content={content} locale={locale} />
-        <NexusDashboardRecentProjects content={content} locale={locale} />
-      </div>
+      {content.activitySeries.length > 0 ||
+      content.recentProjects.length > 0 ? (
+        <div className={styles.dashboardGrid}>
+          {content.activitySeries.length > 0 ? (
+            <NexusDashboardResearchActivity content={content} locale={locale} />
+          ) : null}
+          {content.recentProjects.length > 0 ? (
+            <NexusDashboardRecentProjects content={content} locale={locale} />
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

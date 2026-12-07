@@ -2,6 +2,7 @@
   "id": {
     "allStatusesLabel": "Semua status",
     "askActionLabel": "Tanya",
+    "downloadActionLabel": "Unduh",
     "columns": {
       "action": "Aksi",
       "document": "Dokumen",
@@ -20,7 +21,7 @@
       "noMatchesTitle": "Tidak ada dokumen yang cocok"
     },
     "extractActionLabel": "Ekstrak",
-    "fileErrorLabel": "Pilih berkas PDF atau DOCX berukuran maksimal 50 MB.",
+    "fileErrorLabel": "Pilih berkas PDF, DOCX, TXT, atau MD berukuran maksimal 50 MB.",
     "issueLabel": "Kendala",
     "loadErrorTitle": "Dokumen belum dapat dimuat",
     "metrics": {
@@ -52,12 +53,13 @@
     "updatingSearchLabel": "Memperbarui hasil pencarian...",
     "uploadErrorLabel": "Dokumen belum dapat diunggah.",
     "uploadLabel": "Pilih dokumen",
-    "uploadNote": "PDF atau DOCX, maksimal 50 MB",
+    "uploadNote": "PDF, DOCX, TXT, atau MD, maksimal 50 MB",
     "uploadSuccessLabel": "tersimpan di server dan menunggu pemrosesan."
   },
   "en": {
     "allStatusesLabel": "All statuses",
     "askActionLabel": "Ask",
+    "downloadActionLabel": "Download",
     "columns": {
       "action": "Action",
       "document": "Document",
@@ -76,7 +78,7 @@
       "noMatchesTitle": "No matching documents"
     },
     "extractActionLabel": "Extract",
-    "fileErrorLabel": "Choose a PDF or DOCX file up to 50 MB.",
+    "fileErrorLabel": "Choose a PDF, DOCX, TXT, or MD file up to 50 MB.",
     "issueLabel": "Issue",
     "loadErrorTitle": "Documents could not be loaded",
     "metrics": {
@@ -108,7 +110,7 @@
     "updatingSearchLabel": "Updating search results...",
     "uploadErrorLabel": "The document could not be uploaded.",
     "uploadLabel": "Choose document",
-    "uploadNote": "PDF or DOCX, up to 50 MB",
+    "uploadNote": "PDF, DOCX, TXT, or MD, up to 50 MB",
     "uploadSuccessLabel": "was stored on the server and is waiting to be processed."
   }
 }

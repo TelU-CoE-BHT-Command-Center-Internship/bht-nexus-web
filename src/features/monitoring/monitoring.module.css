@@ -217,9 +217,10 @@
 
 .metricCard[data-variant="summary"] .metricValue {
   margin-top: 0.55rem;
-  font-size: clamp(1.75rem, 2vw, 2.15rem);
+  font-size: clamp(1.05rem, 1.35vw, 1.65rem);
   letter-spacing: -0.035em;
-  line-height: 1.05;
+  line-height: 1.15;
+  overflow-wrap: break-word;
 }
 
 .metricCard[data-variant="summary"] .metricValue small {
@@ -583,6 +584,7 @@
   align-items: stretch;
   justify-content: flex-end;
   gap: 0.6rem;
+  max-width: 100%;
 }
 
 .headerActions > .summaryPeriod {
@@ -691,6 +693,41 @@
 .domainBar[data-at-start="false"]::before,
 .domainBar[data-at-end="false"]::after {
   opacity: 1;
+}
+
+.domainScrollButton {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-nexus-border);
+  border-radius: 999px;
+  background: var(--color-nexus-surface);
+  box-shadow: 0 2px 6px rgb(16 24 40 / 12%);
+  color: var(--color-nexus-text-strong);
+  cursor: pointer;
+  place-items: center;
+  transform: translateY(-50%);
+}
+
+.domainScrollButton[data-side="start"] {
+  left: 0.75rem;
+}
+
+.domainScrollButton[data-side="end"] {
+  right: 0.75rem;
+}
+
+.domainScrollButton svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 /* Chips never wrap to a second row so the row height stays the same. */
@@ -1241,7 +1278,7 @@
   }
 }
 
-@media (max-width: 74.99rem) {
+@media (max-width: 89.99rem) {
   .summaryMetricGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1421,9 +1458,10 @@
 .indicatorQuarterGrid dd {
   margin: 0.4rem 0 0;
   color: var(--color-nexus-text-strong);
-  font-size: 1.125rem;
+  font-size: clamp(0.85rem, 1.1vw, 1.05rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .indicatorQuarterGrid dd small {
@@ -1463,13 +1501,6 @@
 .indicatorReferences > div {
   margin-top: 0;
   align-items: start;
-}
-
-.indicatorMethodNote {
-  margin: 0.75rem 0 0;
-  color: var(--color-nexus-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.6;
 }
 
 @media (max-width: 74.99rem) {

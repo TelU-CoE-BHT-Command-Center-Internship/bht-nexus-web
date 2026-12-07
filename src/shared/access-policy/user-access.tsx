@@ -696,11 +696,6 @@ export function NexusUserAccess({
         )}
       </section>
 
-      <p className={styles.closingNote}>
-        {text.penyesuaianIniHanyaBerlakuUntuk} {personName}{" "}
-        {text.danTidakMengubahHakAkses}
-      </p>
-
       {saveError ? (
         <div className={styles.saveError} role="alert">
           <NexusWorkspaceNotice tone="danger">{saveError}</NexusWorkspaceNotice>

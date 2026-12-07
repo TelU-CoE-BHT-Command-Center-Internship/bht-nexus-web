@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "@configs/api";
 import {
   DOCUMENT_UPLOAD_LIMIT_BYTES,
   RAG_LIBRARY_DEFAULT_PAGE_SIZE,
@@ -52,6 +53,13 @@ import type {
 } from "./rag-library-content";
 
 const [firstPageSize, ...otherPageSizes] = RAG_LIBRARY_PAGE_SIZES;
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  "pdf",
+  "docx",
+  "txt",
+  "md",
+  "markdown",
+]);
 
 function DocumentIcon({ name }: { name: "document" | "queue" | "ready" }) {
   const shared = {
@@ -201,7 +209,8 @@ export function NexusRagLibrary({
     if (!file || isUploading) return;
     const extension = file.name.split(".").pop()?.toLocaleLowerCase();
     if (
-      (extension !== "pdf" && extension !== "docx") ||
+      !extension ||
+      !ALLOWED_UPLOAD_EXTENSIONS.has(extension) ||
       file.size > DOCUMENT_UPLOAD_LIMIT_BYTES
     ) {
       setFeedback({ message: content.fileErrorLabel, tone: "danger" });
@@ -265,38 +274,40 @@ export function NexusRagLibrary({
       content.locale,
       "extraction",
     )}?document=${encodeURIComponent(document.id)}`;
-    const action =
-      processingStatus === "succeeded" && document.capabilities.length > 0 ? (
-        <span className={styles.documentActions} key={`${document.id}-action`}>
-          {document.capabilities.includes("qa") ? (
-            <NexusWorkspaceLinkButton href={questionHref}>
-              {content.askActionLabel}
-            </NexusWorkspaceLinkButton>
-          ) : null}
-          {canCreateJob && document.capabilities.includes("extraction") ? (
-            <NexusWorkspaceLinkButton href={extractionHref}>
-              {content.extractActionLabel}
-            </NexusWorkspaceLinkButton>
-          ) : null}
-        </span>
-      ) : canCreateJob &&
+    const downloadHref = `${API_BASE_URL}/documents/${encodeURIComponent(document.id)}/download`;
+    const action = (
+      <span className={styles.documentActions} key={`${document.id}-action`}>
+        {processingStatus === "succeeded" &&
+        document.capabilities.includes("qa") ? (
+          <NexusWorkspaceLinkButton href={questionHref}>
+            {content.askActionLabel}
+          </NexusWorkspaceLinkButton>
+        ) : null}
+        {processingStatus === "succeeded" &&
+        canCreateJob &&
+        document.capabilities.includes("extraction") ? (
+          <NexusWorkspaceLinkButton href={extractionHref}>
+            {content.extractActionLabel}
+          </NexusWorkspaceLinkButton>
+        ) : null}
+        {canCreateJob &&
         processingStatus === "failed" &&
         !document.notIndexed ? (
-        <NexusWorkspaceButton
-          disabled={reindexingId !== null}
-          key={`${document.id}-action`}
-          onClick={() => void reindex(document.id)}
-          type="button"
-        >
-          {reindexingId === document.id
-            ? content.queueingLabel
-            : content.reindexLabel}
-        </NexusWorkspaceButton>
-      ) : (
-        <span className={styles.noAction} key={`${document.id}-action`}>
-          —
-        </span>
-      );
+          <NexusWorkspaceButton
+            disabled={reindexingId !== null}
+            onClick={() => void reindex(document.id)}
+            type="button"
+          >
+            {reindexingId === document.id
+              ? content.queueingLabel
+              : content.reindexLabel}
+          </NexusWorkspaceButton>
+        ) : null}
+        <NexusWorkspaceLinkButton external href={downloadHref}>
+          {content.downloadActionLabel}
+        </NexusWorkspaceLinkButton>
+      </span>
+    );
     return {
       id: document.id,
       cells: {
@@ -370,7 +381,7 @@ export function NexusRagLibrary({
               {content.uploadLabel}
               <input
                 disabled={isUploading}
-                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept=".pdf,.docx,.txt,.md,.markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
                 className={styles.fileInput}
                 onChange={addDocument}
                 type="file"

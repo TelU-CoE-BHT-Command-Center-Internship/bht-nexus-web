@@ -432,11 +432,11 @@
 .nexusWordmark {
   margin: 0;
   color: var(--color-paper);
-  font-family: var(--font-serif);
-  font-size: clamp(4rem, 5.2vw, 5.75rem);
+  font-family: var(--font-sans);
+  font-size: clamp(3.75rem, 5vw, 5.25rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
   text-wrap: balance;
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Cropper, { type Area, type Point } from "react-easy-crop";
+import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import { membersText } from "@/shared/members/members-text";
 import "react-easy-crop/react-easy-crop.css";
@@ -173,7 +174,9 @@ export function NexusMemberPhotoEditor({
               crop={crop}
               cropShape="round"
               cropperProps={{
-                "aria-label": `Atur posisi foto ${personName}`,
+                "aria-label": fill(text.aturPosisiFotoNama, {
+                  name: personName,
+                }),
               }}
               disableAutomaticStylesInjection
               image={imageSrc}

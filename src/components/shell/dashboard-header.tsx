@@ -17,6 +17,7 @@ import type { Locale } from "@/i18n/locales";
 import { switchLocaleHref } from "@/i18n/nexus-routes";
 import { signOut } from "@/lib/api-auth";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
+import { NEXUS_CLUSTER_COOKIE } from "@/shared/cluster-scope/cluster-cookie";
 import { resetDismissedAnnouncementsForSession } from "@/shared/dashboard/dashboard-announcement-session";
 
 export type DashboardHeaderPanel = "notifications" | "profile";
@@ -129,6 +130,7 @@ export function NexusDashboardHeader({
       }
     }
     resetDismissedAnnouncementsForSession();
+    document.cookie = `${NEXUS_CLUSTER_COOKIE}=; path=/; max-age=0`;
     /* Full navigation, so workspace pages do not stay in the browser cache. */
     window.location.replace(content.signOutHref);
   }

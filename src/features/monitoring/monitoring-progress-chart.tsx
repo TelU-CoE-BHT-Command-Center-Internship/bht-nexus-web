@@ -2,7 +2,10 @@
 
 import { type CSSProperties, useState } from "react";
 import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
+import type { MonitoringNumberFormat } from "@/shared/content/monitoring-workbook";
+import { formatMonitoringValue } from "@/shared/official-records/monitoring-evaluation";
 import styles from "./monitoring.module.css";
 import { type MonitoringUiText, monitoringUiText } from "./monitoring-ui-text";
 
@@ -14,6 +17,7 @@ export type MonitoringProgressPoint = {
   id: string;
   /** Long indicator name; used as the row title, not the axis. */
   label: string;
+  numberFormat?: MonitoringNumberFormat;
   /** Ratio of achievement to target in percent; may exceed 100. */
   progressPercent: number | null;
   realization: number | null;
@@ -52,21 +56,33 @@ function progressSegments(point: MonitoringProgressPoint) {
   }
 
   const reported = Math.min(Math.max(point.progressPercent ?? 0, 0), 100);
-  return { remaining: 100 - reported, reported, unavailable: 0 };
+  return {
+    remaining: reported > 0 ? 100 - reported : 0,
+    reported,
+    unavailable: 0,
+  };
 }
 
 function progressDescription(
   point: MonitoringProgressPoint,
   ui: MonitoringUiText,
+  locale: Locale,
 ) {
   if (point.status === "unavailable") {
     return fill(ui.progressChart.ariaUnavailable, { id: point.id });
   }
+  const format = point.numberFormat ?? "count";
   return fill(ui.progressChart.ariaValue, {
     id: point.id,
     percent: point.progressPercent ?? 0,
-    realization: point.realization ?? 0,
-    target: point.target ?? ui.common.notAvailableLower,
+    realization:
+      point.realization === null
+        ? 0
+        : formatMonitoringValue(point.realization, format, locale),
+    target:
+      point.target === null
+        ? ui.common.notAvailableLower
+        : formatMonitoringValue(point.target, format, locale),
   });
 }
 
@@ -84,7 +100,8 @@ export function MonitoringProgressChart({
   /** Marker of the active data set so the row animation replays when it changes. */
   scopeKey: string;
 }) {
-  const ui = monitoringUiText(useLocale());
+  const locale = useLocale();
+  const ui = monitoringUiText(locale);
   const statusLabels: Record<MonitoringProgressStatus, string> = {
     "not-reached": ui.progressChart.status.notReached,
     reached: ui.progressChart.status.reached,
@@ -140,7 +157,7 @@ export function MonitoringProgressChart({
                       ? undefined
                       : Math.min(point.progressPercent ?? 0, 100)
                   }
-                  aria-valuetext={progressDescription(point, ui)}
+                  aria-valuetext={progressDescription(point, ui, locale)}
                   className={styles.categoryProgressTrack}
                   role="progressbar"
                 >

@@ -111,12 +111,13 @@ function draftReducer(
 }
 
 function draftFromSaved(row: SavedBroadcast): BroadcastDraft {
+  const images = Array.isArray(row.images) ? row.images : [];
   return {
     subject: row.subject,
     content: broadcastEditorContent(row.document),
     recipientMode: "ACTIVE_MEMBERS_WITH_EMAIL",
     images: Object.fromEntries(
-      row.images.map((image) => [
+      images.map((image) => [
         image.imageId,
         {
           id: image.imageId,
@@ -627,7 +628,6 @@ export function NexusBroadcastStudio({
                   <h3 id={ids.composer}>
                     {saved ? copy.savedTitle : copy.createTitle}
                   </h3>
-                  <p>{copy.composerDescription}</p>
                 </div>
                 <div className={styles.composerActions}>
                   {!isReadOnly ? (
@@ -851,7 +851,6 @@ export function NexusBroadcastStudio({
                   {copy.refreshResultsButton}
                 </NexusWorkspaceButton>
               </div>
-              <p>{copy.deliveriesIntro}</p>
               <ul className={styles.deliveryList}>
                 {detail.deliveries.slice(0, deliveryLimit).map((delivery) => (
                   <li key={delivery.publicId}>

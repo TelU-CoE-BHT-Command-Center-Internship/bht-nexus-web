@@ -37,9 +37,10 @@ export async function getManualSubmissionDraft(
   domain: ManualSubmissionInput["domain"],
 ): Promise<ManualSubmissionDraft | null> {
   try {
-    return await apiFetch<ManualSubmissionDraft>(
+    const result = await apiFetch<{ draft: ManualSubmissionDraft | null }>(
       `/submissions/drafts/${domain}`,
     );
+    return result.draft;
   } catch (error) {
     if (error instanceof ApiRequestError && error.status === 404) return null;
     throw error;

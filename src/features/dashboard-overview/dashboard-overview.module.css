@@ -69,11 +69,11 @@
 .welcomeCopy h2 {
   margin: 0;
   color: #071c41;
-  font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 2.6vw, 2.65rem);
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, 2.45vw, 2.45rem);
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
   text-wrap: balance;
 }
 
@@ -637,6 +637,10 @@
 @media (max-width: 72rem) {
   .metricsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metricCard:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 

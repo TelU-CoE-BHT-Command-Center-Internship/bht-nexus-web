@@ -1,6 +1,5 @@
 {
   "id": {
-    "workbookActor": "Workbook KM 2026",
     "defaultUnit": "Jumlah",
     "customUnit": "Jumlah/Milyar Rupiah",
     "evidenceReference": "Workbook KM 2026 · List KM kolom Eviden",
@@ -178,48 +177,56 @@
       },
       "KM-1": {
         "businessDateLabel": "Tanggal mulai kontrak",
+        "customUnit": "Rupiah",
         "calculation": "Jumlah nilai pendanaan kontrak riset nasional dan internasional.",
         "definition": "Semua pendapatan hibah dan kontrak untuk riset baik murni maupun komersial.",
         "purpose": "Mengukur kemampuan lembaga dalam pencapaian akselerasi riset."
       },
       "KM-2": {
         "businessDateLabel": "Periode pencatatan",
+        "customUnit": "%",
         "calculation": "Rata-rata rasio operating dan persentase piutang tertagih konsolidasi.",
         "definition": "Common Indicator Operating Ratio & Cash Collection Telkom University.",
         "purpose": "Mengukur kemampuan menjaga rasio pendapatan, beban, dan piutang tertagih."
       },
       "KM-3": {
         "businessDateLabel": "Periode pencatatan",
+        "customUnit": "%",
         "calculation": "Persentase realisasi penyerapan anggaran beban total terhadap target RKA.",
         "definition": "Realisasi penyerapan total anggaran CoE dibanding target RKA tahun berjalan.",
         "purpose": "Mengukur pengendalian penyerapan anggaran total CoE."
       },
       "KM-4": {
         "businessDateLabel": "Periode pencatatan",
+        "customUnit": "%",
         "calculation": "Persentase realisasi penyerapan anggaran pengembangan CoE terhadap anggaran pengembangan.",
         "definition": "Realisasi penyerapan anggaran pengembangan CoE dibanding total RKA pengembangan.",
         "purpose": "Mengukur pengendalian penyerapan anggaran pengembangan CoE."
       },
       "KM-5": {
         "businessDateLabel": "Periode pencatatan",
+        "customUnit": "%",
         "calculation": "Persentase pendapatan dari komersialisasi inovasi terhadap RKA pendapatan.",
         "definition": "Realisasi pendapatan yang bersumber dari inovasi tim CoE.",
         "purpose": "Mengukur pendapatan dari komersialisasi hasil penelitian CoE."
       },
       "KM-6": {
         "businessDateLabel": "Periode pencatatan",
-        "calculation": "Persentase pendapatan hibah eksternal di luar DRPM dan LPDP terhadap RKA.",
+        "customUnit": "Rupiah",
+        "calculation": "Realisasi pendapatan hibah eksternal di luar DRPM dan LPDP (Rupiah).",
         "definition": "Realisasi pendapatan hibah riset eksternal non-DRPM dan non-LPDP.",
         "purpose": "Mengukur perolehan hibah eksternal di luar skema DRPM/LPDP."
       },
       "KM-7": {
         "businessDateLabel": "Periode pencatatan",
+        "customUnit": "Juta Rp",
         "calculation": "Jumlah pendapatan (Juta Rp) dari inovasi ber-HKI atau spin-off/startup.",
         "definition": "Revenue generating dari inovasi ber-HKI atau spin-off/startup.",
         "purpose": "Mengukur pendapatan dari hilirisasi inovasi ber-HKI atau spin-off."
       },
       "KM-8": {
         "businessDateLabel": "Periode pencatatan",
+        "customUnit": "Milyar Rp",
         "calculation": "Jumlah total pendapatan (Milyar Rp) dari riset, non-riset, dan komersialisasi.",
         "definition": "Total revenue generating dari berbagai sumber kegiatan CoE.",
         "purpose": "Mengukur kemampuan CoE menghasilkan pendapatan multi-sumber."
@@ -287,7 +294,6 @@
     }
   },
   "en": {
-    "workbookActor": "KM 2026 Workbook",
     "defaultUnit": "Count",
     "customUnit": "Count / Billion IDR",
     "evidenceReference": "KM 2026 Workbook · List KM Evidence column",
@@ -465,48 +471,56 @@
       },
       "KM-1": {
         "businessDateLabel": "Contract start date",
+        "customUnit": "IDR",
         "calculation": "Sum of national and international research contract funding amounts.",
         "definition": "All grant and contract research income from pure and commercial schemes.",
         "purpose": "Measures the unit capability to accelerate research income."
       },
       "KM-2": {
         "businessDateLabel": "Reporting period",
+        "customUnit": "%",
         "calculation": "Consolidated average operating ratio and cash collection percentage.",
         "definition": "Common Indicator Operating Ratio & Cash Collection Telkom University.",
         "purpose": "Measures capability to maintain revenue-expense ratio and cash collection."
       },
       "KM-3": {
         "businessDateLabel": "Reporting period",
+        "customUnit": "%",
         "calculation": "Percentage realization of total CoE expenditure against annual RKA budget.",
         "definition": "Total budget absorption against the current year CoE RKA target.",
         "purpose": "Measures control of total CoE budget absorption."
       },
       "KM-4": {
         "businessDateLabel": "Reporting period",
+        "customUnit": "%",
         "calculation": "Percentage realization of development budget absorption against development RKA.",
         "definition": "Development budget absorption against total CoE development allocation.",
         "purpose": "Measures control of CoE development budget absorption."
       },
       "KM-5": {
         "businessDateLabel": "Reporting period",
+        "customUnit": "%",
         "calculation": "Percentage of revenue from innovation commercialization against RKA revenue.",
         "definition": "Revenue realization sourced from innovations initiated by CoE.",
         "purpose": "Measures revenue generated from commercialization of CoE research outcomes."
       },
       "KM-6": {
         "businessDateLabel": "Reporting period",
-        "calculation": "Percentage of external non-DRPM and non-LPDP research grant revenue against RKA.",
+        "customUnit": "IDR",
+        "calculation": "Realization of external non-DRPM and non-LPDP research grant revenue (IDR).",
         "definition": "External research grant revenue excluding DRPM and LPDP schemes.",
         "purpose": "Measures diversification into external grants outside DRPM/LPDP."
       },
       "KM-7": {
         "businessDateLabel": "Reporting period",
+        "customUnit": "Million IDR",
         "calculation": "Total income (Million IDR) from IP-backed innovations or spin-off/startups.",
         "definition": "Revenue generating from IP-backed innovations or spin-off/startups.",
         "purpose": "Measures revenue from commercialized IP innovations and spin-offs."
       },
       "KM-8": {
         "businessDateLabel": "Reporting period",
+        "customUnit": "Billion IDR",
         "calculation": "Total revenue (Billion IDR) from research, non-research, and commercialization.",
         "definition": "Consolidated revenue generating across CoE activities.",
         "purpose": "Measures overall multi-source revenue generation capability."

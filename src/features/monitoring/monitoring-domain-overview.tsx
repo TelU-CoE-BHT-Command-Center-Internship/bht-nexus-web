@@ -12,8 +12,10 @@ import {
   nexusWorkspaceRecordStyles as recordStyles,
 } from "@/components/workspace/workspace-records";
 import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { MONITORING_STATUS } from "@/shared/content/monitoring-workbook";
+import { formatMonitoringValue } from "@/shared/official-records/monitoring-evaluation";
 import styles from "./monitoring.module.css";
 import { MonitoringComposition } from "./monitoring-composition";
 import {
@@ -72,6 +74,7 @@ function progressPoint(
   return {
     id: indicator.id,
     label: indicator.label,
+    numberFormat: indicator.numberFormat,
     progressPercent: indicator.progressPercent,
     realization: indicator.realization,
     status:
@@ -92,8 +95,18 @@ function percentLabel(share: number) {
  * Target as it is. The workbook uses one number for almost all indicators, but combined targets
  * like `9/1M` are shown whole and not split into comparison numbers.
  */
-function targetLabel(indicator: MonitoringIndicatorSummary, fallback: string) {
-  if (indicator.target !== null) return String(indicator.target);
+function targetLabel(
+  indicator: MonitoringIndicatorSummary,
+  fallback: string,
+  locale: Locale,
+) {
+  if (indicator.target !== null) {
+    return formatMonitoringValue(
+      indicator.target,
+      indicator.numberFormat,
+      locale,
+    );
+  }
   return indicator.targetLiteral ?? fallback;
 }
 
@@ -294,8 +307,16 @@ export function NexusMonitoringDomainOverview({
                 items={visibleGaps.map((gap) => ({
                   detail: fill(ui.domainOverview.gaps.gapDetail, {
                     percent: gap.progressPercent ?? 0,
-                    realization: gap.realization,
-                    target: gap.target,
+                    realization: formatMonitoringValue(
+                      gap.realization,
+                      gap.numberFormat,
+                      locale,
+                    ),
+                    target: formatMonitoringValue(
+                      gap.target,
+                      gap.numberFormat,
+                      locale,
+                    ),
                   }),
                   href: gap.detailHref,
                   id: gap.id,
@@ -303,9 +324,18 @@ export function NexusMonitoringDomainOverview({
                   share: (gap.progressPercent ?? 0) / 100,
                   value: gap.gap,
                 }))}
-                valueLabel={(item) =>
-                  fill(ui.domainOverview.gaps.gapValue, { count: item.value })
-                }
+                valueLabel={(item) => {
+                  const matchedGap = visibleGaps.find(
+                    (gap) => gap.id === item.id,
+                  );
+                  return fill(ui.domainOverview.gaps.gapValue, {
+                    count: formatMonitoringValue(
+                      item.value,
+                      matchedGap?.numberFormat ?? "count",
+                      locale,
+                    ),
+                  });
+                }}
               />
               {hiddenGaps > 0 ? (
                 <MonitoringChartSummary>
@@ -473,13 +503,21 @@ export function NexusMonitoringDomainOverview({
                   realization:
                     indicator.realization === null
                       ? ui.common.notComputable
-                      : `${indicator.realization}`,
+                      : formatMonitoringValue(
+                          indicator.realization,
+                          indicator.numberFormat,
+                          locale,
+                        ),
                   status: (
                     <NexusWorkspaceTableBadge tone={indicator.statusTone}>
                       {indicator.statusLabel}
                     </NexusWorkspaceTableBadge>
                   ),
-                  target: targetLabel(indicator, ui.common.notAvailable),
+                  target: targetLabel(
+                    indicator,
+                    ui.common.notAvailable,
+                    locale,
+                  ),
                 },
                 id: indicator.id,
                 mobile: (
@@ -506,7 +544,11 @@ export function NexusMonitoringDomainOverview({
                         <div>
                           <dt>{ui.domainOverview.table.columns.target}</dt>
                           <dd>
-                            {targetLabel(indicator, ui.common.notAvailable)}
+                            {targetLabel(
+                              indicator,
+                              ui.common.notAvailable,
+                              locale,
+                            )}
                           </dd>
                         </div>
                         <div>
@@ -514,7 +556,11 @@ export function NexusMonitoringDomainOverview({
                           <dd>
                             {indicator.realization === null
                               ? ui.common.notComputable
-                              : indicator.realization}
+                              : formatMonitoringValue(
+                                  indicator.realization,
+                                  indicator.numberFormat,
+                                  locale,
+                                )}
                           </dd>
                         </div>
                         <div>

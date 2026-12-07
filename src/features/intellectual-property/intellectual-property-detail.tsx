@@ -303,7 +303,6 @@ export function NexusIntellectualPropertyDetail({
               {text.metadataPengajuan}
             </h3>
           </div>
-          <p>{text.identitasRekamResmi}</p>
         </div>
         <dl className={detail.metadataDetails}>
           {metadataItems.map((item) => (
@@ -342,12 +341,7 @@ export function NexusIntellectualPropertyDetail({
               {text.klasifikasiPelaporan}
             </h3>
           </div>
-          <p>{text.keterkaitanIndikatorKm}</p>
         </div>
-
-        <p className={detail.explanation}>
-          {text.klasifikasiHanyaMenentukanBagaimanaRekam}
-        </p>
 
         <ul className={detail.kmLinkList}>
           {record.kmLinks.length === 0 ? (
@@ -397,10 +391,6 @@ export function NexusIntellectualPropertyDetail({
           </p>
         </div>
 
-        <p className={detail.explanation}>
-          {text.nomorPencatatanMenentukanApakahPengajuan}
-        </p>
-
         <NexusMetadataCompletenessList
           items={metadataItems}
           proposal={proposal}
@@ -418,7 +408,6 @@ export function NexusIntellectualPropertyDetail({
               {text.sumberDanJejakData}
             </h3>
           </div>
-          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
@@ -468,7 +457,6 @@ export function NexusIntellectualPropertyDetail({
               {text.keputusanTinjauan}
             </h3>
           </div>
-          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>

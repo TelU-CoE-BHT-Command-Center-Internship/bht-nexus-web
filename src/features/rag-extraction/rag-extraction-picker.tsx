@@ -37,9 +37,18 @@ const TERMINAL: readonly JobStatus[] = [
   "failed_permanently",
 ];
 
+const ACTIVE_EXTRACTION_STORAGE_KEY = "nexus-active-extraction-job";
+
+type StoredExtractionJob = {
+  documentId: string;
+  id: string;
+  profileId: string;
+};
+
 type NexusRagExtractionPickerProps = {
   canCreateJob?: boolean;
   description: string;
+  initialDocumentId?: string;
   locale: Locale;
   title: string;
 };
@@ -47,6 +56,7 @@ type NexusRagExtractionPickerProps = {
 export function NexusRagExtractionPicker({
   canCreateJob = true,
   description,
+  initialDocumentId,
   locale,
   title,
 }: NexusRagExtractionPickerProps) {
@@ -56,7 +66,7 @@ export function NexusRagExtractionPicker({
   const catalog = useNexusDocumentCatalog(locale);
   const [profiles, setProfiles] = useState<ExtractionProfile[]>([]);
   const [profilesError, setProfilesError] = useState("");
-  const [chosenDocument, setChosenDocument] = useState("");
+  const [chosenDocument, setChosenDocument] = useState(initialDocumentId ?? "");
   const [chosenProfile, setChosenProfile] = useState("");
   const [isDocumentOpen, setIsDocumentOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -67,6 +77,41 @@ export function NexusRagExtractionPicker({
     status: JobStatus;
   } | null>(null);
   const [candidateCount, setCandidateCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(ACTIVE_EXTRACTION_STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    let saved: StoredExtractionJob | null = null;
+    try {
+      saved = JSON.parse(raw) as StoredExtractionJob;
+    } catch {
+      sessionStorage.removeItem(ACTIVE_EXTRACTION_STORAGE_KEY);
+      return;
+    }
+    if (!saved?.id) return;
+    if (!initialDocumentId && saved.documentId) {
+      setChosenDocument((current) => current || saved.documentId);
+    }
+    if (saved.profileId) {
+      setChosenProfile((current) => current || saved.profileId);
+    }
+    let cancelled = false;
+    getJob(saved.id)
+      .then((record) => {
+        if (!cancelled) setJob({ id: record.publicId, status: record.status });
+      })
+      .catch(() => {
+        sessionStorage.removeItem(ACTIVE_EXTRACTION_STORAGE_KEY);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialDocumentId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -158,9 +203,9 @@ export function NexusRagExtractionPicker({
       id: "extraction-profile",
       label: copy.profileSelectLabel,
       options: [
-        { label: `${first.id} · ${first.name[locale]}`, value: first.id },
+        { label: first.name[locale], value: first.id },
         ...rest.map((profile) => ({
-          label: `${profile.id} · ${profile.name[locale]}`,
+          label: profile.name[locale],
           value: profile.id,
         })),
       ],
@@ -181,11 +226,26 @@ export function NexusRagExtractionPicker({
         documentPublicId: documentId,
         profile: profileId,
       });
+      const status: JobStatus =
+        created.status === "queued" ? "queued" : "running";
       setJob({
         id: created.jobPublicId,
-        status: created.status === "queued" ? "queued" : "running",
+        status,
       });
+      try {
+        sessionStorage.setItem(
+          ACTIVE_EXTRACTION_STORAGE_KEY,
+          JSON.stringify({
+            documentId,
+            id: created.jobPublicId,
+            profileId,
+          } satisfies StoredExtractionJob),
+        );
+      } catch {
+        // Ignore storage quota issues.
+      }
     } catch (cause) {
+      sessionStorage.removeItem(ACTIVE_EXTRACTION_STORAGE_KEY);
       setJob(null);
       setError(apiErrorMessage(cause, copy.startError, locale));
     } finally {
@@ -203,10 +263,7 @@ export function NexusRagExtractionPicker({
       <NexusDocumentNav locale={locale} />
       <div className={styles.empty}>
         <div className={styles.panel}>
-          <NexusWorkspaceCard
-            description={copy.cardDescription}
-            title={copy.cardTitle}
-          >
+          <NexusWorkspaceCard title={copy.cardTitle}>
             <div className={styles.picker}>
               {documentConfig ? (
                 <NexusWorkspaceSelect
@@ -262,10 +319,7 @@ export function NexusRagExtractionPicker({
               }
             >
               {fill(copy.statusMessage, {
-                status: getAutomationStatusLabel(
-                  locale,
-                  job.status,
-                ).toLocaleLowerCase(),
+                status: getAutomationStatusLabel(locale, job.status),
               })}
               {job.status !== "succeeded" || candidateCount === null
                 ? ""

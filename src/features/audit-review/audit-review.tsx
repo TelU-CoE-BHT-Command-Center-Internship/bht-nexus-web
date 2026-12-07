@@ -710,20 +710,10 @@ export function NexusAuditReview({
         unavailable={queue.state === "error"}
       />
 
-      <section aria-labelledby="audit-queue-title" className={styles.queue}>
-        <div className={styles.queueIntro}>
-          <div>
-            <span className={styles.queueEyebrow}>
-              {copy.queueIntro.eyebrow}
-            </span>
-            <h3 id="audit-queue-title">{copy.queueIntro.title}</h3>
-            <p className={styles.queueDescription}>
-              {copy.queueIntro.description}
-            </p>
-          </div>
-          <NexusWorkspaceNotice>{copy.queueIntro.notice}</NexusWorkspaceNotice>
-        </div>
-
+      <section
+        aria-labelledby="audit-review-queue-table-title"
+        className={styles.queue}
+      >
         <NexusWorkspaceTabs
           activeId={source}
           label={copy.tabs.ariaLabel}

@@ -1,8 +1,12 @@
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import { MONITORING_WORKBOOK_INDICATORS } from "@/shared/content/monitoring-workbook";
 import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
-import type { NexusIndicatorTarget } from "@/shared/official-records/monitoring-evaluation";
+import {
+  NEXUS_EVALUATION_PERIOD,
+  type NexusIndicatorTarget,
+} from "@/shared/official-records/monitoring-evaluation";
 
 /**
  * Evaluation periods registered in KM Monitoring. The period from the KM 2026 workbook is the
@@ -88,11 +92,17 @@ export function nexusTargetLookup(
     }
   }
 
+  const km1FallbackValue =
+    periodId === NEXUS_EVALUATION_PERIOD
+      ? (MONITORING_WORKBOOK_INDICATORS.find((item) => item.id === "KM-1")
+          ?.targetValue ?? null)
+      : null;
+
   return (indicatorId) =>
     byIndicator.get(indicatorId) ?? {
       literal: null,
       reference: fill(text.targetNotSetForPeriod, { periodId }),
-      value: null,
+      value: indicatorId === "KM-1" ? km1FallbackValue : null,
       version: 0,
     };
 }

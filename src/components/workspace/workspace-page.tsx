@@ -19,8 +19,8 @@ type NexusWorkspacePageProps = {
   actions?: ReactNode;
   children: ReactNode;
   clusterScope?: boolean;
-  description: string;
-  descriptionId: string;
+  description?: string;
+  descriptionId?: string;
   meta?: string;
   title: string;
   titleId: string;
@@ -37,25 +37,22 @@ export function NexusWorkspacePage({
   actions,
   children,
   clusterScope = false,
-  description,
-  descriptionId,
   meta,
   title,
   titleId,
 }: NexusWorkspacePageProps) {
   return (
-    <section
-      aria-describedby={descriptionId}
-      aria-labelledby={titleId}
-      className={styles.page}
-    >
+    <section aria-labelledby={titleId} className={styles.page}>
       <header className={styles.header}>
         <div>
           <h2 id={titleId}>{title}</h2>
-          <p id={descriptionId}>{description}</p>
         </div>
-        {actions ? <div className={styles.actions}>{actions}</div> : null}
-        {meta ? <span className={styles.meta}>{meta}</span> : null}
+        {actions || meta ? (
+          <div className={styles.actionsColumn}>
+            {actions ? <div className={styles.actions}>{actions}</div> : null}
+            {meta ? <span className={styles.meta}>{meta}</span> : null}
+          </div>
+        ) : null}
       </header>
       {clusterScope ? <NexusClusterFilterBar /> : null}
       {children}
@@ -91,7 +88,7 @@ export function NexusWorkspaceMetrics({
           <div className={styles.cardCopy}>
             <h3>{metric.label}</h3>
             <p>
-              <strong>{unavailable ? "–" : (metric.value ?? "–")}</strong>
+              <strong>{unavailable ? "–" : (metric.value ?? "–")}</strong>{" "}
               <span>{metric.unit}</span>
             </p>
           </div>

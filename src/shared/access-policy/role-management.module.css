@@ -198,27 +198,6 @@
   line-height: 1.45;
 }
 
-.rolePanelNote {
-  padding: 0.8rem;
-  border: 1px solid #d8e3f2;
-  border-radius: 0.6rem;
-  background: #f4f8fd;
-}
-
-.rolePanelNote strong {
-  display: block;
-  color: var(--color-brand-navy);
-  font-size: 0.75rem;
-  font-weight: 680;
-}
-
-.rolePanelNote p {
-  margin: 0.3rem 0 0;
-  color: var(--color-nexus-text-soft);
-  font-size: 0.7rem;
-  line-height: 1.5;
-}
-
 /* Rincian peran */
 
 .roleDetail {
@@ -346,13 +325,6 @@
 
 .roleDetailPanel th[data-column="action"] {
   width: 7rem;
-}
-
-.matrixGuidance {
-  margin: 0 0 0.75rem;
-  color: var(--color-nexus-text-muted);
-  font-size: 0.72rem;
-  line-height: 1.5;
 }
 
 .userIdentity,

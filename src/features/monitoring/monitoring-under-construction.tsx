@@ -18,11 +18,11 @@ import { MonitoringIcon } from "./monitoring-ui";
 import { monitoringUiText } from "./monitoring-ui-text";
 
 const sourceRoutes: Record<string, string> = {
-  akademik: "academic",
-  bisnis: "contracts",
-  inovasi: "intellectual-property",
-  "pengabdian-masyarakat": "activities",
-  proposal: "contracts",
+  academic: "academic",
+  business: "contracts",
+  innovation: "intellectual-property",
+  "community-service": "activities",
+  proposals: "contracts",
 };
 
 /**

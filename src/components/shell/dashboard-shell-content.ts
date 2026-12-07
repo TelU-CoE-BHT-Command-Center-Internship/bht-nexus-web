@@ -224,6 +224,13 @@ export function getNexusDashboardShellPreviewContent(
         label: item.label,
       })),
   );
+  const searchPreview = searchItems
+    .slice(0, 2)
+    .map((item) => item.label)
+    .join(", ");
+  const searchPlaceholder = searchPreview
+    ? fill(text.searchPlaceholderWithItems, { items: searchPreview })
+    : text.searchPlaceholder;
 
   return {
     accessDeniedDescription: text.accessDeniedDescription,
@@ -260,7 +267,7 @@ export function getNexusDashboardShellPreviewContent(
     searchEmptyLabel: text.searchEmptyLabel,
     searchItems,
     searchLabel: text.searchLabel,
-    searchPlaceholder: text.searchPlaceholder,
+    searchPlaceholder,
     signOutErrorLabel: text.signOutErrorLabel,
     signOutHref: workspaceHref(locale, "sign-in"),
     signOutLabel: text.signOutLabel,

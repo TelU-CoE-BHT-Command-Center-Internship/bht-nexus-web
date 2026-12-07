@@ -200,6 +200,10 @@ function useDomainScroller() {
     event.stopPropagation();
   };
 
+  const scrollDomains = (direction: -1 | 1) => {
+    rowRef.current?.scrollBy({ behavior: "smooth", left: direction * 240 });
+  };
+
   return {
     edges,
     isDragging,
@@ -211,6 +215,7 @@ function useDomainScroller() {
       onPointerUp: endDrag,
     },
     rowRef,
+    scrollDomains,
   };
 }
 
@@ -236,7 +241,8 @@ function NexusMonitoringLandingContent({
     null,
   );
   const [exportError, setExportError] = useState("");
-  const { edges, isDragging, rowHandlers, rowRef } = useDomainScroller();
+  const { edges, isDragging, rowHandlers, rowRef, scrollDomains } =
+    useDomainScroller();
   const { input, isKnownPeriod, period, periodOptions } =
     useNexusMonitoringData(periodId);
   const { categories, domainViews, indicatorProgress, targetSummary, updates } =
@@ -348,6 +354,19 @@ function NexusMonitoringLandingContent({
         data-at-end={edges.atEnd}
         data-at-start={edges.atStart}
       >
+        {!edges.atStart ? (
+          <button
+            aria-label={ui.landing.scrollDomainsPreviousLabel}
+            className={styles.domainScrollButton}
+            data-side="start"
+            onClick={() => scrollDomains(-1)}
+            type="button"
+          >
+            <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
+              <path d="M12.5 5 7.5 10l5 5" />
+            </svg>
+          </button>
+        ) : null}
         <TabsPrimitive.Root
           onValueChange={(nextValue) => {
             if (typeof nextValue === "string") {
@@ -387,6 +406,19 @@ function NexusMonitoringLandingContent({
             })}
           </TabsPrimitive.List>
         </TabsPrimitive.Root>
+        {!edges.atEnd ? (
+          <button
+            aria-label={ui.landing.scrollDomainsNextLabel}
+            className={styles.domainScrollButton}
+            data-side="end"
+            onClick={() => scrollDomains(1)}
+            type="button"
+          >
+            <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
+              <path d="M7.5 5l5 5-5 5" />
+            </svg>
+          </button>
+        ) : null}
       </div>
 
       {notice ? (

@@ -105,7 +105,6 @@ function BroadcastHistory({ entries }: { entries: BroadcastHistoryEntry[] }) {
         </span>
         <div>
           <h3 id="broadcast-history-title">{copy.historyTitle}</h3>
-          <p>{copy.historyDescription}</p>
         </div>
       </header>
       {entries.length === 0 ? (
@@ -221,7 +220,6 @@ export function NexusBroadcast({
       <section aria-labelledby="broadcast-title" className={styles.hero}>
         <div className={styles.heroCopy}>
           <h2 id="broadcast-title">{copy.heroTitle}</h2>
-          <p>{copy.heroDescription}</p>
         </div>
         <BroadcastHeroIllustration />
       </section>

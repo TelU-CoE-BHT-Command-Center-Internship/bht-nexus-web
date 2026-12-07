@@ -28,7 +28,7 @@ export type RagHistoryItem = {
   language: string;
   question: string;
   queryPublicId: string;
-  refusalReason: string | null;
+  refusalReason: { en: string; id: string } | null;
 };
 
 export type ExtractionProfile = {
@@ -42,7 +42,6 @@ export type ExtractionJob = {
   documentPublicId: string;
   jobPublicId: string;
   profile?: string;
-  schemaId?: string;
   status: string;
 };
 
@@ -57,9 +56,8 @@ export function askDocuments(input: {
   });
 }
 
-export async function listRagHistory(): Promise<RagHistoryItem[]> {
-  const result = await apiFetch<{ data: RagHistoryItem[] }>("/rag/history");
-  return result.data;
+export function listRagHistory(): Promise<RagHistoryItem[]> {
+  return apiFetch<RagHistoryItem[]>("/rag/history");
 }
 
 export async function listExtractionProfiles(): Promise<ExtractionProfile[]> {

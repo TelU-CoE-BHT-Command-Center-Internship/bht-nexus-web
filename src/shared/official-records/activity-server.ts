@@ -53,7 +53,7 @@ const groupByKind: Record<ActivityKind, ActivityGroup> = {
   non_research_contract: "community_service",
   international_visit: "research_network",
   invited_speaker: "research_network",
-  community_development: "business",
+  community_development: "community_service",
   journal_management: "community_service",
   conference_management: "community_service",
   proposal_drtpm: "community_service",

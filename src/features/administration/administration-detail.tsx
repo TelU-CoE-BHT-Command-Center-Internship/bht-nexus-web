@@ -277,7 +277,10 @@ function AccountRelationshipSummary({
         <div className={styles.relationCardActions}>
           {relationship.member && canOpenMembers ? (
             <NexusWorkspaceLinkButton
-              href={relatedDataHref("/nexus/anggota", relationship.member.id)}
+              href={relatedDataHref(
+                workspaceHref(locale, "members"),
+                relationship.member.id,
+              )}
             >
               {text.bukaAnggota}
             </NexusWorkspaceLinkButton>
@@ -398,7 +401,6 @@ export function NexusAdministrationDetail({
             </span>
             <div>
               <h3>{text.informasiAkun}</h3>
-              <p>{text.emailMenjadiIdentitasMasukDan}</p>
             </div>
           </header>
           <dl className={styles.definitionGrid}>
@@ -437,7 +439,6 @@ export function NexusAdministrationDetail({
             </span>
             <div>
               <h3>{text.profilPengguna2}</h3>
-              <p>{text.informasiPribadiDiisiOlehPemilik}</p>
             </div>
           </header>
           <AccountProfileSummary profile={profile} />
@@ -450,7 +451,6 @@ export function NexusAdministrationDetail({
             </span>
             <div>
               <h3>{text.hubunganAnggota}</h3>
-              <p>{text.akunDanProfilAnggotaTetap}</p>
             </div>
           </header>
           <AccountRelationshipSummary
@@ -468,7 +468,6 @@ export function NexusAdministrationDetail({
             </span>
             <div>
               <h3>{text.peranAmpHakAkses}</h3>
-              <p>{text.peranMenetapkanHakAksesBawaan}</p>
             </div>
           </header>
           <div className={styles.roleSummary}>
@@ -525,7 +524,6 @@ export function NexusAdministrationDetail({
             </span>
             <div>
               <h3>{text.tindakan}</h3>
-              <p>{text.hanyaTindakanYangSesuaiDengan}</p>
             </div>
           </header>
           {isOwnAccount &&

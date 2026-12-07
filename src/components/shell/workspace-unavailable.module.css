@@ -33,16 +33,15 @@
 .eyebrow {
   margin: 0.5rem 0 0;
   color: #6757d8;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .card h1 {
   margin: 0;
   color: var(--color-nexus-text-strong);
   font-size: clamp(1.2rem, 3vw, 1.45rem);
+  font-weight: 600;
   line-height: 1.3;
 }
 

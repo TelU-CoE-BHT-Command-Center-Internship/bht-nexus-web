@@ -33,6 +33,7 @@ type NexusWorkspaceFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 type NexusWorkspaceLinkButtonProps = {
   children: ReactNode;
   className?: string;
+  external?: boolean;
   href: string;
   tone?: "primary" | "secondary";
 };
@@ -217,9 +218,23 @@ export function NexusWorkspaceField({
 export function NexusWorkspaceLinkButton({
   children,
   className,
+  external = false,
   href,
   tone = "secondary",
 }: NexusWorkspaceLinkButtonProps) {
+  if (external) {
+    return (
+      <a
+        className={`${styles.button} ${className ?? ""}`}
+        data-tone={tone}
+        href={href}
+        rel="noreferrer"
+        target="_blank"
+      >
+        {children}
+      </a>
+    );
+  }
   return (
     <Link
       className={`${styles.button} ${className ?? ""}`}

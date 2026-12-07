@@ -13,7 +13,7 @@
     "profilesLoadError": "Profil ekstraksi belum dapat dimuat.",
     "startError": "Ekstraksi belum dapat dimulai.",
     "startLabel": "Mulai ekstraksi",
-    "statusMessage": "Ekstraksi {status}.",
+    "statusMessage": "Status ekstraksi: {status}.",
     "title": "Ekstraksi Dokumen"
   },
   "en": {
@@ -30,7 +30,7 @@
     "profilesLoadError": "Extraction profiles could not be loaded.",
     "startError": "The extraction could not be started.",
     "startLabel": "Start extraction",
-    "statusMessage": "Extraction {status}.",
+    "statusMessage": "Extraction status: {status}.",
     "title": "Document Extraction"
   }
 }

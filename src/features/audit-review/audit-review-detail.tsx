@@ -198,7 +198,12 @@ function CandidateOverview({
             descriptor={copy.candidatePartyRole}
             name={record.primaryPerson}
           />
-          <ReviewPerson descriptor={copy.dataOwnerRole} name={record.owner} />
+          {record.owner &&
+          record.owner !== "—" &&
+          record.owner.trim().toLowerCase() !==
+            record.primaryPerson.trim().toLowerCase() ? (
+            <ReviewPerson descriptor={copy.dataOwnerRole} name={record.owner} />
+          ) : null}
         </ul>
       </div>
     </section>
@@ -240,7 +245,6 @@ function MetadataSection({
         })}
         title={copy.title}
       />
-      <p className={drawerStyles.reviewExplanation}>{copy.description}</p>
       <dl className={drawerStyles.reviewMetadataGrid}>
         {metadataLayout.map(({ field: item, isWide }) => {
           const isAvailable =
@@ -286,7 +290,6 @@ function MatchAssessment({
         <div>
           <span>{copy.staleEyebrow}</span>
           <h3>{copy.staleTitle}</h3>
-          <p>{copy.staleBody}</p>
         </div>
       </section>
     );
@@ -307,9 +310,6 @@ function MatchAssessment({
         <h3>
           {exactIdentifier ? copy.exactIdentifierTitle : copy.matchCompareTitle}
         </h3>
-        <p>
-          {exactIdentifier ? copy.exactIdentifierBody : copy.matchCompareBody}
-        </p>
       </div>
     </section>
   );
@@ -431,9 +431,7 @@ function OfficialMatchSection({
             );
           })}
         </div>
-      ) : (
-        <NexusWorkspaceNotice>{copy.emptyNotice}</NexusWorkspaceNotice>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -699,9 +697,6 @@ function SourceEvidenceSection({
               </dd>
             </div>
           </dl>
-          <p>
-            {selectedMatch ? copy.officialSafeNote : copy.noInternalMatchNote}
-          </p>
         </article>
       </div>
 
@@ -770,15 +765,17 @@ function SourceEvidenceSection({
               </p>
             </article>
           ))
-        ) : (
+        ) : kpiResolution?.status === "removed" ||
+          kpiResolution?.status === "undetermined" ||
+          record.kpiUnresolvedHint ? (
           <NexusWorkspaceNotice>
             {kpiResolution?.status === "removed"
               ? copy.kpiRemovedNotice
               : kpiResolution?.status === "undetermined"
                 ? copy.kpiUndeterminedNotice
-                : (record.kpiUnresolvedHint ?? copy.kpiDefaultNotice)}
+                : record.kpiUnresolvedHint}
           </NexusWorkspaceNotice>
-        )}
+        ) : null}
       </div>
 
       <details className={drawerStyles.reviewProvenance}>

@@ -59,6 +59,8 @@
       "descriptionAll": "Gambaran umum capaian KM di seluruh domain.",
       "descriptionDomain": "Gambaran umum capaian KM kategori {domain}.",
       "domainPickerAria": "Pilih domain KM",
+      "scrollDomainsPreviousLabel": "Geser domain ke kiri",
+      "scrollDomainsNextLabel": "Geser domain ke kanan",
       "metrics": {
         "indicatorsLabel": "Indikator KM",
         "indicatorsDetail": "{count} domain · {period}",
@@ -76,7 +78,6 @@
       "domainChartDescription": "Status indikator terhadap target tahunan {period} di setiap domain.",
       "domainChartAria": "Status target {period} pada sembilan domain KM: {reached} tercapai, {notReached} di bawah target, {unavailable} belum dihitung.",
       "gaugeTitle": "Capaian terhadap Target Tahunan",
-      "gaugeDescription": "Indikator terhitung yang sudah memenuhi target.",
       "gaugeCenterLabel": "indikator memenuhi target",
       "gaugePill": "{computed} dari {total} indikator dapat dihitung",
       "footerReached": "Memenuhi",
@@ -240,15 +241,17 @@
       "previousAria": "Indikator sebelumnya: {id} · {label}",
       "nextAria": "Indikator berikutnya: {id} · {label}",
       "progressShare": "{percent}% dari target",
-      "progressExceeded": "Realisasi {realization} melampaui target {target} sebanyak {difference} rekam ({share}).",
+      "progressExceeded": "Realisasi {realization} melampaui target {target} sebesar {difference} ({share}).",
       "progressExact": "Realisasi {realization} tepat memenuhi target {target} ({share}).",
-      "progressShort": "Realisasi {realization} masih kurang {gap} rekam dari target {target} ({share}).",
+      "progressShort": "Realisasi {realization} masih kurang {gap} dari target {target} ({share}).",
       "metrics": {
         "annualTarget": "Target tahunan",
         "targetDetailVersioned": "Periode {period} · versi target {version}",
         "targetDetailUnset": "Periode {period} · target belum ditetapkan",
         "realization": "Realisasi",
         "realizationDetail": "Dari {count} rekam resmi yang tertaut",
+        "realizationManualDetail": "Dari isian nilai manual tahunan",
+        "realizationDerivedDetail": "Dihitung otomatis dari rekam sumber resmi",
         "difference": "Selisih target",
         "differenceDetail": "Realisasi − target tahunan",
         "progress": "Capaian target"
@@ -302,7 +305,6 @@
       },
       "rules": {
         "summaryTitle": "Definisi indikator",
-        "summarySubtitle": "Ketentuan pengukuran dan persyaratan eviden",
         "cardTitle": "Aturan Pengukuran",
         "cardDescription": "Definisi yang digunakan untuk pengukuran indikator pada periode evaluasi ini.",
         "unitLabel": "Satuan",
@@ -313,8 +315,7 @@
         "quarterBasisDetail": "{dateField} pada rekam resmi, atau triwulan laporan jika tanggal kosong; tanggal selalu diutamakan.",
         "evidenceLabel": "Eviden",
         "noEvidenceRequirement": "Belum ada persyaratan eviden khusus yang tercatat pada definisi indikator ini."
-      },
-      "methodNote": "Realisasi dihitung dari rekam resmi yang memenuhi syarat; kandidat di Tinjauan belum dihitung dan filter triwulan tidak mengubah total tahunan."
+      }
     }
   },
   "en": {
@@ -377,6 +378,8 @@
       "descriptionAll": "Overview of KM achievement across all domains.",
       "descriptionDomain": "Overview of KM achievement in the {domain} category.",
       "domainPickerAria": "Select KM domain",
+      "scrollDomainsPreviousLabel": "Scroll domains left",
+      "scrollDomainsNextLabel": "Scroll domains right",
       "metrics": {
         "indicatorsLabel": "KM Indicators",
         "indicatorsDetail": "{count} domains · {period}",
@@ -394,7 +397,6 @@
       "domainChartDescription": "Indicator status against the {period} annual target in each domain.",
       "domainChartAria": "{period} target status across nine KM domains: {reached} met, {notReached} below target, {unavailable} not computed.",
       "gaugeTitle": "Progress Toward Annual Targets",
-      "gaugeDescription": "Computable indicators that have met their target.",
       "gaugeCenterLabel": "indicators meeting target",
       "gaugePill": "{computed} of {total} indicators computable",
       "footerReached": "Target met",
@@ -558,15 +560,17 @@
       "previousAria": "Previous indicator: {id} · {label}",
       "nextAria": "Next indicator: {id} · {label}",
       "progressShare": "{percent}% of target",
-      "progressExceeded": "Realization of {realization} exceeds the target of {target} by {difference} records ({share}).",
+      "progressExceeded": "Realization of {realization} exceeds the target of {target} by {difference} ({share}).",
       "progressExact": "Realization of {realization} exactly meets the target of {target} ({share}).",
-      "progressShort": "Realization of {realization} is short by {gap} records from the target of {target} ({share}).",
+      "progressShort": "Realization of {realization} is short by {gap} from the target of {target} ({share}).",
       "metrics": {
         "annualTarget": "Annual target",
         "targetDetailVersioned": "Period {period} · target version {version}",
         "targetDetailUnset": "Period {period} · target not set",
         "realization": "Realization",
         "realizationDetail": "From {count} linked official records",
+        "realizationManualDetail": "From annual manual value entries",
+        "realizationDerivedDetail": "Computed automatically from official source records",
         "difference": "Target difference",
         "differenceDetail": "Realization − annual target",
         "progress": "Target achievement"
@@ -620,7 +624,6 @@
       },
       "rules": {
         "summaryTitle": "Indicator definition",
-        "summarySubtitle": "Measurement rules and evidence requirements",
         "cardTitle": "Measurement Rules",
         "cardDescription": "Definitions used to measure this indicator in the current evaluation period.",
         "unitLabel": "Unit",
@@ -631,8 +634,7 @@
         "quarterBasisDetail": "{dateField} on the official record, or reported quarter when undated; the date always takes precedence.",
         "evidenceLabel": "Evidence",
         "noEvidenceRequirement": "No specific evidence requirement is recorded in this indicator's definition yet."
-      },
-      "methodNote": "Realization counts eligible official records only; pending Review candidates are excluded and quarter filters do not alter the annual total."
+      }
     }
   }
 }

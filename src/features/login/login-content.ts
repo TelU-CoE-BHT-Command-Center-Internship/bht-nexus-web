@@ -21,7 +21,7 @@ const routes: Record<
   Pick<NexusLoginContent, "destinationHref" | "switchLocaleHref">
 > = {
   id: { destinationHref: "/nexus", switchLocaleHref: "/en/nexus/sign-in" },
-  en: { destinationHref: "/en/nexus", switchLocaleHref: "/nexus/masuk" },
+  en: { destinationHref: "/en/nexus", switchLocaleHref: "/nexus/sign-in" },
 };
 
 export function getNexusLoginContent(locale: Locale): NexusLoginContent {

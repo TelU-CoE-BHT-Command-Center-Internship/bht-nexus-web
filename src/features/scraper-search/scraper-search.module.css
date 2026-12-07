@@ -89,28 +89,25 @@
   overflow-wrap: anywhere;
 }
 
-.workspace th[data-column="primary"] {
-  width: 19rem;
-}
-
-.workspace th[data-column="source"] {
-  width: 7.5rem;
-}
-
-.workspace th[data-column="status"] {
-  width: 9.5rem;
-}
-
-.workspace th[data-column="result"] {
+.workspace th[data-column="sinta"],
+.workspace th[data-column="scholar"] {
   width: 6.5rem;
 }
 
+.workspace th[data-column="status"] {
+  width: 8.75rem;
+}
+
+.workspace th[data-column="result"] {
+  width: 6rem;
+}
+
 .workspace th[data-column="submitted"] {
-  width: 8.5rem;
+  width: 7.75rem;
 }
 
 .workspace th[data-column="action"] {
-  width: 9.5rem;
+  width: 8.75rem;
 }
 
 .historyToolbar {

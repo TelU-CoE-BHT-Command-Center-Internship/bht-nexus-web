@@ -674,13 +674,6 @@
   line-height: 1.5;
 }
 
-.closingNote {
-  margin: 0.9rem 0 0;
-  color: var(--color-nexus-text-muted);
-  font-size: 0.73rem;
-  line-height: 1.55;
-}
-
 /* Action row sticks to the bottom so it needs no scrolling first. */
 
 .actionBar {

@@ -114,7 +114,6 @@ export function NexusMonitoringSummaryAnalytics({
             <h3 id="monitoring-summary-target-gauge">
               {ui.summaryAnalytics.gaugeTitle}
             </h3>
-            <p>{ui.summaryAnalytics.gaugeDescription}</p>
           </div>
           <div className={styles.targetChartWrap}>
             <div className={styles.targetChart}>

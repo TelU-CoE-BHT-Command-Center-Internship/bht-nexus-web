@@ -185,7 +185,7 @@ export function NexusMemberDetail({
               </a>
             ) : (
               <span>
-                <MemberIcon name="email" /> {text.emailPersonalBelumTercatat}
+                <MemberIcon name="email" /> {text.emailInstitusiBelumTercatat}
               </span>
             )}
             <span>
@@ -459,7 +459,6 @@ export function NexusMemberDetail({
           <section className={styles.relatedSection}>
             <div>
               <h3>{text.dataResmiYangTerkaitDengan}</h3>
-              <p>{text.pilihKatalogUntukMelihatData}</p>
             </div>
             <div className={styles.relatedGrid}>
               {visibleCatalogs.map((catalog) => (
@@ -550,7 +549,6 @@ export function NexusMemberDetail({
                   <MemberIcon name="link" />
                 </span>
                 <h3>{text.hubunganAkunPerluDiperiksa}</h3>
-                <p>{text.terdapatCatatanAkunYangBertentangan}</p>
                 {showsAccountManagement ? (
                   accountManagementAvailable ? (
                     <NexusWorkspaceLinkButton
@@ -569,7 +567,6 @@ export function NexusMemberDetail({
                     </NexusWorkspacePlannedButton>
                   )
                 ) : null}
-                <small>{text.periksaHubunganYangBenarSebelum}</small>
               </div>
             ) : (
               <div className={styles.accessEmpty}>
@@ -577,18 +574,14 @@ export function NexusMemberDetail({
                   <MemberIcon name="lock" />
                 </span>
                 <h3>{text.belumMemilikiAksesBhtNexus}</h3>
-                <p>{text.anggotaTetapDapatDicatatTanpa}</p>
                 {showsAccountManagement ? (
                   accountManagementAvailable ? (
-                    <>
-                      <NexusWorkspaceLinkButton
-                        href={`${workspaceHref(locale, "administration")}?inviteMember=${encodeURIComponent(member.id)}`}
-                        tone="primary"
-                      >
-                        {text.beriAksesBhtNexus}
-                      </NexusWorkspaceLinkButton>
-                      <small>{text.alurUndanganAkanDibukaDengan}</small>
-                    </>
+                    <NexusWorkspaceLinkButton
+                      href={`${workspaceHref(locale, "administration")}?inviteMember=${encodeURIComponent(member.id)}`}
+                      tone="primary"
+                    >
+                      {text.beriAksesBhtNexus}
+                    </NexusWorkspaceLinkButton>
                   ) : (
                     <NexusWorkspacePlannedButton locale={locale} tone="primary">
                       {text.beriAksesBhtNexus}

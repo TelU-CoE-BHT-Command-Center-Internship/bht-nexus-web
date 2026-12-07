@@ -536,10 +536,10 @@ export function NexusAdministrationInviteDrawer({
                 type="submit"
               >
                 {step < 4
-                  ? "Lanjutkan"
+                  ? text.lanjutkan
                   : isSubmitting
-                    ? "Membuat undangan…"
-                    : "Buat undangan"}
+                    ? text.membuatUndangan
+                    : text.buatUndangan}
               </NexusWorkspaceButton>
             </footer>
           </form>
@@ -548,8 +548,8 @@ export function NexusAdministrationInviteDrawer({
 
       {discardConfirmationOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan mengisi"
-          confirmLabel="Buang draft"
+          cancelLabel={text.lanjutkanMengisi}
+          confirmLabel={text.buangDraft}
           description={text.identitasHubunganAnggotaDanPeran2}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={() => {

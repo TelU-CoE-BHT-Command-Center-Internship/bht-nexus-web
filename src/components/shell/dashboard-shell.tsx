@@ -68,6 +68,17 @@ export function NexusDashboardShell({
     return () => window.removeEventListener("pageshow", revalidateRestoredPage);
   }, []);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileMenuOpen]);
+
   useLayoutEffect(() => {
     if (pathname) {
       document.scrollingElement?.scrollTo({ left: 0, top: 0 });

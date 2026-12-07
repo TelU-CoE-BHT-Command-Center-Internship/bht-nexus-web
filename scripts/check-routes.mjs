@@ -57,8 +57,8 @@ for (const route of config.NEXUS_ROUTES) {
     problems.push(`${route.en}: no page at ${page}/page.tsx`);
 
   expect(
-    `/nexus/${route.id}`,
-    resolveNexusRoute(`/nexus/${sample(route.id)}`),
+    `/nexus/${route.en}`,
+    resolveNexusRoute(`/nexus/${sample(route.en)}`),
     {
       kind: "rewrite",
       to: `/id/nexus/${sample(route.en)}`,
@@ -69,7 +69,7 @@ for (const route of config.NEXUS_ROUTES) {
     resolveNexusRoute(`/id/nexus/${sample(route.en)}`),
     {
       kind: "redirect",
-      to: `/nexus/${sample(route.id)}`,
+      to: `/nexus/${sample(route.en)}`,
     },
   );
   const ready = config.NEXUS_ENGLISH_READY.includes(route.en.split("/")[0]);
@@ -80,16 +80,26 @@ for (const route of config.NEXUS_ROUTES) {
       ? { kind: "pass" }
       : { kind: "redirect", to: config.NEXUS_ENGLISH_STATUS_ROUTE },
   );
-  // The language switch keeps the page, or leads to the status page when English is not ready.
+  // The language switch keeps the English address segment and toggles only the /en prefix.
   expect(
-    `switch /nexus/${route.id} to en`,
-    switchLocaleHref(`/nexus/${sample(route.id)}`, "en"),
+    `switch /nexus/${route.en} to en`,
+    switchLocaleHref(`/nexus/${sample(route.en)}`, "en"),
     ready ? `/en/nexus/${sample(route.en)}` : config.NEXUS_ENGLISH_STATUS_ROUTE,
   );
   expect(
     `switch /en/nexus/${route.en} to id`,
     switchLocaleHref(`/en/nexus/${sample(route.en)}`, "id"),
-    `/nexus/${sample(route.id)}`,
+    `/nexus/${sample(route.en)}`,
+  );
+}
+for (const legacy of config.NEXUS_LEGACY_ROUTES) {
+  expect(
+    `legacy /nexus/${legacy.id}`,
+    resolveNexusRoute(`/nexus/${sample(legacy.id)}`),
+    {
+      kind: "redirect",
+      to: `/nexus/${sample(legacy.en)}`,
+    },
   );
 }
 for (const slug of config.NEXUS_ENGLISH_READY)
@@ -108,13 +118,22 @@ expect("/en/nexus", resolveNexusRoute("/en/nexus"), { kind: "pass" });
 expect("status page", resolveNexusRoute(config.NEXUS_ENGLISH_STATUS_ROUTE), {
   kind: "pass",
 });
-// A domain slug that equals a page name must not be translated.
+// Legacy Indonesian monitoring domain slugs redirect cleanly to English domain slugs.
 expect(
   "/nexus/monitoring/akademik",
   resolveNexusRoute("/nexus/monitoring/akademik"),
   {
+    kind: "redirect",
+    to: "/nexus/monitoring/academic",
+  },
+);
+// A domain slug like academic is preserved inside /monitoring/academic (not treated as /academic).
+expect(
+  "/nexus/monitoring/academic",
+  resolveNexusRoute("/nexus/monitoring/academic"),
+  {
     kind: "rewrite",
-    to: "/id/nexus/monitoring/akademik",
+    to: "/id/nexus/monitoring/academic",
   },
 );
 expect("unknown", resolveNexusRoute("/nexus/tidak-ada"), { kind: "pass" });

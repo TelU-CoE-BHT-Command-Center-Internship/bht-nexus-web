@@ -56,12 +56,12 @@ const shellContent = load("src/components/shell/dashboard-shell-content.ts", {
 const expectedRoles = {
   admin: {
     firstEn: "/en/nexus/administration",
-    firstId: "/nexus/administrasi",
+    firstId: "/nexus/administration",
     menu: ["members", "administration"],
   },
   auditor: {
     firstEn: "/en/nexus/reviews",
-    firstId: "/nexus/tinjauan",
+    firstId: "/nexus/reviews",
     menu: [
       "dashboard",
       "monitoring",
@@ -78,7 +78,7 @@ const expectedRoles = {
   },
   cluster_head: {
     firstEn: "/en/nexus/reviews",
-    firstId: "/nexus/tinjauan",
+    firstId: "/nexus/reviews",
     menu: [
       "dashboard",
       "monitoring",
@@ -110,17 +110,17 @@ const expectedRoles = {
   },
   external_partner: {
     firstEn: "/en/nexus/publications",
-    firstId: "/nexus/publikasi",
+    firstId: "/nexus/publications",
     menu: ["publications"],
   },
   intern: {
     firstEn: "/en/nexus/publications",
-    firstId: "/nexus/publikasi",
+    firstId: "/nexus/publications",
     menu: ["publications"],
   },
   member: {
     firstEn: "/en/nexus/publications",
-    firstId: "/nexus/publikasi",
+    firstId: "/nexus/publications",
     menu: [
       "publications",
       "intellectual-property",
@@ -132,7 +132,7 @@ const expectedRoles = {
   },
   officer: {
     firstEn: "/en/nexus/collection",
-    firstId: "/nexus/pengumpulan",
+    firstId: "/nexus/collection",
     menu: [
       "dashboard",
       "monitoring",
@@ -193,7 +193,7 @@ expectEqual(
     workspaceAccess.nexusWorkspaceAccessFromSession(["admin"], ["member.read"]),
     "id",
   ),
-  "/nexus/anggota",
+  "/nexus/members",
 );
 expectEqual(
   "custom role fallback",

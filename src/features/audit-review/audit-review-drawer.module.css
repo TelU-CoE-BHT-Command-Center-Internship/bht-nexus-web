@@ -242,17 +242,6 @@
   text-align: right;
 }
 
-.reviewExplanation {
-  margin: 0 0 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border-left: 0.18rem solid #7798c4;
-  border-radius: 0.42rem;
-  background: #f1f5fa;
-  color: #60718a;
-  font-size: 0.66rem;
-  line-height: 1.5;
-}
-
 .reviewMetadataGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -358,10 +347,8 @@
 
 .reviewAssessment > div:last-child > span {
   color: #c3273e;
-  font-size: 0.58rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .reviewAssessment[data-tone="possible"] > div:last-child > span {
@@ -809,10 +796,8 @@
 
 .reviewKpiCallout > span {
   color: #6757d8;
-  font-size: 0.57rem;
-  font-weight: 800;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .reviewKpiCallout > strong {
@@ -1019,10 +1004,8 @@
 .reviewDecisionImpact > span,
 .reviewConfirmation > div:first-child > span {
   color: #5d50ba;
-  font-size: 0.58rem;
-  font-weight: 800;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .reviewDecisionImpact > strong,

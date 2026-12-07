@@ -238,8 +238,9 @@ function jobRecordToCollectionJob(
   };
 }
 
-function statusTone(status: CollectionJob["status"]) {
-  if (status === "succeeded") return "success" as const;
+function statusTone(status: CollectionJob["status"], hasIssue = false) {
+  if (status === "succeeded")
+    return hasIssue ? ("waiting" as const) : ("success" as const);
   if (status === "failed" || status === "failed_permanently")
     return "danger" as const;
   if (status === "running") return "info" as const;
@@ -736,7 +737,12 @@ export function NexusScraperSearch({
   }
 
   const rows = visibleJobs.map((job) => {
-    const tone = statusTone(job.status);
+    const hasPartialIssue =
+      job.status === "succeeded" && Boolean(job.failureReason);
+    const tone = statusTone(job.status, hasPartialIssue);
+    const badgeLabel = hasPartialIssue
+      ? text.table.partialStatusLabel
+      : job.statusLabel;
     const isLocal = job.id.startsWith("local-");
     const isBusy = busyJobIds.has(job.id);
     const reviewSync = reviewSyncs[job.id];
@@ -837,7 +843,7 @@ export function NexusScraperSearch({
         status: (
           <span className={styles.statusDetail}>
             <NexusWorkspaceTableBadge tone={tone}>
-              {job.statusLabel}
+              {badgeLabel}
             </NexusWorkspaceTableBadge>
             {job.failureReason ? (
               <NexusWorkspaceInfoHint
@@ -864,7 +870,7 @@ export function NexusScraperSearch({
           action={action}
           eyebrow={
             <NexusWorkspaceTableBadge tone={tone}>
-              {job.statusLabel}
+              {badgeLabel}
             </NexusWorkspaceTableBadge>
           }
           meta={
@@ -926,14 +932,10 @@ export function NexusScraperSearch({
         unavailable={loadJobsError !== null}
       />
       <div className={styles.workspace}>
-        <NexusWorkspaceCard
-          description={text.form.cardDescription}
-          title={text.form.cardTitle}
-        >
+        <NexusWorkspaceCard title={text.form.cardTitle}>
           {activeMemberBinding ? (
             <div className={styles.feedback}>
               <NexusMemberContext
-                description={text.form.memberContextDescription}
                 label={text.form.memberContextLabel}
                 memberName={activeMemberBinding.memberName}
                 sourceLabel={text.sources.sinta}
@@ -941,7 +943,7 @@ export function NexusScraperSearch({
             </div>
           ) : null}
           {capabilities.canCreateJob ? (
-            <form className={styles.form} onSubmit={submit}>
+            <form className={styles.form} noValidate onSubmit={submit}>
               <NexusWorkspaceField
                 autoComplete="off"
                 id="collection-name"

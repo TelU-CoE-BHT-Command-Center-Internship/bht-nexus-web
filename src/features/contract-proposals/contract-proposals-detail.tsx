@@ -328,7 +328,6 @@ export function NexusContractProposalDetail({
             <span className={detail.sectionIndex}>01</span>
             <h3 id="contract-proposal-metadata-title">{text.metadataRekam}</h3>
           </div>
-          <p>{text.bidangMengikutiJenisKontrakAtau}</p>
         </div>
         <dl className={detail.metadataDetails}>
           {metadataItems.map((item) => (
@@ -364,11 +363,7 @@ export function NexusContractProposalDetail({
               {text.klasifikasiPelaporan}
             </h3>
           </div>
-          <p>{text.keterkaitanIndikatorKm}</p>
         </div>
-        <p className={detail.explanation}>
-          {text.proposalTetapDicatatSebagaiPengajuan}
-        </p>
         <ul className={detail.kmLinkList}>
           {record.kmLinks.length === 0 ? (
             <li data-empty="true">
@@ -416,9 +411,6 @@ export function NexusContractProposalDetail({
               : text.semuaBidangPadaPemeriksaanIni}
           </p>
         </div>
-        <p className={detail.explanation}>
-          {text.dokumenYangTersimpanInternalBukan}
-        </p>
         <NexusMetadataCompletenessList
           items={metadataItems}
           proposal={proposal}
@@ -436,7 +428,6 @@ export function NexusContractProposalDetail({
               {text.sumberDanJejakData}
             </h3>
           </div>
-          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
@@ -486,7 +477,6 @@ export function NexusContractProposalDetail({
               {text.keputusanTinjauan}
             </h3>
           </div>
-          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>

@@ -2,7 +2,7 @@
 
 import announcementIcon from "@data/assets/icons/announcement.svg";
 import Image from "next/image";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import {
@@ -28,6 +28,22 @@ function CloseIcon() {
   );
 }
 
+function PrevIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
+function NextIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 function ArrowIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
@@ -46,13 +62,18 @@ export function NexusDashboardAnnouncement({
     getServerDismissedAnnouncementSnapshot,
   );
   const dismissedIds = readDismissedAnnouncementIds(dismissedSnapshot);
-  const activeAnnouncement = announcements.find(
+  const visibleAnnouncements = announcements.filter(
     (announcement) => !dismissedIds.includes(announcement.id),
   );
+  const [cursor, setCursor] = useState(0);
 
-  if (!activeAnnouncement) {
+  if (visibleAnnouncements.length === 0) {
     return null;
   }
+
+  const activeAnnouncement =
+    visibleAnnouncements[cursor % visibleAnnouncements.length] ??
+    visibleAnnouncements[0];
 
   const activePosition =
     announcements.findIndex(
@@ -90,6 +111,36 @@ export function NexusDashboardAnnouncement({
             </span>
             {positionLabel}
           </span>
+          {visibleAnnouncements.length > 1 ? (
+            <div className={styles.navButtons}>
+              <button
+                aria-label={words.previousLabel}
+                className={styles.navButton}
+                onClick={() =>
+                  setCursor(
+                    (current) =>
+                      (current - 1 + visibleAnnouncements.length) %
+                      visibleAnnouncements.length,
+                  )
+                }
+                type="button"
+              >
+                <PrevIcon />
+              </button>
+              <button
+                aria-label={words.nextLabel}
+                className={styles.navButton}
+                onClick={() =>
+                  setCursor(
+                    (current) => (current + 1) % visibleAnnouncements.length,
+                  )
+                }
+                type="button"
+              >
+                <NextIcon />
+              </button>
+            </div>
+          ) : null}
         </div>
         <p className={styles.summary}>{activeAnnouncement.summary}</p>
         {activeAnnouncement.deadlineLabel ? (

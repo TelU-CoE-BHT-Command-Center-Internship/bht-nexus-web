@@ -77,6 +77,42 @@
   white-space: nowrap;
 }
 
+.navButtons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.navButton {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid rgb(59 157 162 / 24%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 72%);
+  color: #165963;
+  cursor: pointer;
+  place-items: center;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.navButton:hover {
+  border-color: #278e94;
+  background: #ffffff;
+}
+
+.navButton svg {
+  width: 0.82rem;
+  height: 0.82rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.1;
+}
+
 .copy h2 {
   margin: 0;
   color: #0a234a;

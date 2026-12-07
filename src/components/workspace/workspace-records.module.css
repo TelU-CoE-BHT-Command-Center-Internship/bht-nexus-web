@@ -18,7 +18,7 @@
  * takes the remaining space, so the title is never squeezed when other columns are added.
  */
 .desktopTable :where(table) {
-  min-width: 64rem;
+  min-width: 52rem;
 }
 
 .desktopTable th {

@@ -56,11 +56,11 @@ export function NexusWorkspaceDrawer({
       >
         <header className="relative z-[2] flex flex-none items-start justify-between gap-4 border-b border-[var(--color-nexus-border-soft)] bg-[var(--color-nexus-surface)] px-[1.35rem] pt-[1.1rem] pb-[0.95rem] max-[44rem]:px-4">
           <div>
-            <span className="mb-[0.2rem] block text-[0.65rem] font-[750] tracking-[0.065em] text-[#6c5dd3] uppercase">
+            <span className="mb-[0.2rem] block text-[0.75rem] font-semibold text-[#6c5dd3]">
               {eyebrow}
             </span>
             <SheetTitle className="max-[25rem]:text-base">{title}</SheetTitle>
-            <SheetDescription className="mt-[0.2rem] max-[25rem]:max-w-[16rem]">
+            <SheetDescription className="sr-only">
               {description}
             </SheetDescription>
           </div>

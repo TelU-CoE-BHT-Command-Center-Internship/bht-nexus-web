@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { personInitials } from "@/components/workspace/workspace-format";
+import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { DEFAULT_MEMBER_AVATAR_POSITION } from "@/shared/members/member-avatar";
@@ -142,12 +143,11 @@ export function MemberDetailCard({
 
 export function MemberGuidanceCard({
   action,
-  description,
   icon,
   title,
 }: {
   action?: ReactNode;
-  description: string;
+  description?: string;
   icon: MemberIconName;
   title: string;
 }) {
@@ -158,7 +158,6 @@ export function MemberGuidanceCard({
       </span>
       <div className={styles.guidanceCopy}>
         <strong>{title}</strong>
-        <p>{description}</p>
       </div>
       {action ? <div className={styles.guidanceAction}>{action}</div> : null}
     </aside>
@@ -166,6 +165,7 @@ export function MemberGuidanceCard({
 }
 
 export function MemberAvatar({ member }: { member: NexusMemberRecord }) {
+  const text = membersText(useLocale());
   const avatarPosition =
     member.avatarPosition ?? DEFAULT_MEMBER_AVATAR_POSITION;
 
@@ -173,7 +173,7 @@ export function MemberAvatar({ member }: { member: NexusMemberRecord }) {
     <span className={styles.avatarWrap}>
       {member.avatarSrc ? (
         <Image
-          alt={`Foto ${member.name}`}
+          alt={fill(text.fotoNama, { name: member.name })}
           fill
           sizes="(max-width: 768px) 72px, 104px"
           src={member.avatarSrc}
@@ -184,7 +184,7 @@ export function MemberAvatar({ member }: { member: NexusMemberRecord }) {
         />
       ) : (
         <span
-          aria-label={`Inisial ${member.name}`}
+          aria-label={fill(text.inisialNama, { name: member.name })}
           className={styles.avatarFallback}
           role="img"
         >

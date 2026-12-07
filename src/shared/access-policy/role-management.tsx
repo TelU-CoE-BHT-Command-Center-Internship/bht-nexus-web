@@ -801,11 +801,6 @@ export function NexusRoleManagement({
               ))}
             </ul>
           )}
-
-          <div className={styles.rolePanelNote}>
-            <strong>{text.tentangHakAksesBawaan}</strong>
-            <p>{text.hakAksesBawaanBerlakuUntuk}</p>
-          </div>
         </aside>
 
         <section className={styles.roleDetail}>
@@ -851,18 +846,13 @@ export function NexusRoleManagement({
 
               <div className={styles.roleDetailPanel} id="role-detail-panel">
                 {activeTab === "matrix" ? (
-                  <>
-                    <p className={styles.matrixGuidance}>
-                      {text.nyalakanIzinYangDibutuhkanPeran}
-                    </p>
-                    <NexusPermissionMatrix
-                      granted={grantedPermissions}
-                      isReadOnly={!canEditPermissions || isSaving}
-                      modules={modules}
-                      onToggle={togglePermission}
-                      roleLabel={selectedRole.label}
-                    />
-                  </>
+                  <NexusPermissionMatrix
+                    granted={grantedPermissions}
+                    isReadOnly={!canEditPermissions || isSaving}
+                    modules={modules}
+                    onToggle={togglePermission}
+                    roleLabel={selectedRole.label}
+                  />
                 ) : null}
 
                 {activeTab === "users" && accountsKnown ? (

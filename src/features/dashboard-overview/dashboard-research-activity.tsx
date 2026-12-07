@@ -232,7 +232,6 @@ export function NexusDashboardResearchActivity({
       <div className={styles.panelHeader}>
         <div>
           <h2 id="research-activity-title">{content.activityTitle}</h2>
-          <p>{content.activitySubtitle}</p>
         </div>
         {hasData ? (
           <span className={styles.periodControl}>

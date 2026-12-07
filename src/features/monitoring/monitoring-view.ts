@@ -28,6 +28,8 @@ import {
   monitoringCoreText,
 } from "@/shared/official-records/monitoring-core-text";
 import {
+  type MonitoringNumberFormat,
+  type MonitoringRealizationMode,
   type NexusEvaluationPeriodId,
   type NexusMonitoringSourceFamily,
   nexusCategoryEvaluations,
@@ -83,6 +85,7 @@ export type MonitoringIndicatorSummary = {
   id: NexusKmIndicatorId;
   label: string;
   number: number;
+  numberFormat: MonitoringNumberFormat;
   /** Ratio of achievement to target in percent; may exceed 100. */
   progressPercent: number | null;
   realization: number | null;
@@ -92,6 +95,7 @@ export type MonitoringIndicatorSummary = {
   target: number | null;
   /** Target text as written when the workbook has no single number. */
   targetLiteral: string | null;
+  unit: string | null;
 };
 
 export type MonitoringSourceShareView = {
@@ -112,6 +116,7 @@ export type MonitoringGapView = {
   gap: number;
   id: NexusKmIndicatorId;
   label: string;
+  numberFormat: MonitoringNumberFormat;
   progressPercent: number | null;
   realization: number;
   target: number;
@@ -180,6 +185,7 @@ function indicatorSummary(
   locale: Locale,
 ): MonitoringIndicatorSummary {
   const { evaluation } = measurement;
+  const evalText = nexusEvaluationText(evaluation.indicator.id, locale);
   const house = nexusMonitoringSourceHouse(evaluation.sourceFamily, locale);
 
   return {
@@ -192,6 +198,7 @@ function indicatorSummary(
     id: evaluation.indicator.id,
     label: kmIndicatorLabel(evaluation.indicator.id, locale),
     number: evaluation.indicator.number,
+    numberFormat: evalText.numberFormat,
     progressPercent:
       measurement.progress === null
         ? null
@@ -202,6 +209,7 @@ function indicatorSummary(
     statusTone: nexusIndicatorStatusTones[measurement.status],
     target: measurement.target.value,
     targetLiteral: measurement.target.literal,
+    unit: evalText.unit,
   };
 }
 
@@ -225,6 +233,7 @@ function targetGaps(
           gap: target - realization,
           id: indicator.id,
           label: indicator.label,
+          numberFormat: indicator.numberFormat,
           progressPercent: indicator.progressPercent,
           realization,
           target,
@@ -647,6 +656,8 @@ export type MonitoringIndicatorView = {
   targetVersion: number;
   /** Why the achievement cannot be computed yet; empty when it is computed. */
   unavailableReason: string | null;
+  numberFormat: MonitoringNumberFormat;
+  realizationMode: MonitoringRealizationMode;
   unit: string | null;
 };
 
@@ -1217,6 +1228,8 @@ export function buildIndicatorView(
       evaluation.realization.kind === "unavailable"
         ? evalText.unavailableReason
         : null,
+    numberFormat: evalText.numberFormat,
+    realizationMode: evalText.realizationMode,
     unit: evalText.unit,
   };
 }

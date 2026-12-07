@@ -1,11 +1,13 @@
 import { MONITORING_EVALUATION_PERIOD } from "@configs/limits";
 import { fill } from "@/i18n/fill";
-import { LOCALES, type Locale } from "@/i18n/locales";
+import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import {
   MONITORING_DOMAIN_SLUGS,
   MONITORING_SOURCE_ROUTES,
   MONITORING_WORKBOOK_INDICATORS,
+  type MonitoringNumberFormat,
+  type MonitoringRealizationMode,
   type MonitoringSourceFamily,
   type MonitoringWorkbookIndicator,
 } from "@/shared/content/monitoring-workbook";
@@ -103,6 +105,39 @@ export type NexusIndicatorRealizationRule =
  * home, achievement rule and the business date that sets the quarter. The target is not part of it
  * because it belongs to the period.
  */
+export type { MonitoringNumberFormat, MonitoringRealizationMode };
+
+export function formatMonitoringValue(
+  value: number,
+  format: MonitoringNumberFormat,
+  locale: Locale,
+  options?: {
+    includePercentSymbol?: boolean;
+    signDisplay?: Intl.NumberFormatOptions["signDisplay"];
+  },
+): string {
+  const signDisplay = options?.signDisplay ?? "auto";
+  if (format === "currency_idr") {
+    return new Intl.NumberFormat(INTL_LOCALE[locale], {
+      currency: "IDR",
+      maximumFractionDigits: 0,
+      signDisplay,
+      style: "currency",
+    }).format(value);
+  }
+  const fractionDigits =
+    format === "count" ? 0 : Number.isInteger(value) ? 0 : 2;
+  const formatted = new Intl.NumberFormat(INTL_LOCALE[locale], {
+    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: fractionDigits,
+    signDisplay,
+  }).format(value);
+  if (format === "percent" && options?.includePercentSymbol !== false) {
+    return `${formatted}%`;
+  }
+  return formatted;
+}
+
 export type NexusIndicatorEvaluation = {
   businessDateLabel: string;
   calculation: string;
@@ -123,8 +158,10 @@ export type NexusEvaluationText = {
   definition: string;
   evidenceReference: string;
   evidenceValue: string | null;
+  numberFormat: MonitoringNumberFormat;
   previousPeriodLabel: string;
   purpose: string;
+  realizationMode: MonitoringRealizationMode;
   unavailableReason: string | null;
   unit: string | null;
   workbookReference: string;
@@ -137,6 +174,7 @@ const workbookById = new Map<NexusKmIndicatorId, MonitoringWorkbookIndicator>(
 type EvaluationIndicatorCopy = {
   businessDateLabel: string;
   calculation: string;
+  customUnit?: string;
   definition: string;
   purpose: string;
 };
@@ -166,7 +204,7 @@ export function nexusEvaluationText(
   const unit = !workbook.hasUnit
     ? null
     : workbook.hasCustomUnit
-      ? copy.customUnit
+      ? (indicatorCopy.customUnit ?? copy.customUnit)
       : copy.defaultUnit;
 
   return {
@@ -175,8 +213,10 @@ export function nexusEvaluationText(
     definition: indicatorCopy.definition,
     evidenceReference: copy.evidenceReference,
     evidenceValue: null,
+    numberFormat: workbook.numberFormat ?? "count",
     previousPeriodLabel: copy.previousPeriodLabel,
     purpose: indicatorCopy.purpose,
+    realizationMode: workbook.realizationMode ?? "records",
     unavailableReason,
     unit,
     workbookReference: fill(copy.workbookRowTemplate, { row: workbook.row }),

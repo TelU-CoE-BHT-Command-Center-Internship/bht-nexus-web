@@ -333,7 +333,6 @@ export function NexusActivityDetail({
             <span className={detail.sectionIndex}>01</span>
             <h3 id="activity-metadata-title">{text.metadataRekam}</h3>
           </div>
-          <p>{text.bidangMenyesuaikanJenisKegiatan}</p>
         </div>
         <dl className={detail.metadataDetails}>
           {metadataItems.map((item) => (
@@ -369,11 +368,7 @@ export function NexusActivityDetail({
               {text.klasifikasiPelaporan}
             </h3>
           </div>
-          <p>{text.keterkaitanIndikatorKm}</p>
         </div>
-        <p className={detail.explanation}>
-          {text.jenisKegiatanMenentukanBidangYang}
-        </p>
         <ul className={detail.kmLinkList}>
           {record.kmLinks.length === 0 ? (
             <li data-empty="true">
@@ -419,9 +414,6 @@ export function NexusActivityDetail({
               : text.semuaBidangPadaPemeriksaanIni}
           </p>
         </div>
-        <p className={detail.explanation}>
-          {text.buktiYangTersimpanInternalTidak}
-        </p>
         <NexusMetadataCompletenessList
           items={metadataItems}
           proposal={proposal}
@@ -437,7 +429,6 @@ export function NexusActivityDetail({
             <span className={detail.sectionIndex}>04</span>
             <h3 id="activity-sources-title">{text.sumberDanJejakData}</h3>
           </div>
-          <p>{text.asalUsulRekamTetapDapat}</p>
         </div>
         {provenance.length === 0 ? (
           <p className={detail.explanation}>
@@ -485,7 +476,6 @@ export function NexusActivityDetail({
             <span className={detail.sectionIndex}>05</span>
             <h3 id="activity-review-title">{text.keputusanTinjauan}</h3>
           </div>
-          <p>{text.riwayatKeputusanTersimpan}</p>
         </div>
         {review ? (
           <div className={detail.reviewDecision}>

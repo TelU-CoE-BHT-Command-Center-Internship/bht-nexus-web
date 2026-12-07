@@ -17,6 +17,7 @@ import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceState } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { changePassword } from "@/lib/api-auth";
 import { ApiRequestError, apiErrorKind } from "@/lib/api-client";
@@ -169,10 +170,10 @@ function displayValue(text: ProfileText, value: string) {
   return value.trim() || text.belumTercatat;
 }
 
-function displayDate(text: ProfileText, value?: string) {
+function displayDate(text: ProfileText, locale: Locale, value?: string) {
   if (!value) return text.belumTercatat;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -185,10 +186,11 @@ function accountStatusTone(status: NexusProfileView["account"]["status"]) {
   return "danger";
 }
 
-function membershipStatusLabel(status: "active" | "inactive" | "on_leave") {
-  if (status === "active") return "Aktif";
-  if (status === "on_leave") return "Cuti";
-  return "Nonaktif";
+function membershipStatusLabel(
+  status: "active" | "inactive" | "on_leave",
+  text: ProfileText,
+) {
+  return text.statusKeanggotaanLabels[status];
 }
 
 function InfoItem({
@@ -271,7 +273,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
     : false;
 
   useNexusWorkspaceUnsavedChanges({
-    confirmLabel: "Buang perubahan",
+    confirmLabel: text.buangPerubahan,
     description: text.perubahanPadaProfilBelumDisimpan,
     isDirty: isPersonalDirty || isMemberDirty || isPasswordDirty,
     title: text.buangPerubahanProfil,
@@ -641,7 +643,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                   <span className={styles.avatar}>
                     {profile.avatarSrc ? (
                       <Image
-                        alt={`Foto ${profile.displayName}`}
+                        alt={fill(text.fotoNama, { name: profile.displayName })}
                         fill
                         sizes="80px"
                         src={profile.avatarSrc}
@@ -665,7 +667,9 @@ export function NexusProfile({ content }: NexusProfileProps) {
                 </div>
                 <EditAction
                   onClick={openPersonalEditor}
-                  section="informasi pribadi"
+                  section={text.informasiPribadi.toLocaleLowerCase(
+                    INTL_LOCALE[locale],
+                  )}
                 />
               </div>
 
@@ -701,7 +705,6 @@ export function NexusProfile({ content }: NexusProfileProps) {
               <div className={styles.cardHead}>
                 <div>
                   <h4>{text.akunBhtNexus}</h4>
-                  <p>{text.emailMasukPeranDanStatus}</p>
                 </div>
               </div>
               <dl className={styles.infoGrid} data-columns="2">
@@ -747,8 +750,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                 <section className={styles.card}>
                   <div className={styles.cardHead}>
                     <div>
-                      <h4>Keanggotaan &amp; Organisasi</h4>
-                      <p>{text.informasiOrganisasiDikelolaMelaluiDirektori}</p>
+                      <h4>{text.keanggotaanAmpOrganisasi}</h4>
                     </div>
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
@@ -758,10 +760,17 @@ export function NexusProfile({ content }: NexusProfileProps) {
                       </span>
                     </InfoItem>
                     <InfoItem label={text.statusKeanggotaan}>
-                      {membershipStatusLabel(linkedMember.membership.status)}
+                      {membershipStatusLabel(
+                        linkedMember.membership.status,
+                        text,
+                      )}
                     </InfoItem>
                     <InfoItem label={text.bergabungSejak}>
-                      {displayDate(text, linkedMember.membership.joinedAt)}
+                      {displayDate(
+                        text,
+                        locale,
+                        linkedMember.membership.joinedAt,
+                      )}
                     </InfoItem>
                     <InfoItem label={text.penugasanCoe}>
                       {displayValue(text, linkedMember.coeAssignment)}
@@ -779,7 +788,6 @@ export function NexusProfile({ content }: NexusProfileProps) {
                   <div className={styles.cardHead}>
                     <div>
                       <h4>{text.profilAnggota}</h4>
-                      <p>{text.lokasiKerjaDanTampilanProfil}</p>
                     </div>
                     <EditAction
                       onClick={() => openMemberEditor("member")}
@@ -803,7 +811,7 @@ export function NexusProfile({ content }: NexusProfileProps) {
                         }
                       >
                         {linkedMember.membership.publicProfile
-                          ? "Ditampilkan"
+                          ? text.ditampilkan
                           : text.tidakDitampilkan}
                       </span>
                     </InfoItem>
@@ -814,11 +822,12 @@ export function NexusProfile({ content }: NexusProfileProps) {
                   <div className={styles.cardHead}>
                     <div>
                       <h4>{text.bidangKeahlian}</h4>
-                      <p>{text.dipakaiUntukPencarianAnggotaDan}</p>
                     </div>
                     <EditAction
                       onClick={() => openMemberEditor("expertise")}
-                      section="bidang keahlian"
+                      section={text.bidangKeahlian.toLocaleLowerCase(
+                        INTL_LOCALE[locale],
+                      )}
                     />
                   </div>
                   <dl className={styles.infoGrid} data-columns="2">
@@ -845,7 +854,6 @@ export function NexusProfile({ content }: NexusProfileProps) {
                   <div className={styles.cardHead}>
                     <div>
                       <h4>{text.identitasAkademik}</h4>
-                      <p>{text.pengenalEksternalMembantuMembedakanKarya}</p>
                     </div>
                     <EditAction
                       onClick={() => openMemberEditor("academic")}
@@ -892,14 +900,12 @@ export function NexusProfile({ content }: NexusProfileProps) {
               <div className={styles.cardHead}>
                 <div>
                   <h4>{text.keamanan}</h4>
-                  <p>{text.pengaturanYangMenjagaAksesMasuk}</p>
                 </div>
               </div>
               <div className={styles.securityRows}>
                 <div className={styles.securityRow}>
                   <div className={styles.securityCopy}>
                     <strong>{text.kataSandi}</strong>
-                    <p>{text.gantiKataSandiAkunIni}</p>
                   </div>
                   <NexusWorkspaceButton
                     className={styles.cardAction}
@@ -991,8 +997,8 @@ export function NexusProfile({ content }: NexusProfileProps) {
 
       {discardConfirmationOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan mengisi"
-          confirmLabel="Buang perubahan"
+          cancelLabel={text.lanjutkanMengisi}
+          confirmLabel={text.buangPerubahan}
           description={text.perubahanPadaProfilBelumDisimpan2}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={() => {

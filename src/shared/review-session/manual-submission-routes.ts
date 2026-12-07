@@ -13,14 +13,14 @@ const domainSlugs: Record<
   ManualSubmissionDomain,
   { officialEn: string; submitDomain: string }
 > = {
-  publication: { officialEn: "publications", submitDomain: "publikasi" },
+  publication: { officialEn: "publications", submitDomain: "publication" },
   "intellectual-property": {
     officialEn: "intellectual-property",
-    submitDomain: "kekayaan-intelektual",
+    submitDomain: "intellectual-property",
   },
-  contract: { officialEn: "contracts", submitDomain: "kontrak-proposal" },
-  academic: { officialEn: "academic", submitDomain: "akademik" },
-  activity: { officialEn: "activities", submitDomain: "kegiatan" },
+  contract: { officialEn: "contracts", submitDomain: "contract" },
+  academic: { officialEn: "academic", submitDomain: "academic" },
+  activity: { officialEn: "activities", submitDomain: "activity" },
 };
 
 export function manualSubmissionRoutes(

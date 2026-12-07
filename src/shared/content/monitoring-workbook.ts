@@ -23,11 +23,18 @@ export const MONITORING_SOURCE_ROUTES: Record<MonitoringSourceFamily, string> =
 
 export type MonitoringRealizationMode = "derived" | "manual" | "records";
 
+export type MonitoringNumberFormat =
+  | "count"
+  | "currency_idr"
+  | "decimal"
+  | "percent";
+
 export type MonitoringWorkbookIndicator = {
   hasCustomUnit: boolean;
   hasUnavailableRealization: boolean;
   hasUnit: boolean;
   id: NexusKmIndicatorId;
+  numberFormat?: MonitoringNumberFormat;
   previousPeriodValue: number | null;
   quarterly: readonly (number | null)[];
   realizationMode?: MonitoringRealizationMode;

@@ -84,12 +84,9 @@ export function NexusLogin({ locale, returnPath }: NexusLoginProps) {
 
           <div className={styles.formHeading}>
             <h1 id={`nexus-login-title-${locale}`}>{content.formTitle}</h1>
-            <p>{content.formDescription}</p>
           </div>
 
           <NexusLoginForm content={content} returnPath={returnPath} />
-
-          <p className={styles.invitationNote}>{content.invitationNote}</p>
         </div>
       </section>
 

@@ -92,10 +92,13 @@ function exchangeFromAnswer(
 
 function exchangeFromHistory(
   item: RagHistoryItem,
+  locale: NexusRagQaContent["locale"],
   languages: NexusRagQaContent["languages"],
 ): RagExchange {
   return {
-    answer: item.isRefused ? (item.refusalReason ?? "") : (item.answer ?? ""),
+    answer: item.isRefused
+      ? (item.refusalReason?.[locale] ?? "")
+      : (item.answer ?? ""),
     askedAt: item.askedAt,
     askedAtLabel: formatTimestamp(item.askedAt),
     citationCount: item.citationsCount,
@@ -107,7 +110,13 @@ function exchangeFromHistory(
   };
 }
 
-export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
+export function NexusRagQa({
+  content,
+  initialDocumentId,
+}: {
+  content: NexusRagQaContent;
+  initialDocumentId?: string;
+}) {
   const catalog = useNexusDocumentCatalog(content.locale);
   const readyDocuments = catalog.documents.filter(
     (document) => document.processingJob.status === "succeeded",
@@ -117,8 +126,14 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
   const [historyError, setHistoryError] = useState("");
   const [error, setError] = useState("");
   const [isAsking, setIsAsking] = useState(false);
-  const [scope, setScope] = useState("all");
+  const [scope, setScope] = useState(initialDocumentId || "all");
   const [isScopeOpen, setIsScopeOpen] = useState(false);
+  const activeScope =
+    scope === "all" ||
+    catalog.state === "loading" ||
+    readyDocuments.some((document) => document.id === scope)
+      ? scope
+      : "all";
 
   useEffect(() => {
     let cancelled = false;
@@ -128,7 +143,9 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
         setExchanges((current) => [
           ...current,
           ...items
-            .map((item) => exchangeFromHistory(item, content.languages))
+            .map((item) =>
+              exchangeFromHistory(item, content.locale, content.languages),
+            )
             .filter(
               (item) => !current.some((existing) => existing.id === item.id),
             ),
@@ -180,7 +197,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
     setIsAsking(true);
     try {
       const result = await askDocuments({
-        documentPublicIds: scope === "all" ? undefined : [scope],
+        documentPublicIds: activeScope === "all" ? undefined : [activeScope],
         language: content.locale,
         question,
       });
@@ -236,10 +253,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
 
       <div className={styles.workspace}>
         <NexusDocumentNav locale={content.locale} />
-        <NexusWorkspaceCard
-          description={content.askCardDescription}
-          title={content.askCardTitle}
-        >
+        <NexusWorkspaceCard title={content.askCardTitle}>
           <form className={styles.askForm} onSubmit={ask}>
             <NexusWorkspaceField
               aria-describedby={error ? "rag-question-error" : undefined}
@@ -262,7 +276,7 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
                   setScope(value);
                   setError("");
                 }}
-                value={scope}
+                value={activeScope}
               />
             </div>
             <NexusWorkspaceButton
@@ -292,7 +306,6 @@ export function NexusRagQa({ content }: { content: NexusRagQaContent }) {
                 {exchanges.length} {content.questionCountUnit}
               </p>
             </div>
-            <p>{content.historyGuidance}</p>
           </header>
           {historyError ? (
             <NexusWorkspaceNotice tone="danger">

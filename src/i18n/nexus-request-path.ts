@@ -2,7 +2,11 @@
 export const NEXUS_REQUEST_PATH_HEADER = "x-nexus-request-path";
 
 const workspacePathPattern = /^\/(?:en\/)?nexus(?:[/?#]|$)/;
-const signInPaths = new Set(["/nexus/masuk", "/en/nexus/sign-in"]);
+const signInPaths = new Set([
+  "/nexus/sign-in",
+  "/en/nexus/sign-in",
+  "/nexus/masuk",
+]);
 
 /**
  * A return target after sign-in may only be a workspace page on this site. Other values (external

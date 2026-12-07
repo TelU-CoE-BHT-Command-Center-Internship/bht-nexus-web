@@ -674,7 +674,16 @@ export function reviewRecordFromServer(
     ...spec,
     value:
       spec.id === "title"
-        ? readText(payload.title ?? payload.name)
+        ? readText(
+            payload.title ??
+              payload.name ??
+              payload.activity_title ??
+              payload.activityTitle ??
+              payload.contract_title ??
+              payload.proposal_title ??
+              payload.ip_title ??
+              payload.subject,
+          )
         : spec.id === "quartile"
           ? quartileOf(payload, copy)
           : spec.id === "evidence_url"
@@ -691,7 +700,14 @@ export function reviewRecordFromServer(
   ];
   const status = statusFromServer[detail?.status ?? summary.status];
   const title =
-    fields.find((field) => field.id === "title")?.value ||
+    fields.find((field) => field.id === "title" && field.value)?.value ||
+    fields.find(
+      (field) =>
+        (field.id === "activity_title" ||
+          field.id === "subject" ||
+          field.id === "program") &&
+        field.value,
+    )?.value ||
     (knownPayload ? copy.untitledCandidate : copy.loadingDetailsTitle);
   const authors = people(payload.authors);
   const owner =

@@ -13,16 +13,21 @@ export async function generateMetadata({
 
 export default async function ExtractionPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/nexus/extraction">) {
-  const [locale, access] = await Promise.all([
+  const [locale, access, query] = await Promise.all([
     pageLocale(params),
     getNexusWorkspaceAccess(),
+    searchParams,
   ]);
   const pageCopy = getExtractionPageCopy(locale);
+  const initialDocumentId =
+    typeof query.document === "string" ? query.document : undefined;
   return (
     <NexusRagExtractionPicker
       canCreateJob={access.collectionCapabilities.canCreateJob}
       description={pageCopy.description}
+      initialDocumentId={initialDocumentId}
       locale={locale}
       title={pageCopy.title}
     />

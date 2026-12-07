@@ -132,7 +132,7 @@ export function NexusMemberProfilePhoto({
       return;
     }
     if (file.size > MAX_PROFILE_PHOTO_BYTES) {
-      setError("Ukuran foto maksimal 2 MB.");
+      setError(text.ukuranFotoMaksimal2Mb);
       return;
     }
 
@@ -202,7 +202,10 @@ export function NexusMemberProfilePhoto({
               unoptimized={typeof value === "string"}
             />
           ) : (
-            <span aria-label={`Inisial ${personDisplayName}`} role="img">
+            <span
+              aria-label={fill(text.inisialNama, { name: personDisplayName })}
+              role="img"
+            >
               {personInitials(personDisplayName)}
             </span>
           )}
@@ -226,7 +229,7 @@ export function NexusMemberProfilePhoto({
               type="button"
             >
               <AdjustIcon />
-              {isLoadingImage ? text.memuatFoto : "Atur foto"}
+              {isLoadingImage ? text.memuatFoto : text.aturFoto}
             </NexusWorkspaceButton>
           ) : null}
           <label className={styles.uploadButton}>
@@ -238,7 +241,7 @@ export function NexusMemberProfilePhoto({
               type="file"
             />
             <UploadIcon />
-            <span>{value ? "Ganti foto" : text.pilihFoto}</span>
+            <span>{value ? text.gantiFoto : text.pilihFoto}</span>
           </label>
           {value ? (
             <NexusWorkspaceButton

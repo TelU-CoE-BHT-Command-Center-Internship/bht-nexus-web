@@ -145,7 +145,16 @@ export function personInitials(name: string) {
     /^(?:(?:Prof|Dr|Eng|Ir)\.?\s*)+/giu,
     "",
   );
-  const words = actualName.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const rawTokens = actualName
+    .split(/\s+/)
+    .filter(
+      (token) =>
+        token.length > 0 && !/_/.test(token) && !/^[A-Z0-9-]{3,}$/.test(token),
+    );
+  const words =
+    (rawTokens.length > 0 ? rawTokens.join(" ") : actualName).match(
+      /[\p{L}\p{N}]+/gu,
+    ) ?? [];
 
   if (words.length === 0) return "—";
 

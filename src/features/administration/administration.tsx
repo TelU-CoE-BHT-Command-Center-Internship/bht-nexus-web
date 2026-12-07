@@ -541,7 +541,9 @@ export function NexusAdministration({
             <NexusWorkspaceButton
               onClick={() => {
                 setDismissedInvalidContextKey(invalidContextKey);
-                router.replace("/nexus/administrasi", { scroll: false });
+                router.replace(workspaceHref(locale, "administration"), {
+                  scroll: false,
+                });
               }}
               type="button"
             >
@@ -644,7 +646,9 @@ export function NexusAdministration({
       // Mark the `?account=` link context as done and clear the stale parameter, so a successful
       // action is not read as a broken link on the next render.
       setDismissedInvalidContextKey(`account:${account.id}`);
-      router.replace("/nexus/administrasi", { scroll: false });
+      router.replace(workspaceHref(locale, "administration"), {
+        scroll: false,
+      });
     }
     setAnnouncement(
       fill(text.undanganUntukEmailDibatalkanTidak, { email: account.email }),
@@ -970,7 +974,7 @@ export function NexusAdministration({
           }}
           onManageSpecialAccess={() =>
             router.push(
-              `/nexus/administrasi/akses?account=${encodeURIComponent(selectedAccount.id)}`,
+              `${workspaceHref(locale, "administration/access")}?account=${encodeURIComponent(selectedAccount.id)}`,
             )
           }
           onRefreshInvitation={() => refreshInvitation(selectedAccount)}

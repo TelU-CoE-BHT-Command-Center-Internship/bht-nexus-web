@@ -6,11 +6,11 @@ import type { ManualSubmissionDomain } from "@/shared/review-session/manual-subm
 import { manualSubmissionText } from "@/shared/review-session/manual-submission-text";
 
 const submissionRouteDomains = {
-  akademik: "academic",
-  kegiatan: "activity",
-  "kekayaan-intelektual": "intellectual-property",
-  "kontrak-proposal": "contract",
-  publikasi: "publication",
+  academic: "academic",
+  activity: "activity",
+  contract: "contract",
+  "intellectual-property": "intellectual-property",
+  publication: "publication",
 } as const satisfies Record<string, ManualSubmissionDomain>;
 
 type SubmissionRouteSlug = keyof typeof submissionRouteDomains;

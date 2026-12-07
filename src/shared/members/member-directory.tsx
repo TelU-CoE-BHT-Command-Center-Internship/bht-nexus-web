@@ -100,7 +100,6 @@ export function NexusMemberDirectory({
         <div className={styles.directoryHeading}>
           <div>
             <h1 id="members-page-title">{title}</h1>
-            <p>{description}</p>
           </div>
           {!creationAvailable || canCreateMember ? (
             creationAvailable ? (
@@ -127,10 +126,7 @@ export function NexusMemberDirectory({
         </div>
       </header>
       <div className={styles.scopeControls}>
-        <NexusClusterFilterBar
-          compact
-          description={text.direktoriIniMenampilkanKetuaDan}
-        />
+        <NexusClusterFilterBar compact />
         {creationAvailable && canCreateMember ? <NexusClusterManager /> : null}
       </div>
 

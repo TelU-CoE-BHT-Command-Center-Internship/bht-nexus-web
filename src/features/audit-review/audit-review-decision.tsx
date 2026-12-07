@@ -108,6 +108,32 @@ type AuditReviewDecisionSectionProps = AuditReviewDrawerProps & {
   selectedMatch?: AuditOfficialMatch;
 };
 
+const INCOMPLETE_CANDIDATE_REASON_PATTERN =
+  /^Data kandidat belum lengkap untuk menjadi rekam resmi(?:\s*\(([^)]+)\))?\.(?:\s*Koreksi kandidat atau minta perbaikan sebelum menyetujui\.?)?$/;
+
+function localizePromotionBlockedReason(
+  reason: string,
+  form: ReturnType<typeof auditReviewText>["decision"]["decideForm"],
+) {
+  const matched = INCOMPLETE_CANDIDATE_REASON_PATTERN.exec(reason.trim());
+  if (!matched) return reason;
+  const rawFields = matched[1];
+  if (!rawFields) return form.promotionBlockedIncomplete;
+  const fieldLabels = form.promotionBlockedFieldLabels as Record<
+    string,
+    string
+  >;
+  const translated = rawFields
+    .split(",")
+    .map((field) => field.trim())
+    .filter(Boolean)
+    .map((field) => fieldLabels[field] ?? field)
+    .join(", ");
+  return translated
+    ? fill(form.promotionBlockedIncompleteWithFields, { fields: translated })
+    : form.promotionBlockedIncomplete;
+}
+
 const newOfficialPersonValue = "__new_person__";
 
 export function AuditReviewDecisionSection({
@@ -1149,7 +1175,6 @@ export function AuditReviewDecisionSection({
       <AuditReviewSectionHeading
         id="audit-decision-title"
         index={decisionIndex}
-        meta={form.meta}
         title={form.title}
       />
 
@@ -1286,7 +1311,6 @@ export function AuditReviewDecisionSection({
               )}
             </div>
           ) : null}
-          <small>{fill(form.kpiSystemHint, { family: kpiFamilyLabel })}</small>
         </div>
       ) : null}
 
@@ -1309,14 +1333,12 @@ export function AuditReviewDecisionSection({
               </option>
             ))}
           </select>
-          <small>{form.memberPersonHint}</small>
         </div>
       ) : null}
 
       {updatePersonMappingRequired && personField ? (
         <div className={drawerStyles.reviewTextField}>
           <span>{form.personMappingLabel}</span>
-          <small>{form.personMappingHint}</small>
           {personOptions.map((candidatePerson) => {
             const isMemberPerson =
               candidatePerson.id === selectedMemberPersonId;
@@ -1385,7 +1407,6 @@ export function AuditReviewDecisionSection({
                 </option>
               ))}
             </select>
-            <small>{form.targetPersonHint}</small>
           </div>
         ) : (
           <NexusWorkspaceNotice tone="danger">
@@ -1397,7 +1418,10 @@ export function AuditReviewDecisionSection({
       {record.promotionBlockedReason ? (
         <NexusWorkspaceNotice tone="danger">
           {fill(form.promotionBlockedSuffix, {
-            reason: record.promotionBlockedReason,
+            reason: localizePromotionBlockedReason(
+              record.promotionBlockedReason,
+              form,
+            ),
           })}
         </NexusWorkspaceNotice>
       ) : null}
@@ -1425,7 +1449,6 @@ export function AuditReviewDecisionSection({
                   id: auditRecordLabel(selectedMatch.id),
                 })}
               </strong>
-              <small>{form.mergeHint}</small>
             </span>
           </label>
         ) : null}
@@ -1451,13 +1474,11 @@ export function AuditReviewDecisionSection({
             <span className={drawerStyles.reviewRadio} />
             <span>
               <strong>{form.approveNewTitle}</strong>
-              <small>
-                {exactIdentifier
-                  ? form.approveNewExactIdentifier
-                  : matchingIsStale
-                    ? form.approveNewStale
-                    : form.approveNewReady}
-              </small>
+              {exactIdentifier ? (
+                <small>{form.approveNewExactIdentifier}</small>
+              ) : matchingIsStale ? (
+                <small>{form.approveNewStale}</small>
+              ) : null}
             </span>
           </label>
         ) : null}
@@ -1489,7 +1510,6 @@ export function AuditReviewDecisionSection({
                     : form.selectedMatchFallback,
                 })}
               </strong>
-              <small>{form.updateHint}</small>
             </span>
           </label>
         ) : null}
@@ -1512,7 +1532,6 @@ export function AuditReviewDecisionSection({
             <span className={drawerStyles.reviewRadio} />
             <span>
               <strong>{form.completionTitle}</strong>
-              <small>{form.completionHint}</small>
             </span>
           </label>
         ) : null}
@@ -1530,7 +1549,6 @@ export function AuditReviewDecisionSection({
           <span className={drawerStyles.reviewRadio} />
           <span>
             <strong>{form.requestChangesTitle}</strong>
-            <small>{form.requestChangesHint}</small>
           </span>
         </label>
         <label
@@ -1551,23 +1569,23 @@ export function AuditReviewDecisionSection({
                 ? form.rejectProposalTitle
                 : form.rejectCandidateTitle}
             </strong>
-            <small>{form.rejectHint}</small>
           </span>
         </label>
       </fieldset>
 
-      <div className={drawerStyles.reviewDecisionImpact}>
-        <span>{form.consequenceEyebrow}</span>
-        <strong>{consequence.title}</strong>
-        <p>{consequence.body}</p>
-      </div>
+      {decisionChoice ? (
+        <div className={drawerStyles.reviewDecisionImpact}>
+          <span>{form.consequenceEyebrow}</span>
+          <strong>{consequence.title}</strong>
+          <p>{consequence.body}</p>
+        </div>
+      ) : null}
 
       {decisionChoice === "changes_requested" ? (
         <fieldset className={drawerStyles.reviewFieldChoices}>
           <legend>
             {form.fieldsLegend} <b>{copy.correctionForm.requiredTag}</b>
           </legend>
-          <p>{form.fieldsHint}</p>
           <div>
             {record.fields.map((item) => (
               <label key={item.id}>
@@ -1618,7 +1636,6 @@ export function AuditReviewDecisionSection({
           <div>
             <span>{form.confirmEyebrow}</span>
             <strong>{consequence.title}</strong>
-            <p>{form.confirmBody}</p>
           </div>
           <div>
             <NexusWorkspaceButton
@@ -1641,7 +1658,6 @@ export function AuditReviewDecisionSection({
         </output>
       ) : (
         <div className={drawerStyles.reviewDecisionFooter}>
-          <p>{form.footerNote}</p>
           <NexusWorkspaceButton
             className={drawerStyles.reviewPrimaryAction}
             disabled={!decisionReady}

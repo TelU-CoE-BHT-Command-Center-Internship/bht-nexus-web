@@ -96,7 +96,6 @@ function LockIcon() {
 }
 
 const ERROR_ID = "nexus-login-error";
-const FIRST_SIGN_IN_HINT_ID = "nexus-login-first-sign-in";
 
 export function NexusLoginForm({ content, returnPath }: NexusLoginFormProps) {
   const router = useRouter();
@@ -350,11 +349,7 @@ export function NexusLoginForm({ content, returnPath }: NexusLoginFormProps) {
             <label htmlFor="nexus-password">{content.passwordLabel}</label>
             <div className={styles.passwordField}>
               <input
-                aria-describedby={
-                  errorMessage === null
-                    ? FIRST_SIGN_IN_HINT_ID
-                    : `${ERROR_ID} ${FIRST_SIGN_IN_HINT_ID}`
-                }
+                aria-describedby={errorMessage === null ? undefined : ERROR_ID}
                 aria-invalid={errorMessage === null ? undefined : true}
                 autoComplete="current-password"
                 id="nexus-password"
@@ -380,9 +375,6 @@ export function NexusLoginForm({ content, returnPath }: NexusLoginFormProps) {
                 <EyeIcon concealed={passwordVisible} />
               </button>
             </div>
-            <p className={styles.fieldHint} id={FIRST_SIGN_IN_HINT_ID}>
-              {content.firstSignInHint}
-            </p>
           </div>
         ) : null}
 

@@ -406,10 +406,10 @@ export function NexusManualSubmissionPage({
   }, [domain, locale, pageText.draftFromServer, storageReady, text]);
 
   useEffect(() => {
-    if (!storageReady || submittedRecord) return;
+    if (!storageReady || submittedRecord || !isDirty) return;
 
     const persist = (updateUi = true) => {
-      if (submissionComplete.current) return;
+      if (submissionComplete.current || !isDirty) return;
       const savedAt = fill(pageText.autosavedLocal, {
         time: new Intl.DateTimeFormat(INTL_LOCALE[locale], {
           hour: "2-digit",
@@ -432,6 +432,7 @@ export function NexusManualSubmissionPage({
     };
   }, [
     domain,
+    isDirty,
     locale,
     pageText.autosavedLocal,
     storageReady,
@@ -666,12 +667,6 @@ export function NexusManualSubmissionPage({
           })}
         />
         <h2 id="manual-submission-page-title">{definition.title}</h2>
-        <p>
-          <span className={styles.introLine}>
-            {fill(pageText.introPrimary, { noun: definition.noun })}
-          </span>
-          <span className={styles.introLine}>{pageText.introSecondary}</span>
-        </p>
         <div className={styles.importModeTabs}>
           <NexusWorkspaceButton
             onClick={() => setEntryMode("form")}
@@ -861,7 +856,6 @@ export function NexusManualSubmissionPage({
                           </span>
                           <p>
                             <strong>{pageText.evidenceAccessTitle}</strong>
-                            <small>{pageText.evidenceAccessHint}</small>
                           </p>
                         </div>
                       </div>
@@ -913,7 +907,6 @@ export function NexusManualSubmissionPage({
                           <>
                             <span>{pageText.noKmSuggestion}</span>
                             <b>{pageText.stillSubmittable}</b>
-                            <p>{pageText.noKmSuggestionDetail}</p>
                           </>
                         )}
                       </div>
@@ -988,22 +981,6 @@ export function NexusManualSubmissionPage({
                     />
                   </ul>
                 </section>
-
-                <section className={styles.reviewInfoCard}>
-                  <span className={styles.reviewInfoIcon}>
-                    <ReviewIcon />
-                  </span>
-                  <div>
-                    <h3>{pageText.reviewCardTitle}</h3>
-                    <p>
-                      {pageText.reviewCardBeforeSubmit}
-                      <strong>{pageText.reviewCardButtonName}</strong>
-                      {pageText.reviewCardMiddle}
-                      <b>{pageText.reviewCardStatusName}</b>
-                      {pageText.reviewCardEnd}
-                    </p>
-                  </div>
-                </section>
               </aside>
             </div>
 
@@ -1013,11 +990,7 @@ export function NexusManualSubmissionPage({
                   <NexusWorkspaceNotice tone="danger">
                     {submitError}
                   </NexusWorkspaceNotice>
-                ) : (
-                  <NexusWorkspaceNotice>
-                    {pageText.actionNoticeDefault}
-                  </NexusWorkspaceNotice>
-                )}
+                ) : null}
               </div>
               <div className={styles.actionButtons}>
                 <button

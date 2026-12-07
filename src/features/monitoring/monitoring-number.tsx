@@ -2,14 +2,18 @@
 
 import { COUNT_UP_DURATION_MS } from "@configs/limits";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
+import {
+  formatMonitoringValue,
+  type MonitoringNumberFormat,
+} from "@/shared/official-records/monitoring-evaluation";
 import styles from "./monitoring.module.css";
 
 type MonitoringNumberProps = {
   /** Replacement text when the value is not known yet. */
   fallback?: string;
-  fractionDigits?: number;
+  numberFormat?: MonitoringNumberFormat;
   signDisplay?: Intl.NumberFormatOptions["signDisplay"];
   suffix?: string;
   value: number | null;
@@ -20,15 +24,14 @@ const useIsomorphicLayoutEffect =
 
 function formatValue(
   value: number,
-  fractionDigits: number,
+  numberFormat: MonitoringNumberFormat,
   signDisplay: Intl.NumberFormatOptions["signDisplay"],
   locale: Locale,
 ) {
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    maximumFractionDigits: fractionDigits,
-    minimumFractionDigits: fractionDigits,
+  return formatMonitoringValue(value, numberFormat, locale, {
+    includePercentSymbol: false,
     signDisplay,
-  }).format(value);
+  });
 }
 
 function prefersReducedMotion() {
@@ -56,7 +59,7 @@ function isHidden() {
  */
 export function MonitoringNumber({
   fallback = "—",
-  fractionDigits = 0,
+  numberFormat = "count",
   signDisplay = "auto",
   suffix,
   value,
@@ -128,7 +131,7 @@ export function MonitoringNumber({
     return <span>{fallback}</span>;
   }
 
-  const finalLabel = `${formatValue(value, fractionDigits, signDisplay, locale)}${suffix ?? ""}`;
+  const finalLabel = `${formatValue(value, numberFormat, signDisplay, locale)}${suffix ?? ""}`;
 
   if (running === null) {
     return <span>{finalLabel}</span>;
@@ -137,7 +140,7 @@ export function MonitoringNumber({
   return (
     <span>
       <span aria-hidden="true">
-        {`${formatValue(running, fractionDigits, signDisplay, locale)}${suffix ?? ""}`}
+        {`${formatValue(running, numberFormat, signDisplay, locale)}${suffix ?? ""}`}
       </span>
       <span className={styles.visuallyHidden}>{finalLabel}</span>
     </span>

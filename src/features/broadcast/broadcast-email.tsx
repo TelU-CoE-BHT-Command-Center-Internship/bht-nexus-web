@@ -5,6 +5,7 @@ import Image from "next/image";
 import { type ReactNode, useState } from "react";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
+import { COE_BHT_LINKS } from "@/shared/content/coe-bht";
 import {
   type BroadcastBlock,
   type BroadcastDocument,
@@ -235,9 +236,18 @@ export function NexusBroadcastEmailFooterCopy({
       <p>{emailText.footerAuto}</p>
       <p>
         {fill(emailText.footerHelpPrefix, { brand: NEXUS_BRAND.name })}
-        <span className={linkClassName}>{emailText.footerWhatsapp}</span>
+        <a
+          className={linkClassName}
+          href={COE_BHT_LINKS.whatsapp}
+          rel="noreferrer"
+          target="_blank"
+        >
+          {emailText.footerWhatsapp}
+        </a>
         {emailText.footerOr}
-        <span className={linkClassName}>{emailText.footerEmail}</span>
+        <a className={linkClassName} href={COE_BHT_LINKS.email}>
+          {emailText.footerEmail}
+        </a>
         {emailText.footerPeriod}
       </p>
     </>

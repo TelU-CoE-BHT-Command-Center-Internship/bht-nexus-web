@@ -1,6 +1,9 @@
 import {
   NEXUS_ENGLISH_READY,
   NEXUS_ENGLISH_STATUS_ROUTE,
+  NEXUS_LEGACY_MONITORING_DOMAINS,
+  NEXUS_LEGACY_ROUTES,
+  NEXUS_LEGACY_SUBMIT_DOMAINS,
   NEXUS_ROUTES,
 } from "@configs/routes";
 
@@ -33,30 +36,69 @@ function fill(pattern: string, params: Params) {
     .join("/");
 }
 
-/** Finds the row an address matches in one language and gives the same address in the other. */
-function translate(from: Language, to: Language, segments: string[]) {
-  for (const route of NEXUS_ROUTES) {
+/** Finds the row an address matches and translates legacy or parameterized slugs to canonical English. */
+function translate(
+  table: readonly { id: string; en: string }[],
+  from: Language,
+  to: Language,
+  segments: string[],
+) {
+  for (const route of table) {
     const params = match(route[from], segments);
-    if (params) return { route, address: fill(route[to], params) };
+    if (!params) continue;
+    if (params.domain) {
+      if (route[to].startsWith("monitoring/")) {
+        params.domain =
+          NEXUS_LEGACY_MONITORING_DOMAINS[params.domain] ?? params.domain;
+      } else if (route[to].startsWith("submit/")) {
+        params.domain =
+          NEXUS_LEGACY_SUBMIT_DOMAINS[params.domain] ?? params.domain;
+      }
+    }
+    return { route, address: fill(route[to], params) };
   }
   return undefined;
+}
+
+function canonicalAddress(segments: string[]): {
+  address: string;
+  changed: boolean;
+} {
+  const legacy = translate(NEXUS_LEGACY_ROUTES, "id", "en", segments);
+  if (legacy) {
+    return { address: legacy.address, changed: true };
+  }
+  const canonical = translate(NEXUS_ROUTES, "en", "en", segments);
+  if (canonical) {
+    const original = segments.join("/");
+    return {
+      address: canonical.address,
+      changed: canonical.address !== original,
+    };
+  }
+  return { address: segments.join("/"), changed: false };
 }
 
 const join = (prefix: string, address: string) =>
   address ? `${prefix}/${address}` : prefix;
 
 /**
- * Decides what the proxy does with a workspace address. Indonesian addresses (/nexus/...) are
- * rewritten to the shared page folder under /id; English addresses (/en/nexus/...) already are that
- * folder, except pages that are not finished in English, which lead to the status page.
+ * Decides what the proxy does with a workspace address. Both Indonesian (/nexus/...) and English
+ * (/en/nexus/...) addresses use English slugs; legacy Indonesian paths redirect to their English
+ * equivalents.
  */
 export function resolveNexusRoute(pathname: string): NexusRouteDecision {
   const segments = split(pathname);
   const [first, second, ...rest] = segments;
 
   if (first === "nexus") {
-    const found = translate("id", "en", segments.slice(1));
     if (segments.length === 1) return { kind: "rewrite", to: "/id/nexus" };
+    const sub = segments.slice(1);
+    const { address, changed } = canonicalAddress(sub);
+    if (changed) {
+      return { kind: "redirect", to: join("/nexus", address) };
+    }
+    const found = translate(NEXUS_ROUTES, "id", "en", sub);
     return found
       ? { kind: "rewrite", to: join("/id/nexus", found.address) }
       : pass;
@@ -65,19 +107,20 @@ export function resolveNexusRoute(pathname: string): NexusRouteDecision {
   if (second !== "nexus") return pass;
 
   if (first === "id") {
-    // The Indonesian address has no /id prefix, so the prefixed form leads to it.
     if (rest.length === 0) return { kind: "redirect", to: "/nexus" };
-    const found = translate("en", "id", rest);
-    return found
-      ? { kind: "redirect", to: join("/nexus", found.address) }
-      : pass;
+    const { address } = canonicalAddress(rest);
+    return { kind: "redirect", to: join("/nexus", address) };
   }
 
   if (first === "en") {
     if (rest.length === 0) return pass;
     if (join("/en/nexus", rest.join("/")) === NEXUS_ENGLISH_STATUS_ROUTE)
       return pass;
-    const found = translate("en", "en", rest);
+    const { address, changed } = canonicalAddress(rest);
+    if (changed) {
+      return { kind: "redirect", to: join("/en/nexus", address) };
+    }
+    const found = translate(NEXUS_ROUTES, "en", "en", rest);
     if (!found) return pass;
     return NEXUS_ENGLISH_READY.includes(rest[0] as string)
       ? pass
@@ -92,8 +135,7 @@ export const isEnglishReady = (slug: string) =>
   NEXUS_ENGLISH_READY.includes(slug);
 
 /**
- * The same workspace page in the other language, for the language switch. An English page that is not
- * finished leads to the status page; an unknown address leads to the workspace entry.
+ * The same workspace page in the other language, for the language switch.
  */
 export function switchLocaleHref(pathname: string, target: Language): string {
   const segments = split(pathname);
@@ -104,20 +146,23 @@ export function switchLocaleHref(pathname: string, target: Language): string {
 
   if (target === "en") {
     if (rest.length === 0) return "/en/nexus";
-    const found = translate("id", "en", rest);
+    const { address } = canonicalAddress(rest);
+    const found = translate(NEXUS_ROUTES, "en", "en", split(address));
     return found && isEnglishReady(found.address.split("/")[0] as string)
       ? join("/en/nexus", found.address)
       : NEXUS_ENGLISH_STATUS_ROUTE;
   }
-  const found = translate("en", "id", rest);
+  if (rest.length === 0) return "/nexus";
+  const { address } = canonicalAddress(rest);
+  const found = translate(NEXUS_ROUTES, "en", "id", split(address));
   return found ? join("/nexus", found.address) : "/nexus";
 }
 
 /** Public workspace address of a page in one language, from the page's English folder name, e.g. "publications". */
 export function workspaceHref(locale: Language, enAddress: string): string {
-  if (locale === "en") return join("/en/nexus", enAddress);
-  const found = translate("en", "id", split(enAddress));
-  return found ? join("/nexus", found.address) : "/nexus";
+  const { address } = canonicalAddress(split(enAddress));
+  if (locale === "en") return join("/en/nexus", address);
+  return join("/nexus", address);
 }
 
 /** Entry address of the workspace in one language. */

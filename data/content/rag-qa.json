@@ -1,6 +1,5 @@
 {
   "id": {
-    "askCardDescription": "Jawaban tidak akan mengarang saat bukti tidak ditemukan. Setiap klaim yang didukung ditautkan ke halaman sumber.",
     "askCardTitle": "Ajukan pertanyaan",
     "askErrorLabel": "Pertanyaan belum dapat dijawab.",
     "askLabel": "Ajukan pertanyaan",
@@ -9,7 +8,6 @@
     "description": "Cari jawaban hanya dari dokumen yang sudah selesai diproses; setiap jawaban yang didukung menyertakan kutipan.",
     "emptyQuestionLabel": "Tulis pertanyaan sebelum mengirim.",
     "historyEmptyLabel": "Belum ada pertanyaan.",
-    "historyGuidance": "Periksa kutipan sebelum memakai jawaban sebagai dasar keputusan.",
     "historyLoadErrorLabel": "Riwayat pertanyaan belum dapat dimuat.",
     "historyTitle": "Riwayat pertanyaan",
     "languages": {
@@ -36,7 +34,6 @@
     "unsupportedLabel": "Tidak didukung sumber"
   },
   "en": {
-    "askCardDescription": "Answers do not invent information when evidence is missing. Every supported claim links to a source page.",
     "askCardTitle": "Ask a question",
     "askErrorLabel": "The question could not be answered.",
     "askLabel": "Ask question",
@@ -45,7 +42,6 @@
     "description": "Find answers only in processed documents; every supported answer includes quoted evidence.",
     "emptyQuestionLabel": "Enter a question before submitting.",
     "historyEmptyLabel": "No questions yet.",
-    "historyGuidance": "Check citations before using an answer as a decision basis.",
     "historyLoadErrorLabel": "Question history could not be loaded.",
     "historyTitle": "Question history",
     "languages": {

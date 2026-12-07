@@ -167,7 +167,7 @@ async function ensureCsrfToken(): Promise<string | undefined> {
 
 export function nexusSignInHref(returnPath?: string): string {
   const isEnglish = returnPath?.startsWith("/en/") ?? false;
-  const signInPath = isEnglish ? "/en/nexus/sign-in" : "/nexus/masuk";
+  const signInPath = isEnglish ? "/en/nexus/sign-in" : "/nexus/sign-in";
   return returnPath
     ? `${signInPath}?next=${encodeURIComponent(returnPath)}`
     : signInPath;
@@ -180,7 +180,12 @@ export function nexusSignInHref(returnPath?: string): string {
 function redirectToSignIn() {
   if (typeof window === "undefined") return;
   const { pathname, search } = window.location;
-  if (pathname === "/nexus/masuk" || pathname === "/en/nexus/sign-in") return;
+  if (
+    pathname === "/nexus/sign-in" ||
+    pathname === "/en/nexus/sign-in" ||
+    pathname === "/nexus/masuk"
+  )
+    return;
   window.location.assign(nexusSignInHref(`${pathname}${search}`));
 }
 

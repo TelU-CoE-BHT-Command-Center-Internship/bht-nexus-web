@@ -633,10 +633,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
       ) : (
         <div className={styles.layout}>
           <div className={styles.rail}>
-            <NexusWorkspaceCard
-              description={text.filesCardDescription}
-              title={text.filesCardTitle}
-            >
+            <NexusWorkspaceCard title={text.filesCardTitle}>
               <div className={styles.fileList}>
                 {files.map((entry) => (
                   <button
@@ -667,10 +664,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
             </NexusWorkspaceCard>
 
             {capabilities.canPublish ? (
-              <NexusWorkspaceCard
-                description={text.publishCardDescription}
-                title={text.publishCardTitle}
-              >
+              <NexusWorkspaceCard title={text.publishCardTitle}>
                 <div className={styles.publishBox}>
                   {anyDraftSaved ? (
                     <>
