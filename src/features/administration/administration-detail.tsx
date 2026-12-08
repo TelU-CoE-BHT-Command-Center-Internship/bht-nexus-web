@@ -506,7 +506,7 @@ export function NexusAdministrationDetail({
                   : text.tetapkanPeranAktifLebihDahulu}
               </small>
             </div>
-            {capabilities.canManageUserOverrides ? (
+            {capabilities.canManageUserOverrides && !isOwnAccount ? (
               <NexusWorkspaceButton
                 onClick={onManageSpecialAccess}
                 type="button"
@@ -528,7 +528,8 @@ export function NexusAdministrationDetail({
           </header>
           {isOwnAccount &&
           (capabilities.canManageAccess ||
-            capabilities.canManageAccountStatus) ? (
+            capabilities.canManageAccountStatus ||
+            capabilities.canManageUserOverrides) ? (
             <div className={styles.detailActionNotice}>
               <NexusWorkspaceNotice>
                 {text.iniAkunAndaSendiriPeran}

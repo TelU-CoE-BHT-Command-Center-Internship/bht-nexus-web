@@ -90,7 +90,7 @@ function dataScopeFrom(profile: ProfileData): NexusDataScope | null {
     kind?: unknown;
   } | null;
   if (typeof scope !== "object" || scope === null) return null;
-  if (scope.kind === "all" || scope.kind === "none")
+  if (scope.kind === "all" || scope.kind === "member" || scope.kind === "none")
     return { kind: scope.kind };
   const division = scope.division;
   const publicId = text(division?.publicId);

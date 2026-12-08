@@ -16,6 +16,7 @@ export type NexusDivision = {
 export type NexusDataScope =
   | { kind: "all" }
   | { division: NexusDivision; kind: "division" }
+  | { kind: "member" }
   | { kind: "none" };
 
 export function listDivisions(): Promise<NexusDivision[]> {
