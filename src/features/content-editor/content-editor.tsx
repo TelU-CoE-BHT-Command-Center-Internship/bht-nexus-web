@@ -145,7 +145,7 @@ function NodeEditor({
           <button
             className={styles.miniButton}
             disabled={disabled}
-            onClick={() => onChange(isImageField(fieldName) ? "hero.png" : "")}
+            onClick={() => onChange("")}
             type="button"
           >
             {text.setValue}

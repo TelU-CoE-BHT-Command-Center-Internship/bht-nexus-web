@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start",
     "validate:config": "node scripts/validate-github-config.mjs",
+    "check:content": "node scripts/check-content-rules.mjs",
     "check:routes": "node scripts/check-routes.mjs",
     "check:roles": "node scripts/check-roles.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
@@ -22,7 +23,7 @@
     "lint": "biome check",
     "format": "biome format --write",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "npm run validate:config && npm run check:routes && npm run check:roles && npm run check:i18n && npm run validate:contrast && npm run check:leaks && npm run lint && npm run typecheck && npm run build"
+    "check": "npm run validate:config && npm run check:routes && npm run check:roles && npm run check:i18n && npm run check:content && npm run validate:contrast && npm run check:leaks && npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

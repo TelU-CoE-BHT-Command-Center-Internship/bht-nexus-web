@@ -33,7 +33,7 @@ jobs:
         run: npm run validate:config
 
       - name: Memeriksa rute dan peran
-        run: npm run check:routes && npm run check:roles && npm run check:i18n
+        run: npm run check:routes && npm run check:roles && npm run check:i18n && npm run check:content
 
       - name: Memeriksa kontras token warna
         run: npm run validate:contrast

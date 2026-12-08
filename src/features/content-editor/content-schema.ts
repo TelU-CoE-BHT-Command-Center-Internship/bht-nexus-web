@@ -85,7 +85,7 @@ export function validateContentDocument(
 ): string[] {
   const errors: string[] = [];
   const allowEmptyCell =
-    fileKey === "member-profiles" && path.includes(".rows.");
+    fileKey === "member-profiles" && path.includes(".rows[");
 
   if (isBilingualText(value)) {
     if (!allowEmptyCell && (!value.id.trim() || !value.en.trim())) {
