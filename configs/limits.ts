@@ -32,6 +32,10 @@ export const BROADCAST_HISTORY_LIMIT = 50;
 // In pixels
 export const AVATAR_OUTPUT_SIZE = 768;
 
+// The original photo kept with a member is scaled from this longest side, in pixels, until its text form fits the characters below: with the cropped photo the request must stay under the server's 1 MB limit
+export const MEMBER_ORIGINAL_EDGE = 1280;
+export const MEMBER_ORIGINAL_MAX_CHARS = 500_000;
+
 // In pixels
 export const MAX_WORKING_CANVAS_EDGE = 4096;
 
