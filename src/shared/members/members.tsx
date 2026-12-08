@@ -27,6 +27,7 @@ import {
   NexusMemberDetail,
 } from "@/shared/members/member-detail";
 import { NexusMemberDirectory } from "@/shared/members/member-directory";
+import { shrinkMemberPhoto } from "@/shared/members/member-photo-crop";
 import { NexusMemberProfileDrawer } from "@/shared/members/member-profile-drawer";
 import {
   memberWriteBodyFromRecord,
@@ -273,8 +274,8 @@ export function NexusMembers({
     const body = memberWriteBodyFromRecord(savedMember);
     const avatar = savedMember.avatarSrc;
     const avatarChanged =
-      typeof avatar === "string" &&
-      avatar !== profileEditor.initialValue.avatarSrc;
+      avatar !== profileEditor.initialValue.avatarSrc &&
+      (typeof avatar === "string" || !avatar);
     setIsSavingProfile(true);
     setProfileSaveError("");
     try {
@@ -283,14 +284,20 @@ export function NexusMembers({
           ? await createMember(body)
           : await updateMember(savedMember.id, body);
       if (avatarChanged) {
-        await updateMemberAvatar(stored.publicId, {
-          avatarOriginalSrc:
-            typeof savedMember.avatarOriginalSrc === "string"
-              ? savedMember.avatarOriginalSrc
-              : undefined,
-          avatarPosition: savedMember.avatarPosition,
-          avatarSrc: avatar,
-        });
+        const original = savedMember.avatarOriginalSrc;
+        await updateMemberAvatar(
+          stored.publicId,
+          typeof avatar === "string"
+            ? {
+                avatarOriginalSrc:
+                  typeof original === "string"
+                    ? await shrinkMemberPhoto(text, original)
+                    : undefined,
+                avatarPosition: savedMember.avatarPosition,
+                avatarSrc: avatar,
+              }
+            : { avatarSrc: null },
+        );
       }
       directory.refresh();
       detail.reload(stored.publicId);

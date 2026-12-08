@@ -1,4 +1,8 @@
-import { AVATAR_OUTPUT_SIZE, MAX_WORKING_CANVAS_EDGE } from "@configs/limits";
+import {
+  AVATAR_OUTPUT_SIZE,
+  MAX_WORKING_CANVAS_EDGE,
+  MEMBER_ORIGINAL_EDGE,
+} from "@configs/limits";
 import type { Area } from "react-easy-crop";
 import type { MembersText } from "@/shared/members/members-text";
 
@@ -68,6 +72,27 @@ function blobToDataUrl(text: MembersText, blob: Blob) {
     );
     reader.readAsDataURL(blob);
   });
+}
+
+export async function shrinkMemberPhoto(text: MembersText, imageSrc: string) {
+  const image = await loadImage(text, imageSrc);
+  const scale = Math.min(
+    1,
+    MEMBER_ORIGINAL_EDGE / Math.max(image.naturalWidth, image.naturalHeight),
+  );
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error(text.editorFotoTidakTersedia);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  const blob =
+    (await canvasToBlob(canvas, "image/webp", 0.85)) ??
+    (await canvasToBlob(canvas, "image/jpeg", 0.85));
+  if (!blob) throw new Error(text.hasilFotoTidakDapatDisiapkan);
+  return blobToDataUrl(text, blob);
 }
 
 export async function cropMemberAvatar(
