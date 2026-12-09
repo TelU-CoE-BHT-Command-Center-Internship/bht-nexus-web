@@ -547,6 +547,19 @@ export function NexusManualSubmissionPage({
     }
   }
 
+  async function deleteDraft() {
+    setDraftNotice(undefined);
+    try {
+      await deleteManualSubmissionDraft(domain);
+      resetJourney();
+    } catch (error) {
+      setDraftNotice({
+        message: apiErrorMessage(error, pageText.draftDeleteError, locale),
+        tone: "danger",
+      });
+    }
+  }
+
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
 
   useNexusWorkspaceUnsavedChanges({
@@ -1000,6 +1013,15 @@ export function NexusManualSubmissionPage({
                 >
                   {pageText.cancelButton}
                 </button>
+                {draftRestored || draftSavedAt ? (
+                  <button
+                    className={styles.cancelButton}
+                    onClick={deleteDraft}
+                    type="button"
+                  >
+                    {pageText.deleteDraftButton}
+                  </button>
+                ) : null}
                 <NexusWorkspaceButton
                   disabled={isSavingDraft}
                   onClick={saveDraft}
