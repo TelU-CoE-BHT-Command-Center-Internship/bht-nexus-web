@@ -7,6 +7,7 @@ import {
   type FormEvent,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { NexusMemberCapabilities } from "@/components/shell/workspace-access";
@@ -117,6 +118,7 @@ export function NexusMembers({
     null,
   );
   const [profileErrors, setProfileErrors] = useState<MemberProfileErrors>({});
+  const createdMemberId = useRef<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileSaveError, setProfileSaveError] = useState("");
@@ -207,6 +209,7 @@ export function NexusMembers({
     const value = createNewMemberDraft();
     setProfileErrors({});
     setProfileSaveError("");
+    createdMemberId.current = null;
     setProfileEditor({ initialValue: value, mode: "create", value });
   }
 
@@ -279,10 +282,17 @@ export function NexusMembers({
     setIsSavingProfile(true);
     setProfileSaveError("");
     try {
-      const stored =
+      // When the photo of a new member was refused, saving again updates that member instead of adding a second one
+      const existingId =
         profileEditor.mode === "create"
-          ? await createMember(body)
-          : await updateMember(savedMember.id, body);
+          ? createdMemberId.current
+          : savedMember.id;
+      const stored = existingId
+        ? await updateMember(existingId, body)
+        : await createMember(body);
+      if (profileEditor.mode === "create") {
+        createdMemberId.current = stored.publicId;
+      }
       if (avatarChanged) {
         const original = savedMember.avatarOriginalSrc;
         await updateMemberAvatar(
