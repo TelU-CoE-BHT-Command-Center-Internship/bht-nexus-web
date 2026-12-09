@@ -59,6 +59,9 @@ export const OFFICIAL_RECORDS_CACHE_TTL_MS = 60_000;
 // In milliseconds
 export const RAG_EXTRACTION_POLL_MS = 5000;
 
+// How often the broadcast history is read again while a delivery is pending
+export const BROADCAST_PENDING_POLL_MS = 5000;
+
 // In milliseconds
 export const WORKER_NOTICE_VISIBLE_MS = 6000;
 
