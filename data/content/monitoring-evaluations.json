@@ -275,12 +275,14 @@
       },
       "KM-44": {
         "businessDateLabel": "Tanggal mulai kontrak",
+        "customUnit": "%",
         "calculation": "Rasio anggota aktif yang menjadi ketua riset/kontrak dibanding total anggota aktif.",
         "definition": "Produktivitas riset berdasarkan partisipasi ketua peneliti dari seluruh anggota CoE.",
         "purpose": "Mengukur pemerataan kepemimpinan riset di antara anggota CoE."
       },
       "KM-45": {
         "businessDateLabel": "Tanggal terbit",
+        "customUnit": "%",
         "calculation": "Rasio anggota aktif yang menjadi penulis pertama pada publikasi resmi dibanding total anggota aktif.",
         "definition": "Produktivitas publikasi dengan anggota sebagai first/corresponding author.",
         "purpose": "Mengukur kontribusi utama anggota pada publikasi ilmiah CoE."
@@ -569,12 +571,14 @@
       },
       "KM-44": {
         "businessDateLabel": "Contract start date",
+        "customUnit": "%",
         "calculation": "Ratio of active members serving as lead investigator to total active members.",
         "definition": "Research productivity ratio based on principal investigator participation.",
         "purpose": "Measures distribution of research leadership across CoE members."
       },
       "KM-45": {
         "businessDateLabel": "Publication date",
+        "customUnit": "%",
         "calculation": "Ratio of active members serving as first author on official publications to total active members.",
         "definition": "Publication productivity based on first/corresponding authorship.",
         "purpose": "Measures primary research output across CoE members."
