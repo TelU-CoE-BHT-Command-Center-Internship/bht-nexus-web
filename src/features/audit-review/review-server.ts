@@ -136,7 +136,18 @@ function publicationFieldsOf(
       label: labels.year,
     },
     { id: "doi", input: { required: false, type: "text" }, label: labels.doi },
-    { id: "quartile", label: labels.quartile },
+    {
+      id: "quartile",
+      input: {
+        choices: ["Q1", "Q2", "Q3", "Q4"].map((value) => ({
+          label: value,
+          value,
+        })),
+        required: false,
+        type: "select",
+      },
+      label: labels.quartile,
+    },
     {
       id: "evidence_url",
       input: { required: false, type: "url" },
@@ -670,8 +681,14 @@ export function reviewRecordFromServer(
       ? publicationFieldsOf(copy.publicationFields)
       : activityFieldsOf(copy.activityFields)
   ).filter((spec) => source === "manual" || !manualOnlyFieldIds.has(spec.id));
+  // A quartile that is only reported by a source is text, which the choice list cannot hold
+  const reportedQuartileOnly =
+    !readText(payload.quartile) && quartileOf(payload, copy) !== "";
   const sharedFields: AuditReviewField[] = specs.map((spec) => ({
     ...spec,
+    ...(spec.id === "quartile" && reportedQuartileOnly
+      ? { input: undefined }
+      : {}),
     value:
       spec.id === "title"
         ? readText(
