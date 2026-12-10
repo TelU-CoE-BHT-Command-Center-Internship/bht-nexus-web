@@ -14,9 +14,11 @@ import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-co
 import {
   NexusWorkspaceBackLink,
   NexusWorkspaceButton,
+  NexusWorkspaceLinkButton,
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
+import { NexusWorkspaceLoading } from "@/components/workspace/workspace-loading";
 import { NexusWorkspacePage } from "@/components/workspace/workspace-page";
 import { NexusWorkspaceNoAccess } from "@/components/workspace/workspace-state";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
@@ -28,6 +30,8 @@ import { apiErrorMessage } from "@/lib/api-client";
 import {
   deleteManualSubmissionDraft,
   getManualSubmissionDraft,
+  listManualSubmissionRevisions,
+  type ManualSubmissionRevision,
   saveManualSubmissionDraft,
 } from "@/lib/api-submissions";
 import type { AuditReviewRecord } from "@/shared/review-session/audit-review-content";
@@ -46,6 +50,7 @@ import {
 import { manualSubmissionRoutes } from "@/shared/review-session/manual-submission-routes";
 import {
   manualSubmissionFieldErrors,
+  manualSubmissionRevisionValues,
   submitNexusManualSubmission,
 } from "@/shared/review-session/manual-submission-server";
 import { manualSubmissionText } from "@/shared/review-session/manual-submission-text";
@@ -56,6 +61,7 @@ import { SpreadsheetImportPanel } from "./spreadsheet-import-panel";
 
 type NexusManualSubmissionPageProps = {
   domain: ManualSubmissionDomain;
+  revisionId?: string;
 };
 
 const involvementFieldKeys = new Set([
@@ -138,12 +144,14 @@ function SendIcon() {
 }
 
 function ManualField({
+  disabled,
   error,
   field,
   locale,
   onChange,
   value,
 }: {
+  disabled?: boolean;
   error?: string;
   field: ManualFieldDefinition;
   locale: Locale;
@@ -157,6 +165,7 @@ function ManualField({
   const controlId = `manual-${field.key}`;
   return (
     <NexusWorkspaceFormField
+      disabled={disabled}
       locale={locale}
       error={error}
       hint={field.hint}
@@ -220,16 +229,87 @@ function ChecklistItem({
 
 export function NexusManualSubmissionPage({
   domain,
+  revisionId,
 }: NexusManualSubmissionPageProps) {
+  const locale = useLocale();
+  const text = manualSubmissionText(locale);
+  const { capabilities } = useNexusReviewSession();
+  const [revisions, setRevisions] = useState<ManualSubmissionRevision[]>();
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    if (!capabilities.canSubmitRecord) return;
+    let active = true;
+    listManualSubmissionRevisions(domain)
+      .then((entries) => {
+        if (active) setRevisions(entries);
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [capabilities.canSubmitRecord, domain]);
+
+  if (!revisionId || !capabilities.canSubmitRecord) {
+    return (
+      <ManualSubmissionForm
+        domain={domain}
+        revisionListError={loadError}
+        revisions={revisions}
+      />
+    );
+  }
+
+  const route = manualSubmissionRoutes(locale)[domain];
+  const revision = revisions?.find((entry) => entry.publicId === revisionId);
+  if (revision && manualSubtype(text, domain, revision.recordType)) {
+    return <ManualSubmissionForm domain={domain} revision={revision} />;
+  }
+  return (
+    <NexusWorkspacePage
+      title={text.revision.title}
+      titleId="manual-submission-revision-title"
+    >
+      <NexusWorkspaceBackLink
+        href={route.formHref}
+        label={text.revision.back}
+      />
+      {revisions || loadError ? (
+        <NexusWorkspaceNotice tone="danger">
+          {loadError ? text.revision.loadError : text.revision.unavailable}
+        </NexusWorkspaceNotice>
+      ) : (
+        <NexusWorkspaceLoading label={text.revision.loading} />
+      )}
+    </NexusWorkspacePage>
+  );
+}
+
+function ManualSubmissionForm({
+  domain,
+  revision,
+  revisionListError,
+  revisions,
+}: {
+  domain: ManualSubmissionDomain;
+  revision?: ManualSubmissionRevision;
+  revisionListError?: boolean;
+  revisions?: ManualSubmissionRevision[];
+}) {
   const locale = useLocale();
   const text = manualSubmissionText(locale);
   const pageText = text.page;
   const router = useRouter();
   const definition = manualSubmissionDefinitions(text)[domain];
   const route = manualSubmissionRoutes(locale)[domain];
+  const returnHref = revision ? route.formHref : route.officialHref;
   const { actor, capabilities } = useNexusReviewSession();
   const [values, setValues] = useState<ManualSubmissionValues>(() =>
-    createEmptyManualSubmissionValues(),
+    revision
+      ? manualSubmissionRevisionValues(revision)
+      : createEmptyManualSubmissionValues(),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedRecord, setSubmittedRecord] =
@@ -245,9 +325,9 @@ export function NexusManualSubmissionPage({
     tone: "danger" | "success";
   }>();
   const [isSavingDraft, setIsSavingDraft] = useState(false);
-  const [storageReady, setStorageReady] = useState(false);
-  const [savedSnapshot, setSavedSnapshot] = useState(
-    serializedValues(createEmptyManualSubmissionValues()),
+  const [storageReady, setStorageReady] = useState(Boolean(revision));
+  const [savedSnapshot, setSavedSnapshot] = useState(() =>
+    serializedValues(values),
   );
   const submissionComplete = useRef(false);
   const subtype = manualSubtype(text, domain, values.recordType);
@@ -338,6 +418,7 @@ export function NexusManualSubmissionPage({
   const isDirty = serializedValues(values) !== savedSnapshot;
 
   useEffect(() => {
+    if (revision) return;
     const stored = sessionStorage.getItem(draftStorageKey(domain));
     if (stored) {
       try {
@@ -368,10 +449,10 @@ export function NexusManualSubmissionPage({
       }
     }
     setStorageReady(true);
-  }, [domain, text]);
+  }, [domain, revision, text]);
 
   useEffect(() => {
-    if (!storageReady) return;
+    if (revision || !storageReady) return;
     if (sessionStorage.getItem(draftStorageKey(domain))) return;
     let cancelled = false;
     getManualSubmissionDraft(domain)
@@ -403,10 +484,10 @@ export function NexusManualSubmissionPage({
     return () => {
       cancelled = true;
     };
-  }, [domain, locale, pageText.draftFromServer, storageReady, text]);
+  }, [domain, locale, pageText.draftFromServer, revision, storageReady, text]);
 
   useEffect(() => {
-    if (!storageReady || submittedRecord || !isDirty) return;
+    if (revision || !storageReady || submittedRecord || !isDirty) return;
 
     const persist = (updateUi = true) => {
       if (submissionComplete.current || !isDirty) return;
@@ -435,6 +516,7 @@ export function NexusManualSubmissionPage({
     isDirty,
     locale,
     pageText.autosavedLocal,
+    revision,
     storageReady,
     submittedRecord,
     values,
@@ -574,7 +656,7 @@ export function NexusManualSubmissionPage({
       setConfirmCancelOpen(true);
       return;
     }
-    router.push(route.officialHref);
+    router.push(returnHref);
   }
 
   function focusFirstError(fieldErrors: Record<string, string>) {
@@ -595,6 +677,7 @@ export function NexusManualSubmissionPage({
       values,
       "all",
     );
+    if (revision) delete nextErrors.evaluationPeriod;
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       focusFirstError(nextErrors);
@@ -608,11 +691,14 @@ export function NexusManualSubmissionPage({
         actor,
         domain,
         locale,
+        revision,
         values,
       });
       submissionComplete.current = true;
-      sessionStorage.removeItem(draftStorageKey(domain));
-      deleteManualSubmissionDraft(domain).catch(() => undefined);
+      if (!revision) {
+        sessionStorage.removeItem(draftStorageKey(domain));
+        deleteManualSubmissionDraft(domain).catch(() => undefined);
+      }
       setSavedSnapshot(serializedValues(values));
       setReviewHref(result.reviewHref);
       setSubmittedRecord(result.record);
@@ -652,6 +738,18 @@ export function NexusManualSubmissionPage({
   }
 
   if (submittedRecord) {
+    if (revision) {
+      return (
+        <NexusWorkspacePage
+          title={text.revision.success}
+          titleId="manual-submission-revision-success-title"
+        >
+          <NexusWorkspaceLinkButton href={route.formHref}>
+            {text.revision.back}
+          </NexusWorkspaceLinkButton>
+        </NexusWorkspacePage>
+      );
+    }
     return (
       <NexusManualSubmissionSuccess
         kmSuggestion={kmSuggestion}
@@ -674,29 +772,77 @@ export function NexusManualSubmissionPage({
     >
       <header className={styles.pageHeader}>
         <NexusWorkspaceBackLink
-          href={route.officialHref}
-          label={fill(pageText.returnToOfficial, {
-            label: route.officialLabel,
-          })}
+          href={returnHref}
+          label={
+            revision
+              ? text.revision.back
+              : fill(pageText.returnToOfficial, {
+                  label: route.officialLabel,
+                })
+          }
         />
-        <h2 id="manual-submission-page-title">{definition.title}</h2>
-        <div className={styles.importModeTabs}>
-          <NexusWorkspaceButton
-            onClick={() => setEntryMode("form")}
-            tone={entryMode === "form" ? "primary" : "secondary"}
-            type="button"
-          >
-            {text.spreadsheetImport.singleFormTab}
-          </NexusWorkspaceButton>
-          <NexusWorkspaceButton
-            onClick={() => setEntryMode("spreadsheet")}
-            tone={entryMode === "spreadsheet" ? "primary" : "secondary"}
-            type="button"
-          >
-            {text.spreadsheetImport.spreadsheetTab}
-          </NexusWorkspaceButton>
-        </div>
+        <h2 id="manual-submission-page-title">
+          {revision ? text.revision.edit : definition.title}
+        </h2>
+        {revision ? (
+          <>
+            <p>
+              {revision.title} ({revision.receiptNumber})
+            </p>
+            {revision.reason ? (
+              <NexusWorkspaceNotice>
+                <strong>{text.revision.feedback}</strong>
+                <br />
+                {revision.reason}
+              </NexusWorkspaceNotice>
+            ) : null}
+          </>
+        ) : (
+          <div className={styles.importModeTabs}>
+            <NexusWorkspaceButton
+              onClick={() => setEntryMode("form")}
+              tone={entryMode === "form" ? "primary" : "secondary"}
+              type="button"
+            >
+              {text.spreadsheetImport.singleFormTab}
+            </NexusWorkspaceButton>
+            <NexusWorkspaceButton
+              onClick={() => setEntryMode("spreadsheet")}
+              tone={entryMode === "spreadsheet" ? "primary" : "secondary"}
+              type="button"
+            >
+              {text.spreadsheetImport.spreadsheetTab}
+            </NexusWorkspaceButton>
+          </div>
+        )}
       </header>
+
+      {revisions?.length ? (
+        <section
+          aria-labelledby="manual-submission-revisions-title"
+          className={styles.summaryCard}
+        >
+          <h3 id="manual-submission-revisions-title">{text.revision.title}</h3>
+          <ul>
+            {revisions.map((entry) => (
+              <li key={entry.publicId}>
+                <NexusWorkspaceLinkButton
+                  href={`${route.formHref}?revision=${encodeURIComponent(entry.publicId)}`}
+                >
+                  {entry.title === entry.receiptNumber
+                    ? entry.title
+                    : `${entry.title} (${entry.receiptNumber})`}
+                </NexusWorkspaceLinkButton>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {revisionListError ? (
+        <NexusWorkspaceNotice tone="danger">
+          {text.revision.loadError}
+        </NexusWorkspaceNotice>
+      ) : null}
 
       {entryMode === "spreadsheet" ? (
         <SpreadsheetImportPanel domain={domain} noun={definition.noun} />
@@ -725,6 +871,7 @@ export function NexusManualSubmissionPage({
                 >
                   <div className={styles.fieldGrid}>
                     <ManualField
+                      disabled={Boolean(revision)}
                       error={errors.recordType}
                       field={{
                         choices: definition.subtypes.map((item) => ({
@@ -774,6 +921,7 @@ export function NexusManualSubmissionPage({
                           />
                         ) : null}
                         <ManualField
+                          disabled={Boolean(revision)}
                           error={errors.evaluationPeriod}
                           field={{
                             hint: text.fields.evaluationPeriod.hint,
@@ -935,10 +1083,12 @@ export function NexusManualSubmissionPage({
               <aside className={styles.summaryRail}>
                 <section className={styles.summaryCard}>
                   <h3>{pageText.summaryTitle}</h3>
-                  <div className={styles.draftStatus}>
-                    <span>{pageText.draftLabel}</span>
-                    <p>{draftSavedAt ?? pageText.notSentToReview}</p>
-                  </div>
+                  {revision ? null : (
+                    <div className={styles.draftStatus}>
+                      <span>{pageText.draftLabel}</span>
+                      <p>{draftSavedAt ?? pageText.notSentToReview}</p>
+                    </div>
+                  )}
                   <div className={styles.progressHeader}>
                     <span>{pageText.completenessLabel}</span>
                     <strong>{completionPercentage}%</strong>
@@ -1013,24 +1163,28 @@ export function NexusManualSubmissionPage({
                 >
                   {pageText.cancelButton}
                 </button>
-                {draftRestored || draftSavedAt ? (
-                  <button
-                    className={styles.cancelButton}
-                    onClick={deleteDraft}
-                    type="button"
-                  >
-                    {pageText.deleteDraftButton}
-                  </button>
-                ) : null}
-                <NexusWorkspaceButton
-                  disabled={isSavingDraft}
-                  onClick={saveDraft}
-                  type="button"
-                >
-                  {isSavingDraft
-                    ? pageText.savingDraft
-                    : pageText.saveDraftButton}
-                </NexusWorkspaceButton>
+                {revision ? null : (
+                  <>
+                    {draftRestored || draftSavedAt ? (
+                      <button
+                        className={styles.cancelButton}
+                        onClick={deleteDraft}
+                        type="button"
+                      >
+                        {pageText.deleteDraftButton}
+                      </button>
+                    ) : null}
+                    <NexusWorkspaceButton
+                      disabled={isSavingDraft}
+                      onClick={saveDraft}
+                      type="button"
+                    >
+                      {isSavingDraft
+                        ? pageText.savingDraft
+                        : pageText.saveDraftButton}
+                    </NexusWorkspaceButton>
+                  </>
+                )}
                 <NexusWorkspaceButton
                   disabled={isSubmitting}
                   tone="primary"
@@ -1039,7 +1193,11 @@ export function NexusManualSubmissionPage({
                   <span className={styles.sendIcon}>
                     <SendIcon />
                   </span>
-                  {isSubmitting ? pageText.submitting : pageText.submitButton}
+                  {isSubmitting
+                    ? pageText.submitting
+                    : revision
+                      ? text.revision.send
+                      : pageText.submitButton}
                 </NexusWorkspaceButton>
               </div>
             </footer>
@@ -1055,7 +1213,7 @@ export function NexusManualSubmissionPage({
           onCancel={() => setConfirmCancelOpen(false)}
           onConfirm={() => {
             setConfirmCancelOpen(false);
-            router.push(route.officialHref);
+            router.push(returnHref);
           }}
           title={workspacePageText(locale).common.discardChanges}
           tone="warning"

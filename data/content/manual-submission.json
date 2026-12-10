@@ -745,6 +745,17 @@
       "submitting": "Mengirim…",
       "submitButton": "Kirim ke Tinjauan"
     },
+    "revision": {
+      "title": "Pengajuan yang perlu direvisi",
+      "edit": "Revisi pengajuan",
+      "back": "Kembali ke pengajuan",
+      "feedback": "Catatan pemeriksa",
+      "loading": "Memuat pengajuan yang perlu direvisi…",
+      "loadError": "Pengajuan yang perlu direvisi gagal dimuat. Muat ulang halaman untuk mencoba lagi.",
+      "unavailable": "Pengajuan ini tidak tersedia untuk direvisi.",
+      "send": "Kirim ulang ke Tinjauan",
+      "success": "Revisi dikirim kembali ke Tinjauan"
+    },
     "success": {
       "noEvidenceLink": "Belum ada tautan bukti",
       "oneHttpsLinkWithHost": "1 tautan HTTPS · {host}",
@@ -1552,6 +1563,17 @@
       "draftDeleteError": "The draft could not be deleted from the server.",
       "submitting": "Sending…",
       "submitButton": "Send to Review"
+    },
+    "revision": {
+      "title": "Submissions to revise",
+      "edit": "Revise submission",
+      "back": "Back to submissions",
+      "feedback": "Reviewer feedback",
+      "loading": "Loading submissions to revise…",
+      "loadError": "Could not load submissions to revise. Reload the page to try again.",
+      "unavailable": "This submission is unavailable for revision.",
+      "send": "Send back to Review",
+      "success": "Revision sent back to Review"
     },
     "success": {
       "noEvidenceLink": "No evidence link yet",

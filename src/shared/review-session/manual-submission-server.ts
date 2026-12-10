@@ -2,9 +2,14 @@ import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
 import type { Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { ApiRequestError } from "@/lib/api-client";
-import { submitManualSubmission } from "@/lib/api-submissions";
+import {
+  type ManualSubmissionRevision,
+  reviseManualSubmission,
+  submitManualSubmission,
+} from "@/lib/api-submissions";
 import type { AuditReviewRecord } from "@/shared/review-session/audit-review-content";
 import {
+  createEmptyManualSubmissionValues,
   createManualSubmissionReviewRecord,
   type ManualSubmissionDomain,
   type ManualSubmissionValues,
@@ -43,18 +48,43 @@ export type NexusManualSubmissionResult = {
   /** Submission summary for the receipt page. */
   record: AuditReviewRecord;
   /** Review case created from this submission. */
-  reviewHref: string;
+  reviewHref?: string;
 };
+
+export function manualSubmissionRevisionValues(
+  revision: ManualSubmissionRevision,
+): ManualSubmissionValues {
+  const values = createEmptyManualSubmissionValues();
+  for (const [key, value] of Object.entries(revision.values)) {
+    if (typeof value === "string" || typeof value === "number") {
+      values[key] = String(value);
+    } else if (
+      Array.isArray(value) &&
+      value.every((item) => typeof item === "string")
+    ) {
+      values[key] = value.join("; ");
+    }
+  }
+  return {
+    ...values,
+    recordType: revision.recordType,
+    evaluationPeriod: revision.evaluationPeriod ?? values.evaluationPeriod,
+    evidenceUrl: revision.evidenceUrl ?? "",
+    note: revision.note ?? "",
+  };
+}
 
 export async function submitNexusManualSubmission({
   actor,
   domain,
   locale = "id",
+  revision,
   values,
 }: {
   actor: NexusReviewActor;
   domain: ManualSubmissionDomain;
   locale?: Locale;
+  revision?: ManualSubmissionRevision;
   values: ManualSubmissionValues;
 }): Promise<NexusManualSubmissionResult> {
   const text = manualSubmissionText(locale);
@@ -67,12 +97,27 @@ export async function submitNexusManualSubmission({
     text,
     values,
   });
+  const previous = revision && manualSubmissionRevisionValues(revision);
   const recordValues = Object.fromEntries(
     Object.entries(values).flatMap(([key, value]) => {
       const trimmed = value.trim();
-      return envelopeKeys.has(key) || trimmed === "" ? [] : [[key, trimmed]];
+      const unchanged = previous
+        ? trimmed === (previous[key]?.trim() ?? "")
+        : trimmed === "";
+      return envelopeKeys.has(key) || unchanged ? [] : [[key, trimmed]];
     }),
   );
+  if (revision) {
+    const evidenceUrl = summary.evidence[0]?.href ?? "";
+    const note = values.note.trim();
+    await reviseManualSubmission(revision.publicId, {
+      values: recordValues,
+      evidenceUrl:
+        evidenceUrl === (revision.evidenceUrl ?? "") ? undefined : evidenceUrl,
+      note: note === (revision.note ?? "") ? undefined : note,
+    });
+    return { record: { ...summary, id: revision.receiptNumber } };
+  }
   /*
    * A record type without a title field uses the same display title the submitter sees, so the
    * candidate is recognisable in the queue.
