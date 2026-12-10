@@ -1,6 +1,9 @@
 "use client";
 
-import { BROADCAST_HISTORY_LIMIT } from "@configs/limits";
+import {
+  BROADCAST_HISTORY_LIMIT,
+  BROADCAST_PENDING_POLL_MS,
+} from "@configs/limits";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NexusBroadcastCapabilities } from "@/components/shell/workspace-access";
 import {
@@ -212,6 +215,14 @@ export function NexusBroadcast({
       loadSequence.current++;
     };
   }, [refresh]);
+  const hasPending = data?.history.some(
+    (entry) => entry.status !== "draft" && entry.summary.pendingCount > 0,
+  );
+  useEffect(() => {
+    if (!hasPending) return;
+    const timer = window.setInterval(refresh, BROADCAST_PENDING_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [hasPending, refresh]);
   const recipients = data?.recipients;
   const missingEmail = recipients?.missingEmailMembers.length ?? 0;
 

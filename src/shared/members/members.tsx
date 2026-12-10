@@ -7,6 +7,7 @@ import {
   type FormEvent,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { NexusMemberCapabilities } from "@/components/shell/workspace-access";
@@ -27,6 +28,7 @@ import {
   NexusMemberDetail,
 } from "@/shared/members/member-detail";
 import { NexusMemberDirectory } from "@/shared/members/member-directory";
+import { shrinkMemberPhoto } from "@/shared/members/member-photo-crop";
 import { NexusMemberProfileDrawer } from "@/shared/members/member-profile-drawer";
 import {
   memberWriteBodyFromRecord,
@@ -116,6 +118,7 @@ export function NexusMembers({
     null,
   );
   const [profileErrors, setProfileErrors] = useState<MemberProfileErrors>({});
+  const createdMemberId = useRef<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileSaveError, setProfileSaveError] = useState("");
@@ -206,6 +209,7 @@ export function NexusMembers({
     const value = createNewMemberDraft();
     setProfileErrors({});
     setProfileSaveError("");
+    createdMemberId.current = null;
     setProfileEditor({ initialValue: value, mode: "create", value });
   }
 
@@ -273,24 +277,37 @@ export function NexusMembers({
     const body = memberWriteBodyFromRecord(savedMember);
     const avatar = savedMember.avatarSrc;
     const avatarChanged =
-      typeof avatar === "string" &&
-      avatar !== profileEditor.initialValue.avatarSrc;
+      avatar !== profileEditor.initialValue.avatarSrc &&
+      (typeof avatar === "string" || !avatar);
     setIsSavingProfile(true);
     setProfileSaveError("");
     try {
-      const stored =
+      // When the photo of a new member was refused, saving again updates that member instead of adding a second one
+      const existingId =
         profileEditor.mode === "create"
-          ? await createMember(body)
-          : await updateMember(savedMember.id, body);
+          ? createdMemberId.current
+          : savedMember.id;
+      const stored = existingId
+        ? await updateMember(existingId, body)
+        : await createMember(body);
+      if (profileEditor.mode === "create") {
+        createdMemberId.current = stored.publicId;
+      }
       if (avatarChanged) {
-        await updateMemberAvatar(stored.publicId, {
-          avatarOriginalSrc:
-            typeof savedMember.avatarOriginalSrc === "string"
-              ? savedMember.avatarOriginalSrc
-              : undefined,
-          avatarPosition: savedMember.avatarPosition,
-          avatarSrc: avatar,
-        });
+        const original = savedMember.avatarOriginalSrc;
+        await updateMemberAvatar(
+          stored.publicId,
+          typeof avatar === "string"
+            ? {
+                avatarOriginalSrc:
+                  typeof original === "string"
+                    ? await shrinkMemberPhoto(text, original)
+                    : undefined,
+                avatarPosition: savedMember.avatarPosition,
+                avatarSrc: avatar,
+              }
+            : { avatarSrc: null },
+        );
       }
       directory.refresh();
       detail.reload(stored.publicId);

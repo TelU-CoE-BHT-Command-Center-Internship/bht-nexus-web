@@ -1,4 +1,6 @@
+import fieldLabels from "@data/content/content-editor-fields.json";
 import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import type { ContentJsonDocument, ContentJsonValue } from "@/lib/api-content";
 import type { ContentEditorText } from "./content-editor-text";
 
@@ -53,7 +55,13 @@ export const LAYOUT_ENUM_OPTIONS: Record<string, readonly string[]> = {
   ],
 };
 
-export function formatFieldLabel(key: string): string {
+const indonesianFieldLabels: Record<string, string> = fieldLabels;
+
+/** The name of a content field. The files use English keys, so the Indonesian page looks its name up. */
+export function formatFieldLabel(key: string, locale: Locale): string {
+  if (locale === "id" && indonesianFieldLabels[key]) {
+    return indonesianFieldLabels[key];
+  }
   return key
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[-_]+/g, " ")

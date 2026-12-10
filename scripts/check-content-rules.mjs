@@ -20,9 +20,17 @@ const load = (file, requires = {}) => {
   return module.exports;
 };
 
-const { validateContentDocument } = load(
+const { formatFieldLabel, validateContentDocument } = load(
   "src/features/content-editor/content-schema.ts",
-  { "@/i18n/fill": load("src/i18n/fill.ts") },
+  {
+    "@/i18n/fill": load("src/i18n/fill.ts"),
+    "@data/content/content-editor-fields.json": {
+      __esModule: true,
+      default: JSON.parse(
+        readFileSync("data/content/content-editor-fields.json", "utf8"),
+      ),
+    },
+  },
 );
 const text = {
   emptyArrayError: "{path}",
@@ -32,6 +40,8 @@ const text = {
 const count = (key, value) => validateContentDocument(key, value, text).length;
 const empty = { en: "", id: "" };
 const filled = { en: "a", id: "a" };
+
+assert.equal(formatFieldLabel("title", "id"), "Judul");
 
 // A table cell of a member profile may be empty, as in the old site's tables.
 assert.equal(

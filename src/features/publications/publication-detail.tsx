@@ -244,7 +244,10 @@ function getMetadataItems(
           item.key,
           isMissing(item.key as PublicationCompletionFieldKey),
         )
-      : "available",
+      : // An empty field is not shown as available just because no completion rule covers it
+        item.value === text.belumTercatat
+        ? "unresolved"
+        : "available",
   }));
 }
 

@@ -23,6 +23,8 @@ type OverviewResponse = {
   };
   recentActivities: Array<{
     date: string;
+    // The data home the record belongs to
+    details?: { officialSource?: string };
     publicId: string;
     title: string;
     type: string;
@@ -42,24 +44,6 @@ type AnnouncementsResponse = {
     title: LocalizedText;
   }>;
 };
-
-const publicationTypes = new Set([
-  "book_chapter",
-  "conference_paper",
-  "journal_article",
-]);
-
-const intellectualPropertyTypes = new Set([
-  "copyright",
-  "industrial_design",
-  "intellectual_property",
-  "patent",
-  "trademark",
-]);
-
-const contractTypes = new Set(["contract", "contract_proposal", "proposal"]);
-
-const academicTypes = new Set(["internship", "thesis_supervision"]);
 
 function formatDate(value: string, locale: Locale) {
   if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return value;
@@ -116,10 +100,11 @@ function recentActivities(
   const typeLabels: Record<string, string> = words.typeLabels;
 
   return items.map((item) => {
-    const isPublication = publicationTypes.has(item.type);
-    const isIp = intellectualPropertyTypes.has(item.type);
-    const isContract = contractTypes.has(item.type);
-    const isAcademic = academicTypes.has(item.type);
+    const source = item.details?.officialSource;
+    const isPublication = source === "publication";
+    const isIp = source === "intellectual-property";
+    const isContract = source === "contract";
+    const isAcademic = source === "academic";
     const action = isPublication
       ? words.recentActivities.publicationAction
       : isIp

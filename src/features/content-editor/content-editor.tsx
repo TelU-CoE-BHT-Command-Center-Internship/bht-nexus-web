@@ -65,6 +65,7 @@ function NodeEditor({
   text: ContentEditorText;
   value: ContentJsonValue;
 }) {
+  const locale = useLocale();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const nextIdRef = useRef(0);
   const keysRef = useRef<string[]>([]);
@@ -390,7 +391,7 @@ function NodeEditor({
               fieldName={childKey}
               fileKey={fileKey}
               key={`${path}.${childKey}`}
-              label={formatFieldLabel(childKey)}
+              label={formatFieldLabel(childKey, locale)}
               onChange={(nextChild) =>
                 onChange({ ...value, [childKey]: nextChild })
               }

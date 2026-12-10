@@ -532,6 +532,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       const detailsError = roleDetailsError(text, label, description, roles);
       if (detailsError) return { error: detailsError };
       const source = roles.find((role) => role.id === input.copyFromRoleId);
+      let createdRole = false;
       try {
         const created = await createServerRole({
           category: source?.category ?? null,
@@ -543,6 +544,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
             new Set(roles.map((role) => role.name)),
           ),
         });
+        createdRole = true;
         const permissionIds = new Map(
           catalogue.map((permission) => [permission.name, permission.publicId]),
         );
@@ -563,9 +565,14 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         load();
         return {
           error:
-            error instanceof ApiRequestError && error.status === 409
+            // The role exists once it is created, even when copying its permissions stopped midway
+            error instanceof ApiRequestError &&
+            error.status === 409 &&
+            !createdRole
               ? text.namaPeranIniSudahDigunakan
-              : apiErrorMessage(error, text.peranTidakDapatDibuat),
+              : createdRole
+                ? text.peranDibuatSebagian
+                : apiErrorMessage(error, text.peranTidakDapatDibuat),
         };
       }
     },

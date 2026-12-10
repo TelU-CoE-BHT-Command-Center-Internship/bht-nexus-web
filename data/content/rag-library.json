@@ -7,8 +7,8 @@
       "action": "Aksi",
       "document": "Dokumen",
       "format": "Format",
-      "owner": "Pemilik",
-      "ownerUnit": "Unit pemilik",
+      "owner": "Pengunggah",
+      "ownerUnit": "Pengunggah",
       "status": "Status pemrosesan",
       "updated": "Diperbarui",
       "updatedAt": "Diunggah"
@@ -64,8 +64,8 @@
       "action": "Action",
       "document": "Document",
       "format": "Format",
-      "owner": "Owner",
-      "ownerUnit": "Owning unit",
+      "owner": "Uploaded by",
+      "ownerUnit": "Uploaded by",
       "status": "Processing status",
       "updated": "Updated",
       "updatedAt": "Uploaded"

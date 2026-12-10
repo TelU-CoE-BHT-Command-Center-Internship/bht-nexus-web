@@ -740,6 +740,8 @@
       "cancelButton": "Batal",
       "savingDraft": "Menyimpan...",
       "saveDraftButton": "Simpan draft",
+      "deleteDraftButton": "Hapus draft",
+      "draftDeleteError": "Draft belum dapat dihapus dari server.",
       "submitting": "Mengirim…",
       "submitButton": "Kirim ke Tinjauan"
     },
@@ -1546,6 +1548,8 @@
       "cancelButton": "Cancel",
       "savingDraft": "Saving...",
       "saveDraftButton": "Save draft",
+      "deleteDraftButton": "Delete draft",
+      "draftDeleteError": "The draft could not be deleted from the server.",
       "submitting": "Sending…",
       "submitButton": "Send to Review"
     },
