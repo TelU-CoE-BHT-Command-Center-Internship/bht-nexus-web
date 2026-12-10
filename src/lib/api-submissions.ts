@@ -33,6 +33,42 @@ export type ManualSubmissionDraft = {
   values: Record<string, string>;
 };
 
+export type ManualSubmissionRevision = {
+  publicId: string;
+  receiptNumber: string;
+  recordType: string;
+  title: string;
+  evaluationPeriod: string | null;
+  values: Record<string, unknown>;
+  evidenceUrl: string | null;
+  note: string | null;
+  reason: string | null;
+};
+
+export async function listManualSubmissionRevisions(
+  domain: ManualSubmissionInput["domain"],
+): Promise<ManualSubmissionRevision[]> {
+  try {
+    const result = await apiFetch<{ revisions: ManualSubmissionRevision[] }>(
+      `/submissions/revisions/${domain}`,
+    );
+    return result.revisions;
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 404) return [];
+    throw error;
+  }
+}
+
+export async function reviseManualSubmission(
+  publicId: string,
+  input: Pick<ManualSubmissionInput, "values" | "evidenceUrl" | "note">,
+): Promise<void> {
+  await apiFetch(`/submissions/${encodeURIComponent(publicId)}`, {
+    body: JSON.stringify(input),
+    method: "PATCH",
+  });
+}
+
 export async function getManualSubmissionDraft(
   domain: ManualSubmissionInput["domain"],
 ): Promise<ManualSubmissionDraft | null> {

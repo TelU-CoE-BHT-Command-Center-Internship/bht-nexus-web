@@ -16,6 +16,7 @@ const submissionRouteDomains = {
 type SubmissionRouteSlug = keyof typeof submissionRouteDomains;
 type SubmissionPageProps = {
   params: Promise<{ domain: string; locale: string }>;
+  searchParams: Promise<{ revision?: string | string[] }>;
 };
 
 function isSubmissionRouteSlug(value: string): value is SubmissionRouteSlug {
@@ -46,9 +47,18 @@ export async function generateMetadata({
 
 export default async function NexusManualSubmissionRoute({
   params,
+  searchParams,
 }: SubmissionPageProps) {
   const { domain: slug } = await params;
   if (!isSubmissionRouteSlug(slug)) notFound();
 
-  return <NexusManualSubmissionPage domain={submissionRouteDomains[slug]} />;
+  const { revision } = await searchParams;
+  const revisionId = typeof revision === "string" ? revision : undefined;
+  return (
+    <NexusManualSubmissionPage
+      domain={submissionRouteDomains[slug]}
+      key={`${slug}:${revisionId ?? "new"}`}
+      revisionId={revisionId}
+    />
+  );
 }
