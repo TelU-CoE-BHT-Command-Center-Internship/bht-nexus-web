@@ -40,7 +40,7 @@ export function isImageField(fieldName: string): boolean {
 
 export const LAYOUT_ENUM_OPTIONS: Record<string, readonly string[]> = {
   layout: ["carousel", "grid"],
-  source: ["training", "research", "community"],
+  source: ["training", "research", "community", "news"],
   tone: ["dark"],
   type: [
     "hero",
