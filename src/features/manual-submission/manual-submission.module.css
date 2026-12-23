@@ -1077,6 +1077,8 @@
 
 .importIntro {
   margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
   color: var(--color-nexus-text-muted, #475467);
 }
 
@@ -1087,15 +1089,29 @@
   align-items: center;
 }
 
+.templateLink,
 .uploadTrigger {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 0.9rem;
-  border: 1px dashed currentColor;
+  border: 1px solid var(--color-nexus-border-soft);
   border-radius: 0.6rem;
+  color: var(--color-nexus-text-strong);
   cursor: pointer;
+  font-size: 0.8rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.uploadTrigger {
+  border: 1px dashed currentColor;
+}
+
+.templateLink:focus-visible,
+.uploadTrigger:focus-within {
+  outline: 3px solid var(--color-brand-gold);
+  outline-offset: 2px;
 }
 
 .uploadTrigger[data-busy="true"] {
@@ -1103,7 +1119,11 @@
 }
 
 .hiddenFileInput {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .importPreviewStack {

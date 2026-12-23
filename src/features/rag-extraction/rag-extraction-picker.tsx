@@ -289,6 +289,13 @@ export function NexusRagExtractionPicker({
                   value={profileId}
                 />
               ) : null}
+              <p className={styles.hint}>
+                {
+                  profiles.find((item) => item.id === profileId)?.description[
+                    locale
+                  ]
+                }
+              </p>
               <NexusWorkspaceButton
                 disabled={!canCreateJob || isStarting}
                 onClick={start}

@@ -16,6 +16,7 @@ import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
   confirmSpreadsheetImport,
+  importTemplateHref,
   type ManualSubmissionInput,
   previewSpreadsheetImport,
   type SpreadsheetConfirmResponse,
@@ -32,7 +33,9 @@ export function SpreadsheetImportPanel({
   noun: string;
 }) {
   const locale = useLocale();
-  const copy = manualSubmissionText(locale).spreadsheetImport;
+  const formText = manualSubmissionText(locale);
+  const copy = formText.spreadsheetImport;
+  const subtypes: Record<string, { label: string }> = formText.subtypes;
   const [preview, setPreview] = useState<SpreadsheetImportPreview | null>(null);
   const [confirmResult, setConfirmResult] =
     useState<SpreadsheetConfirmResponse | null>(null);
@@ -98,6 +101,11 @@ export function SpreadsheetImportPanel({
     }
   }
 
+  function typeCell(recordType: string, period?: string) {
+    const label = subtypes[recordType]?.label ?? recordType;
+    return period ? `${label} (${period})` : label;
+  }
+
   return (
     <div className={styles.importPanel}>
       <p className={styles.importIntro}>
@@ -105,6 +113,13 @@ export function SpreadsheetImportPanel({
       </p>
 
       <div className={styles.importActions}>
+        <a
+          className={styles.templateLink}
+          download
+          href={importTemplateHref(domain)}
+        >
+          {copy.downloadTemplate}
+        </a>
         <label className={styles.uploadTrigger} data-busy={loading}>
           <input
             accept=".xlsx,.csv"
@@ -183,9 +198,7 @@ export function SpreadsheetImportPanel({
               cells: {
                 row: String(row.rowNumber),
                 title: row.title || copy.untitledRow,
-                type: row.evaluationPeriod
-                  ? `${row.recordType} (${row.evaluationPeriod})`
-                  : row.recordType,
+                type: typeCell(row.recordType, row.evaluationPeriod),
                 status: (
                   <NexusWorkspaceTableBadge
                     tone={

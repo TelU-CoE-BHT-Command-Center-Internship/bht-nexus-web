@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@configs/api";
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 
 /** Manual submission as the server receives it. */
@@ -148,6 +149,13 @@ export function previewSpreadsheetImport(
     body: form,
     method: "POST",
   });
+}
+
+/** A plain link: the browser saves the file and sends the session cookie itself. */
+export function importTemplateHref(
+  domain: ManualSubmissionInput["domain"],
+): string {
+  return `${API_BASE_URL}/submissions/import/template?domain=${domain}`;
 }
 
 export function confirmSpreadsheetImport(

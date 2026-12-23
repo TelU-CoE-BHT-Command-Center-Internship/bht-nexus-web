@@ -791,7 +791,8 @@
     "spreadsheetImport": {
       "singleFormTab": "Formulir satuan",
       "spreadsheetTab": "Impor spreadsheet (XLSX / CSV)",
-      "intro": "Unggah berkas .xlsx atau .csv berisi daftar {noun} (kolom seperti title/judul, recordType/jenis, evaluationPeriod/tahun, doi, authors/penulis, venue/jurnal, evidenceUrl/tautanBukti). Setiap baris divalidasi dan dicek duplikatnya sebelum masuk antrean Tinjauan.",
+      "intro": "Unduh templat Excel, isi satu {noun} per baris, lalu unggah kembali. Setiap baris divalidasi dan dicek duplikatnya sebelum masuk Tinjauan. Beberapa nama dipisahkan dengan titik koma.",
+      "downloadTemplate": "Unduh templat Excel",
       "chooseFile": "Pilih berkas XLSX / CSV",
       "readingFile": "Membaca spreadsheet...",
       "downloadErrorCsv": "Unduh ringkasan galat (CSV)",
@@ -1610,7 +1611,8 @@
     "spreadsheetImport": {
       "singleFormTab": "Single entry form",
       "spreadsheetTab": "Import spreadsheet (XLSX / CSV)",
-      "intro": "Upload a .xlsx or .csv file containing {noun} records (columns such as title, recordType, evaluationPeriod, doi, authors, venue, evidenceUrl). Rows are validated and checked for duplicates before entering Review.",
+      "intro": "Download the Excel template, fill in one {noun} per row, then upload it. Each row is validated and checked for duplicates before it enters Review. Separate several names with a semicolon.",
+      "downloadTemplate": "Download Excel template",
       "chooseFile": "Choose XLSX / CSV file",
       "readingFile": "Reading spreadsheet...",
       "downloadErrorCsv": "Download error & duplicate CSV",
