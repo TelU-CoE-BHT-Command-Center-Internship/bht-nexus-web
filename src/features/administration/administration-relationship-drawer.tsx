@@ -8,6 +8,7 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
+import { displayRecordId } from "@/components/workspace/workspace-format";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
@@ -194,7 +195,7 @@ export function NexusAdministrationRelationshipDrawer({
                 setError("");
               }}
               options={availableMembers.map((member) => ({
-                label: `${member.name} — ${member.id}`,
+                label: `${member.name} — ${displayRecordId(member.id)}`,
                 value: member.id,
               }))}
               required
