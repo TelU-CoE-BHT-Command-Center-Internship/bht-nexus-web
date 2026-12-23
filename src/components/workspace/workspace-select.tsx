@@ -96,7 +96,7 @@ export function NexusWorkspaceSelect({
             {leadingIcon ? (
               <span
                 aria-hidden="true"
-                className="grid size-[1.05rem] shrink-0 place-items-center text-[#6a7c93] [&_svg]:size-[1.05rem]"
+                className="grid size-[1.05rem] shrink-0 place-items-center text-[#6a7c93] [&_svg]:size-[1.05rem] [&_svg]:stroke-current [&_svg]:stroke-[1.7] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]"
               >
                 {leadingIcon}
               </span>

@@ -569,7 +569,10 @@ export function NexusManualSubmissionPage({
       formFieldOrder.find((key) => fieldErrors[key]) ??
       Object.keys(fieldErrors)[0];
     requestAnimationFrame(() => {
-      document.getElementById(`manual-${firstErrorKey}`)?.focus();
+      const field = document.getElementById(`manual-${firstErrorKey}`);
+      field?.focus();
+      // The action bar is fixed to the bottom and would cover a field focused at the edge.
+      field?.scrollIntoView({ block: "center" });
     });
   }
 
