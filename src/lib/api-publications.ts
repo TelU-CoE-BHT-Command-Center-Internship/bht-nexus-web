@@ -23,6 +23,8 @@ export type PublicationSummary = {
   quartile: Quartile | null;
   reportedQuarter?: 1 | 2 | 3 | 4 | null;
   sjr: number | null;
+  /** Absent from a server older than the source list. */
+  sources?: { capturedAt: string; source: string; sourceUrl: string | null }[];
   title: string;
   venue: string | null;
   workType: WorkType;

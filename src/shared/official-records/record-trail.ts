@@ -75,10 +75,11 @@ const sourceCodes: Record<string, keyof OfficialRecordsText["sources"]> = {
   sinta: "sinta",
 };
 
-function provenanceOf(
+export function provenanceOf(
   text: OfficialRecordsText,
   locale: Locale,
-  source: RecordTrailSource,
+  source: Pick<RecordTrailSource, "capturedAt" | "source" | "sourceUrl"> &
+    Partial<RecordTrailSource>,
 ): NexusRecordTrailProvenance {
   const code = sourceCodes[source.source] ?? "manual";
   const reference = source.reference?.trim();
