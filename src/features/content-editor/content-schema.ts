@@ -13,6 +13,11 @@ const IMAGE_FIELD_NAMES = new Set([
   "previewImage",
 ]);
 
+/** Images uploaded in this editor. The server adds the random part, so other names are assets. */
+export function isUploadedImage(value: string): boolean {
+  return /^[a-z0-9-]+-[0-9a-f]{8}\.webp$/.test(value);
+}
+
 export type BilingualText = {
   en: string;
   id: string;

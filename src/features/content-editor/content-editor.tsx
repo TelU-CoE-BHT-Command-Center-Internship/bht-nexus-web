@@ -41,6 +41,7 @@ import {
   LAYOUT_ENUM_OPTIONS,
   validateContentDocument,
 } from "./content-schema";
+import { ImageUpload } from "./image-upload";
 
 type NexusContentEditorProps = {
   capabilities: NexusContentCapabilities;
@@ -228,7 +229,15 @@ function NodeEditor({
           />
         )}
         {isImage ? (
-          <span className={styles.fieldHint}>{text.imageKeyHint}</span>
+          <>
+            <span className={styles.fieldHint}>{text.imageKeyHint}</span>
+            <ImageUpload
+              disabled={disabled}
+              onUploaded={onChange}
+              text={text}
+              value={value}
+            />
+          </>
         ) : null}
         {nullable && !disabled ? (
           <div>
@@ -722,97 +731,101 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
             ) : null}
           </div>
 
-          <NexusWorkspaceCard
-            actions={
-              <div className={styles.editorToolbar}>
-                {hasUnsavedChanges ? (
-                  <span className={styles.badgeDraft}>{text.unsavedBadge}</span>
+          <div className={styles.editor}>
+            <NexusWorkspaceCard
+              actions={
+                <div className={styles.editorToolbar}>
+                  {hasUnsavedChanges ? (
+                    <span className={styles.badgeDraft}>
+                      {text.unsavedBadge}
+                    </span>
+                  ) : null}
+                  {activeKey ? (
+                    <NexusWorkspaceButton
+                      disabled={busyAction !== null}
+                      onClick={reloadActiveFile}
+                      type="button"
+                    >
+                      {text.reloadFile}
+                    </NexusWorkspaceButton>
+                  ) : null}
+                  {capabilities.canEdit && version > 0 ? (
+                    <NexusWorkspaceButton
+                      disabled={busyAction !== null}
+                      onClick={discardDraft}
+                      tone="danger"
+                      type="button"
+                    >
+                      {busyAction === "discard"
+                        ? text.discarding
+                        : text.discardDraft}
+                    </NexusWorkspaceButton>
+                  ) : null}
+                  {capabilities.canEdit ? (
+                    <NexusWorkspaceButton
+                      disabled={busyAction !== null || !draftContent}
+                      onClick={() => void saveDraft()}
+                      tone="primary"
+                      type="button"
+                    >
+                      {busyAction === "save" ? text.saving : text.saveDraft}
+                    </NexusWorkspaceButton>
+                  ) : null}
+                </div>
+              }
+              description={activeEntry?.path}
+              title={activeKey ? labelFor(activeKey) : undefined}
+            >
+              <div className={styles.sectionList}>
+                {feedback ? (
+                  <NexusWorkspaceNotice tone={feedback.tone}>
+                    {feedback.message}
+                  </NexusWorkspaceNotice>
                 ) : null}
-                {activeKey ? (
-                  <NexusWorkspaceButton
-                    disabled={busyAction !== null}
-                    onClick={reloadActiveFile}
-                    type="button"
-                  >
-                    {text.reloadFile}
-                  </NexusWorkspaceButton>
+
+                {validationErrors.length > 0 ? (
+                  <NexusWorkspaceNotice tone="danger">
+                    {text.validationErrorPrefix}
+                    <ul className={styles.errorList}>
+                      {validationErrors.map((err) => (
+                        <li key={err}>{err}</li>
+                      ))}
+                    </ul>
+                  </NexusWorkspaceNotice>
                 ) : null}
-                {capabilities.canEdit && version > 0 ? (
-                  <NexusWorkspaceButton
-                    disabled={busyAction !== null}
-                    onClick={discardDraft}
-                    tone="danger"
-                    type="button"
-                  >
-                    {busyAction === "discard"
-                      ? text.discarding
-                      : text.discardDraft}
-                  </NexusWorkspaceButton>
-                ) : null}
-                {capabilities.canEdit ? (
-                  <NexusWorkspaceButton
-                    disabled={busyAction !== null || !draftContent}
-                    onClick={() => void saveDraft()}
-                    tone="primary"
-                    type="button"
-                  >
-                    {busyAction === "save" ? text.saving : text.saveDraft}
-                  </NexusWorkspaceButton>
+
+                {fileState === "loading" ? (
+                  <NexusWorkspaceState
+                    description={text.loadingFile}
+                    eyebrow={text.loadingEyebrow}
+                    framed={false}
+                    title={activeKey ? labelFor(activeKey) : text.title}
+                  />
+                ) : fileState === "error" ? (
+                  <NexusWorkspaceLoadError
+                    description={fileError ?? text.loadError}
+                    locale={locale}
+                    onRetry={() => {
+                      if (activeKey) loadFile(activeKey);
+                    }}
+                    title={activeKey ? labelFor(activeKey) : text.title}
+                  />
+                ) : activeKey && draftContent ? (
+                  <NodeEditor
+                    disabled={!capabilities.canEdit || busyAction !== null}
+                    fileKey={activeKey}
+                    label={labelFor(activeKey)}
+                    onChange={(next) =>
+                      setDraftContent(next as ContentJsonDocument)
+                    }
+                    path={activeKey}
+                    text={text}
+                    value={draftContent}
+                  />
                 ) : null}
               </div>
-            }
-            description={activeEntry?.path}
-            title={activeKey ? labelFor(activeKey) : undefined}
-          >
-            <div className={styles.sectionList}>
-              {feedback ? (
-                <NexusWorkspaceNotice tone={feedback.tone}>
-                  {feedback.message}
-                </NexusWorkspaceNotice>
-              ) : null}
-
-              {validationErrors.length > 0 ? (
-                <NexusWorkspaceNotice tone="danger">
-                  {text.validationErrorPrefix}
-                  <ul className={styles.errorList}>
-                    {validationErrors.map((err) => (
-                      <li key={err}>{err}</li>
-                    ))}
-                  </ul>
-                </NexusWorkspaceNotice>
-              ) : null}
-
-              {fileState === "loading" ? (
-                <NexusWorkspaceState
-                  description={text.loadingFile}
-                  eyebrow={text.loadingEyebrow}
-                  framed={false}
-                  title={activeKey ? labelFor(activeKey) : text.title}
-                />
-              ) : fileState === "error" ? (
-                <NexusWorkspaceLoadError
-                  description={fileError ?? text.loadError}
-                  locale={locale}
-                  onRetry={() => {
-                    if (activeKey) loadFile(activeKey);
-                  }}
-                  title={activeKey ? labelFor(activeKey) : text.title}
-                />
-              ) : activeKey && draftContent ? (
-                <NodeEditor
-                  disabled={!capabilities.canEdit || busyAction !== null}
-                  fileKey={activeKey}
-                  label={labelFor(activeKey)}
-                  onChange={(next) =>
-                    setDraftContent(next as ContentJsonDocument)
-                  }
-                  path={activeKey}
-                  text={text}
-                  value={draftContent}
-                />
-              ) : null}
-            </div>
-          </NexusWorkspaceCard>
+            </NexusWorkspaceCard>
+          </div>
         </div>
       )}
 
