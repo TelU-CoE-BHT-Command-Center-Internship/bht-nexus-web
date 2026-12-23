@@ -19,15 +19,17 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
 import { nexusKmIndicators } from "@/shared/content/nexus-km-indicators";
+import { officialRecordsText } from "@/shared/official-records/official-records-text";
 import type {
   NexusPublicationView,
   PublicationCompletionFieldKey,
 } from "@/shared/official-records/publications-content";
 import { publicationsText } from "@/shared/official-records/publications-text";
+import { provenanceOf } from "@/shared/official-records/record-trail";
 
 /**
  * The only translator from server publications to the Publications page shape. Fields the server
- * has not answered (source trail, review decision, evaluation period, citation provider) are left
+ * has not answered (review decision, evaluation period, citation provider) are left
  * empty, never invented.
  */
 
@@ -88,7 +90,9 @@ export function nexusPublicationFromServer(
     identifier: detail?.issnL ?? undefined,
     kmLinks: kmLinks(summary.kmIndicators),
     missingFields: missing,
-    provenance: [],
+    provenance: (summary.sources ?? []).map((source) =>
+      provenanceOf(officialRecordsText(locale), locale, source),
+    ),
     publicId: summary.publicId,
     publishedOn: summary.publishedOn ?? undefined,
     publisherUrl: doi ? `https://doi.org/${doi}` : evidenceUrl,
