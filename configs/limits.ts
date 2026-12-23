@@ -7,7 +7,7 @@ export const AUDIT_DEFAULT_WINDOW = "60";
 
 export const AUDIT_REVIEW_DETAIL_CONCURRENCY = 4;
 export const AUDIT_REVIEW_DEFAULT_PAGE_SIZE = "5";
-export const AUDIT_REVIEW_PAGE_SIZES = ["5", "10", "20"] as const;
+export const AUDIT_REVIEW_PAGE_SIZES = ["5", "10", "20", "50", "100"] as const;
 
 // In characters
 export const AUDIT_REVIEW_REASON_MIN_LENGTH = 8;

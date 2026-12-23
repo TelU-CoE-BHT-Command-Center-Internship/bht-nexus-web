@@ -1250,6 +1250,30 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
     [errors, locale, refreshCase],
   );
 
+  /**
+   * Approval of one case of a batch. A case with the DOI of an official record is linked to that
+   * record; any other resemblance is left for a person to decide.
+   */
+  const approveInBatch = useCallback(
+    async (id: string, reason: string): Promise<string | undefined> => {
+      try {
+        const { matches } = await getReviewComparison(id);
+        const sameDoi = matches.find((match) =>
+          match.matchFields.includes("doi"),
+        );
+        if (matches.length > 0 && !sameDoi) return errors.similarOfficialRecord;
+        return await decide(id, {
+          decision: "approve",
+          linkTargetPublicId: sameDoi?.publicId,
+          reason,
+        });
+      } catch (error) {
+        return reviewActionError(error, "decision", errors, locale);
+      }
+    },
+    [decide, errors, locale],
+  );
+
   const actorLabel = useCallback(
     (publicId: string) =>
       publicId === viewer.id
@@ -1345,6 +1369,7 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
   );
 
   return {
+    approveInBatch,
     comparisons,
     correct,
     decide,
