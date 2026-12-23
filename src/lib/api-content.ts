@@ -66,6 +66,12 @@ export function discardContentDraft(key: string): Promise<ContentVersion> {
   });
 }
 
+export function uploadContentImage(file: File): Promise<{ name: string }> {
+  const form = new FormData();
+  form.append("file", file);
+  return apiFetch("/content/images", { body: form, method: "POST" });
+}
+
 export function publishContentDrafts(title: string): Promise<PublishedContent> {
   return apiFetch("/content/publish", {
     body: JSON.stringify({ title }),
