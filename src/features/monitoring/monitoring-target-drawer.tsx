@@ -667,7 +667,7 @@ export function NexusMonitoringTargetDrawer({
                           {current
                             ? nexusTargetDisplay(current, locale)
                             : text.notSet}{" "}
-                          → {change.literal ?? change.value ?? text.notSet}
+                          → {nexusTargetDisplay(change, locale)}
                         </span>
                       </li>
                     );
