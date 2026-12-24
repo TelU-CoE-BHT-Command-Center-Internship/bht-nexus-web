@@ -1,3 +1,14 @@
+/* A field never makes its column wider than a phone screen. */
+.layout,
+.sectionList,
+.sectionCard,
+.arrayList,
+.arrayItem,
+.bilingualGrid,
+.fieldRow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .layout {
   display: grid;
   min-width: 0;

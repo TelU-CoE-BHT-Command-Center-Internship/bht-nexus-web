@@ -54,9 +54,12 @@ export function isImageField(fieldName: string): boolean {
   return IMAGE_FIELD_NAMES.has(fieldName);
 }
 
+/** What a block of type `projects` may show; the landing page refuses any other. */
+const PROJECT_SOURCES = ["research", "community", "news"];
+
 export const LAYOUT_ENUM_OPTIONS: Record<string, readonly string[]> = {
   layout: ["carousel", "grid"],
-  source: ["training", "research", "community", "news"],
+  source: PROJECT_SOURCES,
   tone: ["dark"],
   type: [
     "hero",
@@ -80,6 +83,33 @@ export function formatFieldLabel(key: string, locale: Locale): string {
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[-_]+/g, " ")
     .replace(/^\w/, (ch) => ch.toUpperCase());
+}
+
+/** A layout block after its type changed, with only the fields the landing page accepts for it. */
+export function layoutBlockOfType(
+  block: Record<string, ContentJsonValue>,
+  type: ContentJsonValue,
+): Record<string, ContentJsonValue> {
+  const { layout, source, ...rest } = block;
+  const next = { ...rest, type };
+  if (type === "projects") {
+    return {
+      ...next,
+      source:
+        typeof source === "string" && PROJECT_SOURCES.includes(source)
+          ? source
+          : PROJECT_SOURCES[0],
+      ...(layout === undefined ? {} : { layout }),
+    };
+  }
+  if (type === "gallery") {
+    return {
+      ...next,
+      source: "training",
+      ...(layout === undefined ? {} : { layout }),
+    };
+  }
+  return next;
 }
 
 /** Clones an existing item with cleared string leaves so newly added items keep valid schema shape. */
