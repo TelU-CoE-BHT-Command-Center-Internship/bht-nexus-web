@@ -77,7 +77,11 @@ export function createEditDraft(member: NexusMemberRecord): MemberProfileDraft {
     office: member.affiliation.office ?? "",
     orcid: member.academic.orcid ?? "",
     phone: member.contact.phone ?? "",
-    preferredName: member.identity.preferredName,
+    // Without a nickname the record carries the name here. Saved back, it would become the nickname.
+    preferredName:
+      member.identity.preferredName === member.name
+        ? ""
+        : member.identity.preferredName,
     primaryExpertise: member.expertise.primary ?? "",
     primaryUnit: member.affiliation.primaryUnit,
     publicProfile: member.membership.publicProfile,
