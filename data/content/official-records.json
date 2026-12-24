@@ -34,7 +34,10 @@
       "reportedQuarter": "Triwulan dilaporkan",
       "submissionDate": "Tanggal pengajuan",
       "workType": "Bentuk karya",
-      "year": "Tahun"
+      "year": "Tahun",
+      "funding": "Nilai dana",
+      "partner": "Mitra",
+      "referenceNumber": "Nomor kontrak / proposal"
     },
     "workTypes": {
       "book": "Buku",
@@ -63,7 +66,10 @@
       "quartile": "Kuartil jurnal",
       "registrationNumber": "Nomor pencatatan",
       "reportedQuarter": "Triwulan dilaporkan",
-      "year": "Tahun"
+      "year": "Tahun",
+      "funding": "Nilai dana",
+      "partner": "Mitra",
+      "referenceNumber": "Nomor kontrak / proposal"
     },
     "reportedQuarter": "Triwulan dilaporkan",
     "quality": {
@@ -107,7 +113,10 @@
       "reportedQuarter": "Reported quarter",
       "submissionDate": "Submission date",
       "workType": "Type of work",
-      "year": "Year"
+      "year": "Year",
+      "funding": "Funding amount",
+      "partner": "Partner",
+      "referenceNumber": "Contract / proposal number"
     },
     "workTypes": {
       "book": "Book",
@@ -136,7 +145,10 @@
       "quartile": "Journal quartile",
       "registrationNumber": "Registration number",
       "reportedQuarter": "Reported quarter",
-      "year": "Year"
+      "year": "Year",
+      "funding": "Funding amount",
+      "partner": "Partner",
+      "referenceNumber": "Contract / proposal number"
     },
     "reportedQuarter": "Reported quarter",
     "quality": {

@@ -1,4 +1,4 @@
-// Checks the field rules of the content editor. Run: npm run check:content
+// Checks the field rules of the content editor and the amounts the forms accept. Run: npm run check:content
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -67,5 +67,25 @@ assert.ok(
     "utf8",
   ).includes("hero.png"),
 );
+
+// The amounts of the forms are the ones the server reads (readMoney in the backend).
+const { isRupiahAmount } = load("src/lib/rupiah.ts");
+for (const amount of [
+  "1500000",
+  "1.500.000",
+  "Rp 1.500.000,-",
+  "Rp1.500.000,00",
+  "IDR 1,500,000",
+])
+  assert.equal(isRupiahAmount(amount), true, amount);
+for (const amount of [
+  "",
+  "1.5",
+  "1,5 juta",
+  "1.500.00",
+  "15.00.000",
+  "1234567890123456",
+])
+  assert.equal(isRupiahAmount(amount), false, amount);
 
 console.log("content editor field rules hold");

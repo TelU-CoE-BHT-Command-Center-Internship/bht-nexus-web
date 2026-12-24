@@ -5,6 +5,7 @@ import {
 } from "@/components/workspace/workspace-format";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import { isRupiahAmount } from "@/lib/rupiah";
 import {
   kmIndicator,
   type NexusKmIndicatorId,
@@ -226,10 +227,19 @@ const nonPatentIntellectualPropertyFields: readonly FieldSpec[] = [
   },
 ];
 
+const fundingField: FieldSpec = {
+  key: "funding",
+  money: true,
+  required: false,
+  textKey: "funding",
+  type: "text",
+};
+
 const researchContractFields: readonly FieldSpec[] = [
   textField("ownerUnit", "ownerUnit", { wide: true }),
   textField("scheme", "schemeContract"),
   textField("partner", "partnerContract", { required: false }),
+  fundingField,
   {
     key: "startDate",
     required: false,
@@ -241,6 +251,7 @@ const researchContractFields: readonly FieldSpec[] = [
 
 const commercialContractFields: readonly FieldSpec[] = [
   textField("partner", "partnerCommercial", { required: false, wide: true }),
+  fundingField,
   {
     key: "startDate",
     required: true,
@@ -261,6 +272,7 @@ const proposalFields: readonly FieldSpec[] = [
   textField("scheme", "schemeGrant"),
   textField("partner", "partnerProposal", { required: false }),
   textField("funder", "funderGrant"),
+  fundingField,
   {
     key: "submissionDate",
     required: false,
@@ -275,6 +287,7 @@ const nonResearchProposalFields: readonly FieldSpec[] = [
   textField("scheme", "schemeProposal"),
   textField("funder", "funderProgram", { required: false }),
   textField("partner", "partnerProposal", { required: false }),
+  fundingField,
   {
     key: "submissionDate",
     required: false,
@@ -288,13 +301,7 @@ const nonResearchProgramCoreFields: readonly FieldSpec[] = [
   textField("scheme", "schemeProgram"),
   textField("team", "team", { wide: true }),
   textField("targetGroup", "targetGroup"),
-  {
-    key: "funding",
-    money: true,
-    required: false,
-    textKey: "funding",
-    type: "text",
-  },
+  fundingField,
 ];
 
 const nonResearchServiceFields: readonly FieldSpec[] = [
@@ -870,13 +877,6 @@ export function manualKmSuggestion(
       : subtype.suggestion;
   if (!resolved) return null;
   return { ...resolved, indicator: kmIndicator(resolved.indicatorId) };
-}
-
-/** The amounts the server reads: `1500000`, `1.500.000`, with or without `Rp`. */
-function isRupiahAmount(value: string) {
-  return /^(?:rp\.?)?(?:\d+|\d{1,3}(?:\.\d{3})+)$/i.test(
-    value.replace(/\s/g, ""),
-  );
 }
 
 function normalizeUrl(value: string) {

@@ -53,11 +53,17 @@ export function nexusContractProposalFromServer(
     ...(isBusiness && !contractEnd ? (["contractEnd"] as const) : []),
     ...(evidenceStatus === "unrecorded" ? (["evidenceUrl"] as const) : []),
   ];
+  const optionalFields: ContractProposalCompletionFieldKey[] = [
+    ...(summary.amount === null ? (["funding"] as const) : []),
+    ...(summary.partner ? [] : (["partner"] as const)),
+    ...(summary.referenceNumber ? [] : (["referenceNumber"] as const)),
+  ];
   const businessDate =
     summary.group === "proposal" ? summary.submittedOn : summary.contractStart;
   const year = businessDate ? Number(businessDate.slice(0, 4)) : summary.year;
 
   return {
+    amount: summary.amount ?? undefined,
     applicant,
     contractEnd,
     contractStart,
@@ -71,6 +77,7 @@ export function nexusContractProposalFromServer(
     kind,
     kmLinks: kmLinksFromCodes(summary.kmIndicators),
     missingFields,
+    optionalFields,
     ownerUnit: summary.ownerUnit,
     partner: summary.partner ?? undefined,
     provenance: [],

@@ -1,5 +1,6 @@
 import { EARLIEST_RECORD_YEAR } from "@configs/limits";
 import { fill } from "@/i18n/fill";
+import { isRupiahAmount } from "@/lib/rupiah";
 import type { MetadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 
 /**
@@ -24,12 +25,14 @@ export type MetadataCompletionFieldKey =
   | "location"
   | "organization"
   | "pages"
+  | "partner"
   | "primaryParty"
   | "programStudy"
   | "protectionType"
   | "publicationFrequency"
   | "publisherUrl"
   | "quartile"
+  | "referenceNumber"
   | "registrationNumber"
   | "role"
   | "scheme"
@@ -130,6 +133,7 @@ const fieldStructures: Record<
   location: { type: "text" },
   organization: { type: "text" },
   pages: { type: "text" },
+  partner: { type: "text" },
   primaryParty: { type: "text" },
   documentUrl: { type: "url" },
   programStudy: { type: "text" },
@@ -138,6 +142,7 @@ const fieldStructures: Record<
     type: "choice",
   },
   publicationFrequency: { type: "text" },
+  referenceNumber: { type: "text" },
   registrationNumber: { type: "text" },
   role: { type: "text" },
   scheme: { type: "text" },
@@ -247,6 +252,10 @@ export function metadataCompletionValueError(
     !isIsoDate(trimmed)
   ) {
     return text.errors.dateFormat;
+  }
+
+  if (key === "funding" && !isRupiahAmount(trimmed)) {
+    return text.errors.amount;
   }
 
   if (fieldStructures[key].type === "url" && !isHttpsUrl(trimmed)) {

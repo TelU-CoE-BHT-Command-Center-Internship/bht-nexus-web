@@ -13,6 +13,7 @@ import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-f
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
+import { isRupiahAmount } from "@/lib/rupiah";
 import {
   kmIndicator,
   type NexusKmIndicatorId,
@@ -28,6 +29,7 @@ import {
   officialRecordCorrectionLabels,
 } from "@/shared/official-records/official-record-corrections";
 import { publicationsText } from "@/shared/official-records/publications-text";
+import { manualSubmissionText } from "@/shared/review-session/manual-submission-text";
 import styles from "./monitoring.module.css";
 import { monitoringDrawersText } from "./monitoring-drawers-text";
 import type { MonitoringRecordView } from "./monitoring-view";
@@ -47,13 +49,19 @@ const protections = [
   "unclassified",
 ] as const;
 
+/** The fields of a contract or proposal that are typed as text. */
+const contractTextFields = ["funding", "partner", "referenceNumber"] as const;
+
 type CorrectionDraft = {
   businessDate: string;
+  funding: string;
   kmIds: readonly NexusKmIndicatorId[];
+  partner: string;
   protection: string;
   publicationType: string;
   quartile: string;
   reason: string;
+  referenceNumber: string;
   registrationNumber: string;
   reportedQuarter: string;
   year: string;
@@ -63,11 +71,14 @@ function initialDraft(record: MonitoringRecordView): CorrectionDraft {
   const { correction } = record;
   return {
     businessDate: correction.businessDateIso,
+    funding: correction.funding ?? "",
     kmIds: correction.kmIds,
+    partner: correction.partner ?? "",
     protection: correction.protection ?? "",
     publicationType: correction.publicationType ?? "",
     quartile: correction.quartile ?? "",
     reason: "",
+    referenceNumber: correction.referenceNumber ?? "",
     registrationNumber: correction.registrationNumber ?? "",
     reportedQuarter: correction.reportedQuarter
       ? String(correction.reportedQuarter)
@@ -213,6 +224,11 @@ export function MonitoringRecordCorrection({
       draft.registrationNumber.trim(),
     );
   }
+  if (correction.family === "contracts") {
+    for (const key of contractTextFields) {
+      track(key, start[key], draft[key].trim(), draft[key].trim());
+    }
+  }
   if (!sameIds(start.kmIds, draft.kmIds)) {
     values.kmIds = [...draft.kmIds];
     changes.push({
@@ -239,6 +255,12 @@ export function MonitoringRecordCorrection({
     Number(draft.businessDate.slice(0, 4)) !== yearNumber
       ? text.dateYearConflict
       : "";
+  const fundingError =
+    draft.funding.trim() && !isRupiahAmount(draft.funding)
+      ? fill(manualSubmissionText(locale).validation.mustBeAmount, {
+          label: correctionLabels.funding,
+        })
+      : "";
   const clearedFields = [
     correction.businessDateField && start.businessDate && !draft.businessDate
       ? correction.businessDateField
@@ -261,6 +283,9 @@ export function MonitoringRecordCorrection({
     !draft.quartile
       ? text.quartileLabel
       : "",
+    ...contractTextFields.map((key) =>
+      start[key] && !draft[key].trim() ? correctionLabels[key] : "",
+    ),
   ].filter(Boolean);
   const clearError =
     clearedFields.length > 0
@@ -295,6 +320,7 @@ export function MonitoringRecordCorrection({
       changes.length === 0 ||
       yearError ||
       dateYearConflict ||
+      fundingError ||
       clearError ||
       reasonError
     ) {
@@ -445,6 +471,28 @@ export function MonitoringRecordCorrection({
           />
         </>
       ) : null}
+
+      {correction.family === "contracts"
+        ? contractTextFields.map((key) => (
+            <NexusWorkspaceFormField
+              locale={locale}
+              error={
+                key === "funding" && submitted
+                  ? fundingError || undefined
+                  : undefined
+              }
+              hint={key === "funding" ? text.fundingHint : undefined}
+              id={`monitoring-correction-${key}`}
+              inputMode={key === "funding" ? "numeric" : undefined}
+              key={key}
+              label={correctionLabels[key]}
+              name={key}
+              onChange={(event) => update(key, event.currentTarget.value)}
+              type="text"
+              value={draft[key]}
+            />
+          ))
+        : null}
 
       <fieldset className={styles.correctionCheckboxes}>
         <legend>{text.kmLinksLegend}</legend>

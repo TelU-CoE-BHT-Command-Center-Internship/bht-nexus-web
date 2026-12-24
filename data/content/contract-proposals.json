@@ -120,7 +120,8 @@
     "proposalNumber": "Nomor proposal",
     "activeFilters": "{count} filter aktif",
     "resultsFound": "{count} rekam ditemukan",
-    "showing": "Menampilkan"
+    "showing": "Menampilkan",
+    "nilaiDana": "Nilai dana"
   },
   "en": {
     "kindJudulBelumTercatat": "{kind} · title not recorded",
@@ -243,6 +244,7 @@
     "proposalNumber": "Proposal number",
     "activeFilters": "{count} active filters",
     "resultsFound": "{count} records found",
-    "showing": "Showing"
+    "showing": "Showing",
+    "nilaiDana": "Funding amount"
   }
 }

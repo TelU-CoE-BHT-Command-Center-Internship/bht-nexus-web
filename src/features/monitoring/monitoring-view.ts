@@ -1,5 +1,6 @@
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { formatRupiah } from "@/lib/rupiah";
 import { MONITORING_STATUS } from "@/shared/content/monitoring-workbook";
 import type {
   NexusKmIndicatorCategory,
@@ -546,10 +547,13 @@ export type MonitoringRecordCorrectionSnapshot = {
   /** Note for a month-precision date that cannot become a date yet. */
   businessDateNote: string | null;
   family: NexusMonitoringSourceFamily;
+  funding?: string;
   kmIds: readonly NexusKmIndicatorId[];
+  partner?: string;
   protection?: NexusIntellectualPropertyView["protection"];
   publicationType?: NexusPublicationView["type"];
   quartile?: NonNullable<NexusPublicationView["quartile"]> | null;
+  referenceNumber?: string;
   registrationNumber?: string;
   reportedQuarter: NexusEvaluationQuarter | null;
   year: number | null;
@@ -857,6 +861,7 @@ function contractFields(
     ),
     ...optionalField(fields.scheme, contract.scheme),
     ...optionalField(fields.funder, contract.funder),
+    ...optionalField(fields.funding, formatRupiah(locale, contract.amount)),
     ...optionalField(fields.contractPeriod, period),
     ...optionalField(fields.referenceNumber, contract.referenceNumber),
   ];
@@ -966,6 +971,14 @@ function correctionSnapshot(
       ...base,
       protection: record.intellectualProperty.protection,
       registrationNumber: record.intellectualProperty.registrationNumber ?? "",
+    };
+  }
+  if (record.family === "contracts") {
+    return {
+      ...base,
+      funding: record.contract.amount?.toString() ?? "",
+      partner: record.contract.partner ?? "",
+      referenceNumber: record.contract.referenceNumber ?? "",
     };
   }
   return base;
