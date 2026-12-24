@@ -728,12 +728,8 @@ function publicationFields(
   const { fields, fieldNotRecorded } = monitoringCoreText(locale).view;
   const pubText = publicationsText(locale);
   return [
-    requiredField(
-      fields.authors,
-      publicationAuthorNames(publication),
-      fieldNotRecorded,
-      true,
-    ),
+    // The list never carries people, so an empty value here does not mean "not recorded".
+    ...optionalField(fields.authors, publicationAuthorNames(publication), true),
     requiredField(fields.venue, publication.venue, fieldNotRecorded, true),
     requiredField(
       fields.publicationType,
@@ -878,10 +874,9 @@ function academicFields(
       acadText.activities[academic.activity],
       fieldNotRecorded,
     ),
-    requiredField(
+    ...optionalField(
       fields.mentors,
       academicMentorNames(acadText, academic),
-      fieldNotRecorded,
       true,
     ),
     requiredField(
