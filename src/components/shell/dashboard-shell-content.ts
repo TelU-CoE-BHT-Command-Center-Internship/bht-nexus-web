@@ -158,7 +158,7 @@ function activeHrefsOf(
  */
 export function nexusFirstAccessibleHref(
   access: NexusWorkspaceAccess,
-  locale: Locale = "id",
+  locale: Locale,
 ): string {
   const canUse = (item: (typeof NEXUS_NAVIGATION)[number]) =>
     isBuilt(locale, item.address) && nexusWorkspaceCanOpen(access, item.id);
@@ -170,7 +170,7 @@ export function nexusFirstAccessibleHref(
 }
 
 export function getNexusDashboardShellPreviewContent(
-  locale: Locale = "id",
+  locale: Locale,
   access: NexusWorkspaceAccess = nexusPreviewWorkspaceAccess,
 ): NexusDashboardShellContent {
   const text = shellText(locale);

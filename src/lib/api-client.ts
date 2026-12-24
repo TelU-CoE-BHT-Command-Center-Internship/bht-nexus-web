@@ -104,7 +104,7 @@ export function whenForbidden<T>(fallback: T) {
 export function apiErrorMessage(
   error: unknown,
   fallback: string,
-  locale: Locale = LOCALES[0],
+  locale: Locale,
 ): string {
   if (
     error instanceof ApiRequestError &&

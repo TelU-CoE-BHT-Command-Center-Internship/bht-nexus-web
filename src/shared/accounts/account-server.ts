@@ -108,7 +108,7 @@ export function nexusAccountRoles(
   text: AccountsText,
   accounts: readonly AccountSummary[],
   catalogue: readonly NexusRoleRecord[] = [],
-  locale: Locale = "id",
+  locale: Locale,
 ): NexusRoleRecord[] {
   const roles = new Map(catalogue.map((role) => [role.id, role]));
   for (const account of accounts) {
@@ -150,10 +150,11 @@ export function nexusAccountRoles(
  * instead of the technical term.
  */
 function accountActionError(
-  text: AccountsText,
+  locale: Locale,
   error: unknown,
   fallback: string,
 ): Error {
+  const text = accountsText(locale);
   if (error instanceof ApiRequestError) {
     if (error.status === 409 && /sudah terdaftar/i.test(error.message)) {
       return new Error(text.emailIniSudahDigunakanOleh);
@@ -174,7 +175,7 @@ function accountActionError(
       return new Error(text.peranYangDipilihSudahTidak);
     }
   }
-  return new Error(apiErrorMessage(error, fallback));
+  return new Error(apiErrorMessage(error, fallback, locale));
 }
 
 /**
@@ -201,7 +202,7 @@ export function nexusAccountRemote(
         });
         return created.publicId;
       } catch (error) {
-        throw accountActionError(text, error, text.undanganBelumDapatDibuat);
+        throw accountActionError(locale, error, text.undanganBelumDapatDibuat);
       }
     },
     list: async () =>
@@ -216,7 +217,7 @@ export function nexusAccountRemote(
         );
       } catch (error) {
         throw accountActionError(
-          text,
+          locale,
           error,
           text.hubunganAkunBelumDapatDisimpan,
         );
@@ -234,7 +235,11 @@ export function nexusAccountRemote(
           }
         }
       } catch (error) {
-        throw accountActionError(text, error, text.peranAkunBelumDapatDisimpan);
+        throw accountActionError(
+          locale,
+          error,
+          text.peranAkunBelumDapatDisimpan,
+        );
       }
     },
     updateStatus: async (account, status) => {
@@ -244,7 +249,11 @@ export function nexusAccountRemote(
           status === "SUSPENDED" ? "suspended" : "active",
         );
       } catch (error) {
-        throw accountActionError(text, error, text.statusAkunBelumDapatDiubah);
+        throw accountActionError(
+          locale,
+          error,
+          text.statusAkunBelumDapatDiubah,
+        );
       }
     },
   };

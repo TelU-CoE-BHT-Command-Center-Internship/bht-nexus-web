@@ -1,4 +1,4 @@
-import { LOCALES, type Locale } from "@/i18n/locales";
+import type { Locale } from "@/i18n/locales";
 import { apiFetch } from "@/lib/api-client";
 import { apiErrorsText } from "@/lib/api-errors-text";
 import type { MembershipStatus } from "@/lib/api-members";
@@ -108,7 +108,7 @@ export function removeMyPhoto(): Promise<MyProfile> {
 export async function updateMyPhoto(
   cropped: string,
   original: string,
-  locale: Locale = LOCALES[0],
+  locale: Locale,
 ): Promise<MyProfile> {
   const body = new FormData();
   for (const [field, value] of [

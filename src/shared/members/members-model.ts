@@ -3,6 +3,7 @@ import {
   normalizeWorkspaceSearch,
 } from "@/components/workspace/workspace-format";
 import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import {
   DEFAULT_MEMBER_AVATAR_POSITION,
   type NexusMemberAvatarPosition,
@@ -235,8 +236,7 @@ export function validateMemberProfile(
     draft.researcherId.trim() &&
     !/^[A-Z]{1,3}-\d{4}-\d{4}$/i.test(draft.researcherId.trim())
   ) {
-    errors.researcherId =
-      "Gunakan format ResearcherID, misalnya AAB-1234-2026.";
+    errors.researcherId = text.gunakanFormatResearcherid;
   }
 
   const identifiers = [
@@ -308,7 +308,8 @@ export function normalizedMemberDraft(draft: MemberProfileDraft) {
  */
 export function memberRecordFromDraft(
   draftValue: MemberProfileDraft,
-  current?: NexusMemberRecord,
+  current: NexusMemberRecord | undefined,
+  locale: Locale,
 ): NexusMemberRecord {
   const draft = normalizedMemberDraft(draftValue);
   return {
@@ -351,6 +352,6 @@ export function memberRecordFromDraft(
       status: draft.membershipStatus,
     },
     name: draft.name.trim(),
-    updatedAt: formatAuditTimestamp(),
+    updatedAt: formatAuditTimestamp(new Date(), locale),
   };
 }

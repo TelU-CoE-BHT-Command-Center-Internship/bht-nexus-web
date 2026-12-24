@@ -96,8 +96,8 @@ export function displayMemberValue(text: MembersText, value?: string) {
 
 export function displayMemberDate(
   text: MembersText,
-  value?: string,
-  locale: Locale = "id",
+  value: string | undefined,
+  locale: Locale,
 ) {
   if (!value) return text.belumTercatat;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;

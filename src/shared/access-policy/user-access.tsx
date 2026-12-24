@@ -325,7 +325,10 @@ export function NexusUserAccess({
       setAnnouncement(
         drafts.length === 0
           ? fill(text.aksesPersonnameKembaliMengikutiPeran, { personName })
-          : `Akses khusus ${personName} disimpan: ${drafts.length} penyesuaian aktif.`,
+          : fill(text.aksesKhususPersonnameDisimpan, {
+              count: drafts.length,
+              personName,
+            }),
       );
     } catch (caughtError) {
       setSaveError(
@@ -443,7 +446,9 @@ export function NexusUserAccess({
           </header>
           <dl className={styles.summaryStats}>
             <div data-tone="effective">
-              <dt>{hasUsableRoleBaseline ? "Izin aktif" : text.hasilAkses}</dt>
+              <dt>
+                {hasUsableRoleBaseline ? text.izinAktif : text.hasilAkses}
+              </dt>
               <dd>
                 {hasUsableRoleBaseline ? (
                   <>
@@ -705,7 +710,9 @@ export function NexusUserAccess({
       {canEdit ? (
         <footer className={styles.actionBar}>
           <div className={styles.actionsMeta}>
-            <strong>{`${adjustedCount} penyesuaian aktif`}</strong>
+            <strong>
+              {fill(text.jumlahPenyesuaianAktif, { count: adjustedCount })}
+            </strong>
             <span data-dirty={isDirty}>
               {isDirty
                 ? text.adaPerubahanYangBelumDisimpan

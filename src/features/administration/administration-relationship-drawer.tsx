@@ -11,6 +11,7 @@ import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-f
 import { displayRecordId } from "@/components/workspace/workspace-format";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import type {
   NexusAccountMemberRelationship,
@@ -109,7 +110,7 @@ export function NexusAdministrationRelationshipDrawer({
         description={text.tentukanApakahAkunDitautkanKe}
         eyebrow={text.hubunganAnggota}
         onClose={requestClose}
-        title={`Kelola hubungan · ${personName}`}
+        title={fill(text.kelolaHubunganPersonname, { personName })}
       >
         <form
           className={styles.accessForm}
@@ -220,7 +221,7 @@ export function NexusAdministrationRelationshipDrawer({
               tone="primary"
               type="submit"
             >
-              {isSaving ? "Menyimpan…" : "Tinjau perubahan"}
+              {isSaving ? pageText(locale).common.saving : text.tinjauPerubahan}
             </NexusWorkspaceButton>
           </footer>
         </form>

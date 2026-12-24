@@ -524,7 +524,11 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         return undefined;
       } catch (error) {
         await refreshRole(role.id).catch(() => undefined);
-        return apiErrorMessage(error, text.perubahanPeranTidakDapatDisimpan);
+        return apiErrorMessage(
+          error,
+          text.perubahanPeranTidakDapatDisimpan,
+          locale,
+        );
       }
     },
     [catalogue, refreshRole, roles, text, locale],
@@ -580,7 +584,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
               ? text.namaPeranIniSudahDigunakan
               : createdRole
                 ? text.peranDibuatSebagian
-                : apiErrorMessage(error, text.peranTidakDapatDibuat),
+                : apiErrorMessage(error, text.peranTidakDapatDibuat, locale),
         };
       }
     },
@@ -632,7 +636,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         await refreshRole(role.id).catch(() => undefined);
         return error instanceof ApiRequestError && error.status === 409
           ? text.peranMasihDipakaiAkunAtau
-          : apiErrorMessage(error, text.peranTidakDapatDinonaktifkan);
+          : apiErrorMessage(error, text.peranTidakDapatDinonaktifkan, locale);
       }
     },
     [
@@ -659,11 +663,11 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       } catch (error) {
         await refreshRole(role.id).catch(() => undefined);
         return {
-          error: apiErrorMessage(error, text.hakAksesPeranTidakDapat),
+          error: apiErrorMessage(error, text.hakAksesPeranTidakDapat, locale),
         };
       }
     },
-    [refreshRole, text.hakAksesPeranTidakDapat],
+    [refreshRole, text.hakAksesPeranTidakDapat, locale],
   );
 
   const modules = useMemo(

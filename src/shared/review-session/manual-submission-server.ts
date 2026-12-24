@@ -77,13 +77,13 @@ export function manualSubmissionRevisionValues(
 export async function submitNexusManualSubmission({
   actor,
   domain,
-  locale = "id",
+  locale,
   revision,
   values,
 }: {
   actor: NexusReviewActor;
   domain: ManualSubmissionDomain;
-  locale?: Locale;
+  locale: Locale;
   revision?: ManualSubmissionRevision;
   values: ManualSubmissionValues;
 }): Promise<NexusManualSubmissionResult> {

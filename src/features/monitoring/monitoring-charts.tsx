@@ -472,13 +472,13 @@ export type MonitoringQuarterColumn = {
 export function MonitoringQuarterChart({
   height = 240,
   columns,
-  locale = "id",
+  locale,
   numberFormat = "count",
   unitLabel,
 }: {
   columns: readonly MonitoringQuarterColumn[];
   height?: number;
-  locale?: "id" | "en";
+  locale: "id" | "en";
   numberFormat?: MonitoringNumberFormat;
   unitLabel: string;
 }) {

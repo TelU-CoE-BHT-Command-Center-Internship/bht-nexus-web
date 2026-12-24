@@ -220,10 +220,7 @@ const serverRolePermissions = new Map<string, readonly string[]>(
 );
 
 /** Role label for the user identity; roles outside the system catalogue are shown as they are. */
-export function nexusServerRoleLabel(
-  roleName: string,
-  locale: Locale = "id",
-): string {
+export function nexusServerRoleLabel(roleName: string, locale: Locale): string {
   return isServerRoleName(roleName)
     ? serverRoleLabels[roleName][locale]
     : roleName;

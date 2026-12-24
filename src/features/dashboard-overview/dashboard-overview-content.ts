@@ -2,7 +2,7 @@ import { WORKSPACE_TIME_ZONE } from "@configs/site";
 import jasmineCallForPapersPoster from "@data/assets/posters/jasmine-call-for-papers-2026.png";
 import ultrasonographyTrainingImage from "@data/assets/posters/ultrasonography-training.webp";
 import { fill } from "@/i18n/fill";
-import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { COE_BHT_PROGRAM_LINKS } from "@/shared/content/coe-bht";
 import type {
   DashboardAnnouncement,
@@ -131,7 +131,7 @@ export function getNexusDashboardOverviewContent(
     metrics: [],
     recentActivities: [],
   },
-  locale: Locale = LOCALES[0],
+  locale: Locale,
 ): NexusDashboardOverviewContent {
   const words = dashboardText(locale);
 

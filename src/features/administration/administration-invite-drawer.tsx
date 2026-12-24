@@ -254,7 +254,7 @@ export function NexusAdministrationInviteDrawer({
         eyebrow={text.akunAkses}
         onClose={requestClose}
         steps={workflow}
-        title={createdAccountId ? "Undangan dibuat" : text.buatUndanganAkun}
+        title={createdAccountId ? text.undanganDibuat : text.buatUndanganAkun}
       >
         {createdAccountId ? (
           <section aria-live="polite" className={styles.inviteSuccess}>

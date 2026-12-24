@@ -203,7 +203,7 @@ export function useNexusActivityCatalog() {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, text.kegiatanResmiBelumDapatDimuat),
+          apiErrorMessage(error, text.kegiatanResmiBelumDapatDimuat, locale),
         );
         setState("error");
       });
@@ -259,6 +259,7 @@ export function useNexusActivityDetail(publicId: string | null) {
             errorMessage: apiErrorMessage(
               error,
               text.rincianKegiatanBelumDapatDimuat,
+              locale,
             ),
             notFound: apiErrorKind(error) === "not-found",
             state: "error",

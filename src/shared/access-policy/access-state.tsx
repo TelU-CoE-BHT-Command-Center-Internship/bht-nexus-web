@@ -1,3 +1,5 @@
+import { useLocale } from "@/i18n/use-locale";
+import { accessPolicyText } from "@/shared/access-policy/access-policy-text";
 import styles from "@/shared/access-policy/access-state.module.css";
 
 /**
@@ -11,6 +13,7 @@ export function NexusAccessStateBadge({
   size?: "medium" | "small";
   state: "ACTIVE" | "INACTIVE" | "UNRESOLVED";
 }) {
+  const text = accessPolicyText(useLocale());
   const isActive = state === "ACTIVE";
   return (
     <span className={styles.badge} data-size={size} data-state={state}>
@@ -26,10 +29,10 @@ export function NexusAccessStateBadge({
         )}
       </span>
       {state === "UNRESOLVED"
-        ? "Belum dapat dihitung"
+        ? text.belumDapatDihitung
         : isActive
-          ? "Aktif"
-          : "Nonaktif"}
+          ? text.aktif
+          : text.nonaktif}
     </span>
   );
 }

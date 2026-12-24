@@ -113,7 +113,7 @@ function useNexusAccountDirectory(canReadMembers: boolean) {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, text.daftarAkunBelumDapatDimuat),
+          apiErrorMessage(error, text.daftarAkunBelumDapatDimuat, locale),
         );
         setState("error");
       });
