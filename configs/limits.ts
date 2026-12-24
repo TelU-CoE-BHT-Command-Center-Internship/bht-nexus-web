@@ -71,6 +71,9 @@ export const MAX_PAGE_SIZE = 100;
 // In bytes
 export const DOCUMENT_UPLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
 
+// In bytes: the server accepts less for plain text (TXT, MD)
+export const TEXT_UPLOAD_LIMIT_BYTES = 10 * 1024 * 1024;
+
 // In milliseconds: how long a screen-reader announcement stays on the page
 export const ANNOUNCEMENT_VISIBLE_MS = 4500;
 

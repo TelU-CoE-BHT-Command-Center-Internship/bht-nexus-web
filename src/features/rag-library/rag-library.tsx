@@ -5,6 +5,7 @@ import {
   DOCUMENT_UPLOAD_LIMIT_BYTES,
   RAG_LIBRARY_DEFAULT_PAGE_SIZE,
   RAG_LIBRARY_PAGE_SIZES,
+  TEXT_UPLOAD_LIMIT_BYTES,
 } from "@configs/limits";
 import { type ChangeEvent, useDeferredValue, useMemo, useState } from "react";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
@@ -53,12 +54,12 @@ import type {
 } from "./rag-library-content";
 
 const [firstPageSize, ...otherPageSizes] = RAG_LIBRARY_PAGE_SIZES;
-const ALLOWED_UPLOAD_EXTENSIONS = new Set([
-  "pdf",
-  "docx",
-  "txt",
-  "md",
-  "markdown",
+const UPLOAD_LIMIT_BY_EXTENSION = new Map([
+  ["pdf", DOCUMENT_UPLOAD_LIMIT_BYTES],
+  ["docx", DOCUMENT_UPLOAD_LIMIT_BYTES],
+  ["txt", TEXT_UPLOAD_LIMIT_BYTES],
+  ["md", TEXT_UPLOAD_LIMIT_BYTES],
+  ["markdown", TEXT_UPLOAD_LIMIT_BYTES],
 ]);
 
 function DocumentIcon({ name }: { name: "document" | "queue" | "ready" }) {
@@ -207,12 +208,9 @@ export function NexusRagLibrary({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || isUploading) return;
-    const extension = file.name.split(".").pop()?.toLocaleLowerCase();
-    if (
-      !extension ||
-      !ALLOWED_UPLOAD_EXTENSIONS.has(extension) ||
-      file.size > DOCUMENT_UPLOAD_LIMIT_BYTES
-    ) {
+    const extension = file.name.split(".").pop()?.toLocaleLowerCase() ?? "";
+    // An unknown type has no limit entry, so it is refused as well.
+    if (file.size > (UPLOAD_LIMIT_BY_EXTENSION.get(extension) ?? -1)) {
       setFeedback({ message: content.fileErrorLabel, tone: "danger" });
       return;
     }
