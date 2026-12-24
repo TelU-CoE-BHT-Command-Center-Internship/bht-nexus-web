@@ -441,7 +441,7 @@
       "funding": {
         "label": "Dana (Rp, opsional)",
         "placeholder": "Contoh: 250000000",
-        "hint": "Masukkan angka tanpa pemisah ribuan. Boleh dikosongkan bila nominal belum ditetapkan atau dibatasi aksesnya."
+        "hint": "Tulis angka saja atau dengan titik sebagai pemisah ribuan. Boleh dikosongkan bila nominal belum ditetapkan atau dibatasi aksesnya."
       },
       "sdgAlignment": {
         "label": "Keterkaitan SDGs (opsional)",
@@ -659,6 +659,7 @@
       "fieldRequired": "{label} wajib diisi.",
       "evaluationPeriodRequired": "Periode evaluasi wajib diisi.",
       "evaluationPeriodRange": "Gunakan periode {earliest}–{latest}.",
+      "mustBeAmount": "{label} harus berupa angka rupiah bulat, misalnya 1500000 atau 1.500.000.",
       "mustBeNumber": "{label} harus berupa angka.",
       "minValue": "{label} minimal {min}.",
       "evidenceRequired": "Tautan bukti utama wajib diisi.",
@@ -1261,7 +1262,7 @@
       "funding": {
         "label": "Funding (IDR, optional)",
         "placeholder": "Example: 250000000",
-        "hint": "Enter digits without thousands separators. May be left blank if the amount is not set or access-restricted."
+        "hint": "Enter digits only, or with dots as thousands separators. May be left blank if the amount is not set or access-restricted."
       },
       "sdgAlignment": {
         "label": "SDG alignment (optional)",
@@ -1479,6 +1480,7 @@
       "fieldRequired": "{label} is required.",
       "evaluationPeriodRequired": "Evaluation period is required.",
       "evaluationPeriodRange": "Use a period between {earliest} and {latest}.",
+      "mustBeAmount": "{label} must be a whole amount in rupiah, for example 1500000 or 1.500.000.",
       "mustBeNumber": "{label} must be a number.",
       "minValue": "{label} must be at least {min}.",
       "evidenceRequired": "Primary evidence link is required.",
