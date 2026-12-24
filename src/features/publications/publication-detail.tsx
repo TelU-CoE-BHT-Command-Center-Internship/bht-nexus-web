@@ -744,11 +744,13 @@ export function NexusPublicationDetail({
         trail={trail}
       />
 
-      {publication.missingFields.length > 0 && onSubmitCompletionProposal ? (
+      {publication.missingFields.length + publication.optionalFields.length >
+        0 && onSubmitCompletionProposal ? (
         <NexusMetadataCompletionForm
           missingFields={publication.missingFields}
           onClose={onClose}
           onSubmitProposal={onSubmitCompletionProposal}
+          optionalFields={publication.optionalFields}
           proposal={proposal}
           recordId={publication.id}
           sectionIndex={

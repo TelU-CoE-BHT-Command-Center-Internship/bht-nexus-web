@@ -16,6 +16,15 @@ export type PublicationAuthorEntry = {
   memberPublicId: string | null;
 };
 
+/**
+ * Approved answer for a field that has no value. The reason is null for a role that may not read
+ * the review.
+ */
+export type FieldResolutions = Record<
+  string,
+  { reason: string | null; status: "not-applicable" | "not-available" }
+>;
+
 export type PublicationSummary = {
   /** Absent from a server older than the names in the lists. */
   authors?: PublicationAuthorEntry[];
@@ -25,6 +34,8 @@ export type PublicationSummary = {
   updatedAt?: string;
   doi: string | null;
   evidenceUrl?: string | null;
+  /** Absent from a server older than the answers on the record. */
+  fieldResolutions?: FieldResolutions;
   kmIndicators?: string[];
   publicId: string;
   publishedOn?: string | null;

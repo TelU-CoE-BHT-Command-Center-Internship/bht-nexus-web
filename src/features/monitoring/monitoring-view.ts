@@ -6,6 +6,8 @@ import type {
   NexusKmIndicatorCategory,
   NexusKmIndicatorId,
 } from "@/shared/content/nexus-km-indicators";
+import { metadataCompletionResolvedValue } from "@/shared/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import {
   academicMentorNames,
   type NexusAcademicView,
@@ -576,6 +578,8 @@ export type MonitoringRecordView = {
     tone: MonitoringTone;
   };
   evidenceLabel: string;
+  /** The review recorded that this evidence does not exist or does not apply. */
+  evidenceAnswered: boolean;
   evidenceTone: MonitoringTone;
   evidenceUrl: string | null;
   evidenceNote: string | null;
@@ -1031,6 +1035,13 @@ function recordView(
       : "documentNote" in source
         ? source.documentNote
         : null;
+  const evidenceKey =
+    record.family === "publications"
+      ? "publisherUrl"
+      : record.family === "intellectual-property"
+        ? "documentUrl"
+        : "evidenceUrl";
+  const evidenceAnswered = Boolean(source.resolvedMetadata?.[evidenceKey]);
 
   return {
     businessDateLabel: businessDate.available ? businessDate.label : null,
@@ -1042,9 +1053,21 @@ function recordView(
       tone: countingTones[counting.state],
     },
     evidenceLabel: record.evidenceLabel,
-    evidenceTone: evidenceTones[record.evidenceState],
+    evidenceAnswered,
+    evidenceTone: evidenceAnswered
+      ? "neutral"
+      : evidenceTones[record.evidenceState],
     evidenceUrl,
-    evidenceNote: typeof evidenceNote === "string" ? evidenceNote : null,
+    evidenceNote: evidenceAnswered
+      ? metadataCompletionResolvedValue(
+          metadataCompletionText(locale),
+          source.resolvedMetadata,
+          evidenceKey,
+          "",
+        )
+      : typeof evidenceNote === "string"
+        ? evidenceNote
+        : null,
     houseHref: record.house.href,
     linkNote:
       source.kmLinks.find((link) => link.indicator.id === indicatorId)?.note ??

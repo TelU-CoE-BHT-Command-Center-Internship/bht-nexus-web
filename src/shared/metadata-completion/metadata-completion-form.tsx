@@ -433,7 +433,7 @@ export function NexusMetadataCompletionForm({
                             value: event.currentTarget.value,
                           })
                         }
-                        required
+                        required={!isOptional}
                         value={resolution.value}
                       >
                         <option value="">{field.placeholder}</option>

@@ -32,6 +32,9 @@ const { formatFieldLabel, layoutBlockOfType, validateContentDocument } = load(
     },
   },
 );
+const { divideEmptyFields, metadataCompletionResolvedValue } = load(
+  "src/shared/metadata-completion/metadata-completion-model.ts",
+);
 const text = {
   emptyArrayError: "{path}",
   emptyBilingualText: "{path}",
@@ -118,5 +121,31 @@ assert.equal(
   block({ layout: "grid", source: "news", type: "projects" }, "hero"),
   '{"anchor":"a","type":"hero"}',
 );
+
+// An approved "not available" or "not applicable" is no longer missing, but may be filled in later.
+const divided = divideEmptyFields(["title", "quartile", "evidenceUrl"], {
+  evidenceUrl: { reason: null, status: "not-available" },
+  publisherUrl: { reason: "No link", status: "not-applicable" },
+  quartile: { reason: "Not indexed", status: "not-available" },
+});
+assert.equal(divided.missingFields.join(), "title");
+assert.equal(divided.optionalFields.join(), "quartile,evidenceUrl");
+assert.equal(divided.quality, "incomplete");
+// An answer for a field that has a value is ignored.
+assert.equal(divided.resolvedMetadata.publisherUrl, undefined);
+const labels = { resolutionLabels: { "not-available": "Not available" } };
+const shown = (key) =>
+  metadataCompletionResolvedValue(labels, divided.resolvedMetadata, key, "-");
+assert.equal(shown("quartile"), "Not available · Not indexed");
+assert.equal(shown("evidenceUrl"), "Not available");
+assert.equal(shown("title"), "-");
+assert.equal(
+  divideEmptyFields(["quartile"], {
+    quartile: { reason: null, status: "not-available" },
+  }).quality,
+  "complete",
+);
+// A server without the answers keeps every empty field missing.
+assert.equal(divideEmptyFields(["title"], undefined).missingFields.length, 1);
 
 console.log("content editor field rules hold");
