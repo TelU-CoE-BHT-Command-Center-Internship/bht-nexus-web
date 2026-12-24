@@ -4,6 +4,7 @@ import {
   BROADCAST_HISTORY_LIMIT,
   BROADCAST_PENDING_POLL_MS,
 } from "@configs/limits";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NexusBroadcastCapabilities } from "@/components/shell/workspace-access";
 import {
@@ -192,6 +193,8 @@ export function NexusBroadcast({
     history: BroadcastHistoryEntry[];
   } | null>(null);
   const [error, setError] = useState("");
+  const [startedNewDraft, setStartedNewDraft] = useState(false);
+  const router = useRouter();
   const loadSequence = useRef(0);
   const refresh = useCallback(() => {
     const sequence = ++loadSequence.current;
@@ -307,7 +310,13 @@ export function NexusBroadcast({
               <NexusBroadcastStudio
                 canCompose={capabilities.canCompose}
                 initialPublicId={initialPublicId}
+                isNewDraft={startedNewDraft && !initialPublicId}
                 key={initialPublicId ?? "new"}
+                onNewDraft={() => {
+                  // Without its number in the address, the same broadcast can be opened again.
+                  setStartedNewDraft(true);
+                  router.replace(workspaceHref(locale, "broadcast"));
+                }}
                 onSaved={refresh}
                 recipients={recipients}
               />
