@@ -1,5 +1,5 @@
 import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { MONITORING_WORKBOOK_INDICATORS } from "@/shared/content/monitoring-workbook";
 import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
@@ -137,7 +137,9 @@ export function nexusTargetDisplay(
   },
   locale: Locale,
 ) {
-  if (target.value !== null) return String(target.value);
+  if (target.value !== null) {
+    return new Intl.NumberFormat(INTL_LOCALE[locale]).format(target.value);
+  }
   if (target.literal !== null) return target.literal;
   return monitoringCoreText(locale).targetNotSet;
 }
