@@ -79,6 +79,7 @@ const NexusAcademicDetail = dynamic(() =>
 );
 
 type NexusAcademicProps = {
+  canOpenReviews: boolean;
   canReadMembers: boolean;
   content: NexusAcademicContent;
   initialMemberId?: string;
@@ -244,6 +245,7 @@ function createActivityConfig(
 }
 
 export function NexusAcademic({
+  canOpenReviews,
   canReadMembers,
   content,
   initialMemberId,
@@ -685,6 +687,7 @@ export function NexusAcademic({
 
       {selected ? (
         <NexusAcademicDetail
+          canOpenReviews={canOpenReviews}
           mentorsState={
             recordDetail.state === "error"
               ? "error"

@@ -27,6 +27,7 @@ export default async function NexusIntellectualPropertyPage({
 
   return (
     <NexusIntellectualProperty
+      canOpenReviews={nexusWorkspaceCanOpen(access, "reviews")}
       canReadMembers={nexusWorkspaceCanOpen(access, "members")}
       content={content}
       initialMemberId={initialMemberId}

@@ -98,10 +98,8 @@ export function resolveNexusRoute(pathname: string): NexusRouteDecision {
     if (changed) {
       return { kind: "redirect", to: join("/nexus", address) };
     }
-    const found = translate(NEXUS_ROUTES, "id", "en", sub);
-    return found
-      ? { kind: "rewrite", to: join("/id/nexus", found.address) }
-      : pass;
+    // An unknown address is rewritten as well, so the workspace shows its own "not found" page.
+    return { kind: "rewrite", to: join("/id/nexus", address) };
   }
 
   if (second !== "nexus") return pass;
@@ -135,9 +133,15 @@ export const isEnglishReady = (slug: string) =>
   NEXUS_ENGLISH_READY.includes(slug);
 
 /**
- * The same workspace page in the other language, for the language switch.
+ * The same workspace page in the other language, for the language switch. A query or hash, such as
+ * the open record, is kept.
  */
-export function switchLocaleHref(pathname: string, target: Language): string {
+export function switchLocaleHref(href: string, target: Language): string {
+  const suffixStart = href.search(/[?#]/);
+  if (suffixStart >= 0) {
+    return `${switchLocaleHref(href.slice(0, suffixStart), target)}${href.slice(suffixStart)}`;
+  }
+  const pathname = href;
   const segments = split(pathname);
   const current: Language = segments[0] === "en" ? "en" : "id";
   if (target === current) return pathname;

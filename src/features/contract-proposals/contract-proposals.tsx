@@ -79,6 +79,7 @@ const NexusContractProposalDetail = dynamic(() =>
 );
 
 type NexusContractProposalsProps = {
+  canOpenReviews: boolean;
   canReadMembers: boolean;
   content: NexusContractProposalContent;
   initialMemberId?: string;
@@ -226,6 +227,7 @@ function createIndicatorConfig(
 }
 
 export function NexusContractProposals({
+  canOpenReviews,
   canReadMembers,
   content,
   initialMemberId,
@@ -671,6 +673,7 @@ export function NexusContractProposals({
 
       {selected ? (
         <NexusContractProposalDetail
+          canOpenReviews={canOpenReviews}
           onClose={() => setSelectedId(null)}
           onSubmitProposal={
             reviewSession?.capabilities.canSubmitCompletionProposal

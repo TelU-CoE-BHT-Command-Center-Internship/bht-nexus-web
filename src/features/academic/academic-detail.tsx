@@ -46,6 +46,7 @@ import { NexusRecordTrailCorrections } from "@/shared/official-records/record-tr
 import { NexusAcademicIcon } from "./academic-icons";
 
 type NexusAcademicDetailProps = {
+  canOpenReviews: boolean;
   mentorsState?: "error" | "loading" | "ready";
   onClose: () => void;
   /** Without a requester, this section is not shown. */
@@ -197,6 +198,7 @@ function getMetadataItems(
 }
 
 export function NexusAcademicDetail({
+  canOpenReviews,
   mentorsState,
   onClose,
   onSubmitProposal,
@@ -469,13 +471,15 @@ export function NexusAcademicDetail({
             {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
-        <Link
-          className={detail.reviewLink}
-          href={workspaceHref(locale, "reviews")}
-          prefetch={false}
-        >
-          {text.bukaAntreanTinjauan} <ArrowIcon />
-        </Link>
+        {canOpenReviews ? (
+          <Link
+            className={detail.reviewLink}
+            href={workspaceHref(locale, "reviews")}
+            prefetch={false}
+          >
+            {text.bukaAntreanTinjauan} <ArrowIcon />
+          </Link>
+        ) : null}
       </section>
 
       <NexusRecordTrailCorrections

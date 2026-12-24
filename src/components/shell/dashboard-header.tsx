@@ -4,7 +4,7 @@ import unitedKingdomFlag from "@data/assets/icons/flag-en.svg";
 import indonesiaFlag from "@data/assets/icons/flag-id.svg";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import styles from "@/components/shell/dashboard-shell.module.css";
 import type { NexusDashboardShellContent } from "@/components/shell/dashboard-shell-content";
@@ -55,6 +55,8 @@ export function NexusDashboardHeader({
   const navigate = useNexusWorkspaceNavigation();
   const proceed = useNexusWorkspaceProceed();
   const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const currentHref = query ? `${pathname}?${query}` : pathname;
   /* Identity always comes from the signed-in server session. */
   const viewer = content.viewer;
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -232,7 +234,7 @@ export function NexusDashboardHeader({
           {workspaceLanguageOptions.map((option) => {
             const isActive = content.locale === option.locale;
 
-            const href = switchLocaleHref(pathname, option.locale);
+            const href = switchLocaleHref(currentHref, option.locale);
 
             return (
               <Link
@@ -242,7 +244,7 @@ export function NexusDashboardHeader({
                 href={href}
                 key={option.locale}
                 onNavigate={(event) => {
-                  if (href === pathname) return;
+                  if (href === currentHref) return;
                   event.preventDefault();
                   navigate(href);
                 }}

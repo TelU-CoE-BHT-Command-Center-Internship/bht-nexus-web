@@ -97,6 +97,9 @@ export function NexusMemberDetail({
   const visibleCatalogs = relatedCatalogs.filter(
     (catalog) => !relatedCatalogIds || relatedCatalogIds.includes(catalog.id),
   );
+  const visibleTabs = detailTabs.filter(
+    (tab) => tab.id !== "related" || visibleCatalogs.length > 0,
+  );
   const collectionParams = new URLSearchParams({
     member: member.id,
     name: member.name,
@@ -240,7 +243,7 @@ export function NexusMemberDetail({
           aria-orientation="horizontal"
           className={styles.detailTabs}
         >
-          {detailTabs.map((tab) => (
+          {visibleTabs.map((tab) => (
             <TabsPrimitive.Tab
               aria-controls={`member-panel-${tab.id}`}
               id={`member-tab-${tab.id}`}
