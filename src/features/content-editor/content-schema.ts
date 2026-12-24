@@ -13,6 +13,15 @@ const IMAGE_FIELD_NAMES = new Set([
   "previewImage",
 ]);
 
+/** Plain texts the landing page may leave empty. Every other one is a key, an address or a name. */
+const OPTIONAL_TEXT_FIELD_NAMES = new Set([
+  "brokenLink",
+  "linkedin",
+  "no",
+  "scholar",
+  "sinta",
+]);
+
 /** Images uploaded in this editor. The server adds the random part, so other names are assets. */
 export function isUploadedImage(value: string): boolean {
   return /^[a-z0-9-]+-[0-9a-f]{8}\.webp$/.test(value);
@@ -108,8 +117,12 @@ export function validateContentDocument(
   }
 
   if (typeof value === "string") {
-    if (isImageField(fieldName) && !IMAGE_KEY_PATTERN.test(value)) {
-      errors.push(fill(text.invalidImageKey, { path }));
+    if (isImageField(fieldName)) {
+      if (!IMAGE_KEY_PATTERN.test(value)) {
+        errors.push(fill(text.invalidImageKey, { path }));
+      }
+    } else if (!value.trim() && !OPTIONAL_TEXT_FIELD_NAMES.has(fieldName)) {
+      errors.push(fill(text.emptyText, { path }));
     }
     return errors;
   }

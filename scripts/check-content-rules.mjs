@@ -35,6 +35,7 @@ const { formatFieldLabel, validateContentDocument } = load(
 const text = {
   emptyArrayError: "{path}",
   emptyBilingualText: "{path}",
+  emptyText: "{path}",
   invalidImageKey: "{path}",
 };
 const count = (key, value) => validateContentDocument(key, value, text).length;
@@ -53,6 +54,9 @@ assert.equal(
 // Any other empty text is refused.
 assert.equal(count("member-profiles", { wac: { name: empty } }), 1);
 assert.equal(count("home", { rows: [[empty]] }), 1);
+// A new block starts with an empty type and anchor, which the landing page cannot build.
+assert.equal(count("layout", { blocks: [{ anchor: "", type: "" }] }), 2);
+assert.equal(count("members", { rows: [{ no: "", slug: null }] }), 0);
 // An image field needs a file name.
 assert.equal(count("home", { hero: { image: "" } }), 1);
 assert.equal(count("home", { hero: { image: "lab-hero.jpg" } }), 0);

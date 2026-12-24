@@ -53,6 +53,7 @@ function NodeEditor({
   fileKey,
   label,
   onChange,
+  onUploading,
   path,
   text,
   value,
@@ -62,6 +63,7 @@ function NodeEditor({
   fileKey: string;
   label: string;
   onChange: (next: ContentJsonValue) => void;
+  onUploading: (uploading: boolean) => void;
   path: string;
   text: ContentEditorText;
   value: ContentJsonValue;
@@ -194,14 +196,15 @@ function NodeEditor({
       fileKey === "layout" ? LAYOUT_ENUM_OPTIONS[fieldName] : undefined;
     const isImage = isImageField(fieldName);
     const nullable =
-      isImage &&
-      (fileKey === "home" || fileKey === "members") &&
-      fieldName !== "poster" &&
-      !(
-        fileKey === "home" &&
-        fieldName === "image" &&
-        path === "home.hero.image"
-      );
+      (fileKey === "members" && fieldName === "slug") ||
+      (isImage &&
+        (fileKey === "home" || fileKey === "members") &&
+        fieldName !== "poster" &&
+        !(
+          fileKey === "home" &&
+          fieldName === "image" &&
+          path === "home.hero.image"
+        ));
 
     return (
       <div className={styles.fieldRow}>
@@ -213,6 +216,7 @@ function NodeEditor({
             onChange={(event) => onChange(event.target.value)}
             value={value}
           >
+            {value ? null : <option value="">{text.chooseOption}</option>}
             {enumOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
@@ -234,6 +238,7 @@ function NodeEditor({
             <ImageUpload
               disabled={disabled}
               onUploaded={onChange}
+              onUploading={onUploading}
               text={text}
               value={value}
             />
@@ -255,6 +260,8 @@ function NodeEditor({
   }
 
   if (Array.isArray(value)) {
+    // layout.json refers to a menu label by its position, so these labels keep their order.
+    const fixedOrder = path === "home.menu";
     while (keysRef.current.length < value.length) {
       keysRef.current.push(`${path}-${++nextIdRef.current}`);
     }
@@ -293,7 +300,9 @@ function NodeEditor({
         <div className={styles.sectionHeader}>
           <div>
             <h4 className={styles.sectionTitle}>{label}</h4>
-            <span className={styles.arrayHint}>{text.dragHint}</span>
+            {fixedOrder ? null : (
+              <span className={styles.arrayHint}>{text.dragHint}</span>
+            )}
           </div>
           {!disabled ? (
             <button
@@ -328,7 +337,7 @@ function NodeEditor({
                   <span className={styles.arrayItemIndex}>
                     {label} #{index + 1}
                   </span>
-                  {!disabled ? (
+                  {!disabled && !fixedOrder ? (
                     <div className={styles.arrayItemActions}>
                       <button
                         aria-label={`${label} #${index + 1}`}
@@ -377,6 +386,7 @@ function NodeEditor({
                     next[index] = nextItem;
                     onChange(next);
                   }}
+                  onUploading={onUploading}
                   path={`${path}[${index}]`}
                   text={text}
                   value={item}
@@ -404,6 +414,7 @@ function NodeEditor({
               onChange={(nextChild) =>
                 onChange({ ...value, [childKey]: nextChild })
               }
+              onUploading={onUploading}
               path={`${path}.${childKey}`}
               text={text}
               value={childValue}
@@ -436,7 +447,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
   );
   const [savedSnapshot, setSavedSnapshot] = useState<string>("");
   const [busyAction, setBusyAction] = useState<
-    "discard" | "publish" | "save" | null
+    "discard" | "publish" | "save" | "upload" | null
   >(null);
   const [feedback, setFeedback] = useState<{
     message: string;
@@ -472,6 +483,9 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
       setFileState("loading");
       setFileError(undefined);
       setValidationErrors([]);
+      // The previous file must not stay behind the loading state: Save would store it under this key.
+      setDraftContent(null);
+      setVersion(0);
       getContentFile(key)
         .then((loaded) => {
           if (request !== fileRequestRef.current) return;
@@ -649,6 +663,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
                   <button
                     className={styles.fileButton}
                     data-active={entry.key === activeKey}
+                    disabled={busyAction !== null}
                     key={entry.key}
                     onClick={() => selectContentFile(entry.key)}
                     type="button"
@@ -817,6 +832,9 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
                     label={labelFor(activeKey)}
                     onChange={(next) =>
                       setDraftContent(next as ContentJsonDocument)
+                    }
+                    onUploading={(uploading) =>
+                      setBusyAction(uploading ? "upload" : null)
                     }
                     path={activeKey}
                     text={text}

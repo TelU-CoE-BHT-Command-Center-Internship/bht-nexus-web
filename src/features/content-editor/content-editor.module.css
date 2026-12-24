@@ -36,6 +36,11 @@
   cursor: pointer;
 }
 
+.fileButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .fileButton[data-active="true"] {
   border-color: #08285c;
   background: #eff5ff;
