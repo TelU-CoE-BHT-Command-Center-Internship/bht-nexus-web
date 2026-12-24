@@ -513,6 +513,7 @@
         "linkedExisting": "Kandidat ditautkan ke rekam resmi yang sudah ada tanpa membuat duplikat."
       },
       "kmDefaultRule": "Diturunkan sistem dari jenis rekam dan metadata kandidat; pemeriksa dapat mengubahnya.",
+      "completionSubtitle": "Pelengkapan data resmi",
       "untitledCandidate": "Kandidat tanpa judul",
       "loadingDetailsTitle": "Memuat rincian kandidat",
       "ownerNotRecorded": "Belum tercatat",
@@ -1063,6 +1064,7 @@
         "linkedExisting": "Candidate was linked to an existing official record without creating duplicates."
       },
       "kmDefaultRule": "Derived from record type and candidate metadata; reviewers may adjust it.",
+      "completionSubtitle": "Completion of an official record",
       "untitledCandidate": "Untitled candidate",
       "loadingDetailsTitle": "Loading candidate details",
       "ownerNotRecorded": "Not recorded",

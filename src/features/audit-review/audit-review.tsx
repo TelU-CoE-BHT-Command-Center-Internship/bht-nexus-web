@@ -50,6 +50,7 @@ import { fill } from "@/i18n/fill";
 import { INTL_LOCALE } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
+import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
 import type {
   AuditDecisionKind,
   AuditKpiResolution,
@@ -522,6 +523,7 @@ export function NexusAuditReview({
     record: AuditReviewRecord,
     values: Record<string, string>,
     evidenceNote: string,
+    resolutions?: MetadataCompletionResolutions,
   ) => {
     if (
       !serverReviewCapabilities(reviewSession.capabilities, stateFor(record))
@@ -529,7 +531,12 @@ export function NexusAuditReview({
     ) {
       return copy.decisionErrors.cannotSubmitCorrection;
     }
-    const error = await queue.correct(record, values, evidenceNote);
+    const error = await queue.correct(
+      record,
+      values,
+      evidenceNote,
+      resolutions,
+    );
     if (!error) setCurrentPage(1);
     return error;
   };
@@ -1055,8 +1062,8 @@ export function NexusAuditReview({
               kpiResolution,
             )
           }
-          onResubmit={(values, evidenceNote) =>
-            resubmit(selected, values, evidenceNote)
+          onResubmit={(values, evidenceNote, resolutions) =>
+            resubmit(selected, values, evidenceNote, resolutions)
           }
           record={selected}
           state={selectedState}
