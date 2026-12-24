@@ -353,7 +353,7 @@ export function NexusRagExtractionPicker({
                   : ` ${fill(copy.candidatesSentNote, { count: candidateCount })}`}
             </NexusWorkspaceNotice>
           ) : null}
-          {job?.status === "succeeded" && candidateCount ? (
+          {job?.status === "succeeded" && candidateCount !== 0 ? (
             <NexusWorkspaceLinkButton href={reviewHref}>
               {copy.openReviewLabel}
             </NexusWorkspaceLinkButton>
