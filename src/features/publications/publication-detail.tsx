@@ -62,7 +62,7 @@ type NexusPublicationDetailProps = {
     publicationId: string,
     resolutions: PublicationCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: PublicationMetadataProposal;
   publication: NexusPublicationView;
 };

@@ -11,7 +11,6 @@ import {
 import {
   NexusWorkspaceEmptyState,
   NexusWorkspaceLoadError,
-  NexusWorkspaceNotice,
   NexusWorkspaceResultMeta,
 } from "@/components/workspace/workspace-elements";
 import {
@@ -45,7 +44,6 @@ import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
 import { requestActivityCompletion } from "@/lib/api-activities";
-import { apiErrorMessage } from "@/lib/api-client";
 import { NexusMemberContextFilter } from "@/shared/members/member-context";
 import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
 import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
@@ -247,7 +245,6 @@ export function NexusActivities({
   const columns = activityColumns(text);
   const catalog = useNexusActivityCatalog();
   const reviewSession = useOptionalNexusReviewSession();
-  const [completionError, setCompletionError] = useState("");
   const records = catalog.records;
   const isCatalogLoading = catalog.state === "loading";
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
@@ -266,30 +263,22 @@ export function NexusActivities({
    */
   const contextRecords = records;
 
-  const submitCompletionProposal = (
+  const submitCompletionProposal = async (
     activityId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
   ) => {
     if (!reviewSession) return;
-    setCompletionError("");
-    requestActivityCompletion(activityId, {
+    const { reviewCasePublicId } = await requestActivityCompletion(activityId, {
       note,
       proposals: toCompletionProposals(resolutions),
-    })
-      .then(() => {
-        reviewSession.createCompletionProposal(
-          "PLG-KGT-2026",
-          activityId,
-          resolutions,
-          note,
-        );
-      })
-      .catch((error: unknown) => {
-        setCompletionError(
-          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
-        );
-      });
+    });
+    reviewSession.createCompletionProposal(
+      reviewCasePublicId,
+      activityId,
+      resolutions,
+      note,
+    );
   };
 
   const indicatorConfig = useMemo(
@@ -511,11 +500,6 @@ export function NexusActivities({
       title={content.title}
       titleId="activities-title"
     >
-      {completionError ? (
-        <NexusWorkspaceNotice tone="danger">
-          {completionError}
-        </NexusWorkspaceNotice>
-      ) : null}
       <NexusMemberContextFilter
         clearHref={workspaceHref(locale, "activities")}
         memberId={initialMemberId}

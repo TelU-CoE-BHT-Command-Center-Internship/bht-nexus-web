@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
+import { NexusWorkspaceNotice } from "@/components/workspace/workspace-elements";
+import { displayRecordId } from "@/components/workspace/workspace-format";
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
 import styles from "@/shared/metadata-completion/metadata-completion-form.module.css";
 import {
   createEmptyMetadataCompletionResolution,
@@ -37,7 +40,7 @@ type NexusMetadataCompletionFormProps = {
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: MetadataCompletionProposal;
   recordId: string;
 };
@@ -100,6 +103,8 @@ export function NexusMetadataCompletionForm({
   );
   const [sourceNote, setSourceNote] = useState("");
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState<string>();
   const fields = missingFields.map((key) => fieldConfigs[key]);
   const normalizedResolutions = useMemo(
     () =>
@@ -173,9 +178,23 @@ export function NexusMetadataCompletionForm({
     setShowConfirmation(true);
   };
 
-  const confirmSubmission = () => {
-    if (!canPrepareSubmission) return;
-    onSubmitProposal(recordId, normalizedResolutions, sourceNote.trim());
+  const confirmSubmission = async () => {
+    if (!canPrepareSubmission || isSending) return;
+    setIsSending(true);
+    setSendError(undefined);
+    try {
+      await onSubmitProposal(
+        recordId,
+        normalizedResolutions,
+        sourceNote.trim(),
+      );
+    } catch (error) {
+      setSendError(
+        apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim, locale),
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const beginReplacementProposal = () => {
@@ -246,7 +265,7 @@ export function NexusMetadataCompletionForm({
           <dl>
             <div>
               <dt>{text.idUsulan}</dt>
-              <dd>{proposal.id}</dd>
+              <dd>{displayRecordId(proposal.id)}</dd>
             </div>
             <div>
               <dt>{text.diajukanOleh}</dt>
@@ -500,10 +519,16 @@ export function NexusMetadataCompletionForm({
             <div>
               <strong>{text.kirimUsulanPelengkapanMetadata}</strong>
               <p>{text.usulanAkanMenungguPemeriksaNilai}</p>
+              {sendError ? (
+                <NexusWorkspaceNotice tone="danger">
+                  {sendError}
+                </NexusWorkspaceNotice>
+              ) : null}
             </div>
             <div>
               <button
                 className={styles.secondaryButton}
+                disabled={isSending}
                 onClick={() => setShowConfirmation(false)}
                 type="button"
               >
@@ -511,10 +536,11 @@ export function NexusMetadataCompletionForm({
               </button>
               <button
                 className={styles.primaryButton}
+                disabled={isSending}
                 onClick={confirmSubmission}
                 type="button"
               >
-                {text.yaKirimUsulan}
+                {isSending ? text.mengirimUsulan : text.yaKirimUsulan}
               </button>
             </div>
           </div>

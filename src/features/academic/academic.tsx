@@ -11,7 +11,6 @@ import {
 import {
   NexusWorkspaceEmptyState,
   NexusWorkspaceLoadError,
-  NexusWorkspaceNotice,
   NexusWorkspaceResultMeta,
 } from "@/components/workspace/workspace-elements";
 import {
@@ -44,7 +43,6 @@ import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-tab
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
 import { requestHouseRecordCompletion } from "@/lib/api-house-records";
 import { NexusMemberContextFilter } from "@/shared/members/member-context";
 import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
@@ -257,7 +255,6 @@ export function NexusAcademic({
   const catalog = useNexusAcademicCatalog(initialMemberId);
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
   const reviewSession = useOptionalNexusReviewSession();
-  const [completionError, setCompletionError] = useState("");
   const records = catalog.records;
   const isCatalogLoading = catalog.state === "loading";
   const [currentPage, setCurrentPage] = useState(1);
@@ -376,30 +373,26 @@ export function NexusAcademic({
     setCurrentPage(1);
   };
 
-  const submitProposal = (
+  const submitProposal = async (
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
   ) => {
     if (!reviewSession) return;
-    setCompletionError("");
-    requestHouseRecordCompletion("academics", recordId, {
+    const { reviewCasePublicId } = await requestHouseRecordCompletion(
+      "academics",
+      recordId,
+      {
+        note,
+        proposals: toCompletionProposals(resolutions),
+      },
+    );
+    reviewSession.createCompletionProposal(
+      reviewCasePublicId,
+      recordId,
+      resolutions,
       note,
-      proposals: toCompletionProposals(resolutions),
-    })
-      .then(() => {
-        reviewSession.createCompletionProposal(
-          "PLG-AKD-2026",
-          recordId,
-          resolutions,
-          note,
-        );
-      })
-      .catch((error: unknown) => {
-        setCompletionError(
-          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
-        );
-      });
+    );
   };
 
   const rows = visible.map((record) => {
@@ -533,11 +526,6 @@ export function NexusAcademic({
       title={content.title}
       titleId="academic-title"
     >
-      {completionError ? (
-        <NexusWorkspaceNotice tone="danger">
-          {completionError}
-        </NexusWorkspaceNotice>
-      ) : null}
       <NexusMemberContextFilter
         clearHref={workspaceHref(locale, "academic")}
         memberId={initialMemberId}
