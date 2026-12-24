@@ -1,4 +1,5 @@
-import { apiFetch, apiFetchPaginated } from "@/lib/api-client";
+import { MAX_PAGE_SIZE } from "@configs/limits";
+import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 
 export type JobStatus =
   | "failed"
@@ -77,6 +78,13 @@ export function listJobs(
   search.set("sortBy", "createdAt");
   search.set("sortOrder", "desc");
   return apiFetchPaginated(`/jobs?${search.toString()}`);
+}
+
+/** All jobs of one kind, newest first, read page by page. */
+export function listAllJobs(kind: string): Promise<JobRecord[]> {
+  return fetchAllPages((page) =>
+    listJobs({ kind, limit: MAX_PAGE_SIZE, page }),
+  );
 }
 
 export type JobReviewSyncResult = {
