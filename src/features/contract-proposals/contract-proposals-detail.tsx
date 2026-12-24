@@ -53,7 +53,7 @@ type NexusContractProposalDetailProps = {
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: ContractProposalProposal;
   record: NexusContractProposalView;
 };

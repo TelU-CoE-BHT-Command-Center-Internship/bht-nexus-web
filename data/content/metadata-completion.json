@@ -38,6 +38,8 @@
     "usulanAkanMenungguPemeriksaNilai": "Usulan menunggu pemeriksa; nilai atau pengecualian ini belum mengubah data resmi maupun statusnya.",
     "kembaliPeriksa": "Kembali periksa",
     "yaKirimUsulan": "Ya, kirim usulan",
+    "mengirimUsulan": "Mengirim…",
+    "usulanPelengkapanBelumDapatDikirim": "Usulan pelengkapan belum dapat dikirim.",
     "semuaNilaiDanDasarPerubahan": "Semua nilai dan dasar perubahan akan ditampilkan kepada pemeriksa sebelum keputusan.",
     "periksaSebelumKirim": "Periksa sebelum kirim",
     "fieldLabels": {
@@ -230,6 +232,8 @@
     "usulanAkanMenungguPemeriksaNilai": "Proposal awaits review; submitted values or exceptions do not change official data or completeness yet.",
     "kembaliPeriksa": "Go back and check",
     "yaKirimUsulan": "Yes, send the proposal",
+    "mengirimUsulan": "Sending…",
+    "usulanPelengkapanBelumDapatDikirim": "The completion proposal could not be sent.",
     "semuaNilaiDanDasarPerubahan": "All values and the basis of the change will be shown to the reviewer before the decision.",
     "periksaSebelumKirim": "Check before sending",
     "fieldLabels": {

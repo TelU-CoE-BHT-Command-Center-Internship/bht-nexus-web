@@ -51,7 +51,7 @@ type NexusIntellectualPropertyDetailProps = {
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: IntellectualPropertyProposal;
   record: NexusIntellectualPropertyView;
 };

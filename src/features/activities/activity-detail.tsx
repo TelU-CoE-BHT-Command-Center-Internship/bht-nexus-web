@@ -54,7 +54,7 @@ type NexusActivityDetailProps = {
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: ActivityProposal;
   record: NexusActivityView;
 };

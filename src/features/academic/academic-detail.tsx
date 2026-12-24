@@ -53,7 +53,7 @@ type NexusAcademicDetailProps = {
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: AcademicProposal;
   record: NexusAcademicView;
 };
