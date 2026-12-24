@@ -394,7 +394,8 @@ function categoryOf(
   const manual = manualRecordType(payload, manualText);
   if (manual) return manual.subtype.category ?? manual.definition.category;
   if (target === "publication") return "publication_conference";
-  const domain = readText(payload?.domain);
+  // A completion carries no domain; its official record names the type
+  const domain = readText(payload?.domain) || target;
   const workType = readText(payload?.work_type ?? payload?.record_type);
   if (domain === "academic") return "academic_hr";
   if (
@@ -423,9 +424,11 @@ function typeLabelOf(
   return (
     manualRecordType(payload, manualText)?.subtype.typeLabel ??
     fallback ??
-    (target === "publication"
-      ? copy.targetTypePublication
-      : copy.targetTypeActivity)
+    copy.targetTypes[
+      target in copy.targetTypes
+        ? (target as keyof typeof copy.targetTypes)
+        : "activity"
+    ]
   );
 }
 
