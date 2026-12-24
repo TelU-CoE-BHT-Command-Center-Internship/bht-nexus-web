@@ -484,7 +484,10 @@ function ManualSubmissionForm({
         );
         setDraftRestored(true);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (cancelled) return;
+        setDraftNotice({ message: pageText.draftLoadError, tone: "danger" });
+      });
     return () => {
       cancelled = true;
     };
@@ -492,6 +495,7 @@ function ManualSubmissionForm({
     domain,
     locale,
     pageText.draftFromServer,
+    pageText.draftLoadError,
     revision,
     storageKey,
     storageReady,
