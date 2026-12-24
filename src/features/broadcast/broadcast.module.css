@@ -106,8 +106,9 @@
 
 /* Penulis */
 
+/* clip, not hidden: hidden makes this card the scroll area, and the sticky toolbar would leave with it. */
 .composer {
-  overflow: hidden;
+  overflow: clip;
 }
 
 .composerHeader,
