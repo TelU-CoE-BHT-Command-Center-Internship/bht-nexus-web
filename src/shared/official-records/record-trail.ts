@@ -9,6 +9,7 @@ import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
+import { apiErrorKind } from "@/lib/api-client";
 import {
   getRecordTrail,
   type RecordTrail,
@@ -58,7 +59,8 @@ export type NexusRecordTrailCorrection = {
 };
 
 export type NexusRecordTrailState =
-  | { state: "error" | "idle" | "loading" }
+  /** "closed": this account may read the record but not its history. */
+  | { state: "closed" | "error" | "idle" | "loading" }
   | {
       corrections: NexusRecordTrailCorrection[];
       provenance: NexusRecordTrailProvenance[];
@@ -253,8 +255,11 @@ export function useNexusRecordTrail(
       .then((result) => {
         if (!cancelled) setTrail(nexusRecordTrailView(locale, result));
       })
-      .catch(() => {
-        if (!cancelled) setTrail({ state: "error" });
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const kind = apiErrorKind(error);
+        const isClosed = kind === "forbidden" || kind === "not-found";
+        setTrail({ state: isClosed ? "closed" : "error" });
       });
     return () => {
       cancelled = true;
@@ -271,6 +276,7 @@ export function nexusRecordTrailSourcesMessage(
 ): string {
   const text = officialRecordsText(locale);
   if (trail.state === "loading") return text.sourcesLoading;
+  if (trail.state === "closed") return text.historyClosed;
   if (trail.state === "error") return text.sourcesError;
   return text.sourcesNone;
 }
@@ -282,6 +288,7 @@ export function nexusRecordTrailReviewMessage(
 ): string {
   const text = officialRecordsText(locale);
   if (trail.state === "loading") return text.reviewLoading;
+  if (trail.state === "closed") return text.historyClosed;
   if (trail.state === "error") return text.reviewError;
   return text.reviewNone;
 }
