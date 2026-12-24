@@ -54,7 +54,7 @@ function NexusMonitoringIndicatorScreenContent({
 }) {
   const locale = useLocale();
   const ui = monitoringUiText(locale);
-  const { divisionPublicId } = useNexusClusterScope();
+  const { activeDivision, divisionPublicId } = useNexusClusterScope();
   const [exportError, setExportError] = useState("");
   const [periodId, setPeriodId] = useState(requestedPeriodId);
   const [targetDrawerOpen, setTargetDrawerOpen] = useState(false);
@@ -196,7 +196,9 @@ function NexusMonitoringIndicatorScreenContent({
         />
       )}
 
+      {/* A manual value has no cluster on the server: it always applies to the whole centre. */}
       {isKnownPeriod &&
+      !activeDivision &&
       capabilities.canManageTargets &&
       monitoringRealizationMode(indicatorId) === "manual" ? (
         <MonitoringManualValueCard

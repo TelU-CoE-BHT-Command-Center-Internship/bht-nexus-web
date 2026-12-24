@@ -44,7 +44,7 @@ export const officialRecordCorrectionLabels = (locale: Locale) =>
  * date.
  */
 export function activityUsesSubmissionDate(activity: NexusActivityView) {
-  return activity.kind.startsWith("Proposal");
+  return activity.kind.startsWith("proposal");
 }
 
 /**

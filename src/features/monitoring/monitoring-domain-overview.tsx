@@ -55,12 +55,14 @@ function matchesFilter(
   if (filter === "reached")
     return indicator.status === MONITORING_STATUS.reached;
   if (filter === "not-computable") {
-    return indicator.status === MONITORING_STATUS.notComputable;
+    return (
+      indicator.status === MONITORING_STATUS.notComputable ||
+      indicator.status === MONITORING_STATUS.targetUnavailable
+    );
   }
   return (
     indicator.status === MONITORING_STATUS.notReached ||
-    indicator.status === MONITORING_STATUS.noRealization ||
-    indicator.status === MONITORING_STATUS.targetUnavailable
+    indicator.status === MONITORING_STATUS.noRealization
   );
 }
 

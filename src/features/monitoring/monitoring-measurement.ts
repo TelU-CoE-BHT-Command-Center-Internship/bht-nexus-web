@@ -304,13 +304,16 @@ export function measureIndicator(
     .filter((item) => item.counting.state === "counted")
     .map((item) => item.record);
 
+  // Outside "records" the value is an amount or a share. The number of records never stands in for it.
+  const countsRecords =
+    countable && monitoringRealizationMode(indicatorId) === "records";
   const serverOverride =
     monitoringRealizationMode(indicatorId) !== "records"
       ? input.serverIndicators?.get(indicatorId)
       : undefined;
   const realization = serverOverride
     ? serverOverride.realizedValue
-    : countable
+    : countsRecords
       ? contributing.length
       : null;
   const target = targetDefinition.value;
@@ -320,7 +323,7 @@ export function measureIndicator(
       : null;
 
   return {
-    computable: serverOverride ? true : countable,
+    computable: serverOverride ? true : countsRecords,
     contributing,
     difference:
       realization !== null && target !== null ? realization - target : null,
@@ -345,7 +348,7 @@ export function measureIndicator(
           field: evalText.businessDateLabel,
           undated: 0,
         }
-      : countable
+      : countsRecords
         ? quarterBreakdown(
             evalText.businessDateLabel,
             period,
@@ -355,7 +358,9 @@ export function measureIndicator(
         : {
             available: false,
             field: evalText.businessDateLabel,
-            reason: unavailableReason ?? "",
+            reason:
+              unavailableReason ??
+              monitoringCoreText(locale).measurement.serverValueMissing,
           },
     realization,
     status: resolveStatus(realization, targetDefinition),
