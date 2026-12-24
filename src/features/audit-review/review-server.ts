@@ -911,6 +911,12 @@ export function reviewRecordFromServer(
   const completion = isCompletionPayload(knownPayload)
     ? completionRecordOf(payload, copy, context.locale)
     : undefined;
+  const editableFieldIds = (
+    completion?.fields ?? fields.filter((field) => field.input)
+  ).map((field) => field.id);
+  const requestedFieldIds = editableFieldIds.filter((id) =>
+    revisionRequest?.revisionFields?.includes(id),
+  );
   const subtitle = [
     authors.length > 1
       ? fill(copy.authorsEtAl, { first: authors[0] })
@@ -943,9 +949,9 @@ export function reviewRecordFromServer(
     fields,
     fixRequest: revisionRequest
       ? {
-          fieldIds: (
-            completion?.fields ?? fields.filter((field) => field.input)
-          ).map((field) => field.id),
+          // A decision without stored fields offers them all
+          fieldIds:
+            requestedFieldIds.length > 0 ? requestedFieldIds : editableFieldIds,
           reason: revisionRequest.reason ?? copy.fixNoReason,
         }
       : undefined,
@@ -1317,6 +1323,7 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
         kmResolution?: ReviewKmResolution;
         linkTargetPublicId?: string;
         reason: string;
+        revisionFields?: string[];
       },
     ): Promise<string | undefined> => {
       try {

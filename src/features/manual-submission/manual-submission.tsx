@@ -693,7 +693,6 @@ function ManualSubmissionForm({
       values,
       "all",
     );
-    if (revision) delete nextErrors.evaluationPeriod;
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       focusFirstError(nextErrors);
@@ -937,7 +936,6 @@ function ManualSubmissionForm({
                           />
                         ) : null}
                         <ManualField
-                          disabled={Boolean(revision)}
                           error={errors.evaluationPeriod}
                           field={{
                             hint: text.fields.evaluationPeriod.hint,
