@@ -20,7 +20,7 @@ const load = (file, requires = {}) => {
   return module.exports;
 };
 
-const { formatFieldLabel, validateContentDocument } = load(
+const { formatFieldLabel, layoutBlockOfType, validateContentDocument } = load(
   "src/features/content-editor/content-schema.ts",
   {
     "@/i18n/fill": load("src/i18n/fill.ts"),
@@ -87,5 +87,36 @@ for (const amount of [
   "1234567890123456",
 ])
   assert.equal(isRupiahAmount(amount), false, amount);
+
+// A typed number follows the language of the page.
+const { parseTypedNumber } = load("src/lib/typed-number.ts");
+for (const [typed, locale, value] of [
+  ["1.500", "id", 1500],
+  ["1.234.567,5", "id", 1234567.5],
+  ["1,5", "id", 1.5],
+  ["0.125", "id", 0.125],
+  ["1,500", "en", 1500],
+  ["1.5", "en", 1.5],
+  ["-1", "id", Number.NaN],
+  ["1.50.0", "id", Number.NaN],
+  ["", "id", Number.NaN],
+])
+  assert.equal(parseTypedNumber(typed, locale), value, `${typed} (${locale})`);
+
+// A block keeps only the fields its new type may have.
+const block = (value, type) =>
+  JSON.stringify(layoutBlockOfType({ anchor: "a", ...value }, type));
+assert.equal(
+  block({ type: "" }, "projects"),
+  '{"anchor":"a","type":"projects","source":"research"}',
+);
+assert.equal(
+  block({ layout: "grid", source: "news", type: "projects" }, "gallery"),
+  '{"anchor":"a","type":"gallery","source":"training","layout":"grid"}',
+);
+assert.equal(
+  block({ layout: "grid", source: "news", type: "projects" }, "hero"),
+  '{"anchor":"a","type":"hero"}',
+);
 
 console.log("content editor field rules hold");

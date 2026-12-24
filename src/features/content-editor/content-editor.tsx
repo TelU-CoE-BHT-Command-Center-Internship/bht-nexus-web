@@ -39,6 +39,7 @@ import {
   isImageField,
   isRecord,
   LAYOUT_ENUM_OPTIONS,
+  layoutBlockOfType,
   validateContentDocument,
 } from "./content-schema";
 import { ImageUpload } from "./image-upload";
@@ -193,7 +194,12 @@ function NodeEditor({
 
   if (typeof value === "string") {
     const enumOptions =
-      fileKey === "layout" ? LAYOUT_ENUM_OPTIONS[fieldName] : undefined;
+      fileKey !== "layout"
+        ? undefined
+        : fieldName === "source" && value === "training"
+          ? // Only a gallery shows the trainings, and it shows nothing else
+            [value]
+          : LAYOUT_ENUM_OPTIONS[fieldName];
     const isImage = isImageField(fieldName);
     const nullable =
       (fileKey === "members" && fieldName === "slug") ||
@@ -412,7 +418,11 @@ function NodeEditor({
               key={`${path}.${childKey}`}
               label={formatFieldLabel(childKey, locale)}
               onChange={(nextChild) =>
-                onChange({ ...value, [childKey]: nextChild })
+                onChange(
+                  fileKey === "layout" && childKey === "type"
+                    ? layoutBlockOfType(value, nextChild)
+                    : { ...value, [childKey]: nextChild },
+                )
               }
               onUploading={onUploading}
               path={`${path}.${childKey}`}
