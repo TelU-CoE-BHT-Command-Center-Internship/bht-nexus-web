@@ -13,6 +13,7 @@ import {
 } from "@/lib/api-activities";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import { getMember } from "@/lib/api-members";
+import { formatRupiah } from "@/lib/rupiah";
 import { useLoadEffect } from "@/lib/use-load-effect";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
 import { nexusKmIndicators } from "@/shared/content/nexus-km-indicators";
@@ -78,15 +79,6 @@ function periodLabel(locale: Locale, summary: ActivitySummary) {
     : fill(activitiesText(locale).startsOn, { start });
 }
 
-function funding(locale: Locale, amount: number | null | undefined) {
-  if (amount === null || amount === undefined) return undefined;
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    currency: "IDR",
-    maximumFractionDigits: 0,
-    style: "currency",
-  }).format(amount);
-}
-
 export function nexusActivityFromServer(
   locale: Locale,
   summary: ActivitySummary,
@@ -122,7 +114,7 @@ export function nexusActivityFromServer(
       : text.sumberBelumMencatatTautanAtau,
     evidenceStatus: evidenceUrl ? "public" : "unrecorded",
     evidenceUrl,
-    funding: funding(locale, summary.amount),
+    funding: formatRupiah(locale, summary.amount),
     group: groupByKind[kind],
     id: summary.publicId,
     issn: meta("issn"),

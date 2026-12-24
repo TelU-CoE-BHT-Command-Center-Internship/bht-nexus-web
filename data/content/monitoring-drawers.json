@@ -166,7 +166,8 @@
       "unsavedTitle": "Buang koreksi rekam?",
       "yearFormatError": "Isi tahun dengan empat angka.",
       "yearHint": "Tahun menentukan apakah rekam termasuk periode evaluasi.",
-      "yearLabel": "Tahun"
+      "yearLabel": "Tahun",
+      "fundingHint": "Dana kontrak riset nasional dan internasional dijumlahkan pada KM-1."
     },
     "manualValueCard": {
       "title": "Catat Realisasi KPI",
@@ -351,7 +352,8 @@
       "unsavedTitle": "Discard record correction?",
       "yearFormatError": "Enter the year as four digits.",
       "yearHint": "The year determines whether the record falls within the evaluation period.",
-      "yearLabel": "Year"
+      "yearLabel": "Year",
+      "fundingHint": "The funding of national and international research contracts is added up in KM-1."
     },
     "manualValueCard": {
       "title": "Record Realization",

@@ -73,8 +73,13 @@ export function monitoringCorrectionChanges(
   if (values.protection && values.protection !== "unclassified") {
     changes.protectionType = serverProtectionLabels[values.protection];
   }
-  if (values.registrationNumber) {
-    changes.registrationNumber = values.registrationNumber;
+  for (const key of [
+    "funding",
+    "partner",
+    "referenceNumber",
+    "registrationNumber",
+  ] as const) {
+    if (values[key]) changes[key] = values[key];
   }
   if (values.kmIds) changes.kmIndicators = values.kmIds.join(", ");
   return changes;

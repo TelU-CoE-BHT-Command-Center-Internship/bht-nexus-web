@@ -10,6 +10,7 @@ import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
+import { formatRupiah } from "@/lib/rupiah";
 import {
   type NexusMetadataCompletenessItem,
   NexusMetadataCompletenessList,
@@ -110,6 +111,11 @@ function getMetadataItems(
       key: "partner",
       label: text.mitra,
       value: record.partner ?? text.tidakTercatatBukanBidangWajib,
+    },
+    {
+      key: "funding",
+      label: text.nilaiDana,
+      value: formatRupiah(locale, record.amount) ?? text.belumTercatat,
     },
   ];
 
@@ -515,11 +521,13 @@ export function NexusContractProposalDetail({
         trail={trail}
       />
 
-      {record.missingFields.length > 0 && onSubmitProposal ? (
+      {record.missingFields.length + record.optionalFields.length > 0 &&
+      onSubmitProposal ? (
         <NexusMetadataCompletionForm
           missingFields={record.missingFields}
           onClose={onClose}
           onSubmitProposal={onSubmitProposal}
+          optionalFields={record.optionalFields}
           proposal={proposal}
           recordId={record.id}
           sectionIndex={

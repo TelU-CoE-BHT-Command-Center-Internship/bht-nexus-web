@@ -72,7 +72,9 @@
       "quartile": "Kuartil jurnal",
       "title": "Judul",
       "type": "Jenis publikasi",
-      "year": "Tahun"
+      "year": "Tahun",
+      "partner": "Mitra",
+      "referenceNumber": "Nomor kontrak / proposal"
     },
     "fieldHelp": {
       "applicant": "Gunakan nama orang, tim, atau unit persis seperti yang tercatat pada dokumen sumber.",
@@ -104,7 +106,9 @@
       "quartile": "Kuartil tidak ada di Google Scholar; periksa di SCImago (SJR) atau Scopus lalu cantumkan tautannya.",
       "title": "Salin judul persis seperti yang tertulis pada sumber resminya.",
       "type": "Tentukan bentuk karya dari wadah terbitnya; untuk seri buku konferensi, periksa halaman penerbit terlebih dahulu.",
-      "year": "Gunakan tahun yang melekat pada rekam ini, bukan tahun periode evaluasi KM. Isi empat digit angka."
+      "year": "Gunakan tahun yang melekat pada rekam ini, bukan tahun periode evaluasi KM. Isi empat digit angka.",
+      "partner": "Tulis nama mitra persis seperti pada dokumen kontrak atau proposal.",
+      "referenceNumber": "Salin nomor persis seperti yang tertulis pada dokumen."
     },
     "fieldPlaceholders": {
       "applicant": "Nama orang, tim, atau unit terkait",
@@ -136,7 +140,9 @@
       "quartile": "Pilih kuartil",
       "title": "Judul lengkap rekam",
       "type": "Pilih jenis publikasi",
-      "year": "Contoh: 2026"
+      "year": "Contoh: 2026",
+      "partner": "Nama instansi atau perusahaan mitra",
+      "referenceNumber": "Nomor pada dokumen"
     },
     "choiceLabels": {
       "Hak Cipta": "Hak Cipta",
@@ -182,7 +188,8 @@
       "doi": "DOI harus berbentuk 10.xxxx/xxxxx, tanpa spasi.",
       "protection": "Pilih salah satu bentuk perlindungan yang tersedia.",
       "type": "Pilih salah satu bentuk karya yang tersedia.",
-      "dateOrder": "Tanggal selesai tidak boleh lebih awal dari tanggal mulai kontrak."
+      "dateOrder": "Tanggal selesai tidak boleh lebih awal dari tanggal mulai kontrak.",
+      "amount": "Nilai dana harus berupa angka rupiah bulat, misalnya 1500000 atau 1.500.000."
     },
     "reviewDone": "Selesai Ditinjau",
     "reviewNeedsFix": "Perlu Perbaikan",
@@ -191,7 +198,9 @@
     "latestBasis": "Dasar perubahan terbaru",
     "basis": "Dasar perubahan",
     "followUpProposal": "Buat usulan lanjutan",
-    "newProposal": "Buat usulan baru"
+    "newProposal": "Buat usulan baru",
+    "opsional": "opsional",
+    "bidangOpsional": "Bidang opsional boleh dikosongkan. Isi minimal satu bidang."
   },
   "en": {
     "diajukanSebagaiMemangTidakTersedia": "Proposed as genuinely not available · {reason}",
@@ -266,7 +275,9 @@
       "quartile": "Journal quartile",
       "title": "Title",
       "type": "Publication type",
-      "year": "Year"
+      "year": "Year",
+      "partner": "Partner",
+      "referenceNumber": "Contract / proposal number"
     },
     "fieldHelp": {
       "applicant": "Use the name of the person, team or unit exactly as recorded in the source document.",
@@ -298,7 +309,9 @@
       "quartile": "Quartiles are not in Google Scholar; check SCImago (SJR) or Scopus and link it under change basis.",
       "title": "Copy the title exactly as written in its official source.",
       "type": "Set work type from its publication venue; for conference book series, check the publisher page first.",
-      "year": "Use the year attached to this record, not the KM evaluation period year. Enter four digits."
+      "year": "Use the year attached to this record, not the KM evaluation period year. Enter four digits.",
+      "partner": "Write the partner name exactly as in the contract or proposal document.",
+      "referenceNumber": "Copy the number exactly as written in the document."
     },
     "fieldPlaceholders": {
       "applicant": "Name of the related person, team or unit",
@@ -330,7 +343,9 @@
       "quartile": "Choose the quartile",
       "title": "Full title of the record",
       "type": "Choose the publication type",
-      "year": "Example: 2026"
+      "year": "Example: 2026",
+      "partner": "Name of the partner institution or company",
+      "referenceNumber": "Number in the document"
     },
     "choiceLabels": {
       "Hak Cipta": "Copyright",
@@ -376,7 +391,8 @@
       "doi": "The DOI must have the form 10.xxxx/xxxxx, without spaces.",
       "protection": "Choose one of the available types of protection.",
       "type": "Choose one of the available types of work.",
-      "dateOrder": "The end date cannot be earlier than the contract start date."
+      "dateOrder": "The end date cannot be earlier than the contract start date.",
+      "amount": "The funding must be a whole amount in rupiah, for example 1500000 or 1.500.000."
     },
     "reviewDone": "Review Completed",
     "reviewNeedsFix": "Needs Correction",
@@ -385,6 +401,8 @@
     "latestBasis": "Latest basis of the change",
     "basis": "Basis of the change",
     "followUpProposal": "Make a follow-up proposal",
-    "newProposal": "Make a new proposal"
+    "newProposal": "Make a new proposal",
+    "opsional": "optional",
+    "bidangOpsional": "Optional fields may stay empty. Fill in at least one field."
   }
 }
