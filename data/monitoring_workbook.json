@@ -601,6 +601,7 @@
       "sourceFamily": "contracts",
       "hasUnit": true,
       "hasCustomUnit": false,
+      "numberFormat": "decimal",
       "targetValue": 0.1,
       "targetLiteral": null,
       "previousPeriodValue": null,

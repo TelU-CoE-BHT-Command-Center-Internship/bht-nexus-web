@@ -45,9 +45,14 @@ export function useNexusMonitoringData(
   const { divisionPublicId } = useNexusClusterScope();
   const { periods, targetVersions } = targetsSession;
   const activeYear = Number(requestedPeriodId);
-  const [serverIndicators, setServerIndicators] = useState<
-    ReadonlyMap<NexusKmIndicatorId, NexusServerKpiIndicator>
-  >(() => new Map());
+  // Kept with the year and cluster they belong to, so another choice never shows these values.
+  const serverScope = `${activeYear}:${divisionPublicId ?? "all"}`;
+  const [server, setServer] = useState<{
+    indicators: ReadonlyMap<NexusKmIndicatorId, NexusServerKpiIndicator>;
+    scope: string;
+  }>();
+  const serverIndicators =
+    server?.scope === serverScope ? server.indicators : undefined;
   const requestSeq = useRef(0);
 
   const loadServerIndicators = useCallback(async () => {
@@ -56,18 +61,19 @@ export function useNexusMonitoringData(
     try {
       const response = await readKpiIndicators(activeYear, divisionPublicId);
       if (seq !== requestSeq.current) return;
-      setServerIndicators(
-        new Map(
+      setServer({
+        indicators: new Map(
           response.indicators.map((item) => [
             item.code as NexusKmIndicatorId,
             item,
           ]),
         ),
-      );
+        scope: serverScope,
+      });
     } catch {
       /* Official record counts still load independently when server aggregate lookup fails. */
     }
-  }, [activeYear, divisionPublicId]);
+  }, [activeYear, divisionPublicId, serverScope]);
 
   useEffect(() => {
     void loadServerIndicators();

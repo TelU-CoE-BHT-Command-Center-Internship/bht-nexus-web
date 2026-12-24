@@ -119,6 +119,7 @@
     "measurement": {
       "quarterBreakdownUnavailable": "{reason} Triwulan dilaporkan juga belum tercatat.",
       "quarterBreakdownNoRecords": "Belum ada rekam resmi yang membentuk realisasi indikator ini.",
+      "serverValueMissing": "Nilai indikator ini belum diterima dari server.",
       "sourceNotConnected": "Sumber realisasi indikator ini belum terhubung."
     },
     "view": {
@@ -305,6 +306,7 @@
     "measurement": {
       "quarterBreakdownUnavailable": "{reason} Reported quarter is not recorded either.",
       "quarterBreakdownNoRecords": "No official records form this indicator's achievement yet.",
+      "serverValueMissing": "The value of this indicator has not arrived from the server yet.",
       "sourceNotConnected": "The achievement source for this indicator is not connected yet."
     },
     "view": {
