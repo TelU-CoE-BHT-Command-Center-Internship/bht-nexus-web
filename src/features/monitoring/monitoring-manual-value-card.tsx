@@ -56,7 +56,12 @@ export function MonitoringManualValueCard({
       });
       setRawValue("");
       setReason("");
-      onSaved(fill(text.savedNotice, { code: indicatorId, quarter }));
+      onSaved(
+        fill(text.savedNotice, {
+          code: indicatorId,
+          quarter: quarter === "ANNUAL" ? text.annualOption : quarter,
+        }),
+      );
     } catch (err: unknown) {
       setError(apiErrorMessage(err, text.saveErrorFallback, locale));
     } finally {
