@@ -11,6 +11,7 @@ import type {
   IntellectualPropertyDetail,
   IntellectualPropertySummary,
 } from "@/lib/api-house-records";
+import { divideEmptyFields } from "@/shared/metadata-completion/metadata-completion-model";
 import {
   useNexusHouseCatalog,
   useNexusHouseDetail,
@@ -54,7 +55,7 @@ export function nexusIntellectualPropertyFromServer(
       memberId: creator.memberPublicId ?? undefined,
       name: creator.creatorNameRaw,
     }));
-  const missingFields: IntellectualPropertyCompletionFieldKey[] = [
+  const emptyFields: IntellectualPropertyCompletionFieldKey[] = [
     ...(protection === "unclassified" ? (["protectionType"] as const) : []),
     ...(year === undefined ? (["year"] as const) : []),
     ...(registrationNumber ? [] : (["registrationNumber"] as const)),
@@ -72,12 +73,11 @@ export function nexusIntellectualPropertyFromServer(
       : undefined,
     id: summary.publicId,
     kmLinks: kmLinksFromCodes(summary.kmIndicators),
-    missingFields,
+    ...divideEmptyFields(emptyFields, summary.fieldResolutions),
     protection,
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    quality: missingFields.length > 0 ? "incomplete" : "complete",
     registrationNumber,
     registry: summary.registry || text.belumTercatat,
     title: summary.title,

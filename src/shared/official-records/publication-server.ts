@@ -19,6 +19,7 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
 import { nexusKmIndicators } from "@/shared/content/nexus-km-indicators";
+import { divideEmptyFields } from "@/shared/metadata-completion/metadata-completion-model";
 import { officialRecordsText } from "@/shared/official-records/official-records-text";
 import type {
   NexusPublicationView,
@@ -50,7 +51,7 @@ function kmLinks(ids: readonly string[] | undefined) {
 }
 
 /** Same completeness rule as other official records, applied to server data. */
-function missingFields(
+function emptyFields(
   summary: PublicationSummary,
   type: NexusPublicationView["type"],
 ): PublicationCompletionFieldKey[] {
@@ -70,7 +71,6 @@ export function nexusPublicationFromServer(
 ): NexusPublicationView {
   const type = publicationTypes[summary.workType];
   const quartileApplies = type === "journal_article";
-  const missing = missingFields(summary, type);
   const doi = summary.doi?.trim() || undefined;
   const evidenceUrl = summary.evidenceUrl?.trim() || undefined;
 
@@ -89,14 +89,13 @@ export function nexusPublicationFromServer(
     id: summary.publicId,
     identifier: detail?.issnL ?? undefined,
     kmLinks: kmLinks(summary.kmIndicators),
-    missingFields: missing,
+    ...divideEmptyFields(emptyFields(summary, type), summary.fieldResolutions),
     provenance: (summary.sources ?? []).map((source) =>
       provenanceOf(officialRecordsText(locale), locale, source),
     ),
     publicId: summary.publicId,
     publishedOn: summary.publishedOn ?? undefined,
     publisherUrl: doi ? `https://doi.org/${doi}` : evidenceUrl,
-    quality: missing.length > 0 ? "incomplete" : "complete",
     quartile: quartileApplies ? (summary.quartile ?? undefined) : undefined,
     quartileApplies,
     recordedAt: formatAuditTimestamp(summary.createdAt, locale),

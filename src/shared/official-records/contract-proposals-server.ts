@@ -8,6 +8,7 @@ import type {
   ContractProposalDetail,
   ContractProposalSummary,
 } from "@/lib/api-house-records";
+import { divideEmptyFields } from "@/shared/metadata-completion/metadata-completion-model";
 import type {
   ContractProposalCompletionFieldKey,
   NexusContractProposalView,
@@ -44,7 +45,7 @@ export function nexusContractProposalFromServer(
   const evidenceUrl = summary.evidenceUrl ?? undefined;
   const evidenceStatus = evidenceUrl ? "public" : "unrecorded";
   const isBusiness = kind === "commercialization_business_contract";
-  const missingFields: ContractProposalCompletionFieldKey[] = [
+  const emptyFields: ContractProposalCompletionFieldKey[] = [
     ...(title ? [] : (["title"] as const)),
     ...(!isBusiness && !applicant ? (["applicant"] as const) : []),
     ...(!isBusiness && !scheme ? (["scheme"] as const) : []),
@@ -53,6 +54,7 @@ export function nexusContractProposalFromServer(
     ...(isBusiness && !contractEnd ? (["contractEnd"] as const) : []),
     ...(evidenceStatus === "unrecorded" ? (["evidenceUrl"] as const) : []),
   ];
+  const completeness = divideEmptyFields(emptyFields, summary.fieldResolutions);
   const optionalFields: ContractProposalCompletionFieldKey[] = [
     ...(summary.amount === null ? (["funding"] as const) : []),
     ...(summary.partner ? [] : (["partner"] as const)),
@@ -76,14 +78,13 @@ export function nexusContractProposalFromServer(
     id: summary.publicId,
     kind,
     kmLinks: kmLinksFromCodes(summary.kmIndicators),
-    missingFields,
-    optionalFields,
+    ...completeness,
+    optionalFields: [...completeness.optionalFields, ...optionalFields],
     ownerUnit: summary.ownerUnit,
     partner: summary.partner ?? undefined,
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    quality: missingFields.length > 0 ? "incomplete" : "complete",
     recordStatus: summary.recordStatus,
     referenceNumber: summary.referenceNumber ?? undefined,
     relatedMemberIds: (detail?.relatedMembers ?? []).map(

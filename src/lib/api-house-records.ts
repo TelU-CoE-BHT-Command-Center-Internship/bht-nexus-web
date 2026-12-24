@@ -1,12 +1,17 @@
 import { MAX_PAGE_SIZE } from "@configs/limits";
 import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
-import type { CompletionProposalItem } from "@/lib/api-publications";
+import type {
+  CompletionProposalItem,
+  FieldResolutions,
+} from "@/lib/api-publications";
 
 type HouseSummary = {
   createdAt: string;
   /** Last update time, including completions and corrections. */
   updatedAt?: string;
   evidenceUrl: string | null;
+  /** Absent from a server older than the answers on the record. */
+  fieldResolutions?: FieldResolutions;
   kmIndicators: string[];
   publicId: string;
   reportedQuarter?: 1 | 2 | 3 | 4 | null;

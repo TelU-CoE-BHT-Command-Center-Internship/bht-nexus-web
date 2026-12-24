@@ -66,6 +66,8 @@ export type OfficialAcademicRecord = {
   kpiResolutionStatus?: "not_applicable" | "resolved" | "undetermined";
   mentors: AcademicMentor[];
   missingFields: AcademicCompletionFieldKey[];
+  /** Empty fields that may be completed but do not make the record incomplete. */
+  optionalFields: AcademicCompletionFieldKey[];
   /** Neutral marker; the server provides the student identity according to access rights. */
   participantCode: string;
   programStudy?: string;

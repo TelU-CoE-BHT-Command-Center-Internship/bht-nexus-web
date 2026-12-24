@@ -109,6 +109,8 @@ export type OfficialPublication = {
   kmLinks: PublicationKmLink[];
   kpiResolutionStatus?: "not_applicable" | "resolved" | "undetermined";
   missingFields: PublicationCompletionFieldKey[];
+  /** Empty fields that may be completed but do not make the record incomplete. */
+  optionalFields: PublicationCompletionFieldKey[];
   pages?: string;
   provenance: PublicationProvenance[];
   publicId: string;
@@ -210,7 +212,8 @@ export function publicationQuartileState(
     "quartile",
     publication.missingFields.includes("quartile"),
   );
-  return state === "not-available" ? "not_available" : "unresolved";
+  if (state === "not-available") return "not_available";
+  return state === "not-applicable" ? "not_applicable" : "unresolved";
 }
 
 export function publicationQuartileLabel(

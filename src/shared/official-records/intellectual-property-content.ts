@@ -58,6 +58,8 @@ export type OfficialIntellectualProperty = {
   kmLinks: IntellectualPropertyKmLink[];
   kpiResolutionStatus?: "not_applicable" | "resolved" | "undetermined";
   missingFields: IntellectualPropertyCompletionFieldKey[];
+  /** Empty fields that may be completed but do not make the record incomplete. */
+  optionalFields: IntellectualPropertyCompletionFieldKey[];
   protection: IntellectualPropertyProtection;
   provenance: IntellectualPropertyProvenance[];
   publicId: string;

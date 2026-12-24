@@ -8,6 +8,7 @@ import {
 import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import type { AcademicDetail, AcademicSummary } from "@/lib/api-house-records";
+import { divideEmptyFields } from "@/shared/metadata-completion/metadata-completion-model";
 import type {
   AcademicCompletionFieldKey,
   NexusAcademicView,
@@ -52,7 +53,7 @@ export function nexusAcademicFromServer(
       memberId: mentor.memberPublicId ?? undefined,
       name: mentor.mentorNameRaw,
     }));
-  const missingFields: AcademicCompletionFieldKey[] = [
+  const emptyFields: AcademicCompletionFieldKey[] = [
     ...(title ? [] : (["title"] as const)),
     ...(programStudyApplies && !programStudy
       ? (["programStudy"] as const)
@@ -73,13 +74,12 @@ export function nexusAcademicFromServer(
     kmLinks: kmLinksFromCodes(summary.kmIndicators),
     mentors,
     mentorsKnown: summary.mentors !== undefined,
-    missingFields,
+    ...divideEmptyFields(emptyFields, summary.fieldResolutions),
     participantCode: summary.participantCode,
     programStudy,
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    quality: missingFields.length > 0 ? "incomplete" : "complete",
     title: summary.title,
     updatedAt: formatAuditTimestamp(
       summary.updatedAt ?? summary.createdAt,
