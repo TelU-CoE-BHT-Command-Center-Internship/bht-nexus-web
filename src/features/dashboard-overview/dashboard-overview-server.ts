@@ -1,5 +1,5 @@
 import { WORKSPACE_TIME_ZONE } from "@configs/site";
-import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { resolveNexusRoute, switchLocaleHref } from "@/i18n/nexus-routes";
 import { getServerData } from "@/lib/api-server";
 import type {
@@ -173,8 +173,8 @@ function announcements(
 }
 
 export async function loadNexusDashboardLiveContent(
-  divisionPublicId?: string,
-  locale: Locale = LOCALES[0],
+  divisionPublicId: string | undefined,
+  locale: Locale,
 ): Promise<NexusDashboardLiveContent> {
   const [overview, announcementList] = await Promise.all([
     getServerData<OverviewResponse>(

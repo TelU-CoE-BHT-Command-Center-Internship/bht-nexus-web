@@ -273,6 +273,7 @@ export function NexusMembers({
     const savedMember = memberRecordFromDraft(
       profileEditor.value,
       currentMember,
+      locale,
     );
     const body = memberWriteBodyFromRecord(savedMember);
     const avatar = savedMember.avatarSrc;
@@ -326,7 +327,7 @@ export function NexusMembers({
       setProfileEditor(null);
     } catch (error) {
       setProfileSaveError(
-        apiErrorMessage(error, text.profilAnggotaBelumDapatDisimpan),
+        apiErrorMessage(error, text.profilAnggotaBelumDapatDisimpan, locale),
       );
     } finally {
       setIsSavingProfile(false);

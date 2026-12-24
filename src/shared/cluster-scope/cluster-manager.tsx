@@ -70,7 +70,11 @@ export function NexusClusterManager() {
       .catch((reason) => {
         if (!cancelled)
           setError(
-            apiErrorMessage(reason, text.daftarKlasterBelumDapatDimuat2),
+            apiErrorMessage(
+              reason,
+              text.daftarKlasterBelumDapatDimuat2,
+              locale,
+            ),
           );
       })
       .finally(() => {
@@ -79,7 +83,7 @@ export function NexusClusterManager() {
     return () => {
       cancelled = true;
     };
-  }, [open, text]);
+  }, [open, text, locale]);
 
   function select(row?: NexusDivision) {
     proceed(() => {
@@ -128,7 +132,9 @@ export function NexusClusterManager() {
       );
       router.refresh();
     } catch (reason) {
-      setError(apiErrorMessage(reason, text.klasterBelumDapatDisimpanPeriksa));
+      setError(
+        apiErrorMessage(reason, text.klasterBelumDapatDisimpanPeriksa, locale),
+      );
     } finally {
       setSaving(false);
     }

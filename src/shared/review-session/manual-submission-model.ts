@@ -1334,7 +1334,7 @@ export function createManualSubmissionReviewRecord({
   comparisonCandidates,
   domain,
   id,
-  locale = "id",
+  locale,
   text,
   values,
 }: {
@@ -1342,7 +1342,7 @@ export function createManualSubmissionReviewRecord({
   comparisonCandidates: readonly ManualRecordComparisonCandidate[];
   domain: ManualSubmissionDomain;
   id: string;
-  locale?: Locale;
+  locale: Locale;
   text: ManualSubmissionText;
   values: ManualSubmissionValues;
 }): AuditReviewRecord {

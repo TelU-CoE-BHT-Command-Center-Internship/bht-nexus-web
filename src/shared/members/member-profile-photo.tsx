@@ -83,7 +83,7 @@ export function NexusMemberProfilePhoto({
   onChange,
   originalValue,
   loadOriginalImage,
-  personLabel = "pengguna",
+  personLabel,
   personName,
   position,
   value,
@@ -97,7 +97,7 @@ export function NexusMemberProfilePhoto({
   const technicalId = useId();
   const helpId = `${technicalId}-photo-help`;
   const errorId = `${technicalId}-photo-error`;
-  const personDisplayName = personName.trim() || personLabel;
+  const personDisplayName = personName.trim() || personLabel || text.pengguna;
 
   function closeEditor() {
     setEditorImage("");

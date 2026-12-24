@@ -394,7 +394,13 @@
     "memegangKewenanganTinjauanPersetujuanAtau": "Memegang kewenangan tinjauan, persetujuan, atau pengelolaan pada {decisions} modul",
     "tidakMemegangKewenanganTinjauanAtau": "Tidak memegang kewenangan tinjauan atau pengelolaan",
     "unsavedRoleChangesDiscarded": "Perubahan peran yang belum disimpan akan dibuang.",
-    "descriptionTooLong": "Deskripsi maksimal {max} karakter."
+    "descriptionTooLong": "Deskripsi maksimal {max} karakter.",
+    "hakAksesLabelDisimpan": "Hak akses {label} disimpan: {added} izin ditambahkan, {removed} izin dicabut.",
+    "bawaanBhtNexus": "Bawaan BHT Nexus",
+    "dibuatAdministrator": "Dibuat administrator",
+    "aksesKhususPersonnameDisimpan": "Akses khusus {personName} disimpan: {count} penyesuaian aktif.",
+    "izinAktif": "Izin aktif",
+    "jumlahPenyesuaianAktif": "{count} penyesuaian aktif"
   },
   "en": {
     "namaPeranWajibDiisi": "The role name is required.",
@@ -791,6 +797,12 @@
     "memegangKewenanganTinjauanPersetujuanAtau": "Holds review, approval or management authority in {decisions} modules",
     "tidakMemegangKewenanganTinjauanAtau": "Holds no review or management authority",
     "unsavedRoleChangesDiscarded": "Unsaved role changes will be discarded.",
-    "descriptionTooLong": "The description can have at most {max} characters."
+    "descriptionTooLong": "The description can have at most {max} characters.",
+    "hakAksesLabelDisimpan": "Permissions of {label} saved. Added: {added}. Removed: {removed}.",
+    "bawaanBhtNexus": "Built into BHT Nexus",
+    "dibuatAdministrator": "Created by an administrator",
+    "aksesKhususPersonnameDisimpan": "Special access of {personName} saved. Active adjustments: {count}.",
+    "izinAktif": "Active permissions",
+    "jumlahPenyesuaianAktif": "Active adjustments: {count}"
   }
 }

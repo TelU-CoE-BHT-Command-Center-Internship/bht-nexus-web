@@ -190,7 +190,7 @@ function getMetadataItems(
       key: "publishedOn",
       label: text.tanggalTerbit,
       value:
-        parseBusinessDate(publication.publishedOn)?.label ??
+        parseBusinessDate(publication.publishedOn, locale)?.label ??
         publication.publishedOn ??
         text.belumTercatat,
     },
@@ -326,7 +326,7 @@ export function NexusPublicationDetail({
           <MetaItem
             label={text.tanggalTerbit}
             value={
-              parseBusinessDate(publication.publishedOn)?.label ??
+              parseBusinessDate(publication.publishedOn, locale)?.label ??
               publication.publishedOn ??
               text.belumTercatat
             }
@@ -524,7 +524,7 @@ export function NexusPublicationDetail({
             <small>
               {publication.citations === null
                 ? text.angkaBelumTersinkron
-                : "sitasi tercatat"}
+                : text.sitasiTercatat}
             </small>
           </div>
           <dl className={styles.citationProvenance}>
@@ -583,7 +583,9 @@ export function NexusPublicationDetail({
           <p>
             {authorsState === "loading"
               ? text.memuatPenulis
-              : `${publication.authors.length} penulis tercatat`}
+              : fill(text.jumlahPenulisTercatat, {
+                  count: publication.authors.length,
+                })}
           </p>
         </div>
         {authorsState === "error" ? (

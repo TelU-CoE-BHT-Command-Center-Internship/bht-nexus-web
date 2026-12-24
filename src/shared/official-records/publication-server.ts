@@ -143,7 +143,7 @@ export function useNexusPublicationCatalog(memberPublicId?: string) {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, text.publikasiResmiBelumDapatDimuat),
+          apiErrorMessage(error, text.publikasiResmiBelumDapatDimuat, locale),
         );
         setState("error");
       });
@@ -197,6 +197,7 @@ export function useNexusPublicationDetail(publicId: string | null) {
             errorMessage: apiErrorMessage(
               error,
               text.rincianPublikasiBelumDapatDimuat,
+              locale,
             ),
             notFound: apiErrorKind(error) === "not-found",
             state: "error",

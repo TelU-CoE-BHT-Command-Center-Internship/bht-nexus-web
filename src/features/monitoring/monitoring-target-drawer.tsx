@@ -298,7 +298,7 @@ export function NexusMonitoringTargetDrawer({
       setSubmitted(false);
       onPeriodAdded(period.id);
     } catch (error: unknown) {
-      setSaveError(apiErrorMessage(error, text.periodSaveError));
+      setSaveError(apiErrorMessage(error, text.periodSaveError, locale));
     } finally {
       setPending(false);
     }
@@ -728,7 +728,9 @@ export function NexusMonitoringTargetDrawer({
               });
               onSaved(fill(text.savedToast, { count: saved, periodId }));
             } catch (error: unknown) {
-              setSaveError(apiErrorMessage(error, text.targetsSaveError));
+              setSaveError(
+                apiErrorMessage(error, text.targetsSaveError, locale),
+              );
             } finally {
               setPending(false);
             }

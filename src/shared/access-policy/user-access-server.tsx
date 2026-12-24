@@ -162,7 +162,9 @@ function useNexusUserAccessDirectory(
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(apiErrorMessage(error, text.aksesKhususAkunBelumDapat));
+        setErrorMessage(
+          apiErrorMessage(error, text.aksesKhususAkunBelumDapat, locale),
+        );
         setState("error");
       });
   }, [accountId, canReadMembers, text.aksesKhususAkunBelumDapat, locale]);
@@ -193,11 +195,11 @@ function useNexusUserAccessDirectory(
         storedPermissions.current = stored.permissions;
       } catch (error) {
         throw new Error(
-          apiErrorMessage(error, text.aksesKhususBelumDapatDisimpan),
+          apiErrorMessage(error, text.aksesKhususBelumDapatDisimpan, locale),
         );
       }
     },
-    [text.aksesKhususBelumDapatDisimpan],
+    [text.aksesKhususBelumDapatDisimpan, locale],
   );
 
   return {

@@ -114,7 +114,7 @@ export function useNexusOfficialRecords() {
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(apiErrorMessage(error, text.loadError));
+        setErrorMessage(apiErrorMessage(error, text.loadError, locale));
         setState("error");
       });
   }, [cacheKey, divisionPublicId, locale, text]);

@@ -227,7 +227,10 @@
     "tangguhkanAksesAkun": "Tangguhkan akses akun?",
     "batalkanUndanganAkun": "Batalkan undangan akun?",
     "stepIdentity": "Identitas",
-    "stepReview": "Tinjau"
+    "stepReview": "Tinjau",
+    "undanganDibuat": "Undangan dibuat",
+    "kelolaHubunganPersonname": "Kelola hubungan · {personName}",
+    "tinjauPerubahan": "Tinjau perubahan"
   },
   "en": {
     "buangDanKeluar": "Discard and leave",
@@ -457,6 +460,9 @@
     "tangguhkanAksesAkun": "Suspend the account access?",
     "batalkanUndanganAkun": "Cancel the account invitation?",
     "stepIdentity": "Identity",
-    "stepReview": "Review"
+    "stepReview": "Review",
+    "undanganDibuat": "Invitation created",
+    "kelolaHubunganPersonname": "Manage link · {personName}",
+    "tinjauPerubahan": "Review change"
   }
 }

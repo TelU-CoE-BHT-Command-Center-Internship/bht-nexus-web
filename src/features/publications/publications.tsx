@@ -643,8 +643,10 @@ export function NexusPublications({
               publication.citations === null
                 ? text.belumTersinkron
                 : publication.citationProvider
-                  ? `${publication.citationProvider} · berkala`
-                  : "sitasi tercatat"
+                  ? fill(text.penyediaBerkala, {
+                      provider: publication.citationProvider,
+                    })
+                  : text.sitasiTercatat
             }
             tone={publication.citations === null ? "neutral" : "info"}
           />
