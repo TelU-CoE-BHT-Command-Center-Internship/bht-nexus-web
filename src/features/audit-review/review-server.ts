@@ -73,7 +73,11 @@ import {
   type NexusReviewActor,
   type NexusReviewCapabilities,
 } from "@/shared/review-session/review-session";
-import { type AuditReviewText, auditReviewText } from "./audit-review-text";
+import {
+  type AuditReviewText,
+  auditReviewText,
+  localizePromotionBlockedReason,
+} from "./audit-review-text";
 
 /**
  * Translates server review cases to the Review workspace. The display only changes after the server
@@ -1121,12 +1125,15 @@ function reviewActionError(
       return errors.statusChanged;
     }
   }
-  return apiErrorMessage(
-    error,
-    action === "decision"
-      ? errors.saveDecisionFailed
-      : errors.saveCorrectionFailed,
-    locale,
+  return localizePromotionBlockedReason(
+    apiErrorMessage(
+      error,
+      action === "decision"
+        ? errors.saveDecisionFailed
+        : errors.saveCorrectionFailed,
+      locale,
+    ),
+    auditReviewText(locale).decision.decideForm,
   );
 }
 

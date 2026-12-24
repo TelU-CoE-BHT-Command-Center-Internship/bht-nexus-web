@@ -498,7 +498,7 @@ export function NexusAuditReview({
     const fieldLabels = record.fields
       .filter((field) => fieldIds.includes(field.id))
       .map((field) => field.label);
-    const error = await queue.decide(record.id, {
+    return queue.decide(record.id, {
       ...decision,
       kmResolution:
         decision.decision === "approve" && kpiResolution
@@ -515,8 +515,6 @@ export function NexusAuditReview({
           ? revisionReason(note, fieldLabels, text.server.revisionFieldsNote)
           : note,
     });
-    if (!error) setCurrentPage(1);
-    return error;
   };
 
   const resubmit = async (
@@ -531,14 +529,7 @@ export function NexusAuditReview({
     ) {
       return copy.decisionErrors.cannotSubmitCorrection;
     }
-    const error = await queue.correct(
-      record,
-      values,
-      evidenceNote,
-      resolutions,
-    );
-    if (!error) setCurrentPage(1);
-    return error;
+    return queue.correct(record, values, evidenceNote, resolutions);
   };
 
   const approveBatch = async () => {
