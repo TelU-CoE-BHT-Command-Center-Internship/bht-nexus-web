@@ -255,8 +255,11 @@ export function MonitoringRecordCorrection({
     Number(draft.businessDate.slice(0, 4)) !== yearNumber
       ? text.dateYearConflict
       : "";
+  // A stored amount with cents is not one a person may type, so only a changed one is checked
   const fundingError =
-    draft.funding.trim() && !isRupiahAmount(draft.funding)
+    draft.funding.trim() &&
+    draft.funding !== start.funding &&
+    !isRupiahAmount(draft.funding)
       ? fill(manualSubmissionText(locale).validation.mustBeAmount, {
           label: correctionLabels.funding,
         })
