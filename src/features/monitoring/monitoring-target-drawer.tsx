@@ -15,9 +15,10 @@ import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-f
 import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
-import { INTL_LOCALE } from "@/i18n/locales";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
+import { parseTypedNumber } from "@/lib/typed-number";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
 import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import {
@@ -51,6 +52,7 @@ function parseTarget(
   composite: boolean,
   allowDecimal: boolean,
   text: TargetDrawerText,
+  locale: Locale,
 ) {
   const trimmed = value.trim();
   if (!trimmed) return { empty: true as const, literal: null, value: null };
@@ -74,12 +76,15 @@ function parseTarget(
       value: null,
     };
   }
-  const numeric = Number(trimmed.replace(",", "."));
+  const numeric = parseTypedNumber(trimmed, locale);
   const isValidNumber = allowDecimal
-    ? Number.isFinite(numeric) && numeric >= 0
-    : Number.isSafeInteger(numeric) && numeric >= 0;
+    ? Number.isFinite(numeric)
+    : Number.isSafeInteger(numeric);
   if (!isValidNumber) {
-    return { empty: false as const, error: text.integerError };
+    return {
+      empty: false as const,
+      error: allowDecimal ? text.numberError : text.integerError,
+    };
   }
   return { empty: false as const, literal: null, value: numeric };
 }
@@ -172,6 +177,7 @@ export function NexusMonitoringTargetDrawer({
         indicatorId === "KM-23",
         num <= 8 || num >= 40,
         text,
+        locale,
       ),
     };
   });
@@ -611,8 +617,7 @@ export function NexusMonitoringTargetDrawer({
                           })}
                           disabled={pending}
                           id={inputId}
-                          inputMode={composite ? "text" : "numeric"}
-                          min={composite ? undefined : "0"}
+                          inputMode={composite ? "text" : "decimal"}
                           onChange={(event) => {
                             const value = event.currentTarget.value;
                             setDrafts((draftsNow) => ({
@@ -625,7 +630,7 @@ export function NexusMonitoringTargetDrawer({
                               ? text.compositePlaceholder
                               : text.newTargetPlaceholder
                           }
-                          type={composite ? "text" : "number"}
+                          type="text"
                           value={drafts[id] ?? ""}
                         />
                         {composite ? (
