@@ -66,7 +66,10 @@ import {
   auditRecordLabel,
   type ReviewSectionIndexes,
 } from "./audit-review-drawer-model";
-import { auditReviewText } from "./audit-review-text";
+import {
+  auditReviewText,
+  localizePromotionBlockedReason,
+} from "./audit-review-text";
 
 const familyByManualDomain: Record<
   ReturnType<typeof manualDomainForReviewRecord>,
@@ -107,32 +110,6 @@ type AuditReviewDecisionSectionProps = AuditReviewDrawerProps & {
   decisionIndex: ReviewSectionIndexes["decision"];
   selectedMatch?: AuditOfficialMatch;
 };
-
-const INCOMPLETE_CANDIDATE_REASON_PATTERN =
-  /^Data kandidat belum lengkap untuk menjadi rekam resmi(?:\s*\(([^)]+)\))?\.(?:\s*Koreksi kandidat atau minta perbaikan sebelum menyetujui\.?)?$/;
-
-function localizePromotionBlockedReason(
-  reason: string,
-  form: ReturnType<typeof auditReviewText>["decision"]["decideForm"],
-) {
-  const matched = INCOMPLETE_CANDIDATE_REASON_PATTERN.exec(reason.trim());
-  if (!matched) return reason;
-  const rawFields = matched[1];
-  if (!rawFields) return form.promotionBlockedIncomplete;
-  const fieldLabels = form.promotionBlockedFieldLabels as Record<
-    string,
-    string
-  >;
-  const translated = rawFields
-    .split(",")
-    .map((field) => field.trim())
-    .filter(Boolean)
-    .map((field) => fieldLabels[field] ?? field)
-    .join(", ");
-  return translated
-    ? fill(form.promotionBlockedIncompleteWithFields, { fields: translated })
-    : form.promotionBlockedIncomplete;
-}
 
 const newOfficialPersonValue = "__new_person__";
 
@@ -204,6 +181,18 @@ export function AuditReviewDecisionSection({
   const [personMappingSelections, setPersonMappingSelections] = useState<
     Record<string, string>
   >({});
+  // Another match clears what was chosen for the previous one. The note and the KM choice stay.
+  const [decidedMatchId, setDecidedMatchId] = useState(selectedMatch?.id);
+  if (decidedMatchId !== selectedMatch?.id) {
+    setDecidedMatchId(selectedMatch?.id);
+    if (decisionChoice === "merged" || decisionChoice === "approved_update") {
+      setDecisionChoice(null);
+    }
+    setSelectedTargetPersonId("");
+    setPersonMappingSelections({});
+    setShowConfirmation(false);
+    setActionError(undefined);
+  }
   const [draft, setDraft] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       record.fields.map((item) => [
