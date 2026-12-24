@@ -89,7 +89,6 @@ export const ROLE_DESCRIPTION_MAX_LENGTH = 200;
 // Earliest publication year accepted in a metadata form
 export const EARLIEST_RECORD_YEAR = 1900;
 
-export const COLLECTION_JOBS_FETCH_LIMIT = 50;
 export const COLLECTION_DEFAULT_PAGE_SIZE = "10";
 export const COLLECTION_PAGE_SIZES = ["10", "20", "50"] as const;
 
