@@ -39,7 +39,6 @@ const documentNoteKeys = {
 export function nexusIntellectualPropertyFromServer(
   locale: Locale,
   summary: IntellectualPropertySummary,
-  detail?: IntellectualPropertyDetail,
 ): NexusIntellectualPropertyView {
   const text = intellectualPropertyText(locale);
   const protection = summary.protection;
@@ -47,7 +46,7 @@ export function nexusIntellectualPropertyFromServer(
   const registrationNumber = summary.registrationNumber ?? undefined;
   const documentUrl = summary.evidenceUrl ?? undefined;
   const documentAccess = documentUrl ? "public" : "unrecorded";
-  const creators = [...(detail?.creators ?? [])]
+  const creators = [...(summary.creators ?? [])]
     .sort((a, b) => a.creatorOrder - b.creatorOrder)
     .map((creator) => ({
       id: `${summary.publicId}-creator-${creator.creatorOrder}`,
@@ -111,7 +110,7 @@ export function useNexusIntellectualPropertyDetail(publicId: string | null) {
   const text = intellectualPropertyText(locale);
   const toView = useCallback(
     (detail: IntellectualPropertyDetail) =>
-      nexusIntellectualPropertyFromServer(locale, detail, detail),
+      nexusIntellectualPropertyFromServer(locale, detail),
     [locale],
   );
   return useNexusHouseDetail(

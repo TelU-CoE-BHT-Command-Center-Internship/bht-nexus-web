@@ -75,7 +75,7 @@ export function nexusPublicationFromServer(
   const evidenceUrl = summary.evidenceUrl?.trim() || undefined;
 
   return {
-    authors: (detail?.authors ?? [])
+    authors: (summary.authors ?? [])
       .toSorted((first, second) => first.authorOrder - second.authorOrder)
       .map((author) => ({
         id: `${summary.publicId}-${author.authorOrder}`,

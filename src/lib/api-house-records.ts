@@ -21,18 +21,18 @@ export type IntellectualPropertySummary = HouseSummary & {
     | "patent"
     | "trademark"
     | "unclassified";
+  /** Absent from a server older than the names in the lists. */
+  creators?: {
+    creatorNameRaw: string;
+    creatorOrder: number;
+    memberPublicId: string | null;
+  }[];
   registrationNumber: string | null;
   registry: string;
   year: number | null;
 };
 
-export type IntellectualPropertyDetail = IntellectualPropertySummary & {
-  creators: {
-    creatorNameRaw: string;
-    creatorOrder: number;
-    memberPublicId: string | null;
-  }[];
-};
+export type IntellectualPropertyDetail = IntellectualPropertySummary;
 
 export type ContractProposalSummary = HouseSummary & {
   amount: number | null;
@@ -73,16 +73,16 @@ export type AcademicSummary = HouseSummary & {
   participantCode: string;
   participantName: string | null;
   programStudy: string | null;
-  year: number | null;
-};
-
-export type AcademicDetail = AcademicSummary & {
-  mentors: {
+  /** Absent from a server older than the names in the lists. */
+  mentors?: {
     memberPublicId: string | null;
     mentorNameRaw: string;
     mentorOrder: number;
   }[];
+  year: number | null;
 };
+
+export type AcademicDetail = AcademicSummary;
 
 type HouseRecords = {
   academics: {

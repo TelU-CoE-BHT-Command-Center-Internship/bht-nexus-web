@@ -434,7 +434,12 @@ export function NexusIntellectualProperty({
         primary: (
           <NexusWorkspaceTablePrimary
             onClick={open}
-            subtitle={`${intellectualPropertyCreatorNames(record)} · ${text.protections[record.protection]}`}
+            subtitle={[
+              intellectualPropertyCreatorNames(record),
+              text.protections[record.protection],
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             title={record.title}
           />
         ),

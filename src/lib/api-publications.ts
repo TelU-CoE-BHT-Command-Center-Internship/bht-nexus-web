@@ -10,7 +10,15 @@ export type WorkType =
 
 export type Quartile = "Q1" | "Q2" | "Q3" | "Q4";
 
+export type PublicationAuthorEntry = {
+  authorNameRaw: string;
+  authorOrder: number;
+  memberPublicId: string | null;
+};
+
 export type PublicationSummary = {
+  /** Absent from a server older than the names in the lists. */
+  authors?: PublicationAuthorEntry[];
   citationCount: number;
   createdAt: string;
   /** Last update time, including completions and corrections. */
@@ -31,14 +39,7 @@ export type PublicationSummary = {
   year: number;
 };
 
-export type PublicationAuthorEntry = {
-  authorNameRaw: string;
-  authorOrder: number;
-  memberPublicId: string | null;
-};
-
 export type PublicationDetail = PublicationSummary & {
-  authors: PublicationAuthorEntry[];
   issnL: string | null;
 };
 
