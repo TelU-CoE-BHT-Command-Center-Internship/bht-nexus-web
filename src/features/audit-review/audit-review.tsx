@@ -514,6 +514,10 @@ export function NexusAuditReview({
         kind === "changes_requested"
           ? revisionReason(note, fieldLabels, text.server.revisionFieldsNote)
           : note,
+      revisionFields:
+        kind === "changes_requested" && fieldIds.length > 0
+          ? fieldIds
+          : undefined,
     });
   };
 

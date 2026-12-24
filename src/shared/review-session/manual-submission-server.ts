@@ -110,7 +110,12 @@ export async function submitNexusManualSubmission({
   if (revision) {
     const evidenceUrl = summary.evidence[0]?.href ?? "";
     const note = values.note.trim();
+    const evaluationPeriod = values.evaluationPeriod.trim();
     await reviseManualSubmission(revision.publicId, {
+      evaluationPeriod:
+        evaluationPeriod === revision.evaluationPeriod
+          ? undefined
+          : evaluationPeriod,
       values: recordValues,
       evidenceUrl:
         evidenceUrl === (revision.evidenceUrl ?? "") ? undefined : evidenceUrl,

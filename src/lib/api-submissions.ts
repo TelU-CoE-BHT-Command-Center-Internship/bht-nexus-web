@@ -62,7 +62,10 @@ export async function listManualSubmissionRevisions(
 
 export async function reviseManualSubmission(
   publicId: string,
-  input: Pick<ManualSubmissionInput, "values" | "evidenceUrl" | "note">,
+  input: Pick<
+    ManualSubmissionInput,
+    "evaluationPeriod" | "evidenceUrl" | "note" | "values"
+  >,
 ): Promise<void> {
   await apiFetch(`/submissions/${encodeURIComponent(publicId)}`, {
     body: JSON.stringify(input),

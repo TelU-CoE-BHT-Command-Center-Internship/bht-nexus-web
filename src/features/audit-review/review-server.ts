@@ -394,7 +394,8 @@ function categoryOf(
   const manual = manualRecordType(payload, manualText);
   if (manual) return manual.subtype.category ?? manual.definition.category;
   if (target === "publication") return "publication_conference";
-  const domain = readText(payload?.domain);
+  // A completion carries no domain; its official record names the type
+  const domain = readText(payload?.domain) || target;
   const workType = readText(payload?.work_type ?? payload?.record_type);
   if (domain === "academic") return "academic_hr";
   if (
@@ -423,9 +424,11 @@ function typeLabelOf(
   return (
     manualRecordType(payload, manualText)?.subtype.typeLabel ??
     fallback ??
-    (target === "publication"
-      ? copy.targetTypePublication
-      : copy.targetTypeActivity)
+    copy.targetTypes[
+      target in copy.targetTypes
+        ? (target as keyof typeof copy.targetTypes)
+        : "activity"
+    ]
   );
 }
 
@@ -911,6 +914,12 @@ export function reviewRecordFromServer(
   const completion = isCompletionPayload(knownPayload)
     ? completionRecordOf(payload, copy, context.locale)
     : undefined;
+  const editableFieldIds = (
+    completion?.fields ?? fields.filter((field) => field.input)
+  ).map((field) => field.id);
+  const requestedFieldIds = editableFieldIds.filter((id) =>
+    revisionRequest?.revisionFields?.includes(id),
+  );
   const subtitle = [
     authors.length > 1
       ? fill(copy.authorsEtAl, { first: authors[0] })
@@ -943,9 +952,9 @@ export function reviewRecordFromServer(
     fields,
     fixRequest: revisionRequest
       ? {
-          fieldIds: (
-            completion?.fields ?? fields.filter((field) => field.input)
-          ).map((field) => field.id),
+          // A decision without stored fields offers them all
+          fieldIds:
+            requestedFieldIds.length > 0 ? requestedFieldIds : editableFieldIds,
           reason: revisionRequest.reason ?? copy.fixNoReason,
         }
       : undefined,
@@ -1317,6 +1326,7 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
         kmResolution?: ReviewKmResolution;
         linkTargetPublicId?: string;
         reason: string;
+        revisionFields?: string[];
       },
     ): Promise<string | undefined> => {
       try {

@@ -473,8 +473,13 @@
       "quartileReported": "{quartile} (dilaporkan SINTA)",
       "quartileNoQ": "Tanpa kuartil (dilaporkan SINTA)",
       "kpiUnresolvedJournalHint": "Sumber belum menyebut kuartil atau akreditasi. Cek jurnal: KM-12 (SINTA), KM-14 (Q1–Q2), atau KM-13 (Q3–Q4).",
-      "targetTypePublication": "Publikasi",
-      "targetTypeActivity": "Kegiatan",
+      "targetTypes": {
+        "academic": "Kegiatan akademik",
+        "activity": "Kegiatan",
+        "contract": "Kontrak / proposal",
+        "intellectual-property": "HKI",
+        "publication": "Publikasi"
+      },
       "evidenceLabels": {
         "submitted": "Tautan bukti pengaju",
         "official": "Halaman resmi karya",
@@ -1024,8 +1029,13 @@
       "quartileReported": "{quartile} (reported by SINTA)",
       "quartileNoQ": "No quartile (reported by SINTA)",
       "kpiUnresolvedJournalHint": "No quartile or accreditation in source. Check journal: KM-12 (SINTA), KM-14 (Q1–Q2), or KM-13 (Q3–Q4).",
-      "targetTypePublication": "Publication",
-      "targetTypeActivity": "Activity",
+      "targetTypes": {
+        "academic": "Academic activity",
+        "activity": "Activity",
+        "contract": "Contract / proposal",
+        "intellectual-property": "Intellectual property",
+        "publication": "Publication"
+      },
       "evidenceLabels": {
         "submitted": "Submitter evidence link",
         "official": "Official work page",
