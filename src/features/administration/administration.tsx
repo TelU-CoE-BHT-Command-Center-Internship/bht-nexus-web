@@ -239,7 +239,7 @@ function AccountRelationshipCell({
   }
 
   const copy = {
-    CONFLICT: ["Perlu diperiksa", text.hubunganAkunTidakKonsisten],
+    CONFLICT: [text.perluDiperiksa, text.hubunganAkunTidakKonsisten],
     NON_MEMBER: [text.akunNonAnggota, text.tidakMemerlukanProfilAnggota],
     UNLINKED: [text.belumDihubungkan, text.hubunganBelumDitentukan],
   }[relationship.kind];
@@ -1088,7 +1088,7 @@ export function NexusAdministration({
           confirmLabel={
             pendingAccountAction.kind === "suspend"
               ? text.tangguhkanAkses
-              : "Batalkan undangan"
+              : text.batalkanUndangan
           }
           description={
             pendingAccountAction.kind === "suspend"

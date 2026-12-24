@@ -15,6 +15,7 @@ import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-co
 import { NexusWorkspaceButton } from "@/components/workspace/workspace-elements";
 import { normalizeWorkspaceSearch } from "@/components/workspace/workspace-format";
 import { workspaceHref } from "@/i18n/nexus-routes";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
@@ -395,7 +396,7 @@ export function NexusMembers({
               onClick={detail.notFound ? directory.retry : detail.retry}
               type="button"
             >
-              {detail.notFound ? "Muat ulang direktori" : text.cobaLagi}
+              {detail.notFound ? text.muatUlangDirektori : text.cobaLagi}
             </NexusWorkspaceButton>
           </div>
         </article>
@@ -533,8 +534,8 @@ export function NexusMembers({
 
       {profileDiscardConfirmationOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan mengisi"
-          confirmLabel="Buang perubahan"
+          cancelLabel={text.lanjutkanMengisi}
+          confirmLabel={pageText(locale).common.discardChanges}
           description={text.perubahanPadaProfilBelumDisimpan}
           onCancel={() => setProfileDiscardConfirmationOpen(false)}
           onConfirm={closeProfileEditor}

@@ -1000,7 +1000,9 @@ export function NexusRoleManagement({
                       tone="primary"
                       type="button"
                     >
-                      {isSaving ? "Menyimpan…" : text.simpanPerubahan}
+                      {isSaving
+                        ? pageText(locale).common.saving
+                        : text.simpanPerubahan}
                     </NexusWorkspaceButton>
                   ) : null}
                   {isDirty ? (
