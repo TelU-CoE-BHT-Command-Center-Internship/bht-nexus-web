@@ -18,7 +18,9 @@
       "ACTIVE": "Aktif",
       "INVITED": "Menunggu aktivasi",
       "SUSPENDED": "Ditangguhkan"
-    }
+    },
+    "memeriksa": "Memeriksa…",
+    "jumlahPenyesuaian": "{count} penyesuaian"
   },
   "en": {
     "belumTersedia": "Not available",
@@ -39,6 +41,8 @@
       "ACTIVE": "Active",
       "INVITED": "Awaiting activation",
       "SUSPENDED": "Suspended"
-    }
+    },
+    "memeriksa": "Checking…",
+    "jumlahPenyesuaian": "Adjustments: {count}"
   }
 }

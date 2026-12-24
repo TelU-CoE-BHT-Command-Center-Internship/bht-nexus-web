@@ -49,5 +49,5 @@ export function administrationRelationshipLabel(
   if (relationship.kind === "LINKED") return text.terhubungKeAnggota;
   if (relationship.kind === "NON_MEMBER") return text.akunNonAnggota;
   if (relationship.kind === "UNLINKED") return text.belumDihubungkan;
-  return "Perlu diperiksa";
+  return text.perluDiperiksa;
 }

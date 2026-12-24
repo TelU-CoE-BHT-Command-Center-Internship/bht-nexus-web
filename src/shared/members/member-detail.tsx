@@ -344,8 +344,8 @@ export function NexusMemberDetail({
                 {
                   label: text.profilPublik,
                   value: member.membership.publicProfile
-                    ? "Diizinkan tampil"
-                    : "Disembunyikan",
+                    ? text.diizinkanTampil
+                    : text.disembunyikan,
                 },
               ]}
               title={text.keanggotaan}

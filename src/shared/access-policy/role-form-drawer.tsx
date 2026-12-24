@@ -10,6 +10,7 @@ import {
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { useNexusWorkspaceUnsavedChanges } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import type { NexusRoleRecord } from "@/shared/access-policy/access-policy";
 import type { NexusRoleDraftInput } from "@/shared/access-policy/access-policy-session";
@@ -44,7 +45,7 @@ export function NexusRoleFormDrawer({
     ? {
         copyFromRoleId: duplicateSource.id,
         description: duplicateSource.description,
-        label: `${duplicateSource.label} (salinan)`,
+        label: fill(text.salinanLabel, { label: duplicateSource.label }),
       }
     : { copyFromRoleId: BLANK_SOURCE, description: "", label: "" };
   const [draft, setDraft] = useState(startingDraft);
@@ -186,7 +187,7 @@ export function NexusRoleFormDrawer({
               type="submit"
             >
               {isSubmitting
-                ? "Menyimpan…"
+                ? pageText(locale).common.saving
                 : duplicateSource
                   ? text.duplikasiPeran
                   : text.tambahPeran}
@@ -197,8 +198,8 @@ export function NexusRoleFormDrawer({
 
       {discardConfirmationOpen ? (
         <NexusWorkspaceConfirmDialog
-          cancelLabel="Lanjutkan mengisi"
-          confirmLabel="Buang isian"
+          cancelLabel={text.lanjutkanMengisi}
+          confirmLabel={text.buangIsian}
           description={text.isianPeranYangBelumDisimpan}
           onCancel={() => setDiscardConfirmationOpen(false)}
           onConfirm={() => {

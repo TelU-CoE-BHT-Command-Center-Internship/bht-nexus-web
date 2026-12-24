@@ -400,7 +400,13 @@
     "dibuatAdministrator": "Dibuat administrator",
     "aksesKhususPersonnameDisimpan": "Akses khusus {personName} disimpan: {count} penyesuaian aktif.",
     "izinAktif": "Izin aktif",
-    "jumlahPenyesuaianAktif": "{count} penyesuaian aktif"
+    "jumlahPenyesuaianAktif": "{count} penyesuaian aktif",
+    "salinanLabel": "{label} (salinan)",
+    "lanjutkanMengisi": "Lanjutkan mengisi",
+    "buangIsian": "Buang isian",
+    "jumlahAktif": "{active}/{total} aktif",
+    "jumlahPenyesuaian": "{count} penyesuaian",
+    "penyesuaianName": "Penyesuaian {name}"
   },
   "en": {
     "namaPeranWajibDiisi": "The role name is required.",
@@ -803,6 +809,12 @@
     "dibuatAdministrator": "Created by an administrator",
     "aksesKhususPersonnameDisimpan": "Special access of {personName} saved. Active adjustments: {count}.",
     "izinAktif": "Active permissions",
-    "jumlahPenyesuaianAktif": "Active adjustments: {count}"
+    "jumlahPenyesuaianAktif": "Active adjustments: {count}",
+    "salinanLabel": "{label} (copy)",
+    "lanjutkanMengisi": "Continue filling in",
+    "buangIsian": "Discard input",
+    "jumlahAktif": "{active}/{total} active",
+    "jumlahPenyesuaian": "Adjustments: {count}",
+    "penyesuaianName": "Adjustment of {name}"
   }
 }

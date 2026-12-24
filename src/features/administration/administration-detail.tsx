@@ -10,6 +10,7 @@ import {
 } from "@/components/workspace/workspace-elements";
 import { displayRecordId } from "@/components/workspace/workspace-format";
 import { workspaceHref } from "@/i18n/nexus-routes";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusAccessSummaryModule,
@@ -565,7 +566,9 @@ export function NexusAdministrationDetail({
                 tone="danger"
                 type="button"
               >
-                {isActionPending ? "Menyimpan…" : text.tangguhkanAkses}
+                {isActionPending
+                  ? pageText(locale).common.saving
+                  : text.tangguhkanAkses}
               </NexusWorkspaceButton>
             ) : null}
 
@@ -601,7 +604,9 @@ export function NexusAdministrationDetail({
                 tone="primary"
                 type="button"
               >
-                {isActionPending ? "Menyimpan…" : text.pulihkanAkses}
+                {isActionPending
+                  ? pageText(locale).common.saving
+                  : text.pulihkanAkses}
               </NexusWorkspaceButton>
             ) : null}
           </div>

@@ -12,6 +12,7 @@ import {
   useNexusWorkspaceProceed,
   useNexusWorkspaceUnsavedChanges,
 } from "@/components/workspace/workspace-unsaved-changes";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
@@ -51,7 +52,7 @@ export function NexusClusterManager() {
     isDirty: open && JSON.stringify(draft) !== JSON.stringify(initial),
     title: text.perubahanKlasterBelumDisimpan,
     description: text.simpanPerubahanKlasterSebelumMeninggalkan,
-    confirmLabel: "Buang perubahan",
+    confirmLabel: pageText(locale).common.discardChanges,
   });
 
   useEffect(() => {
@@ -266,7 +267,7 @@ export function NexusClusterManager() {
               tone="primary"
               type="submit"
             >
-              {saving ? "Menyimpan…" : text.simpanKlaster}
+              {saving ? pageText(locale).common.saving : text.simpanKlaster}
             </NexusWorkspaceButton>
           </form>
         </NexusWorkspaceDrawer>

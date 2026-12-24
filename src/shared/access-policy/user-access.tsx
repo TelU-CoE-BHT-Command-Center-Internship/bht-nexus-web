@@ -25,6 +25,7 @@ import {
 } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusPermissionId,
@@ -605,12 +606,17 @@ export function NexusUserAccess({
                       <span className={styles.moduleMeta}>
                         <span className={styles.moduleCount}>
                           {hasUsableRoleBaseline
-                            ? `${moduleActive}/${group.rows.length} aktif`
+                            ? fill(text.jumlahAktif, {
+                                active: moduleActive,
+                                total: group.rows.length,
+                              })
                             : text.belumDapatDihitung}
                         </span>
                         {moduleAdjusted > 0 ? (
                           <span className={styles.moduleAdjusted}>
-                            {`${moduleAdjusted} penyesuaian`}
+                            {fill(text.jumlahPenyesuaian, {
+                              count: moduleAdjusted,
+                            })}
                           </span>
                         ) : null}
                       </span>
@@ -647,7 +653,9 @@ export function NexusUserAccess({
                             />
                           </span>
                           <span
-                            aria-label={`Penyesuaian ${row.name}`}
+                            aria-label={fill(text.penyesuaianName, {
+                              name: row.name,
+                            })}
                             className={styles.modeControl}
                             role="radiogroup"
                           >
@@ -733,7 +741,7 @@ export function NexusUserAccess({
               tone="primary"
               type="button"
             >
-              {isSaving ? "Menyimpan…" : text.simpanPerubahan}
+              {isSaving ? pageText(locale).common.saving : text.simpanPerubahan}
             </NexusWorkspaceButton>
           </div>
         </footer>
