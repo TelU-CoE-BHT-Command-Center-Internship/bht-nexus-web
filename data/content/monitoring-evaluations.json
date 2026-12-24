@@ -104,13 +104,13 @@
         "purpose": "Mengukur kemampuan lembaga melaksanakan pengabdian masyarakat."
       },
       "KM-25": {
-        "businessDateLabel": "Tanggal kegiatan",
+        "businessDateLabel": "Tanggal pengajuan",
         "calculation": "Jumlah proposal pengabdian masyarakat DRTPM yang diajukan CoE pada tahun berjalan.",
         "definition": "Proposal pengabdian masyarakat DRTPM yang diajukan CoE.",
         "purpose": "Mengukur kemampuan lembaga mengajukan proposal pengabdian masyarakat DRTPM."
       },
       "KM-26": {
-        "businessDateLabel": "Tanggal kegiatan",
+        "businessDateLabel": "Tanggal pengajuan",
         "calculation": "Jumlah proposal pengabdian masyarakat yang berkaitan dengan SDGs.",
         "definition": "Proposal pengabdian masyarakat yang berkaitan dengan Sustainable Development Goals.",
         "purpose": "Mengukur kemampuan lembaga mengajukan proposal pengabdian masyarakat yang berkaitan dengan SDGs."
@@ -400,13 +400,13 @@
         "purpose": "Measures the institution's capability to carry out community service."
       },
       "KM-25": {
-        "businessDateLabel": "Activity date",
+        "businessDateLabel": "Submission date",
         "calculation": "Number of DRTPM community service proposals submitted by the CoE in the current year.",
         "definition": "DRTPM community service proposals submitted by the CoE.",
         "purpose": "Measures the institution's capability to submit DRTPM community service proposals."
       },
       "KM-26": {
-        "businessDateLabel": "Activity date",
+        "businessDateLabel": "Submission date",
         "calculation": "Number of community service proposals related to the SDGs.",
         "definition": "Community service proposals related to the Sustainable Development Goals.",
         "purpose": "Measures the institution's capability to submit community service proposals related to the SDGs."
