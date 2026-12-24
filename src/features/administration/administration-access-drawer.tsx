@@ -122,7 +122,13 @@ export function NexusAdministrationAccessDrawer({
             <NexusWorkspaceNotice tone="danger">
               {text.peranYangTersimpanTidakLagi}
             </NexusWorkspaceNotice>
-          ) : initialRole.kind === "KNOWN" && !roleIsAssignable ? (
+          ) : initialRole.role.combinedRoleIds ? (
+            <NexusWorkspaceNotice>
+              {fill(text.beberapaPeranSekaligus, {
+                roles: initialRole.role.label,
+              })}
+            </NexusWorkspaceNotice>
+          ) : !roleIsAssignable ? (
             <NexusWorkspaceNotice tone="danger">
               {text.peran} {initialRole.role.label}{" "}
               {text.sudahDinonaktifkanDanTidakDapat}
