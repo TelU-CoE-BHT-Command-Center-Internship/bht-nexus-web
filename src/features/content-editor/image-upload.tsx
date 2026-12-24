@@ -13,11 +13,14 @@ import { isUploadedImage } from "./content-schema";
 export function ImageUpload({
   disabled,
   onUploaded,
+  onUploading,
   text,
   value,
 }: {
   disabled: boolean;
   onUploaded: (name: string) => void;
+  /** Locks the whole editor: `onUploaded` writes into the document as it was when the upload began. */
+  onUploading: (uploading: boolean) => void;
   text: ContentEditorText;
   value: string;
 }) {
@@ -27,6 +30,7 @@ export function ImageUpload({
 
   async function upload(file: File) {
     setUploading(true);
+    onUploading(true);
     setError(undefined);
     try {
       onUploaded((await uploadContentImage(file)).name);
@@ -34,6 +38,7 @@ export function ImageUpload({
       setError(apiErrorMessage(cause, text.imageUploadError, locale));
     } finally {
       setUploading(false);
+      onUploading(false);
     }
   }
 
@@ -47,7 +52,7 @@ export function ImageUpload({
           src={`${API_BASE_URL}/content/images/${value}`}
         />
       ) : null}
-      {disabled ? null : (
+      {disabled && !uploading ? null : (
         <label className={styles.imageUpload} data-busy={uploading}>
           <input
             accept="image/jpeg,image/png,image/webp"
