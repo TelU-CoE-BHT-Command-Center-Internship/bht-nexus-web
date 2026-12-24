@@ -68,6 +68,9 @@ export const WORKER_NOTICE_VISIBLE_MS = 6000;
 // Largest page the server returns for a list
 export const MAX_PAGE_SIZE = 100;
 
+/** The server refuses a longer document title. */
+export const DOCUMENT_TITLE_MAX_LENGTH = 255;
+
 // In bytes
 export const DOCUMENT_UPLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
 

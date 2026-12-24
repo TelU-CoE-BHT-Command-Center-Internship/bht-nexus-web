@@ -2,7 +2,7 @@
   "id": {
     "allStatusesLabel": "Semua status",
     "askActionLabel": "Tanya",
-    "downloadActionLabel": "Unduh",
+    "cancelLabel": "Batal",
     "columns": {
       "action": "Aksi",
       "document": "Dokumen",
@@ -14,6 +14,7 @@
       "updatedAt": "Diunggah"
     },
     "description": "Kelola dokumen yang diizinkan untuk pencarian bersitasi dan ekstraksi kandidat.",
+    "downloadActionLabel": "Unduh",
     "empty": {
       "noDocumentsDescription": "Unggah dokumen PDF atau DOCX untuk memulainya.",
       "noDocumentsTitle": "Belum ada dokumen",
@@ -50,16 +51,20 @@
     "tableSummary": "{filtered} sesuai filter dari {total} dokumen",
     "tableTitle": "Pustaka dokumen",
     "title": "Dokumen",
+    "titleHint": "Judul ini tampil di Dokumen, Tanya Dokumen, dan Ekstraksi. Berkas: {file}",
+    "titleLabel": "Judul dokumen",
     "updatingSearchLabel": "Memperbarui hasil pencarian...",
+    "uploadAction": "Unggah",
     "uploadErrorLabel": "Dokumen belum dapat diunggah.",
     "uploadLabel": "Pilih dokumen",
     "uploadNote": "PDF atau DOCX maksimal 50 MB, TXT atau MD maksimal 10 MB",
-    "uploadSuccessLabel": "tersimpan di server dan menunggu pemrosesan."
+    "uploadSuccessLabel": "tersimpan di server dan menunggu pemrosesan.",
+    "uploadingLabel": "Mengunggah…"
   },
   "en": {
     "allStatusesLabel": "All statuses",
     "askActionLabel": "Ask",
-    "downloadActionLabel": "Download",
+    "cancelLabel": "Cancel",
     "columns": {
       "action": "Action",
       "document": "Document",
@@ -71,6 +76,7 @@
       "updatedAt": "Uploaded"
     },
     "description": "Manage documents authorised for cited search and candidate extraction.",
+    "downloadActionLabel": "Download",
     "empty": {
       "noDocumentsDescription": "Upload a PDF or DOCX document to begin.",
       "noDocumentsTitle": "No documents yet",
@@ -107,10 +113,14 @@
     "tableSummary": "{filtered} matching of {total} documents",
     "tableTitle": "Document library",
     "title": "Documents",
+    "titleHint": "This title is shown in Documents, Ask Documents and Extraction. File: {file}",
+    "titleLabel": "Document title",
     "updatingSearchLabel": "Updating search results...",
+    "uploadAction": "Upload",
     "uploadErrorLabel": "The document could not be uploaded.",
     "uploadLabel": "Choose document",
     "uploadNote": "PDF or DOCX up to 50 MB, TXT or MD up to 10 MB",
-    "uploadSuccessLabel": "was stored on the server and is waiting to be processed."
+    "uploadSuccessLabel": "was stored on the server and is waiting to be processed.",
+    "uploadingLabel": "Uploading…"
   }
 }

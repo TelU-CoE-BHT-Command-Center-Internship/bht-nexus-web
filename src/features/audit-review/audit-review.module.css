@@ -73,7 +73,11 @@
   width: 23.5%;
 }
 
-.queue th[data-column="type"],
+/* Fits the longest word of a record type ("internasional") on one line. */
+.queue th[data-column="type"] {
+  width: 7rem;
+}
+
 .queue th[data-column="source"],
 .queue th[data-column="owner"] {
   width: 10.5%;

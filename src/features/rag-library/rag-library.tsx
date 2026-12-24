@@ -2,12 +2,19 @@
 
 import { API_BASE_URL } from "@configs/api";
 import {
+  DOCUMENT_TITLE_MAX_LENGTH,
   DOCUMENT_UPLOAD_LIMIT_BYTES,
   RAG_LIBRARY_DEFAULT_PAGE_SIZE,
   RAG_LIBRARY_PAGE_SIZES,
   TEXT_UPLOAD_LIMIT_BYTES,
 } from "@configs/limits";
-import { type ChangeEvent, useDeferredValue, useMemo, useState } from "react";
+import {
+  type ChangeEvent,
+  type FormEvent,
+  useDeferredValue,
+  useMemo,
+  useState,
+} from "react";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
 import {
   NexusWorkspaceSearch,
@@ -20,6 +27,7 @@ import {
   NexusWorkspaceLoadError,
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
+import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
 import { NexusWorkspaceIconPaths } from "@/components/workspace/workspace-icons";
 import { NexusWorkspaceInfoHint } from "@/components/workspace/workspace-info-hint";
 import {
@@ -76,6 +84,15 @@ function DocumentIcon({ name }: { name: "document" | "queue" | "ready" }) {
   );
 }
 
+/** A first title from the file name: words instead of `_`, without the extension. */
+function documentTitle(fileName: string) {
+  return fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/[_\s]+/g, " ")
+    .trim()
+    .slice(0, DOCUMENT_TITLE_MAX_LENGTH);
+}
+
 function statusTone(status: RagDocument["processingJob"]["status"]) {
   if (status === "succeeded") return "success" as const;
   if (status === "failed" || status === "failed_permanently")
@@ -94,6 +111,9 @@ export function NexusRagLibrary({
   const catalog = useNexusDocumentCatalog(content.locale);
   const documents = catalog.documents;
   const [isUploading, setIsUploading] = useState(false);
+  /** The chosen file, waiting for its title. */
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [title, setTitle] = useState("");
   const [reindexingId, setReindexingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     message: string;
@@ -204,7 +224,7 @@ export function NexusRagLibrary({
       document.processingJob.status === "retrying",
   ).length;
 
-  async function addDocument(event: ChangeEvent<HTMLInputElement>) {
+  function chooseDocument(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || isUploading) return;
@@ -214,14 +234,23 @@ export function NexusRagLibrary({
       setFeedback({ message: content.fileErrorLabel, tone: "danger" });
       return;
     }
+    setFeedback(null);
+    setPendingFile(file);
+    setTitle(documentTitle(file.name));
+  }
+
+  async function addDocument(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!pendingFile || !title.trim() || isUploading) return;
     setIsUploading(true);
     setFeedback(null);
     try {
-      await uploadDocument(file);
+      await uploadDocument(pendingFile, title.trim());
+      setPendingFile(null);
       catalog.reload();
       setCurrentPage(1);
       setFeedback({
-        message: `${file.name} ${content.uploadSuccessLabel}`,
+        message: `${title.trim()} ${content.uploadSuccessLabel}`,
         tone: "success",
       });
     } catch (error) {
@@ -381,7 +410,7 @@ export function NexusRagLibrary({
                 disabled={isUploading}
                 accept=".pdf,.docx,.txt,.md,.markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
                 className={styles.fileInput}
-                onChange={addDocument}
+                onChange={chooseDocument}
                 type="file"
               />
             </label>
@@ -394,6 +423,42 @@ export function NexusRagLibrary({
       title={content.title}
       titleId="library-title"
     >
+      {pendingFile ? (
+        <form className={styles.titleForm} onSubmit={addDocument}>
+          <NexusWorkspaceFormField
+            disabled={isUploading}
+            hint={fill(content.titleHint, { file: pendingFile.name })}
+            id="library-upload-title"
+            label={content.titleLabel}
+            locale={content.locale}
+            name="title"
+            onChange={(event) =>
+              setTitle(
+                event.currentTarget.value.slice(0, DOCUMENT_TITLE_MAX_LENGTH),
+              )
+            }
+            required
+            type="text"
+            value={title}
+          />
+          <div>
+            <NexusWorkspaceButton
+              disabled={isUploading || !title.trim()}
+              tone="primary"
+              type="submit"
+            >
+              {isUploading ? content.uploadingLabel : content.uploadAction}
+            </NexusWorkspaceButton>
+            <NexusWorkspaceButton
+              disabled={isUploading}
+              onClick={() => setPendingFile(null)}
+              type="button"
+            >
+              {content.cancelLabel}
+            </NexusWorkspaceButton>
+          </div>
+        </form>
+      ) : null}
       <NexusWorkspaceMetrics
         locale={content.locale}
         metrics={[
