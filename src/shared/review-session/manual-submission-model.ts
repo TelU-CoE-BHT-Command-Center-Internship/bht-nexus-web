@@ -55,6 +55,8 @@ export type ManualFieldDefinition = {
   key: string;
   label: string;
   min?: string;
+  /** An amount in rupiah: a text, because a number field drops `1.500.000` without a message. */
+  money?: boolean;
   placeholder?: string;
   required?: boolean;
   type: "date" | "number" | "select" | "text" | "textarea" | "url";
@@ -74,6 +76,7 @@ type FieldSpec = {
   choices?: readonly ChoiceSpec[];
   key: string;
   min?: string;
+  money?: boolean;
   required?: boolean;
   textKey: FieldTextKey;
   type: ManualFieldDefinition["type"];
@@ -287,10 +290,10 @@ const nonResearchProgramCoreFields: readonly FieldSpec[] = [
   textField("targetGroup", "targetGroup"),
   {
     key: "funding",
-    min: "0",
+    money: true,
     required: false,
     textKey: "funding",
-    type: "number",
+    type: "text",
   },
 ];
 
@@ -724,6 +727,7 @@ function fieldFromSpec(
     key: spec.key,
     label: copy.label,
     min: spec.min,
+    money: spec.money,
     placeholder: copy.placeholder,
     required: spec.required,
     type: spec.type,
@@ -868,6 +872,13 @@ export function manualKmSuggestion(
   return { ...resolved, indicator: kmIndicator(resolved.indicatorId) };
 }
 
+/** The amounts the server reads: `1500000`, `1.500.000`, with or without `Rp`. */
+function isRupiahAmount(value: string) {
+  return /^(?:rp\.?)?(?:\d+|\d{1,3}(?:\.\d{3})+)$/i.test(
+    value.replace(/\s/g, ""),
+  );
+}
+
 function normalizeUrl(value: string) {
   try {
     const url = new URL(value);
@@ -928,6 +939,11 @@ export function validateManualSubmissionFields(
           label: field.label,
         });
       }
+      if (value && field.money && !isRupiahAmount(value)) {
+        errors[field.key] = fill(text.validation.mustBeAmount, {
+          label: field.label,
+        });
+      }
       if (value && field.type === "number") {
         const numericValue = Number(value);
         if (!Number.isFinite(numericValue)) {
@@ -971,7 +987,9 @@ export function validateManualSubmissionFields(
     ];
     for (const key of samePeriodFields) {
       const dateValue = values[key];
-      if (!dateValue || !Number.isInteger(selectedYear)) continue;
+      // A returned case may have no period; the year 0 is not a period to compare with.
+      if (!dateValue || !values.evaluationPeriod?.trim()) continue;
+      if (!Number.isInteger(selectedYear)) continue;
       const entityYear = Number(dateValue.slice(0, 4));
       if (entityYear !== selectedYear) {
         const label = subtype?.fields.find((field) => field.key === key)?.label;

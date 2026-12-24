@@ -29,6 +29,7 @@ type NexusWorkspaceFormFieldProps = {
   error?: string;
   hint?: string;
   id: string;
+  inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
   label: string;
   min?: InputHTMLAttributes<HTMLInputElement>["min"];
   name: string;
@@ -57,6 +58,7 @@ export function NexusWorkspaceFormField({
   error,
   hint,
   id,
+  inputMode,
   label,
   locale,
   min,
@@ -141,6 +143,7 @@ export function NexusWorkspaceFormField({
         <FieldControl
           {...controlProps}
           autoComplete={autoComplete}
+          inputMode={inputMode}
           min={min}
           placeholder={placeholder}
           type={type}

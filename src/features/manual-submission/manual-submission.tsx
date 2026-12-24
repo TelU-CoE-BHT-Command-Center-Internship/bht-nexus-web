@@ -97,8 +97,9 @@ type StoredManualDraft = {
   values: ManualSubmissionValues;
 };
 
-function draftStorageKey(domain: ManualSubmissionDomain) {
-  return `bht-nexus:manual-submission:${domain}`;
+/** The tab outlives a sign-out, so the key names the account the draft belongs to. */
+function draftStorageKey(accountId: string, domain: ManualSubmissionDomain) {
+  return `bht-nexus:manual-submission:${accountId}:${domain}`;
 }
 
 function serializedValues(values: ManualSubmissionValues) {
@@ -170,6 +171,7 @@ function ManualField({
       error={error}
       hint={field.hint}
       id={controlId}
+      inputMode={field.money ? "numeric" : undefined}
       label={field.label}
       min={field.min}
       name={field.key}
@@ -306,6 +308,7 @@ function ManualSubmissionForm({
   const route = manualSubmissionRoutes(locale)[domain];
   const returnHref = revision ? route.formHref : route.officialHref;
   const { actor, capabilities } = useNexusReviewSession();
+  const storageKey = draftStorageKey(actor.id, domain);
   const [values, setValues] = useState<ManualSubmissionValues>(() =>
     revision
       ? manualSubmissionRevisionValues(revision)
@@ -329,7 +332,8 @@ function ManualSubmissionForm({
   const [savedSnapshot, setSavedSnapshot] = useState(() =>
     serializedValues(values),
   );
-  const submissionComplete = useRef(false);
+  /** Set when the stored draft is removed, so the autosave that was still pending does not write it back. */
+  const draftRemoved = useRef(false);
   const subtype = manualSubtype(text, domain, values.recordType);
   const kmSuggestion = useMemo(
     () => manualKmSuggestion(text, domain, values),
@@ -419,7 +423,7 @@ function ManualSubmissionForm({
 
   useEffect(() => {
     if (revision) return;
-    const stored = sessionStorage.getItem(draftStorageKey(domain));
+    const stored = sessionStorage.getItem(storageKey);
     if (stored) {
       try {
         const draft = JSON.parse(stored) as StoredManualDraft;
@@ -445,15 +449,15 @@ function ManualSubmissionForm({
           setSavedSnapshot(serializedValues(restoredValues));
         }
       } catch {
-        sessionStorage.removeItem(draftStorageKey(domain));
+        sessionStorage.removeItem(storageKey);
       }
     }
     setStorageReady(true);
-  }, [domain, revision, text]);
+  }, [domain, revision, storageKey, text]);
 
   useEffect(() => {
     if (revision || !storageReady) return;
-    if (sessionStorage.getItem(draftStorageKey(domain))) return;
+    if (sessionStorage.getItem(storageKey)) return;
     let cancelled = false;
     getManualSubmissionDraft(domain)
       .then((draft) => {
@@ -484,13 +488,22 @@ function ManualSubmissionForm({
     return () => {
       cancelled = true;
     };
-  }, [domain, locale, pageText.draftFromServer, revision, storageReady, text]);
+  }, [
+    domain,
+    locale,
+    pageText.draftFromServer,
+    revision,
+    storageKey,
+    storageReady,
+    text,
+  ]);
 
   useEffect(() => {
+    draftRemoved.current = false;
     if (revision || !storageReady || submittedRecord || !isDirty) return;
 
     const persist = (updateUi = true) => {
-      if (submissionComplete.current || !isDirty) return;
+      if (draftRemoved.current || !isDirty) return;
       const savedAt = fill(pageText.autosavedLocal, {
         time: new Intl.DateTimeFormat(INTL_LOCALE[locale], {
           hour: "2-digit",
@@ -498,7 +511,7 @@ function ManualSubmissionForm({
         }).format(new Date()),
       });
       sessionStorage.setItem(
-        draftStorageKey(domain),
+        storageKey,
         JSON.stringify({ savedAt, values } satisfies StoredManualDraft),
       );
       if (updateUi) {
@@ -512,11 +525,11 @@ function ManualSubmissionForm({
       persist(false);
     };
   }, [
-    domain,
     isDirty,
     locale,
     pageText.autosavedLocal,
     revision,
+    storageKey,
     storageReady,
     submittedRecord,
     values,
@@ -540,9 +553,9 @@ function ManualSubmissionForm({
     setSubmitError(undefined);
     setDraftSavedAt(null);
     setDraftRestored(false);
-    submissionComplete.current = false;
+    draftRemoved.current = true;
     setSavedSnapshot(serializedValues(emptyValues));
-    sessionStorage.removeItem(draftStorageKey(domain));
+    sessionStorage.removeItem(storageKey);
   }
 
   function changeValue(
@@ -609,7 +622,7 @@ function ManualSubmissionForm({
         }).format(new Date(saved.updatedAt)),
       });
       sessionStorage.setItem(
-        draftStorageKey(domain),
+        storageKey,
         JSON.stringify({ savedAt, values } satisfies StoredManualDraft),
       );
       setSavedSnapshot(serializedValues(values));
@@ -697,9 +710,9 @@ function ManualSubmissionForm({
         revision,
         values,
       });
-      submissionComplete.current = true;
+      draftRemoved.current = true;
       if (!revision) {
-        sessionStorage.removeItem(draftStorageKey(domain));
+        sessionStorage.removeItem(storageKey);
         deleteManualSubmissionDraft(domain).catch(() => undefined);
       }
       setSavedSnapshot(serializedValues(values));
