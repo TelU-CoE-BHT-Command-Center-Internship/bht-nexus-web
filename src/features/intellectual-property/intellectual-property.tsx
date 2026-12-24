@@ -83,6 +83,7 @@ const NexusIntellectualPropertyDetail = dynamic(() =>
 );
 
 type NexusIntellectualPropertyProps = {
+  canOpenReviews: boolean;
   canReadMembers: boolean;
   content: NexusIntellectualPropertyContent;
   initialMemberId?: string;
@@ -255,6 +256,7 @@ function createProtectionConfig(
 }
 
 export function NexusIntellectualProperty({
+  canOpenReviews,
   canReadMembers,
   content,
   initialMemberId,
@@ -684,6 +686,7 @@ export function NexusIntellectualProperty({
 
       {selected ? (
         <NexusIntellectualPropertyDetail
+          canOpenReviews={canOpenReviews}
           creatorsState={
             recordDetail.state === "error"
               ? "error"

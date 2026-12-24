@@ -47,6 +47,7 @@ import { NexusRecordTrailCorrections } from "@/shared/official-records/record-tr
 import { NexusContractProposalIcon } from "./contract-proposals-icons";
 
 type NexusContractProposalDetailProps = {
+  canOpenReviews: boolean;
   onClose: () => void;
   /** Without a requester, this section is not shown. */
   onSubmitProposal?: (
@@ -224,6 +225,7 @@ function getMetadataItems(
 }
 
 export function NexusContractProposalDetail({
+  canOpenReviews,
   onClose,
   onSubmitProposal,
   proposal,
@@ -496,13 +498,15 @@ export function NexusContractProposalDetail({
             {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
-        <Link
-          className={detail.reviewLink}
-          href={workspaceHref(locale, "reviews")}
-          prefetch={false}
-        >
-          {text.bukaAntreanTinjauan} <ArrowIcon />
-        </Link>
+        {canOpenReviews ? (
+          <Link
+            className={detail.reviewLink}
+            href={workspaceHref(locale, "reviews")}
+            prefetch={false}
+          >
+            {text.bukaAntreanTinjauan} <ArrowIcon />
+          </Link>
+        ) : null}
       </section>
 
       <NexusRecordTrailCorrections

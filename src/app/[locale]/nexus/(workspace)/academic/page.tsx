@@ -25,6 +25,7 @@ export default async function NexusAcademicPage({
 
   return (
     <NexusAcademic
+      canOpenReviews={nexusWorkspaceCanOpen(access, "reviews")}
       canReadMembers={nexusWorkspaceCanOpen(access, "members")}
       content={content}
       initialMemberId={initialMemberId}

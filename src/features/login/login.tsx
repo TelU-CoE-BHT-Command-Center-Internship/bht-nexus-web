@@ -5,6 +5,8 @@ import indonesiaFlag from "@data/assets/icons/flag-id.svg";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/locales";
+import { switchLocaleHref } from "@/i18n/nexus-routes";
+import { nexusSignInHref } from "@/lib/api-client";
 import styles from "./login.module.css";
 import { getNexusLoginContent } from "./login-content";
 import { NexusLoginForm } from "./login-form";
@@ -30,6 +32,9 @@ export function NexusLogin({ locale, returnPath }: NexusLoginProps) {
   const alternativeFlag = isIndonesian ? unitedKingdomFlag : indonesiaFlag;
   const activeLanguage = isIndonesian ? "ID" : "EN";
   const alternativeLanguage = isIndonesian ? "EN" : "ID";
+  const alternativeHref = returnPath
+    ? nexusSignInHref(switchLocaleHref(returnPath, isIndonesian ? "en" : "id"))
+    : content.switchLocaleHref;
 
   return (
     <main className={styles.page} id="main-content" tabIndex={-1}>
@@ -61,7 +66,7 @@ export function NexusLogin({ locale, returnPath }: NexusLoginProps) {
                 <span>{activeLanguage}</span>
               </span>
               <span aria-hidden="true" className={styles.languageSeparator} />
-              <Link href={content.switchLocaleHref} prefetch={false}>
+              <Link href={alternativeHref} prefetch={false}>
                 <Image alt="" src={alternativeFlag} unoptimized />
                 <span>{alternativeLanguage}</span>
               </Link>

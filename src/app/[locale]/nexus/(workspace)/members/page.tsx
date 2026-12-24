@@ -31,7 +31,9 @@ export default async function NexusMembersPage({
       capabilities={access.memberCapabilities}
       content={getNexusMembersContent(membersText(locale))}
       initialMemberId={requestedMemberId}
-      relatedCatalogIds={["publications"]}
+      relatedCatalogIds={
+        nexusWorkspaceCanOpen(access, "publications") ? ["publications"] : []
+      }
     />
   );
 }

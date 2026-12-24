@@ -44,6 +44,7 @@ import { NexusRecordTrailCorrections } from "@/shared/official-records/record-tr
 import { NexusIntellectualPropertyIcon } from "./intellectual-property-icons";
 
 type NexusIntellectualPropertyDetailProps = {
+  canOpenReviews: boolean;
   creatorsState?: "error" | "loading" | "ready";
   onClose: () => void;
   /** Without a requester, this section is not shown. */
@@ -198,6 +199,7 @@ function getMetadataItems(
 }
 
 export function NexusIntellectualPropertyDetail({
+  canOpenReviews,
   creatorsState,
   onClose,
   onSubmitProposal,
@@ -476,13 +478,15 @@ export function NexusIntellectualPropertyDetail({
             {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
-        <Link
-          className={detail.reviewLink}
-          href={workspaceHref(locale, "reviews")}
-          prefetch={false}
-        >
-          {text.bukaAntreanTinjauan} <ArrowIcon />
-        </Link>
+        {canOpenReviews ? (
+          <Link
+            className={detail.reviewLink}
+            href={workspaceHref(locale, "reviews")}
+            prefetch={false}
+          >
+            {text.bukaAntreanTinjauan} <ArrowIcon />
+          </Link>
+        ) : null}
       </section>
 
       <NexusRecordTrailCorrections

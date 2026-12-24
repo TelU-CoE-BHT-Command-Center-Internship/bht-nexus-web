@@ -110,6 +110,13 @@
       "title": "Terjadi kendala saat memuat ruang kerja",
       "description": "Ruang kerja tidak dapat dimuat saat ini. Data resmi tidak berubah. Coba muat kembali bagian ini."
     },
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "description": "Alamat ini tidak ada di BHT Nexus.",
+      "eyebrow": "Alamat tidak dikenal",
+      "stateTitle": "Tidak ada halaman di alamat ini",
+      "stateDescription": "Periksa alamatnya, atau pilih halaman dari menu."
+    },
     "unavailable": {
       "eyebrow": "Layanan belum tersedia",
       "title": "BHT Nexus belum dapat dihubungi",
@@ -300,6 +307,13 @@
     "workspaceError": {
       "title": "We could not load the workspace",
       "description": "The workspace cannot be loaded right now. Official data remains unchanged. Try loading this section again."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "This address does not exist in BHT Nexus.",
+      "eyebrow": "Unknown address",
+      "stateTitle": "There is no page at this address",
+      "stateDescription": "Check the address, or choose a page from the menu."
     },
     "unavailable": {
       "eyebrow": "Service unavailable",

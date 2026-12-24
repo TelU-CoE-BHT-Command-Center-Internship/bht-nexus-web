@@ -139,7 +139,7 @@ function usableHref(href: string | null | undefined, locale: Locale) {
     locale === "en" &&
     (canonicalPath === "/nexus" || canonicalPath.startsWith("/nexus/"))
   ) {
-    return `${switchLocaleHref(canonicalPath, locale)}${suffix}`;
+    return switchLocaleHref(`${canonicalPath}${suffix}`, locale);
   }
   return `${canonicalPath}${suffix}`;
 }

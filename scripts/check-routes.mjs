@@ -136,7 +136,19 @@ expect(
     to: "/id/nexus/monitoring/academic",
   },
 );
-expect("unknown", resolveNexusRoute("/nexus/tidak-ada"), { kind: "pass" });
+// An unknown address reaches the workspace, which shows its own "not found" page.
+expect("unknown", resolveNexusRoute("/nexus/tidak-ada"), {
+  kind: "rewrite",
+  to: "/id/nexus/tidak-ada",
+});
+expect("unknown in English", resolveNexusRoute("/en/nexus/tidak-ada"), {
+  kind: "pass",
+});
+expect(
+  "switch keeps the query",
+  switchLocaleHref("/nexus/reviews?record=1", "en"),
+  "/en/nexus/reviews?record=1",
+);
 
 if (problems.length) {
   console.error(`Route table has problems:\n${problems.join("\n")}`);
