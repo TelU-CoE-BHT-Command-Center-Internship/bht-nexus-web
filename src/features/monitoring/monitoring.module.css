@@ -937,10 +937,6 @@
   border-radius: 0.75rem;
 }
 
-.summaryUpdatesTable table {
-  min-width: 56rem;
-}
-
 .summaryUpdatesTable th[data-column="updated"] {
   width: 9.5rem;
 }

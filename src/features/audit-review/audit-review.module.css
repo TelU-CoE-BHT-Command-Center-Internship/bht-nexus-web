@@ -9,7 +9,7 @@
 
 .queue th[data-column="select"],
 .queue td[data-column="select"] {
-  width: 2.75rem;
+  width: 2.5rem;
   text-align: center;
 }
 
@@ -69,37 +69,36 @@
   text-align: left;
 }
 
-.queue th[data-column="primary"] {
-  width: 23.5%;
-}
-
-/* Fits the longest word of a record type ("internasional") on one line. */
+/*
+ * Each column fits its longest word on one line ("internasional", "dilampirkan", "ditetapkan").
+ * The title column has no width, so it takes the remaining space.
+ */
 .queue th[data-column="type"] {
   width: 7rem;
 }
 
-.queue th[data-column="source"],
+.queue th[data-column="source"] {
+  width: 5.25rem;
+}
+
 .queue th[data-column="owner"] {
-  width: 10.5%;
+  width: 5rem;
 }
 
 .queue th[data-column="signal"] {
-  width: 12.5%;
+  width: 8.125rem;
 }
 
-/* This column title is longer than its content, so it stays on two lines. */
 .queue th[data-column="period"] {
-  width: 8%;
-  line-height: 1.25;
-  white-space: normal;
+  width: 5.25rem;
 }
 
 .queue th[data-column="status"] {
-  width: 11.5%;
+  width: 6rem;
 }
 
 .queue th[data-column="action"] {
-  width: 7rem;
+  width: 6.625rem;
 }
 
 .resultMeta {

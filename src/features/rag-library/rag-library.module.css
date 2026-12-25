@@ -70,10 +70,6 @@
   color: var(--color-nexus-text-subtle);
 }
 
-.workspace th[data-column="primary"] {
-  width: 20rem;
-}
-
 .workspace th[data-column="owner"] {
   width: 9.5rem;
 }

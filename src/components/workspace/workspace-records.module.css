@@ -29,9 +29,9 @@
   font-size: 0.6875rem;
   font-weight: 650;
   letter-spacing: 0.035em;
+  line-height: 1.25;
   text-align: left;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .desktopTable :where(th[data-column="source"]) {
@@ -81,6 +81,19 @@
   text-align: center;
 }
 
+/* A table wider than its container scrolls sideways, and its action button stays in view. */
+.desktopTable th[data-column="action"],
+.desktopTable td[data-column="action"] {
+  position: sticky;
+  right: 0;
+}
+
+/* The clip keeps the line between two rows visible above the background. */
+.desktopTable td[data-column="action"] {
+  background: #fff;
+  background-clip: padding-box;
+}
+
 .desktopTable th[data-column="source"],
 .desktopTable td[data-column="source"] {
   padding-right: 1rem;
@@ -95,8 +108,9 @@
   transition: background 140ms ease;
 }
 
-.desktopTable tbody tr:hover {
-  background: #fbfbfe;
+.desktopTable tbody tr:hover,
+.desktopTable tbody tr:hover td[data-column="action"] {
+  background-color: #fbfbfe;
 }
 
 .desktopTable tbody tr:last-child td,

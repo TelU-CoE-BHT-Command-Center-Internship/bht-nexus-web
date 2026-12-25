@@ -172,8 +172,8 @@
       "fundingHint": "Dana kontrak riset nasional dan internasional dijumlahkan pada KM-1."
     },
     "manualValueCard": {
-      "title": "Catat Realisasi KPI",
-      "description": "Catat realisasi konsolidasi atau status kelembagaan secara teraudit ke buku besar KPI.",
+      "title": "Catat Realisasi KM",
+      "description": "Catat realisasi konsolidasi atau status kelembagaan secara teraudit ke buku besar KM.",
       "quarterLabel": "Periode / Triwulan",
       "annualOption": "Total Tahunan",
       "valueLabel": "Nilai realisasi",
@@ -361,7 +361,7 @@
     },
     "manualValueCard": {
       "title": "Record Realization",
-      "description": "Record consolidated or programmatic realization audited in the workspace KPI ledger.",
+      "description": "Record consolidated or programmatic realization audited in the workspace KM ledger.",
       "quarterLabel": "Reporting period",
       "annualOption": "Annual total",
       "valueLabel": "Realization value",

@@ -123,7 +123,7 @@ export function NexusMonitoringSummaryAnalytics({
                 nameOffsetY={-34}
                 share={reachedShare}
                 valueLabel={`${targetSummary.reached} / ${computed}`}
-                valueOffsetY={-64}
+                valueOffsetY={-70}
               />
             </div>
             <span className={styles.targetPill}>

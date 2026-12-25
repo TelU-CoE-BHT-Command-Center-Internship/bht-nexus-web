@@ -29,7 +29,7 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import {
-  formatTimestamp,
+  formatAuditTimestamp,
   normalizeWorkspaceSearch,
 } from "@/components/workspace/workspace-format";
 import { NexusWorkspaceIconPaths } from "@/components/workspace/workspace-icons";
@@ -233,7 +233,7 @@ function jobRecordToCollectionJob(
     status: record.status,
     statusLabel: getAutomationStatusLabel(locale, record.status),
     submittedAt: record.createdAt,
-    submittedAtLabel: formatTimestamp(record.createdAt),
+    submittedAtLabel: formatAuditTimestamp(record.createdAt, locale),
   };
 }
 
@@ -710,7 +710,7 @@ export function NexusScraperSearch({
           status: created.status,
           statusLabel: getAutomationStatusLabel(locale, created.status),
           submittedAt: now.toISOString(),
-          submittedAtLabel: formatTimestamp(now.toISOString()),
+          submittedAtLabel: formatAuditTimestamp(now, locale),
         };
         setJobs((current) => [queued, ...current]);
         setFeedback({ message: text.form.queuedNotice, tone: "success" });
@@ -1150,7 +1150,7 @@ export function NexusScraperSearch({
                     </NexusWorkspaceTableBadge>
                   </div>
                   <time dateTime={attempt.createdAt}>
-                    {formatTimestamp(attempt.createdAt)}
+                    {formatAuditTimestamp(attempt.createdAt, locale)}
                   </time>
                   {attempt.errorMessage ? (
                     <details>

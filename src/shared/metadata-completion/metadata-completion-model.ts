@@ -52,6 +52,7 @@ export type MetadataCompletionFieldState =
   | "available"
   | "not-available"
   | "not-applicable"
+  | "not-recorded"
   | "unresolved";
 
 export type MetadataCompletionResolution = {
@@ -393,6 +394,36 @@ export function metadataCompletionFieldState(
   const resolution = resolutions?.[key];
   if (!resolution || resolution.status === "provided") return "available";
   return resolution.status;
+}
+
+/** The state of each line in the detail of an official record. */
+export function withMetadataFieldState<
+  Item extends { key: string; value: string },
+>(
+  items: readonly Item[],
+  record: {
+    missingFields: readonly MetadataCompletionFieldKey[];
+    resolvedMetadata?: MetadataCompletionResolutions;
+  },
+  emptyLabel: string,
+) {
+  return items.map((item) => {
+    const state = isMetadataCompletionFieldKey(item.key)
+      ? metadataCompletionFieldState(
+          record.resolvedMetadata,
+          item.key,
+          record.missingFields.includes(item.key),
+        )
+      : "available";
+    return {
+      ...item,
+      // An empty field that no rule requires is neither available nor missing
+      fieldState:
+        state === "available" && item.value === emptyLabel
+          ? ("not-recorded" as const)
+          : state,
+    };
+  });
 }
 
 /**

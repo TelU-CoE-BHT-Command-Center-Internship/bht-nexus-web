@@ -217,6 +217,7 @@ function NodeEditor({
         <span className={styles.fieldLabel}>{label}</span>
         {enumOptions ? (
           <select
+            aria-label={label}
             className={styles.select}
             disabled={disabled}
             onChange={(event) => onChange(event.target.value)}
@@ -231,6 +232,7 @@ function NodeEditor({
           </select>
         ) : (
           <input
+            aria-label={label}
             className={styles.input}
             disabled={disabled}
             onChange={(event) => onChange(event.target.value)}

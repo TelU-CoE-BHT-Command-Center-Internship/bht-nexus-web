@@ -7,7 +7,7 @@ import {
   NexusWorkspaceField,
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
-import { formatTimestamp } from "@/components/workspace/workspace-format";
+import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
 import {
   NexusWorkspaceMetrics,
   NexusWorkspacePage,
@@ -80,7 +80,7 @@ function exchangeFromAnswer(
       ? (result.refusalReason?.[locale] ?? "")
       : (result.answer ?? ""),
     askedAt: result.generatedAt,
-    askedAtLabel: formatTimestamp(result.generatedAt),
+    askedAtLabel: formatAuditTimestamp(result.generatedAt, locale),
     citationCount: result.citations.length,
     id: result.queryPublicId,
     question: result.question,
@@ -100,7 +100,7 @@ function exchangeFromHistory(
       ? (item.refusalReason?.[locale] ?? "")
       : (item.answer ?? ""),
     askedAt: item.askedAt,
-    askedAtLabel: formatTimestamp(item.askedAt),
+    askedAtLabel: formatAuditTimestamp(item.askedAt, locale),
     citationCount: item.citationsCount,
     id: item.queryPublicId,
     question: item.question,

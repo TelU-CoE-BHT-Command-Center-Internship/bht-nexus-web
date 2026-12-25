@@ -176,6 +176,7 @@
       "available": "Tersedia",
       "not-applicable": "Tidak berlaku",
       "not-available": "Tidak tersedia",
+      "not-recorded": "Tidak wajib",
       "unresolved": "Belum diselesaikan"
     },
     "errors": {
@@ -379,6 +380,7 @@
       "available": "Available",
       "not-applicable": "Not applicable",
       "not-available": "Not available",
+      "not-recorded": "Not required",
       "unresolved": "Not yet resolved"
     },
     "errors": {
