@@ -477,7 +477,6 @@ export function NexusMembers({
         canCreateMember={capabilities.canCreateMember}
         creationAvailable
         currentPage={safePage}
-        description={content.description}
         fieldFilter={fieldFilter}
         fieldOptions={fieldOptions}
         filterOpen={filterOpen}

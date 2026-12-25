@@ -161,7 +161,7 @@ export function validateBroadcastImageFile(
 }
 
 /* ------------------------------------------------------------------ */
-/* Penerima                                                            */
+/* Recipients                                                          */
 /* ------------------------------------------------------------------ */
 
 export type BroadcastRecipientMember = {
@@ -183,7 +183,7 @@ export type BroadcastRecipientSummary = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Kesiapan                                                            */
+/* Readiness                                                           */
 /* ------------------------------------------------------------------ */
 
 export type BroadcastCheckId =

@@ -104,7 +104,7 @@
     0 8px 24px -18px rgb(16 24 40 / 18%);
 }
 
-/* Penulis */
+/* Writer */
 
 /* clip, not hidden: hidden makes this card the scroll area, and the sticky toolbar would leave with it. */
 .composer {
@@ -832,7 +832,7 @@
   background: #eef3fa;
 }
 
-/* Tinjau pengiriman */
+/* Review before sending */
 
 .reviewSummary {
   display: grid;
@@ -896,7 +896,7 @@
   stroke-width: 1.8;
 }
 
-/* Riwayat */
+/* History */
 
 .historyEmpty {
   display: grid;

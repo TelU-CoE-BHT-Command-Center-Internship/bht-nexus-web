@@ -10,7 +10,7 @@
   white-space: nowrap;
 }
 
-/* Sakelar izin */
+/* Permission switch */
 
 .switchWrap {
   display: inline-flex;
@@ -161,7 +161,7 @@
   }
 }
 
-/* Matriks desktop */
+/* Matrix on wide screens */
 
 .desktopMatrix {
   min-width: 0;

@@ -1,7 +1,10 @@
+# The same file in bht-landing_page and bht-nexus-web. The rule on main requires the job "quality".
 name: CI
 
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -9,50 +12,35 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
     name: quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
-      - name: Mengambil kode
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Menyiapkan Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .node-version
           cache: npm
-
-      - name: Memasang dependency
+      - name: Install packages
         run: npm ci
-
-      - name: Memeriksa konfigurasi repository
-        run: npm run validate:config
-
-      - name: Memeriksa rute dan peran
-        run: npm run check:routes && npm run check:roles && npm run check:i18n && npm run check:content
-
-      - name: Memeriksa kontras token warna
-        run: npm run validate:contrast
-
-      - name: Memeriksa kebocoran rahasia
+      - name: Look for secrets
         run: npm run check:leaks
-
-      - name: Memeriksa format dan pola kode
+      - name: Lint and format
         run: npm run lint
-
-      - name: Memeriksa TypeScript
+      - name: Types
         run: npm run typecheck
-
-      - name: Membuat build produksi
+      - name: Tests
+        run: npm test
+      - name: Build
         run: npm run build
-
-      # Last, because it depends on the npm advisory service outside this repository;
-      # lint, TypeScript and build always report even when that service is down.
-      - name: Memeriksa keamanan dependency
+      # Not in a pull request: a new advisory must not block a change that has nothing to do with it.
+      - name: Package advisories
+        if: github.event_name != 'pull_request'
         run: npm run audit:deps

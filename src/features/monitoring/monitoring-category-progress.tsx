@@ -98,9 +98,6 @@ export function NexusMonitoringCategoryProgress({
             />
           </div>
         }
-        description={fill(ui.categoryProgress.description, {
-          category: categoryLabel,
-        })}
         headingId="monitoring-category-progress-title"
         title={ui.categoryProgress.title}
       >

@@ -21,7 +21,7 @@
   box-shadow: 0 0.35rem 1.1rem rgb(8 40 92 / 4%);
 }
 
-/* Panel peran */
+/* Role panel */
 
 .rolePanel {
   display: grid;
@@ -198,7 +198,7 @@
   line-height: 1.45;
 }
 
-/* Rincian peran */
+/* Role details */
 
 .roleDetail {
   display: grid;

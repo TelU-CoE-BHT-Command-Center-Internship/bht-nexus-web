@@ -86,9 +86,6 @@ export function NexusMonitoringSummaryAnalytics({
             {ui.summaryAnalytics.chartUnit}
           </span>
         }
-        description={fill(ui.summaryAnalytics.domainChartDescription, {
-          period: targetSummary.period,
-        })}
         headingId="monitoring-summary-domain-targets"
         title={ui.summaryAnalytics.domainChartTitle}
       >

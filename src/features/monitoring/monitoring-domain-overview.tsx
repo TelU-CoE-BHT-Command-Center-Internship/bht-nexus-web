@@ -152,9 +152,6 @@ export function NexusMonitoringDomainOverview({
   );
 
   const computableShare = view.total === 0 ? 0 : view.computable / view.total;
-  const allLinkedCounted = view.counting.items.every(
-    (item) => item.id === "counted" || item.value === 0,
-  );
   const visibleGaps = view.gaps.slice(0, MONITORING_GAP_LIMIT);
   const hiddenGaps = view.gaps.length - visibleGaps.length;
   /* Data homes that really contributed records, not only those referenced. */
@@ -222,10 +219,6 @@ export function NexusMonitoringDomainOverview({
               {ui.domainOverview.progress.unitHeader}
             </span>
           }
-          description={fill(ui.domainOverview.progress.description, {
-            domain: view.label,
-            period: periodLabel,
-          })}
           headingId="monitoring-domain-progress"
           title={ui.domainOverview.progress.title}
         >
@@ -243,10 +236,6 @@ export function NexusMonitoringDomainOverview({
 
       <div className={styles.insightGrid}>
         <MonitoringCard
-          description={fill(ui.domainOverview.sources.description, {
-            domain: view.label,
-            period: periodLabel,
-          })}
           fill
           headingId="monitoring-domain-sources"
           title={ui.domainOverview.sources.title}
@@ -281,7 +270,6 @@ export function NexusMonitoringDomainOverview({
         </MonitoringCard>
 
         <MonitoringCard
-          description={ui.domainOverview.gaps.description}
           fill
           headingId="monitoring-domain-gaps"
           title={ui.domainOverview.gaps.title}
@@ -354,7 +342,6 @@ export function NexusMonitoringDomainOverview({
 
       <div className={styles.insightGrid}>
         <MonitoringCard
-          description={view.recordForms?.description ?? ""}
           fill
           headingId="monitoring-domain-record-forms"
           title={ui.domainOverview.recordForms.title}
@@ -378,15 +365,6 @@ export function NexusMonitoringDomainOverview({
         </MonitoringCard>
 
         <MonitoringCard
-          description={
-            allLinkedCounted
-              ? fill(ui.domainOverview.counting.allCountedDescription, {
-                  domain: view.label,
-                })
-              : fill(ui.domainOverview.counting.partialCountedDescription, {
-                  domain: view.label,
-                })
-          }
           fill
           headingId="monitoring-domain-counting"
           title={ui.domainOverview.counting.title}
@@ -432,11 +410,6 @@ export function NexusMonitoringDomainOverview({
               ))}
             </fieldset>
           }
-          description={fill(ui.domainOverview.table.description, {
-            domain: view.label,
-            shown: filtered.length,
-            total: view.indicators.length,
-          })}
           headingId="monitoring-domain-indicators"
           inlineHeader={false}
           title={fill(ui.domainOverview.table.title, { domain: view.label })}
@@ -596,9 +569,6 @@ export function NexusMonitoringDomainOverview({
       </div>
 
       <NexusMonitoringRecentUpdates
-        description={fill(ui.domainOverview.recentUpdates.description, {
-          domain: view.label,
-        })}
         emptyDescription={fill(
           ui.domainOverview.recentUpdates.emptyDescription,
           { domain: view.label },

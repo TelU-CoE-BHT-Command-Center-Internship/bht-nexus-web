@@ -66,9 +66,7 @@ function checkPairs(pairs, minimum) {
     const backgroundValue = tokens.get(background);
 
     if (!foregroundValue || !backgroundValue) {
-      failures.push(
-        `${foreground} atau ${background} tidak ada di globals.css`,
-      );
+      failures.push(`${foreground} or ${background} is missing in globals.css`);
       continue;
     }
 
@@ -76,7 +74,7 @@ function checkPairs(pairs, minimum) {
 
     if (ratio < minimum) {
       failures.push(
-        `${foreground} di atas ${background} hanya ${ratio.toFixed(2)}:1, minimum ${minimum}:1`,
+        `${foreground} on ${background} is only ${ratio.toFixed(2)}:1, the minimum is ${minimum}:1`,
       );
     }
   }
@@ -86,7 +84,7 @@ checkPairs(textPairs, minimumTextRatio);
 checkPairs(uiPairs, minimumUiRatio);
 
 if (failures.length > 0) {
-  console.error("Kontras token warna belum memenuhi WCAG 2.2 AA:");
+  console.error("Colour contrast below WCAG 2.2 AA:");
 
   for (const failure of failures) {
     console.error(`- ${failure}`);
@@ -95,6 +93,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `${textPairs.length} pasangan warna teks dan ${uiPairs.length} pasangan komponen memenuhi WCAG 2.2 AA.`,
+    `${textPairs.length} text pairs and ${uiPairs.length} component pairs meet WCAG 2.2 AA`,
   );
 }

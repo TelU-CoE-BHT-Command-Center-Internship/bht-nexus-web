@@ -72,7 +72,6 @@ export function MonitoringManualValueCard({
 
   return (
     <MonitoringCard
-      description={text.description}
       headingId="monitoring-manual-realization"
       title={text.title}
     >

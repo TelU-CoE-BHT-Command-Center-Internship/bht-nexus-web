@@ -30,7 +30,6 @@ type MemberDirectoryProps = {
   /** Adding members is available; when it is not, the button shows as "Soon". */
   creationAvailable: boolean;
   currentPage: number;
-  description: string;
   fieldFilter: string;
   fieldOptions: readonly string[];
   filterOpen: boolean;
@@ -59,7 +58,6 @@ export function NexusMemberDirectory({
   canCreateMember,
   creationAvailable,
   currentPage,
-  description,
   fieldFilter,
   fieldOptions,
   filterOpen,

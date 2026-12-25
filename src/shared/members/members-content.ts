@@ -66,14 +66,12 @@ export type NexusMemberViewRecord = NexusMemberRecord & {
 };
 
 export type NexusMembersContent = {
-  description: string;
   title: string;
 };
 
-/** Title and description of the Members page. The member directory is read from the server. */
+/** Title of the Members page. The member directory is read from the server. */
 export function getNexusMembersContent(text: MembersText): NexusMembersContent {
   return {
-    description: text.kelolaIdentitasDanKeanggotaanCoe,
     title: text.anggota2,
   };
 }

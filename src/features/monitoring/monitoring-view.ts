@@ -143,7 +143,6 @@ export type MonitoringBreakdownSlice = {
  */
 export type MonitoringBreakdownView = {
   centerLabel: string;
-  description: string;
   id: string;
   population: number;
   slices: readonly MonitoringBreakdownSlice[];
@@ -346,7 +345,6 @@ function recordFormLabel(record: NexusMonitoringRecord, locale: Locale) {
 function buildBreakdown(
   id: string,
   title: string,
-  description: string,
   unitLabel: string,
   centerLabel: string,
   values: readonly (string | undefined)[],
@@ -393,7 +391,6 @@ function buildBreakdown(
 
   return {
     centerLabel,
-    description,
     id,
     population,
     slices,
@@ -465,7 +462,6 @@ export function buildDomainView(
     recordForms: buildBreakdown(
       "bentuk-rekam",
       view.recordFormsTitle,
-      fill(view.recordFormsDescription, { category: categoryLabel }),
       view.recordUnitLabel,
       view.recordUnitLabel,
       [...contributingByPublicId.values()].map((record) =>
@@ -1151,7 +1147,6 @@ function indicatorBreakdown(
     return buildBreakdown(
       "kuartil-jurnal",
       view.km14BreakdownTitle,
-      view.km14BreakdownDescription,
       view.recordUnitLabel,
       view.recordUnitLabel,
       contributing.map((record) =>
@@ -1169,7 +1164,6 @@ function indicatorBreakdown(
     return buildBreakdown(
       "bentuk-karya",
       view.km13BreakdownTitle,
-      view.km13BreakdownDescription,
       view.recordUnitLabel,
       view.recordUnitLabel,
       contributing.map((record) =>

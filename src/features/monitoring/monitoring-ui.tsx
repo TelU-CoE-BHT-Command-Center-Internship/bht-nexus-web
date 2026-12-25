@@ -40,7 +40,6 @@ export function MonitoringBadge({
 type MonitoringCardProps = {
   actions?: ReactNode;
   children: ReactNode;
-  description?: string;
   /**
    * Card content fills the available height. Used when several cards sit side by side in one grid
    * with content of different length, so the shorter card leaves no empty space below.
@@ -54,7 +53,6 @@ type MonitoringCardProps = {
 export function MonitoringCard({
   actions,
   children,
-  description,
   fill = false,
   headingId,
   inlineHeader = true,
@@ -229,5 +227,3 @@ export function MonitoringChartFrame({
 export function MonitoringChartSummary({ children }: { children: ReactNode }) {
   return <p className={styles.chartSummary}>{children}</p>;
 }
-
-export { styles as monitoringStyles };

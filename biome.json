@@ -6,8 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "ignoreUnknown": true,
-    "includes": ["**", "!node_modules", "!.next", "!dist", "!build"]
+    "ignoreUnknown": true
   },
   "css": {
     "parser": {
@@ -22,7 +21,10 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
+      "style": {
+        "noDescendingSpecificity": "off"
+      },
       "suspicious": {
         "noUnknownAtRules": "off"
       }

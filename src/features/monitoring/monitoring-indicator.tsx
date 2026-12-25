@@ -360,10 +360,6 @@ export function NexusMonitoringIndicator({
               {view.unit ?? ui.indicator.quarterly.unitHeader}
             </span>
           }
-          description={fill(ui.indicator.quarterly.description, {
-            dateField: lowerBusinessDate,
-            period: periodLabel,
-          })}
           fill
           headingId="monitoring-indicator-quarters"
           title={ui.indicator.quarterly.title}
@@ -487,9 +483,6 @@ export function NexusMonitoringIndicator({
         <div className={styles.indicatorInsightGrid}>
           {showCountingPanel ? (
             <MonitoringCard
-              description={fill(ui.indicator.counting.description, {
-                id: view.id,
-              })}
               fill
               headingId="monitoring-indicator-counting"
               title={ui.indicator.counting.title}
@@ -508,7 +501,6 @@ export function NexusMonitoringIndicator({
 
           {view.analytics ? (
             <MonitoringCard
-              description={view.analytics.description}
               fill
               headingId="monitoring-indicator-breakdown"
               title={view.analytics.title}
@@ -546,10 +538,6 @@ export function NexusMonitoringIndicator({
               {fill(ui.common.openTarget, { label: view.houseLabel })}
             </NexusWorkspaceLinkButton>
           }
-          description={fill(ui.indicator.records.description, {
-            id: view.id,
-            period: periodLabel,
-          })}
           headingId="monitoring-indicator-records"
           inlineHeader={false}
           title={ui.indicator.records.title}
@@ -813,7 +801,6 @@ export function NexusMonitoringIndicator({
         <summary>{ui.indicator.rules.summaryTitle}</summary>
         <div>
           <MonitoringCard
-            description={ui.indicator.rules.cardDescription}
             headingId="monitoring-indicator-rule"
             title={ui.indicator.rules.cardTitle}
           >

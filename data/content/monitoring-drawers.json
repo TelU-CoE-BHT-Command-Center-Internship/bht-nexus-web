@@ -173,7 +173,6 @@
     },
     "manualValueCard": {
       "title": "Catat Realisasi KM",
-      "description": "Catat realisasi konsolidasi atau status kelembagaan secara teraudit ke buku besar KM.",
       "quarterLabel": "Periode / Triwulan",
       "annualOption": "Total Tahunan",
       "valueLabel": "Nilai realisasi",
@@ -361,7 +360,6 @@
     },
     "manualValueCard": {
       "title": "Record Realization",
-      "description": "Record consolidated or programmatic realization audited in the workspace KM ledger.",
       "quarterLabel": "Reporting period",
       "annualOption": "Annual total",
       "valueLabel": "Realization value",
