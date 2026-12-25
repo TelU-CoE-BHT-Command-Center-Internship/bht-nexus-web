@@ -77,9 +77,7 @@ To undo a bad version, open the project in Vercel and press **Instant Rollback**
 
 The same rules hold in `bht-landing_page` and `bht-nexus-web`.
 
-- Code, comments, commits, pull requests and documents are in English. Texts of the site are in Indonesian and English, in `data/`.
-- One branch per change, named `feat/...`, `fix/...`, `chore/...` or `docs/...`, and one pull request to `main`. A direct push to `main` is refused.
-- The title of a pull request follows [Conventional Commits](https://www.conventionalcommits.org), for example `fix(members): keep the filter after a reload`. The pull request is squashed, and its title becomes the commit on `main`.
+- Language, names, comments, branches, commits, pull requests and issues: [CONTRIBUTING.md](CONTRIBUTING.md). A direct push to `main` is refused.
 - A pull request is merged when the job `quality` in `.github/workflows/ci.yml` has passed on a branch that contains the newest `main`. The job looks for secrets, then runs lint, types, tests and the build. On `main` it also fails on a package with a known weakness of level high or critical.
 - Lint accepts no warning. An exception is a `biome-ignore` line with its reason.
 - Package versions are exact, and a package or file without a user is removed.
