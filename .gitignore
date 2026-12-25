@@ -1,63 +1,21 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# packages and build output
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# local working files and manual check output
-/tmp/
-.playwright-cli/
-playwright-report/
-test-results/
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
+# secrets and local settings
 .env*
 !.env.example
+*.pem
+.vercel/
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# local tool configuration that is not shared
-/.claude/launch.json
-
-.vercel
-
-# secrets and assistant files are never committed
-.env
-.env.*
-!.env.example
-AGENTS.md
-CLAUDE.md
-GEMINI.md
+# assistant files
 .claude/
 .codex/
 .cursor/
 .opencode/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
 skills-lock.json

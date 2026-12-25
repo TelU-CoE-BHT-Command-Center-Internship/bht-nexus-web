@@ -39,7 +39,7 @@ export const MEMBER_ORIGINAL_MAX_CHARS = 500_000;
 // In pixels
 export const MAX_WORKING_CANVAS_EDGE = 4096;
 
-// Pembesaran terbesar penyunting avatar
+// Largest zoom of the avatar editor
 export const AVATAR_MAX_ZOOM = 4;
 
 // In bytes

@@ -132,6 +132,7 @@ export function NexusDashboardHeader({
       }
     }
     resetDismissedAnnouncementsForSession();
+    // biome-ignore lint/suspicious/noDocumentCookie: the server reads this cookie, no Cookie Store API
     document.cookie = `${NEXUS_CLUSTER_COOKIE}=; path=/; max-age=0`;
     /* Full navigation, so workspace pages do not stay in the browser cache. */
     window.location.replace(content.signOutHref);

@@ -17,8 +17,6 @@ export type NexusMonitoringEligibility =
   | { reason: string; state: "ineligible" }
   | { reason: string; state: "undetermined" };
 
-export type NexusEligibilityState = NexusMonitoringEligibility["state"];
-
 const eligible: NexusMonitoringEligibility = { state: "eligible" };
 
 function ineligible(reason: string): NexusMonitoringEligibility {

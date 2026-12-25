@@ -131,7 +131,6 @@
       "breakdownUnclassified": "Belum terklasifikasi",
       "breakdownDetailTemplate": "{percent}% dari {population} {unitLabel}",
       "recordFormsTitle": "Bentuk Rekam Pembentuk",
-      "recordFormsDescription": "Bentuk rekam resmi pembentuk realisasi {category} periode ini menurut kosakata rumah asalnya.",
       "recordUnitLabel": "rekam",
       "countingDetails": {
         "counted": "Memenuhi ketentuan indikator pada periode ini",
@@ -147,9 +146,7 @@
       "quarterOutOfPeriod": "Di luar tahun evaluasi",
       "quarterUnmapped": "Belum terpetakan",
       "km14BreakdownTitle": "Kuartil Jurnal yang Dihitung",
-      "km14BreakdownDescription": "Sebaran kuartil jurnal pembentuk realisasi indikator ini (peringkat reputasi jurnal, bukan triwulan).",
       "km13BreakdownTitle": "Bentuk Karya yang Dihitung",
-      "km13BreakdownDescription": "Bentuk karya pembentuk realisasi indikator ini, mencakup jurnal bereputasi selain Q1/Q2 serta book chapter.",
       "indicatorBreakdownSliceDetail": "{value} rekam · {percent}%",
       "fields": {
         "authors": "Penulis",
@@ -318,7 +315,6 @@
       "breakdownUnclassified": "Unclassified",
       "breakdownDetailTemplate": "{percent}% of {population} {unitLabel}",
       "recordFormsTitle": "Forming Record Types",
-      "recordFormsDescription": "Official record types forming {category} realization this period, using source data home terms.",
       "recordUnitLabel": "records",
       "countingDetails": {
         "counted": "Meets the indicator requirements in this period",
@@ -334,9 +330,7 @@
       "quarterOutOfPeriod": "Outside evaluation year",
       "quarterUnmapped": "Not mapped yet",
       "km14BreakdownTitle": "Counted Journal Quartiles",
-      "km14BreakdownDescription": "Journal quartiles forming this indicator's achievement (journal reputation rank, not quarters).",
       "km13BreakdownTitle": "Counted Work Types",
-      "km13BreakdownDescription": "Work types forming this indicator's achievement, covering reputable non-Q1/Q2 journals and book chapters.",
       "indicatorBreakdownSliceDetail": "{value} records · {percent}%",
       "fields": {
         "authors": "Authors",

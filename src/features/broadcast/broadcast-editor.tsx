@@ -424,7 +424,7 @@ const BroadcastImageNode = Node.create({
 });
 
 /* ------------------------------------------------------------------ */
-/* Perilaku editor                                                     */
+/* Editor behaviour                                                    */
 /* ------------------------------------------------------------------ */
 
 type BroadcastEditorBehaviorOptions = {
@@ -618,7 +618,7 @@ function createBroadcastExtensions(callbacks: BroadcastEditorBehaviorOptions) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Keadaan perkakas                                                    */
+/* Toolbar state                                                       */
 /* ------------------------------------------------------------------ */
 
 type BroadcastBlockStyle = "paragraph" | "subtitle" | "title";

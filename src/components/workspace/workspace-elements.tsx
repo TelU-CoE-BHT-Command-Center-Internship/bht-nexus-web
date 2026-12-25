@@ -346,5 +346,3 @@ export function NexusWorkspaceLoadError({
     />
   );
 }
-
-export { styles as nexusWorkspaceElementStyles };

@@ -70,13 +70,11 @@ function DomainCell({
 }
 
 export function NexusMonitoringRecentUpdates({
-  description,
   emptyDescription,
   headingId = "monitoring-summary-recent-updates",
   title,
   updates,
 }: {
-  description?: string;
   emptyDescription?: string;
   headingId?: string;
   title?: string;
@@ -98,8 +96,6 @@ export function NexusMonitoringRecentUpdates({
       ...otherPageSizes.map(pageSizeOption),
     ],
   };
-  const resolvedDescription =
-    description ?? ui.recentUpdates.defaultDescription;
   const resolvedEmptyDescription =
     emptyDescription ?? ui.recentUpdates.defaultEmptyDescription;
   const resolvedTitle = title ?? ui.recentUpdates.defaultTitle;
@@ -118,11 +114,7 @@ export function NexusMonitoringRecentUpdates({
 
   return (
     <div className={styles.summaryUpdates}>
-      <MonitoringCard
-        description={resolvedDescription}
-        headingId={headingId}
-        title={resolvedTitle}
-      >
+      <MonitoringCard headingId={headingId} title={resolvedTitle}>
         <div className={styles.summaryUpdatesTable}>
           <NexusWorkspaceRecordTable
             locale={locale}

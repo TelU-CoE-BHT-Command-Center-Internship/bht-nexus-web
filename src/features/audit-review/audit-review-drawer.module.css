@@ -1,5 +1,3 @@
-/* biome-ignore-all lint/style/noDescendingSpecificity: Scoped review blocks use unrelated semantic descendants; source order is intentional. */
-
 .reviewOverview,
 .reviewSection,
 .reviewDecisionSection {

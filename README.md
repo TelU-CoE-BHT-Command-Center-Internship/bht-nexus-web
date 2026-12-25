@@ -2,30 +2,30 @@
 
 Web interface of BHT-Nexus, the workspace of the Center of Excellence Biomedical & Healthcare Technology, Telkom University. Live at https://coe-bht-nexus.vercel.app. The interface defaults to Indonesian (`id` at `/nexus/...`) with an English mode (`en` at `/en/nexus/...`).
 
-Login, sessions, permissions and data live in [`bht-nexus-server`](https://github.com/TelU-CoE-BHT-Command-Center-Internship/bht-nexus-server). This repository only calls its API and keeps no token in the browser (the session is an HTTP-only cookie from the server). Pages whose server service is not ready use preview data, listed in `docs/preview-data.md`.
+Login, sessions, permissions and data live in [`bht-nexus-server`](https://github.com/TelU-CoE-BHT-Command-Center-Internship/bht-nexus-server). This repository only calls its API and keeps no token in the browser (the session is an HTTP-only cookie from the server). Pages whose server service is not ready use preview data, listed in `docs/web/frontend/preview-data.md` of the `bht-nexus-docs` repository.
 
 ## Run
 
-Needs Node 24 and, to sign in, a running `bht-nexus-server`.
+Needs Node 24 and, to sign in, a running `bht-nexus-server`. The web starts on http://localhost:3001, because the local server holds port 3000.
 
 ```bash
 npm ci
 cp .env.example .env.local
-npm run dev -- --port 3001
+npm run dev
 ```
 
-Port 3001 because the local server usually holds 3000. Run the backend separately via `bht_nexus-backend` or `bht_nexus-deployment`.
+To keep the packages out of this folder, run in Podman instead: `podman compose -f compose.dev.yaml up`. The command for the checks is in `compose.dev.yaml`.
 
-To keep the packages out of this folder, run in Podman instead: `podman compose -f compose.dev.yaml up` starts the web on port 3001, and the checks command is in `compose.dev.yaml`. `node_modules` and `.next` then live in Podman volumes.
-
-Before a change is proposed:
+## Checks
 
 ```bash
-npm run check
-npm run audit:deps
+npm run check        # lint, types, tests and build
+npm run check:leaks  # secrets in tracked files, needs Git
+npm run audit:deps   # packages with a known weakness
+npm run format       # repairs format and import order
 ```
 
-`npm run check` validates the GitHub config, the route table, colour contrast, leaked secrets, lint, types and the production build.
+`npm test` checks the page addresses, the rights of the system roles, equal words in both languages, the field rules of the forms and the colour contrast.
 
 ## Settings
 
@@ -50,7 +50,7 @@ Server addresses are set in `.env.local`, see `.env.example`. Limits, sizes and 
 | `src/lib/`        | Server API client and session helpers                                                                                                                        |
 | `data/`           | `assets/` (brand, icons, posters, stock images), `content/` (`{ id, en }` `.json` dictionaries), and root `.json` reference data                             |
 | `configs/`        | Settings: limits, server addresses, landing page address, and `routes.ts` (page addresses in both languages)                                                 |
-| `scripts/`        | Quality checks, including `check-routes.mjs`, `check-roles.mjs`, and `check-i18n.mjs`                                                                        |
+| `scripts/`        | The checks behind `npm test` and `npm run check:leaks`                                                                                                       |
 
 Server data enters through small adapters (for example `src/shared/members/member-server.ts`), which translate API answers into the shape the components already use.
 
@@ -58,10 +58,21 @@ Server data enters through small adapters (for example `src/shared/members/membe
 
 Product scope, design guide and the data boundary are in the `bht_nexus-docs` repository, under `docs/web/`. The public landing page is a separate site (`bht_landing_page`); routes that used to serve it here redirect there.
 
-## Deploy
+## Publishing
 
-`main` deploys manually via the Vercel CLI (`vercel deploy --prod`) under `liamours-projects`. GitHub Actions auto-deploy was removed on 2026-12-05.
+A merge into `main` publishes nothing. The server deployment builds the image of `Containerfile` with the `bht-nexus-deployment` repository. The site on Vercel is published by hand with `vercel deploy --prod`.
 
 ## Rules
 
-Work goes through a branch and a pull request, except maintenance by the administrator. Never commit passwords, tokens, personal data or `.env` files; `npm run hooks:install` adds a pre-commit check for leaks. The repository is public for review only; no reuse licence is set.
+The same rules hold in `bht-landing_page` and `bht-nexus-web`.
+
+- Code, comments, commits, pull requests and documents are in English. Texts of the site are in Indonesian and English, in `data/`.
+- One branch per change, named `feat/...`, `fix/...`, `chore/...` or `docs/...`, and one pull request to `main`. A direct push to `main` is refused.
+- The title of a pull request follows [Conventional Commits](https://www.conventionalcommits.org), for example `fix(members): keep the filter after a reload`. The pull request is squashed, and its title becomes the commit on `main`.
+- A pull request is merged when the job `quality` in `.github/workflows/ci.yml` has passed on a branch that contains the newest `main`. The job looks for secrets, then runs lint, types, tests and the build. On `main` it also fails on a package with a known weakness of level high or critical.
+- Lint accepts no warning. An exception is a `biome-ignore` line with its reason.
+- Package versions are exact, and a package or file without a user is removed.
+- Passwords, tokens, personal data and `.env` files are never committed.
+- `ci.yml`, `tsconfig.json`, `components.json`, `check-leaks.mjs` and the settings files of Git, npm, Node and the editor are equal in both repositories, except that the landing page also ignores its two generated files. A change to one is made in both.
+
+The repository is public for review only; no reuse licence is set.

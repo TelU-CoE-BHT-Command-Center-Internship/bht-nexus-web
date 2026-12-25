@@ -75,7 +75,6 @@
     "summaryAnalytics": {
       "chartUnit": "Jumlah indikator",
       "domainChartTitle": "Pemenuhan Target per Domain",
-      "domainChartDescription": "Status indikator terhadap target tahunan {period} di setiap domain.",
       "domainChartAria": "Status target {period} pada sembilan domain KM: {reached} tercapai, {notReached} di bawah target, {unavailable} belum dihitung.",
       "gaugeTitle": "Capaian terhadap Target Tahunan",
       "gaugeCenterLabel": "indikator memenuhi target",
@@ -86,7 +85,6 @@
     },
     "categoryProgress": {
       "title": "Capaian Indikator per Kategori",
-      "description": "Capaian setiap indikator dalam kategori {category}.",
       "selectLabel": "Pilih kategori indikator",
       "optionLabel": "{domain} · {count} indikator",
       "chartAria": "Capaian {count} indikator kategori {category}"
@@ -110,7 +108,6 @@
     },
     "recentUpdates": {
       "defaultTitle": "Pembaruan Data Terbaru",
-      "defaultDescription": "Data Resmi terakhir yang terkait indikator KM.",
       "defaultEmptyDescription": "Pembaruan akan muncul setelah Data Resmi dikaitkan dengan indikator KM.",
       "emptyTitle": "Belum ada pembaruan terkait indikator",
       "tableCaption": "Pembaruan Data Resmi terbaru yang terkait dengan indikator KM",
@@ -165,19 +162,16 @@
       "progress": {
         "unitHeader": "Capaian terhadap target",
         "title": "Pemenuhan Target per Indikator",
-        "description": "Tiap indikator dibandingkan dengan targetnya sendiri pada {period}, bukan dijumlahkan menjadi satu angka {domain}.",
         "chartAria": "Capaian {count} indikator {domain} terhadap targetnya masing-masing pada {period}"
       },
       "sources": {
         "title": "Sebaran Rekam Pembentuk",
-        "description": "Rekam resmi berbeda yang membentuk realisasi indikator {domain} pada {period}, menurut rumah data resminya.",
         "emptyTitle": "Belum ada sumber realisasi",
         "emptyDescription": "Belum ada rekam resmi yang dikaitkan dengan indikator {domain} pada periode ini.",
         "chartAria": "Komposisi {count} rekam resmi pembentuk realisasi {domain} menurut rumah datanya"
       },
       "gaps": {
         "title": "Gap Target Terbesar",
-        "description": "Indikator di bawah target, diurutkan dari selisih terbesar. Batang menunjukkan capaian; angka menunjukkan kekurangannya.",
         "uncomputableTitle": "Selisih target belum dapat dihitung",
         "uncomputableDescription": "Belum ada indikator {domain} dengan realisasi dan target yang dapat dibandingkan pada periode ini.",
         "noGapTitle": "Tidak ada selisih terhadap target",
@@ -193,13 +187,10 @@
       },
       "counting": {
         "title": "Kesiapan Perhitungan",
-        "allCountedDescription": "Seluruh rekam resmi yang tertaut ke indikator {domain} memenuhi ketentuan indikatornya pada periode berjalan.",
-        "partialCountedDescription": "Sebagian rekam resmi tertaut {domain} tidak masuk realisasi; alasannya tercatat pada rincian indikator.",
         "emptyTitle": "Belum ada rekam tertaut"
       },
       "table": {
         "title": "Capaian Indikator {domain}",
-        "description": "Menampilkan {shown} dari {total} indikator {domain}. Buka rincian untuk menelusuri rekam resmi pembentuk realisasinya.",
         "filterLegend": "Saring indikator menurut status",
         "filters": {
           "all": "Semua",
@@ -224,7 +215,6 @@
       },
       "recentUpdates": {
         "title": "Pembaruan Data {domain} Terbaru",
-        "description": "Data Resmi terakhir yang terkait indikator {domain}.",
         "emptyDescription": "Pembaruan akan muncul setelah Data Resmi dikaitkan dengan indikator {domain}."
       }
     },
@@ -259,7 +249,6 @@
       "quarterly": {
         "title": "Realisasi per Triwulan",
         "unitHeader": "Jumlah rekam",
-        "description": "Rekam yang dihitung sebagai realisasi, dikelompokkan per {dateField} pada {period} atau triwulan yang dilaporkan.",
         "chartAria": "Sebaran {count} rekam realisasi {id} per triwulan pada {period}: {breakdown}.",
         "undatedCanCorrect": "{count} rekam belum masuk triwulan karena {dateField} dan triwulan kosong, tetap masuk hitungan tahunan. Lengkapi lewat Koreksi data.",
         "undatedReadOnly": "{count} rekam belum terpetakan ke triwulan karena {dateField} dan triwulan kosong, tetapi tetap masuk realisasi tahunan.",
@@ -273,13 +262,11 @@
         "noComparableTarget": "Target yang dapat dibandingkan sebagai satu angka belum tersedia."
       },
       "counting": {
-        "title": "Kesiapan Perhitungan",
-        "description": "Sebagian rekam resmi tertaut ke {id} tidak dihitung; alasan tiap rekam tercantum di bawah."
+        "title": "Kesiapan Perhitungan"
       },
       "analyticsChartAria": "Cincin komposisi {population} {unitLabel} yang dihitung sebagai realisasi {id}. {breakdown}.",
       "records": {
         "title": "Data Pembentuk Realisasi",
-        "description": "Rekam resmi tertaut ke {id} pada {period}, termasuk yang belum dihitung. Klik judul untuk melihat alasan dan bukti.",
         "emptyTitle": "Belum ada rekam tertaut",
         "emptyDescription": "Belum ada rekam resmi tertaut ke {id}; rekam muncul di sini setelah lolos Tinjauan dan dikaitkan.",
         "quarterFilterLegend": "Saring rekam menurut triwulan",
@@ -306,7 +293,6 @@
       "rules": {
         "summaryTitle": "Definisi indikator",
         "cardTitle": "Aturan Pengukuran",
-        "cardDescription": "Definisi yang digunakan untuk pengukuran indikator pada periode evaluasi ini.",
         "unitLabel": "Satuan",
         "definitionLabel": "Definisi",
         "purposeLabel": "Tujuan",
@@ -394,7 +380,6 @@
     "summaryAnalytics": {
       "chartUnit": "Number of indicators",
       "domainChartTitle": "Target Achievement by Domain",
-      "domainChartDescription": "Indicator status against the {period} annual target in each domain.",
       "domainChartAria": "{period} target status across nine KM domains: {reached} met, {notReached} below target, {unavailable} not computed.",
       "gaugeTitle": "Progress Toward Annual Targets",
       "gaugeCenterLabel": "indicators meeting target",
@@ -405,7 +390,6 @@
     },
     "categoryProgress": {
       "title": "Indicator Achievement by Category",
-      "description": "Achievement of each indicator in the {category} category.",
       "selectLabel": "Select indicator category",
       "optionLabel": "{domain} · {count} indicators",
       "chartAria": "Achievement of {count} indicators in the {category} category"
@@ -429,7 +413,6 @@
     },
     "recentUpdates": {
       "defaultTitle": "Latest Data Updates",
-      "defaultDescription": "Latest Official Data linked to KM indicators.",
       "defaultEmptyDescription": "Updates will appear after Official Data is linked to KM indicators.",
       "emptyTitle": "No indicator-linked updates yet",
       "tableCaption": "Latest Official Data updates linked to KM indicators",
@@ -484,19 +467,16 @@
       "progress": {
         "unitHeader": "Achievement vs target",
         "title": "Target Achievement by Indicator",
-        "description": "Each indicator compares to its own target in {period}; targets are not summed into one {domain} total.",
         "chartAria": "Achievement of {count} {domain} indicators against their respective targets in {period}"
       },
       "sources": {
         "title": "Contributing Record Distribution",
-        "description": "Distinct official records forming {domain} indicator realization in {period}, by their official data home.",
         "emptyTitle": "No realization sources yet",
         "emptyDescription": "No official records have been linked to {domain} indicators in this period yet.",
         "chartAria": "Composition of {count} official records forming {domain} realization by data home"
       },
       "gaps": {
         "title": "Largest Target Gaps",
-        "description": "Indicators below target, sorted by largest shortfall. Bars show progress toward target; numbers show the remaining gap.",
         "uncomputableTitle": "Target gaps cannot be computed yet",
         "uncomputableDescription": "No {domain} indicators have comparable realization and target figures in this period yet.",
         "noGapTitle": "No shortfall against targets",
@@ -512,13 +492,10 @@
       },
       "counting": {
         "title": "Calculation Readiness",
-        "allCountedDescription": "All official records linked to {domain} indicators meet their indicator rules in the current period.",
-        "partialCountedDescription": "Not all linked {domain} records count toward realization; reasons appear in each indicator's details.",
         "emptyTitle": "No linked records yet"
       },
       "table": {
         "title": "{domain} Indicator Achievement",
-        "description": "Showing {shown} of {total} {domain} indicators. Open details to inspect the official records forming each realization.",
         "filterLegend": "Filter indicators by status",
         "filters": {
           "all": "All",
@@ -543,7 +520,6 @@
       },
       "recentUpdates": {
         "title": "Latest {domain} Data Updates",
-        "description": "Latest Official Data linked to {domain} indicators.",
         "emptyDescription": "Updates will appear after Official Data is linked to {domain} indicators."
       }
     },
@@ -578,7 +554,6 @@
       "quarterly": {
         "title": "Realization by Quarter",
         "unitHeader": "Record count",
-        "description": "Counted records grouped by {dateField} in {period}; undated records fall under their reported quarter.",
         "chartAria": "Quarterly distribution of {count} counted records for {id} in {period}: {breakdown}.",
         "undatedCanCorrect": "{count} counted records lack {dateField} and reported quarter, but still join the annual total. Fill them via Data correction.",
         "undatedReadOnly": "{count} counted records lack {dateField} and reported quarter, yet still count toward the annual total.",
@@ -592,13 +567,11 @@
         "noComparableTarget": "A target comparable as a single number is not available yet."
       },
       "counting": {
-        "title": "Calculation Readiness",
-        "description": "Not all official records linked to {id} form its realization. Each record's reason is listed below."
+        "title": "Calculation Readiness"
       },
       "analyticsChartAria": "Composition ring of {population} {unitLabel} counted toward {id} realization. {breakdown}.",
       "records": {
         "title": "Contributing Official Data",
-        "description": "Official records linked to {id} in {period}, including uncounted ones. Open a record to view its reason, evidence, and source.",
         "emptyTitle": "No linked records yet",
         "emptyDescription": "No official records are linked to {id} yet; they appear here after passing Review and linking.",
         "quarterFilterLegend": "Filter records by quarter",
@@ -625,7 +598,6 @@
       "rules": {
         "summaryTitle": "Indicator definition",
         "cardTitle": "Measurement Rules",
-        "cardDescription": "Definitions used to measure this indicator in the current evaluation period.",
         "unitLabel": "Unit",
         "definitionLabel": "Definition",
         "purposeLabel": "Purpose",

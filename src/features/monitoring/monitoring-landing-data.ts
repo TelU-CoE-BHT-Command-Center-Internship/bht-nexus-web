@@ -68,7 +68,3 @@ export function getNexusMonitoringLandingData(
     updates: nexusMonitoringUpdates(records),
   };
 }
-
-export type NexusMonitoringLandingData = ReturnType<
-  typeof getNexusMonitoringLandingData
->;
