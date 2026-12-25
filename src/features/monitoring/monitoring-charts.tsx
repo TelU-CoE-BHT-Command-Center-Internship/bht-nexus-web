@@ -159,6 +159,13 @@ export function MonitoringDomainTargetChart({
       },
       responsive: [
         {
+          // Beside the menu the chart is too narrow for nine level domain names
+          breakpoint: 1440,
+          options: {
+            xaxis: { labels: { rotate: -35, rotateAlways: true } },
+          },
+        },
+        {
           breakpoint: 640,
           options: {
             dataLabels: { style: { fontSize: "10px" } },

@@ -296,6 +296,7 @@
 }
 
 .completenessList li[data-status="not-available"],
+.completenessList li[data-status="not-recorded"],
 .completenessList li[data-status="not-applicable"] {
   border-color: #dce2ea;
   background: #f8fafc;
@@ -324,6 +325,7 @@ li[data-status="unresolved"] .completenessMarker {
 }
 
 li[data-status="not-available"] .completenessMarker,
+li[data-status="not-recorded"] .completenessMarker,
 li[data-status="not-applicable"] .completenessMarker {
   background: #e9eef5;
   color: #5d6b82;
@@ -368,6 +370,7 @@ li[data-status="unresolved"] .completenessStatus {
 }
 
 li[data-status="not-available"] .completenessStatus,
+li[data-status="not-recorded"] .completenessStatus,
 li[data-status="not-applicable"] .completenessStatus {
   background: #e9eef5;
   color: #506078;

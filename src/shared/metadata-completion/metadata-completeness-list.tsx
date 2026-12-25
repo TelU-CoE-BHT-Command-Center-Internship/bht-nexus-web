@@ -43,6 +43,7 @@ const markerByState = {
   available: "✓",
   "not-applicable": "—",
   "not-available": "−",
+  "not-recorded": "−",
   unresolved: "?",
 } satisfies Record<MetadataCompletionFieldState, string>;
 

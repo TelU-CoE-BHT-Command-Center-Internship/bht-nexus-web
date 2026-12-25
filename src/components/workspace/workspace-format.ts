@@ -27,26 +27,6 @@ function normalizedTimestamp(value: string) {
   return `${trimmed}+07:00`;
 }
 
-/** Shows an ISO instant in the CoE BHT operating zone (WIB). */
-export function formatTimestamp(value: string): string {
-  const date = new Date(normalizedTimestamp(value));
-  if (Number.isNaN(date.getTime())) return value;
-
-  const parts = new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    hour: "2-digit",
-    hourCycle: "h23",
-    minute: "2-digit",
-    month: "2-digit",
-    timeZone: WIB_TIME_ZONE,
-    year: "2-digit",
-  }).formatToParts(date);
-  const partValue = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((part) => part.type === type)?.value ?? "";
-
-  return `${partValue("hour")}:${partValue("minute")} ${partValue("day")}-${partValue("month")}-${partValue("year")}`;
-}
-
 /**
  * Formats user actions in the product's Indonesian audit vocabulary. The
  * server can later replace the source timestamp without changing the UI.

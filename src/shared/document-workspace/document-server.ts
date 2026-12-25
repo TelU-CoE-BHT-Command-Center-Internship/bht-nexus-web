@@ -2,7 +2,7 @@
 
 import { DOCUMENT_INDEX_REFRESH_MS } from "@configs/limits";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { formatTimestamp } from "@/components/workspace/workspace-format";
+import { formatAuditTimestamp } from "@/components/workspace/workspace-format";
 import type { Locale } from "@/i18n/locales";
 import { apiErrorMessage } from "@/lib/api-client";
 import { type DocumentSummary, listAllDocuments } from "@/lib/api-documents";
@@ -67,7 +67,7 @@ export function nexusDocumentFromServer(
       : getAutomationStatusLabel(locale, status),
     title: document.title,
     updatedAt: document.createdAt,
-    updatedLabel: formatTimestamp(document.createdAt),
+    updatedLabel: formatAuditTimestamp(document.createdAt, locale),
   };
 }
 

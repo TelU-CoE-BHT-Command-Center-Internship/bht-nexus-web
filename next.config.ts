@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
       { source: "/en", destination: "/en/nexus", permanent: false },
       {
         source: "/anggota",
-        destination: `${LANDING_URL}/anggota`,
+        destination: `${LANDING_URL}/members`,
         permanent: false,
       },
       {

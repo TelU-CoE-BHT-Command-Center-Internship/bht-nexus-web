@@ -18,9 +18,8 @@ import {
 } from "@/shared/metadata-completion/metadata-completeness-list";
 import { NexusMetadataCompletionForm } from "@/shared/metadata-completion/metadata-completion-form";
 import {
-  isMetadataCompletionFieldKey,
-  metadataCompletionFieldState,
   metadataCompletionResolvedValue,
+  withMetadataFieldState,
 } from "@/shared/metadata-completion/metadata-completion-model";
 import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import { parseBusinessDate } from "@/shared/official-records/monitoring-quarter";
@@ -236,19 +235,7 @@ function getMetadataItems(
   );
 
   items.push(...officialReportedQuarterItems(publication, locale));
-  return items.map((item) => ({
-    ...item,
-    fieldState: isMetadataCompletionFieldKey(item.key)
-      ? metadataCompletionFieldState(
-          publication.resolvedMetadata,
-          item.key,
-          isMissing(item.key as PublicationCompletionFieldKey),
-        )
-      : // An empty field is not shown as available just because no completion rule covers it
-        item.value === text.belumTercatat
-        ? "unresolved"
-        : "available",
-  }));
+  return withMetadataFieldState(items, publication, text.belumTercatat);
 }
 
 export function NexusPublicationDetail({

@@ -307,7 +307,7 @@
  * The users table sits inside the detail panel, not at full page width, so its width floor is
  * lowered from the shared table rule.
  */
-.roleDetailPanel table {
+.roleDetailPanel table:has(th[data-column]) {
   min-width: 43rem;
 }
 

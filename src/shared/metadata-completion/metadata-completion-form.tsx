@@ -136,7 +136,7 @@ export function NexusMetadataCompletionForm({
     formFields.flatMap((key) => {
       const resolution = normalizedResolutions[key];
 
-      if (!resolution || resolution.status !== "provided") return [];
+      if (resolution?.status !== "provided") return [];
       if (resolution.value.length === 0) return [];
 
       const error = metadataCompletionValueError(text, key, resolution.value);

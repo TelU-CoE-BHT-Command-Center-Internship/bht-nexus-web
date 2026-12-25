@@ -115,17 +115,6 @@ function SuggestionIcon() {
   );
 }
 
-function ReviewIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M7 4.5h7l3 3V19H7z" />
-      <path d="M14 4.5V8h3M10 12h4M10 15h4" />
-      <circle cx="7.5" cy="16.5" r="3.5" />
-      <path d="m6.2 16.5.9.9 1.8-2" />
-    </svg>
-  );
-}
-
 function LinkEvidenceIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">

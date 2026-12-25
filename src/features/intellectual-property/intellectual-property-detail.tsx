@@ -16,10 +16,9 @@ import {
 } from "@/shared/metadata-completion/metadata-completeness-list";
 import { NexusMetadataCompletionForm } from "@/shared/metadata-completion/metadata-completion-form";
 import {
-  isMetadataCompletionFieldKey,
   type MetadataCompletionResolutions,
-  metadataCompletionFieldState,
   metadataCompletionResolvedValue,
+  withMetadataFieldState,
 } from "@/shared/metadata-completion/metadata-completion-model";
 import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import {
@@ -186,16 +185,7 @@ function getMetadataItems(
   ];
 
   items.push(...officialReportedQuarterItems(record, locale));
-  return items.map((item) => ({
-    ...item,
-    fieldState: isMetadataCompletionFieldKey(item.key)
-      ? metadataCompletionFieldState(
-          record.resolvedMetadata,
-          item.key,
-          isMissing(item.key as IntellectualPropertyCompletionFieldKey),
-        )
-      : "available",
-  }));
+  return withMetadataFieldState(items, record, text.belumTercatat);
 }
 
 export function NexusIntellectualPropertyDetail({
