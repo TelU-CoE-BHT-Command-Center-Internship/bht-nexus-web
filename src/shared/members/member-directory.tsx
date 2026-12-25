@@ -275,7 +275,7 @@ export function NexusMemberDirectory({
           pageLabel={text.halaman}
           pageSizeValue={String(pageSize)}
           previousPageLabel={text.halamanAnggotaSebelumnya}
-          rangePrefix="Menampilkan"
+          rangePrefix={text.showing}
           totalUnit={text.anggota}
         />
       ) : null}

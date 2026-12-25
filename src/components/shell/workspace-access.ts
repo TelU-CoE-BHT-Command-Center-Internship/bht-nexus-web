@@ -1,5 +1,6 @@
 import { systemRoleFirstScreen, systemRolePriority } from "@configs/roles";
 import systemRolesData from "@data/system_roles.json";
+import { shellText } from "@/components/shell/shell-text";
 import type { Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import type { NexusReviewCapabilities } from "@/shared/review-session/review-session";
@@ -194,21 +195,6 @@ type NexusServerPermission =
   | "user_role.manage"
   | "user_role.read";
 
-const serverRoleLabels: Record<NexusServerRoleName, Record<Locale, string>> = {
-  admin: { en: "Admin", id: "Admin" },
-  auditor: { en: "Auditor", id: "Auditor" },
-  cluster_head: { en: "Cluster Head", id: "Ketua Klaster" },
-  director: { en: "Director", id: "Pimpinan" },
-  external_partner: { en: "External Partner", id: "Mitra Eksternal" },
-  intern: { en: "Intern", id: "Magang" },
-  member: { en: "Member", id: "Anggota" },
-  officer: { en: "Officer", id: "Pengurus" },
-};
-
-function isServerRoleName(value: string): value is NexusServerRoleName {
-  return Object.hasOwn(serverRoleLabels, value);
-}
-
 /**
  * Mirror of the default permissions of each system role in `data/system_roles.json` (synced from
  * the backend). Used only while the server has not answered the account's effective permissions;
@@ -221,9 +207,8 @@ const serverRolePermissions = new Map<string, readonly string[]>(
 
 /** Role label for the user identity; roles outside the system catalogue are shown as they are. */
 export function nexusServerRoleLabel(roleName: string, locale: Locale): string {
-  return isServerRoleName(roleName)
-    ? serverRoleLabels[roleName][locale]
-    : roleName;
+  const labels: Record<string, string> = shellText(locale).roles;
+  return Object.hasOwn(labels, roleName) ? labels[roleName] : roleName;
 }
 
 function preferredNavigationIdsForRoles(

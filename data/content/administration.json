@@ -230,7 +230,8 @@
     "stepReview": "Tinjau",
     "undanganDibuat": "Undangan dibuat",
     "kelolaHubunganPersonname": "Kelola hubungan · {personName}",
-    "tinjauPerubahan": "Tinjau perubahan"
+    "tinjauPerubahan": "Tinjau perubahan",
+    "showing": "Menampilkan"
   },
   "en": {
     "buangDanKeluar": "Discard and leave",
@@ -463,6 +464,7 @@
     "stepReview": "Review",
     "undanganDibuat": "Invitation created",
     "kelolaHubunganPersonname": "Manage link · {personName}",
-    "tinjauPerubahan": "Review change"
+    "tinjauPerubahan": "Review change",
+    "showing": "Showing"
   }
 }
