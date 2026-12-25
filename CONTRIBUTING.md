@@ -4,15 +4,15 @@ These rules hold in every repository of the CoE BHT Command Center organization.
 
 ## Language
 
-| Part | Language |
-|---|---|
-| Names in code: files, folders, variables, functions, types, tables, columns, tests, scripts, environment variables | English |
-| Code comments, log lines, error messages for developers, script output, test titles | English |
-| API documentation (Swagger), also when the endpoint answers in Indonesian | English |
-| GitHub: branches, commits, tags, releases, pull requests, issues, labels, reviews, replies, workflow and step names | English |
-| README and developer documents | English |
+| Part                                                                                                                     | Language                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Names in code: files, folders, variables, functions, types, tables, columns, tests, scripts, environment variables       | English                                                                              |
+| Code comments, log lines, error messages for developers, script output, test titles                                      | English                                                                              |
+| API documentation (Swagger), also when the endpoint answers in Indonesian                                                | English                                                                              |
+| GitHub: branches, commits, tags, releases, pull requests, issues, labels, reviews, replies, workflow and step names      | English                                                                              |
+| README and developer documents                                                                                           | English                                                                              |
 | Text that a user of the product reads or hears: screens, screen-reader labels, emails, answers of the app, web addresses | Indonesian and English, kept in the data and translation files, not between the code |
-| User guides for the CoE | Indonesian, with English where the documentation site has both |
+| User guides for the CoE                                                                                                  | Indonesian, with English where the documentation site has both                       |
 
 - Git history is not rewritten. Old commits, branches and closed pull requests keep their language.
 - Indonesian that still stands in the code is translated in the change that touches that part, or in one change of its own that alters no behaviour. New Indonesian is not added.
@@ -27,24 +27,24 @@ These rules hold in every repository of the CoE BHT Command Center organization.
 - A test title is a sentence that states the behaviour: `rejects an unknown cluster`. A test file has the name of what it tests, not of a work phase.
 - One English word for one idea in all repositories:
 
-| Word on the screen | Name in code |
-|---|---|
-| Tinjauan | `review` |
-| Anggota | `member` |
-| Klaster | `cluster`; the backend already stores it as `division` |
-| Konten | `content` |
-| Hibah | `grant` |
-| Rekam | `record` |
-| Pengajuan | `submission` |
-| Kegiatan | `activity` |
-| Peran | `role` |
-| Pembimbing | `supervisor` |
-| Karya | `work` |
-| Pemberi dana | `funder` |
-| Mitra | `partner` |
-| Berita | `news` |
-| Pustaka | `library` |
-| Kontrak Manajemen, KM | `km` |
+| Word on the screen    | Name in code                                           |
+| --------------------- | ------------------------------------------------------ |
+| Tinjauan              | `review`                                               |
+| Anggota               | `member`                                               |
+| Klaster               | `cluster`; the backend already stores it as `division` |
+| Konten                | `content`                                              |
+| Hibah                 | `grant`                                                |
+| Rekam                 | `record`                                               |
+| Pengajuan             | `submission`                                           |
+| Kegiatan              | `activity`                                             |
+| Peran                 | `role`                                                 |
+| Pembimbing            | `supervisor`                                           |
+| Karya                 | `work`                                                 |
+| Pemberi dana          | `funder`                                               |
+| Mitra                 | `partner`                                              |
+| Berita                | `news`                                                 |
+| Pustaka               | `library`                                              |
+| Kontrak Manajemen, KM | `km`                                                   |
 
 - The style of the language applies: `camelCase` and `PascalCase` in TypeScript, `snake_case` in Python and SQL. Files keep the pattern of their folder.
 
@@ -72,17 +72,17 @@ Two programs make their own branches: Dependabot (`dependabot/...`) and the cont
 
 Conventional Commits: `<type>(<optional area>): <what changes>`.
 
-| Type | Use |
-|---|---|
-| `feat` | A user or developer can do something new |
-| `fix` | A fault is gone |
-| `docs` | Only documents |
-| `refactor` | The same behaviour with other code |
-| `test` | Only tests |
-| `perf` | The same result, faster |
-| `ci`, `build`, `chore` | Workflows, packages, upkeep |
-| `content` | Content of the landing page, written by the content editor |
-| `revert` | An earlier change is taken back |
+| Type                   | Use                                                        |
+| ---------------------- | ---------------------------------------------------------- |
+| `feat`                 | A user or developer can do something new                   |
+| `fix`                  | A fault is gone                                            |
+| `docs`                 | Only documents                                             |
+| `refactor`             | The same behaviour with other code                         |
+| `test`                 | Only tests                                                 |
+| `perf`                 | The same result, faster                                    |
+| `ci`, `build`, `chore` | Workflows, packages, upkeep                                |
+| `content`              | Content of the landing page, written by the content editor |
+| `revert`               | An earlier change is taken back                            |
 
 - Write an order in the present tense, no full stop, up to 72 characters: `fix: count each visitor behind the proxy`.
 - The body says why, when the title does not show it. A breaking change gets `!` after the type and a line `BREAKING CHANGE:`.
@@ -140,12 +140,12 @@ Passwords, keys, `.env` files, KM data, member details, grant names and amounts,
 
 ## Quick answers
 
-| Question | Answer |
-|---|---|
-| May I write a comment or commit in Indonesian? | No. English everywhere except the text users read |
-| May I rename an Indonesian key? | Yes, if only this repository uses it. No, if it is stored or shared |
-| Must I translate old code? | Only the part you touch, and never the Git history |
-| How do I name a branch? | `fix/sign-in-limit` |
-| What goes into a pull request? | What, Why, Checked, Risk |
-| When do I open an issue? | When it is not solved the same day |
-| Who approves? | Nobody else needs to while one developer works here. The checks must pass |
+| Question                                       | Answer                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| May I write a comment or commit in Indonesian? | No. English everywhere except the text users read                         |
+| May I rename an Indonesian key?                | Yes, if only this repository uses it. No, if it is stored or shared       |
+| Must I translate old code?                     | Only the part you touch, and never the Git history                        |
+| How do I name a branch?                        | `fix/sign-in-limit`                                                       |
+| What goes into a pull request?                 | What, Why, Checked, Risk                                                  |
+| When do I open an issue?                       | When it is not solved the same day                                        |
+| Who approves?                                  | Nobody else needs to while one developer works here. The checks must pass |
