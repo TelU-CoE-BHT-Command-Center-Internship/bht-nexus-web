@@ -2,7 +2,6 @@
 
 import {
   COLLECTION_DEFAULT_PAGE_SIZE,
-  COLLECTION_JOBS_FETCH_LIMIT,
   COLLECTION_PAGE_SIZES,
   COLLECTION_POLL_IDLE_MS,
   COLLECTION_POLL_RETRY_MS,
@@ -63,8 +62,8 @@ import {
   getJob,
   type JobAttemptRecord,
   type JobRecord,
+  listAllJobs,
   listJobAttempts,
-  listJobs,
   retryJob,
   syncReviewCasesFromJob,
 } from "@/lib/api-jobs";
@@ -297,7 +296,6 @@ export function NexusScraperSearch({
   );
 
   const [jobs, setJobs] = useState<CollectionJob[]>([]);
-  const [jobsTotal, setJobsTotal] = useState<number | null>(null);
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
   const [loadJobsError, setLoadJobsError] = useState<string | null>(null);
   const [jobsRequest, setJobsRequest] = useState(0);
@@ -323,19 +321,18 @@ export function NexusScraperSearch({
   // biome-ignore lint/correctness/useExhaustiveDependencies: jobsRequest only changes when the user retries
   useEffect(() => {
     let cancelled = false;
-    listJobs({ kind: "scraper", limit: COLLECTION_JOBS_FETCH_LIMIT })
-      .then((result) => {
+    listAllJobs("scraper")
+      .then((records) => {
         if (cancelled) return;
-        const fetched = result.data.map((record) =>
+        const fetched = records.map((record) =>
           jobRecordToCollectionJob(record, locale, text),
         );
         setJobs((current) => [
           ...current.filter((job) => job.id.startsWith("local-")),
           ...fetched,
         ]);
-        setJobsTotal(result.meta.total);
         setLoadJobsError(null);
-        for (const record of result.data) {
+        for (const record of records) {
           if (inProgressStatuses.has(record.status)) {
             void pollJob(record.publicId);
           }
@@ -530,7 +527,7 @@ export function NexusScraperSearch({
       label: text.metrics.jobsLabel,
       tone: "completed" as const,
       unit: text.metrics.unit,
-      value: isLoadingJobs ? null : (jobsTotal ?? jobs.length),
+      value: isLoadingJobs ? null : jobs.length,
     },
     {
       icon: <CollectionIcon name="clock" />,
@@ -716,7 +713,6 @@ export function NexusScraperSearch({
           submittedAtLabel: formatTimestamp(now.toISOString()),
         };
         setJobs((current) => [queued, ...current]);
-        setJobsTotal((total) => (total === null ? total : total + 1));
         setFeedback({ message: text.form.queuedNotice, tone: "success" });
         setName("");
         setSintaUrl("");

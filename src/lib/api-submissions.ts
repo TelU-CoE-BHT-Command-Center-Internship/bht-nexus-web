@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@configs/api";
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 
 /** Manual submission as the server receives it. */
@@ -32,6 +33,45 @@ export type ManualSubmissionDraft = {
   updatedAt: string;
   values: Record<string, string>;
 };
+
+export type ManualSubmissionRevision = {
+  publicId: string;
+  receiptNumber: string;
+  recordType: string;
+  title: string;
+  evaluationPeriod: string | null;
+  values: Record<string, unknown>;
+  evidenceUrl: string | null;
+  note: string | null;
+  reason: string | null;
+};
+
+export async function listManualSubmissionRevisions(
+  domain: ManualSubmissionInput["domain"],
+): Promise<ManualSubmissionRevision[]> {
+  try {
+    const result = await apiFetch<{ revisions: ManualSubmissionRevision[] }>(
+      `/submissions/revisions/${domain}`,
+    );
+    return result.revisions;
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 404) return [];
+    throw error;
+  }
+}
+
+export async function reviseManualSubmission(
+  publicId: string,
+  input: Pick<
+    ManualSubmissionInput,
+    "evaluationPeriod" | "evidenceUrl" | "note" | "values"
+  >,
+): Promise<void> {
+  await apiFetch(`/submissions/${encodeURIComponent(publicId)}`, {
+    body: JSON.stringify(input),
+    method: "PATCH",
+  });
+}
 
 export async function getManualSubmissionDraft(
   domain: ManualSubmissionInput["domain"],
@@ -112,6 +152,13 @@ export function previewSpreadsheetImport(
     body: form,
     method: "POST",
   });
+}
+
+/** A plain link: the browser saves the file and sends the session cookie itself. */
+export function importTemplateHref(
+  domain: ManualSubmissionInput["domain"],
+): string {
+  return `${API_BASE_URL}/submissions/import/template?domain=${domain}`;
 }
 
 export function confirmSpreadsheetImport(

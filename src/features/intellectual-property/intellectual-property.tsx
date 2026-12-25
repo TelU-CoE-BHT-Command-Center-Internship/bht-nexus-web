@@ -11,7 +11,6 @@ import {
 import {
   NexusWorkspaceEmptyState,
   NexusWorkspaceLoadError,
-  NexusWorkspaceNotice,
   NexusWorkspaceResultMeta,
 } from "@/components/workspace/workspace-elements";
 import {
@@ -45,7 +44,6 @@ import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
 import { requestHouseRecordCompletion } from "@/lib/api-house-records";
 import { NexusMemberContextFilter } from "@/shared/members/member-context";
 import {
@@ -85,6 +83,7 @@ const NexusIntellectualPropertyDetail = dynamic(() =>
 );
 
 type NexusIntellectualPropertyProps = {
+  canOpenReviews: boolean;
   canReadMembers: boolean;
   content: NexusIntellectualPropertyContent;
   initialMemberId?: string;
@@ -257,6 +256,7 @@ function createProtectionConfig(
 }
 
 export function NexusIntellectualProperty({
+  canOpenReviews,
   canReadMembers,
   content,
   initialMemberId,
@@ -268,7 +268,6 @@ export function NexusIntellectualProperty({
   const catalog = useNexusIntellectualPropertyCatalog(initialMemberId);
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
   const reviewSession = useOptionalNexusReviewSession();
-  const [completionError, setCompletionError] = useState("");
   const records = catalog.records;
   const isCatalogLoading = catalog.state === "loading";
   const [currentPage, setCurrentPage] = useState(1);
@@ -377,30 +376,26 @@ export function NexusIntellectualProperty({
     setCurrentPage(1);
   };
 
-  const submitProposal = (
+  const submitProposal = async (
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
   ) => {
     if (!reviewSession) return;
-    setCompletionError("");
-    requestHouseRecordCompletion("intellectual-properties", recordId, {
+    const { reviewCasePublicId } = await requestHouseRecordCompletion(
+      "intellectual-properties",
+      recordId,
+      {
+        note,
+        proposals: toCompletionProposals(resolutions),
+      },
+    );
+    reviewSession.createCompletionProposal(
+      reviewCasePublicId,
+      recordId,
+      resolutions,
       note,
-      proposals: toCompletionProposals(resolutions),
-    })
-      .then(() => {
-        reviewSession.createCompletionProposal(
-          "PLG-KI-2026",
-          recordId,
-          resolutions,
-          note,
-        );
-      })
-      .catch((error: unknown) => {
-        setCompletionError(
-          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
-        );
-      });
+    );
   };
 
   const rows = visible.map((record) => {
@@ -439,7 +434,12 @@ export function NexusIntellectualProperty({
         primary: (
           <NexusWorkspaceTablePrimary
             onClick={open}
-            subtitle={`${intellectualPropertyCreatorNames(record)} · ${text.protections[record.protection]}`}
+            subtitle={[
+              intellectualPropertyCreatorNames(record),
+              text.protections[record.protection],
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             title={record.title}
           />
         ),
@@ -533,11 +533,6 @@ export function NexusIntellectualProperty({
       title={content.title}
       titleId="intellectual-property-title"
     >
-      {completionError ? (
-        <NexusWorkspaceNotice tone="danger">
-          {completionError}
-        </NexusWorkspaceNotice>
-      ) : null}
       <NexusMemberContextFilter
         clearHref={workspaceHref(locale, "intellectual-property")}
         memberId={initialMemberId}
@@ -696,6 +691,7 @@ export function NexusIntellectualProperty({
 
       {selected ? (
         <NexusIntellectualPropertyDetail
+          canOpenReviews={canOpenReviews}
           creatorsState={
             recordDetail.state === "error"
               ? "error"

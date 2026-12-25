@@ -12,7 +12,6 @@ import {
 import {
   NexusWorkspaceEmptyState,
   NexusWorkspaceLoadError,
-  NexusWorkspaceNotice,
   NexusWorkspaceResultMeta,
 } from "@/components/workspace/workspace-elements";
 import {
@@ -45,7 +44,6 @@ import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-tab
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
 import { requestPublicationCompletion } from "@/lib/api-publications";
 import { NexusMemberContextFilter } from "@/shared/members/member-context";
 import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
@@ -415,7 +413,6 @@ export function NexusPublications({
   const columns = publicationColumns(text);
   const catalog = useNexusPublicationCatalog(initialMemberId);
   const reviewSession = useOptionalNexusReviewSession();
-  const [completionError, setCompletionError] = useState("");
   const records = catalog.records;
   const isCatalogLoading = catalog.state === "loading";
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
@@ -571,30 +568,25 @@ export function NexusPublications({
     setCurrentPage(1);
   };
 
-  const submitCompletionProposal = (
+  const submitCompletionProposal = async (
     publicationId: string,
     resolutions: PublicationCompletionResolutions,
     note: string,
   ) => {
     if (!reviewSession) return;
-    setCompletionError("");
-    requestPublicationCompletion(publicationId, {
+    const { reviewCasePublicId } = await requestPublicationCompletion(
+      publicationId,
+      {
+        note,
+        proposals: toCompletionProposals(resolutions),
+      },
+    );
+    reviewSession.createCompletionProposal(
+      reviewCasePublicId,
+      publicationId,
+      resolutions,
       note,
-      proposals: toCompletionProposals(resolutions),
-    })
-      .then(() => {
-        reviewSession.createCompletionProposal(
-          "PLG-2026",
-          publicationId,
-          resolutions,
-          note,
-        );
-      })
-      .catch((error: unknown) => {
-        setCompletionError(
-          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
-        );
-      });
+    );
   };
 
   const rows = visiblePublications.map((publication) => {
@@ -651,8 +643,10 @@ export function NexusPublications({
               publication.citations === null
                 ? text.belumTersinkron
                 : publication.citationProvider
-                  ? `${publication.citationProvider} · berkala`
-                  : "sitasi tercatat"
+                  ? fill(text.penyediaBerkala, {
+                      provider: publication.citationProvider,
+                    })
+                  : text.sitasiTercatat
             }
             tone={publication.citations === null ? "neutral" : "info"}
           />
@@ -759,11 +753,6 @@ export function NexusPublications({
       title={content.title}
       titleId="publications-title"
     >
-      {completionError ? (
-        <NexusWorkspaceNotice tone="danger">
-          {completionError}
-        </NexusWorkspaceNotice>
-      ) : null}
       <NexusMemberContextFilter
         clearHref={workspaceHref(locale, "publications")}
         memberId={initialMemberId}

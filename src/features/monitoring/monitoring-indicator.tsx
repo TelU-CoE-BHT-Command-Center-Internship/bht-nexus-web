@@ -227,6 +227,8 @@ export function NexusMonitoringIndicator({
     view.numberFormat === "currency_idr"
       ? undefined
       : (view.unit ?? ui.common.recordUnit);
+  // Text written by formatMonitoringValue already carries the percent sign
+  const textSuffix = view.numberFormat === "percent" ? undefined : unitSuffix;
   const realizationDetail =
     view.realizationMode === "manual"
       ? ui.indicator.metrics.realizationManualDetail
@@ -380,7 +382,7 @@ export function NexusMonitoringIndicator({
                           locale,
                         ),
                         label: point.label,
-                        unitLabel: unitSuffix ?? "",
+                        unitLabel: textSuffix ?? "",
                       }).trim(),
                     )
                     .join(", "),
@@ -418,10 +420,10 @@ export function NexusMonitoringIndicator({
                         view.numberFormat,
                         locale,
                       )}
-                      {unitSuffix ? (
+                      {textSuffix ? (
                         <>
                           {" "}
-                          <small>{unitSuffix}</small>
+                          <small>{textSuffix}</small>
                         </>
                       ) : null}
                     </dd>

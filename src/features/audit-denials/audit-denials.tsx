@@ -143,11 +143,11 @@ export function NexusAuditDenials({
         })
         .catch((error: unknown) => {
           if (request !== latestRequest.current) return;
-          setErrorMessage(apiErrorMessage(error, text.errorLabel));
+          setErrorMessage(apiErrorMessage(error, text.errorLabel, locale));
           setState("error");
         });
     },
-    [text.errorLabel],
+    [text.errorLabel, locale],
   );
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import {
 } from "@/components/workspace/workspace-format";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
+import { isRupiahAmount } from "@/lib/rupiah";
 import {
   kmIndicator,
   type NexusKmIndicatorId,
@@ -55,6 +56,8 @@ export type ManualFieldDefinition = {
   key: string;
   label: string;
   min?: string;
+  /** An amount in rupiah: a text, because a number field drops `1.500.000` without a message. */
+  money?: boolean;
   placeholder?: string;
   required?: boolean;
   type: "date" | "number" | "select" | "text" | "textarea" | "url";
@@ -74,6 +77,7 @@ type FieldSpec = {
   choices?: readonly ChoiceSpec[];
   key: string;
   min?: string;
+  money?: boolean;
   required?: boolean;
   textKey: FieldTextKey;
   type: ManualFieldDefinition["type"];
@@ -223,10 +227,19 @@ const nonPatentIntellectualPropertyFields: readonly FieldSpec[] = [
   },
 ];
 
+const fundingField: FieldSpec = {
+  key: "funding",
+  money: true,
+  required: false,
+  textKey: "funding",
+  type: "text",
+};
+
 const researchContractFields: readonly FieldSpec[] = [
   textField("ownerUnit", "ownerUnit", { wide: true }),
   textField("scheme", "schemeContract"),
   textField("partner", "partnerContract", { required: false }),
+  fundingField,
   {
     key: "startDate",
     required: false,
@@ -238,6 +251,7 @@ const researchContractFields: readonly FieldSpec[] = [
 
 const commercialContractFields: readonly FieldSpec[] = [
   textField("partner", "partnerCommercial", { required: false, wide: true }),
+  fundingField,
   {
     key: "startDate",
     required: true,
@@ -258,6 +272,7 @@ const proposalFields: readonly FieldSpec[] = [
   textField("scheme", "schemeGrant"),
   textField("partner", "partnerProposal", { required: false }),
   textField("funder", "funderGrant"),
+  fundingField,
   {
     key: "submissionDate",
     required: false,
@@ -272,6 +287,7 @@ const nonResearchProposalFields: readonly FieldSpec[] = [
   textField("scheme", "schemeProposal"),
   textField("funder", "funderProgram", { required: false }),
   textField("partner", "partnerProposal", { required: false }),
+  fundingField,
   {
     key: "submissionDate",
     required: false,
@@ -285,13 +301,7 @@ const nonResearchProgramCoreFields: readonly FieldSpec[] = [
   textField("scheme", "schemeProgram"),
   textField("team", "team", { wide: true }),
   textField("targetGroup", "targetGroup"),
-  {
-    key: "funding",
-    min: "0",
-    required: false,
-    textKey: "funding",
-    type: "number",
-  },
+  fundingField,
 ];
 
 const nonResearchServiceFields: readonly FieldSpec[] = [
@@ -724,6 +734,7 @@ function fieldFromSpec(
     key: spec.key,
     label: copy.label,
     min: spec.min,
+    money: spec.money,
     placeholder: copy.placeholder,
     required: spec.required,
     type: spec.type,
@@ -928,6 +939,11 @@ export function validateManualSubmissionFields(
           label: field.label,
         });
       }
+      if (value && field.money && !isRupiahAmount(value)) {
+        errors[field.key] = fill(text.validation.mustBeAmount, {
+          label: field.label,
+        });
+      }
       if (value && field.type === "number") {
         const numericValue = Number(value);
         if (!Number.isFinite(numericValue)) {
@@ -971,7 +987,9 @@ export function validateManualSubmissionFields(
     ];
     for (const key of samePeriodFields) {
       const dateValue = values[key];
-      if (!dateValue || !Number.isInteger(selectedYear)) continue;
+      // A returned case may have no period; the year 0 is not a period to compare with.
+      if (!dateValue || !values.evaluationPeriod?.trim()) continue;
+      if (!Number.isInteger(selectedYear)) continue;
       const entityYear = Number(dateValue.slice(0, 4));
       if (entityYear !== selectedYear) {
         const label = subtype?.fields.find((field) => field.key === key)?.label;
@@ -1316,7 +1334,7 @@ export function createManualSubmissionReviewRecord({
   comparisonCandidates,
   domain,
   id,
-  locale = "id",
+  locale,
   text,
   values,
 }: {
@@ -1324,7 +1342,7 @@ export function createManualSubmissionReviewRecord({
   comparisonCandidates: readonly ManualRecordComparisonCandidate[];
   domain: ManualSubmissionDomain;
   id: string;
-  locale?: Locale;
+  locale: Locale;
   text: ManualSubmissionText;
   values: ManualSubmissionValues;
 }): AuditReviewRecord {

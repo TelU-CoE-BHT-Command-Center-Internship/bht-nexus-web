@@ -25,7 +25,7 @@ export async function loadWorkspaceNotifications(
 
   const timeFormatter = new Intl.DateTimeFormat(
     locale === "en" ? "en-US" : "id-ID",
-    { dateStyle: "medium", timeStyle: "short" },
+    { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" },
   );
 
   return payload.notifications.map((item) => {

@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24.18.0-slim AS deps
+FROM docker.io/library/node:24.18.0-slim AS scaffold
 WORKDIR /app
-
 COPY package.json package-lock.json .npmrc ./
+
+FROM scaffold AS deps
 RUN npm ci
 
-FROM node:24.18.0-slim AS builder
-WORKDIR /app
+FROM scaffold AS builder
 
 ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
 ARG API_PROXY_TARGET=

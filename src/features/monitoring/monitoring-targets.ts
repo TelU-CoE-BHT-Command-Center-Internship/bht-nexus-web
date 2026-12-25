@@ -1,12 +1,8 @@
 import { fill } from "@/i18n/fill";
-import type { Locale } from "@/i18n/locales";
-import { MONITORING_WORKBOOK_INDICATORS } from "@/shared/content/monitoring-workbook";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
-import {
-  NEXUS_EVALUATION_PERIOD,
-  type NexusIndicatorTarget,
-} from "@/shared/official-records/monitoring-evaluation";
+import type { NexusIndicatorTarget } from "@/shared/official-records/monitoring-evaluation";
 
 /**
  * Evaluation periods registered in KM Monitoring. The period from the KM 2026 workbook is the
@@ -92,17 +88,11 @@ export function nexusTargetLookup(
     }
   }
 
-  const km1FallbackValue =
-    periodId === NEXUS_EVALUATION_PERIOD
-      ? (MONITORING_WORKBOOK_INDICATORS.find((item) => item.id === "KM-1")
-          ?.targetValue ?? null)
-      : null;
-
   return (indicatorId) =>
     byIndicator.get(indicatorId) ?? {
       literal: null,
       reference: fill(text.targetNotSetForPeriod, { periodId }),
-      value: indicatorId === "KM-1" ? km1FallbackValue : null,
+      value: null,
       version: 0,
     };
 }
@@ -137,7 +127,9 @@ export function nexusTargetDisplay(
   },
   locale: Locale,
 ) {
-  if (target.value !== null) return String(target.value);
+  if (target.value !== null) {
+    return new Intl.NumberFormat(INTL_LOCALE[locale]).format(target.value);
+  }
   if (target.literal !== null) return target.literal;
   return monitoringCoreText(locale).targetNotSet;
 }

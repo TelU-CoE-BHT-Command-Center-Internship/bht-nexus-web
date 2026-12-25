@@ -1,3 +1,4 @@
+import { DOCUMENT_UPLOAD_CLASSIFICATION } from "@configs/api";
 import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
 
 export type DocumentClassification =
@@ -57,10 +58,13 @@ export function reindexDocument(publicId: string): Promise<unknown> {
   });
 }
 
-export function uploadDocument(file: File): Promise<UploadedDocument> {
+export function uploadDocument(
+  file: File,
+  title: string,
+): Promise<UploadedDocument> {
   const body = new FormData();
   body.append("file", file);
-  body.append("title", file.name.replace(/\.[^.]+$/, ""));
-  body.append("classification", "internal");
+  body.append("title", title);
+  body.append("classification", DOCUMENT_UPLOAD_CLASSIFICATION);
   return apiFetch("/documents/upload", { body, method: "POST" });
 }

@@ -209,7 +209,15 @@
         "description": "Kegiatan dan pengabdian yang melibatkan anggota ini."
       }
     },
-    "bukaProfil": "Buka profil"
+    "bukaProfil": "Buka profil",
+    "menyiapkanFoto": "Menyiapkan foto…",
+    "terapkanFoto": "Terapkan foto",
+    "gunakanFormatResearcherid": "Gunakan format ResearcherID, misalnya AAB-1234-2026.",
+    "pengguna": "pengguna",
+    "diizinkanTampil": "Diizinkan tampil",
+    "disembunyikan": "Disembunyikan",
+    "muatUlangDirektori": "Muat ulang direktori",
+    "lanjutkanMengisi": "Lanjutkan mengisi"
   },
   "en": {
     "belumTercatat": "Not recorded",
@@ -421,6 +429,14 @@
         "description": "Activities and community service that involve this member."
       }
     },
-    "bukaProfil": "Open profile"
+    "bukaProfil": "Open profile",
+    "menyiapkanFoto": "Preparing photo…",
+    "terapkanFoto": "Use photo",
+    "gunakanFormatResearcherid": "Use the ResearcherID format, for example AAB-1234-2026.",
+    "pengguna": "user",
+    "diizinkanTampil": "Shown to the public",
+    "disembunyikan": "Hidden",
+    "muatUlangDirektori": "Reload directory",
+    "lanjutkanMengisi": "Continue filling in"
   }
 }

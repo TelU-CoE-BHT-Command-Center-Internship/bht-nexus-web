@@ -10,33 +10,47 @@ export type WorkType =
 
 export type Quartile = "Q1" | "Q2" | "Q3" | "Q4";
 
-export type PublicationSummary = {
-  citationCount: number;
-  createdAt: string;
-  /** Last update time, including completions and corrections. */
-  updatedAt?: string;
-  doi: string | null;
-  evidenceUrl?: string | null;
-  kmIndicators?: string[];
-  publicId: string;
-  publishedOn?: string | null;
-  quartile: Quartile | null;
-  reportedQuarter?: 1 | 2 | 3 | 4 | null;
-  sjr: number | null;
-  title: string;
-  venue: string | null;
-  workType: WorkType;
-  year: number;
-};
-
 export type PublicationAuthorEntry = {
   authorNameRaw: string;
   authorOrder: number;
   memberPublicId: string | null;
 };
 
+/**
+ * Approved answer for a field that has no value. The reason is null for a role that may not read
+ * the review.
+ */
+export type FieldResolutions = Record<
+  string,
+  { reason: string | null; status: "not-applicable" | "not-available" }
+>;
+
+export type PublicationSummary = {
+  /** Absent from a server older than the names in the lists. */
+  authors?: PublicationAuthorEntry[];
+  citationCount: number;
+  createdAt: string;
+  /** Last update time, including completions and corrections. */
+  updatedAt?: string;
+  doi: string | null;
+  evidenceUrl?: string | null;
+  /** Absent from a server older than the answers on the record. */
+  fieldResolutions?: FieldResolutions;
+  kmIndicators?: string[];
+  publicId: string;
+  publishedOn?: string | null;
+  quartile: Quartile | null;
+  reportedQuarter?: 1 | 2 | 3 | 4 | null;
+  sjr: number | null;
+  /** Absent from a server older than the source list. */
+  sources?: { capturedAt: string; source: string; sourceUrl: string | null }[];
+  title: string;
+  venue: string | null;
+  workType: WorkType;
+  year: number;
+};
+
 export type PublicationDetail = PublicationSummary & {
-  authors: PublicationAuthorEntry[];
   issnL: string | null;
 };
 

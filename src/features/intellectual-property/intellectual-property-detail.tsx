@@ -44,6 +44,7 @@ import { NexusRecordTrailCorrections } from "@/shared/official-records/record-tr
 import { NexusIntellectualPropertyIcon } from "./intellectual-property-icons";
 
 type NexusIntellectualPropertyDetailProps = {
+  canOpenReviews: boolean;
   creatorsState?: "error" | "loading" | "ready";
   onClose: () => void;
   /** Without a requester, this section is not shown. */
@@ -51,7 +52,7 @@ type NexusIntellectualPropertyDetailProps = {
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: IntellectualPropertyProposal;
   record: NexusIntellectualPropertyView;
 };
@@ -198,6 +199,7 @@ function getMetadataItems(
 }
 
 export function NexusIntellectualPropertyDetail({
+  canOpenReviews,
   creatorsState,
   onClose,
   onSubmitProposal,
@@ -476,13 +478,15 @@ export function NexusIntellectualPropertyDetail({
             {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
-        <Link
-          className={detail.reviewLink}
-          href={workspaceHref(locale, "reviews")}
-          prefetch={false}
-        >
-          {text.bukaAntreanTinjauan} <ArrowIcon />
-        </Link>
+        {canOpenReviews ? (
+          <Link
+            className={detail.reviewLink}
+            href={workspaceHref(locale, "reviews")}
+            prefetch={false}
+          >
+            {text.bukaAntreanTinjauan} <ArrowIcon />
+          </Link>
+        ) : null}
       </section>
 
       <NexusRecordTrailCorrections
@@ -491,11 +495,13 @@ export function NexusIntellectualPropertyDetail({
         trail={trail}
       />
 
-      {record.missingFields.length > 0 && onSubmitProposal ? (
+      {record.missingFields.length + record.optionalFields.length > 0 &&
+      onSubmitProposal ? (
         <NexusMetadataCompletionForm
           missingFields={record.missingFields}
           onClose={onClose}
           onSubmitProposal={onSubmitProposal}
+          optionalFields={record.optionalFields}
           proposal={proposal}
           recordId={record.id}
           sectionIndex={

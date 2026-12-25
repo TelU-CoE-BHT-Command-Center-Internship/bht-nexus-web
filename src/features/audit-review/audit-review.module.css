@@ -7,11 +7,77 @@
   min-width: 56rem;
 }
 
+.queue th[data-column="select"],
+.queue td[data-column="select"] {
+  width: 2.75rem;
+  text-align: center;
+}
+
+.queue input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--color-brand-navy);
+  cursor: pointer;
+}
+
+.batchBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #c9d6ea;
+  border-radius: 0.6rem;
+  margin-block: 0.6rem 1rem;
+  background: #eaf0f8;
+  color: var(--color-brand-navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.batchBar p {
+  margin: 0;
+}
+
+.batchResult {
+  margin-block: 0.6rem 1rem;
+}
+
+.batchResult ul {
+  max-height: 16rem;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.batchResult li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 1px solid #e3e9f2;
+  font-size: 0.78rem;
+}
+
+.batchResult li button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-navy);
+  cursor: pointer;
+  font-weight: 700;
+  text-align: left;
+}
+
 .queue th[data-column="primary"] {
   width: 23.5%;
 }
 
-.queue th[data-column="type"],
+/* Fits the longest word of a record type ("internasional") on one line. */
+.queue th[data-column="type"] {
+  width: 7rem;
+}
+
 .queue th[data-column="source"],
 .queue th[data-column="owner"] {
   width: 10.5%;

@@ -171,6 +171,11 @@
     gap: 0.75rem;
   }
 
+  /* In a column the 16rem basis above would be a height, leaving a gap under the heading */
+  .header > div:first-child {
+    flex-basis: auto;
+  }
+
   .actionsColumn,
   .actions {
     width: 100%;

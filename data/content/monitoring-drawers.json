@@ -34,6 +34,7 @@
       "historyEmpty": "Belum ada target yang ditetapkan untuk periode ini.",
       "historySummary": "Riwayat target periode {periodId} ({count})",
       "integerError": "Isi bilangan bulat 0 atau lebih.",
+      "numberError": "Isi angka 0 atau lebih.",
       "newTargetAria": "Target baru {id} {label}",
       "newTargetPlaceholder": "Target baru",
       "noDifferenceNotice": "Belum ada target yang berbeda dari target yang berlaku.",
@@ -103,6 +104,7 @@
       "discardCorrectionDescription": "Isian koreksi yang belum disimpan akan dihapus.",
       "discardCorrectionTitle": "Buang koreksi rekam?",
       "evidenceAriaLabel": "Eviden rekam",
+      "evidenceAnswered": "Menurut keputusan Tinjauan, eviden rekam ini tidak tersedia atau tidak berlaku.",
       "evidenceInternal": "Eviden rekam ini tersimpan internal, sehingga tidak tersedia tautan publik yang dapat dibuka dari sini.",
       "evidenceNoteLabel": "Catatan eviden",
       "evidencePublic": "Eviden rekam ini dapat dibuka langsung dari sumber publik yang tercatat pada rekam resmi.",
@@ -166,7 +168,8 @@
       "unsavedTitle": "Buang koreksi rekam?",
       "yearFormatError": "Isi tahun dengan empat angka.",
       "yearHint": "Tahun menentukan apakah rekam termasuk periode evaluasi.",
-      "yearLabel": "Tahun"
+      "yearLabel": "Tahun",
+      "fundingHint": "Dana kontrak riset nasional dan internasional dijumlahkan pada KM-1."
     },
     "manualValueCard": {
       "title": "Catat Realisasi KPI",
@@ -219,6 +222,7 @@
       "historyEmpty": "No targets have been set for this period yet.",
       "historySummary": "Target history for period {periodId} ({count})",
       "integerError": "Enter a whole number of 0 or more.",
+      "numberError": "Enter a number of 0 or more.",
       "newTargetAria": "New target {id} {label}",
       "newTargetPlaceholder": "New target",
       "noDifferenceNotice": "No target differs from the active target yet.",
@@ -288,6 +292,7 @@
       "discardCorrectionDescription": "Unsaved correction entries will be removed.",
       "discardCorrectionTitle": "Discard record correction?",
       "evidenceAriaLabel": "Record evidence",
+      "evidenceAnswered": "According to the Review decision, this record's evidence is not available or does not apply.",
       "evidenceInternal": "This record's evidence is stored internally, so no public link is available to open from here.",
       "evidenceNoteLabel": "Evidence note",
       "evidencePublic": "This record's evidence can be opened directly from the public source recorded on the official record.",
@@ -351,7 +356,8 @@
       "unsavedTitle": "Discard record correction?",
       "yearFormatError": "Enter the year as four digits.",
       "yearHint": "The year determines whether the record falls within the evaluation period.",
-      "yearLabel": "Year"
+      "yearLabel": "Year",
+      "fundingHint": "The funding of national and international research contracts is added up in KM-1."
     },
     "manualValueCard": {
       "title": "Record Realization",

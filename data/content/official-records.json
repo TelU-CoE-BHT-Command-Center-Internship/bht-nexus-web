@@ -34,7 +34,10 @@
       "reportedQuarter": "Triwulan dilaporkan",
       "submissionDate": "Tanggal pengajuan",
       "workType": "Bentuk karya",
-      "year": "Tahun"
+      "year": "Tahun",
+      "funding": "Nilai dana",
+      "partner": "Mitra",
+      "referenceNumber": "Nomor kontrak / proposal"
     },
     "workTypes": {
       "book": "Buku",
@@ -46,6 +49,7 @@
     "noKmIndicator": "Tidak terkait indikator KM",
     "emptied": "Dikosongkan",
     "quarter": "TW{value}",
+    "historyClosed": "Peran akun ini tidak dapat membaca riwayat rekam.",
     "sourcesLoading": "Memuat sumber pembentuk rekam ini…",
     "sourcesError": "Sumber pembentuk rekam ini belum dapat dimuat. Tutup lalu buka kembali rinciannya untuk mencoba lagi.",
     "sourcesNone": "Rekam ini tidak berasal dari kandidat Tinjauan, misalnya data awal sistem, sehingga tidak mempunyai sumber pembentuk.",
@@ -63,7 +67,10 @@
       "quartile": "Kuartil jurnal",
       "registrationNumber": "Nomor pencatatan",
       "reportedQuarter": "Triwulan dilaporkan",
-      "year": "Tahun"
+      "year": "Tahun",
+      "funding": "Nilai dana",
+      "partner": "Mitra",
+      "referenceNumber": "Nomor kontrak / proposal"
     },
     "reportedQuarter": "Triwulan dilaporkan",
     "quality": {
@@ -107,7 +114,10 @@
       "reportedQuarter": "Reported quarter",
       "submissionDate": "Submission date",
       "workType": "Type of work",
-      "year": "Year"
+      "year": "Year",
+      "funding": "Funding amount",
+      "partner": "Partner",
+      "referenceNumber": "Contract / proposal number"
     },
     "workTypes": {
       "book": "Book",
@@ -119,6 +129,7 @@
     "noKmIndicator": "Not linked to a KM indicator",
     "emptied": "Cleared",
     "quarter": "Q{value}",
+    "historyClosed": "The role of this account cannot read the history of a record.",
     "sourcesLoading": "Loading the sources of this record…",
     "sourcesError": "The sources of this record could not be loaded. Close and reopen its details to try again.",
     "sourcesNone": "This record does not come from a Review candidate, for example initial system data, so it has no source records.",
@@ -136,7 +147,10 @@
       "quartile": "Journal quartile",
       "registrationNumber": "Registration number",
       "reportedQuarter": "Reported quarter",
-      "year": "Year"
+      "year": "Year",
+      "funding": "Funding amount",
+      "partner": "Partner",
+      "referenceNumber": "Contract / proposal number"
     },
     "reportedQuarter": "Reported quarter",
     "quality": {

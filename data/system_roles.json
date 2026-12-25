@@ -55,7 +55,8 @@
       "kpi.read",
       "dashboard.read",
       "content.read",
-      "content.publish"
+      "content.publish",
+      "dashboard.export"
     ]
   },
   {
@@ -75,7 +76,8 @@
       "kpi.read",
       "dashboard.read",
       "content.read",
-      "content.edit"
+      "content.edit",
+      "dashboard.export"
     ]
   },
   {

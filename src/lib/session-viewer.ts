@@ -17,7 +17,7 @@ function initialsFromName(name: string): string {
 export function deriveDashboardViewer(
   user: NexusSessionUser,
   roles: readonly string[] | null,
-  locale: Locale = "id",
+  locale: Locale,
 ): DashboardViewer {
   const roleName = roles?.[0];
 

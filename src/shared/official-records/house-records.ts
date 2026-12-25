@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocale } from "@/i18n/use-locale";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import {
   type AcademicDetail,
@@ -40,6 +41,7 @@ export function useNexusHouseCatalog<House extends OfficialHouse, View>(
   errorFallback: string,
   memberPublicId?: string,
 ) {
+  const locale = useLocale();
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<View[]>([]);
   const [state, setState] = useState<NexusLoadState>("loading");
@@ -59,10 +61,10 @@ export function useNexusHouseCatalog<House extends OfficialHouse, View>(
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(apiErrorMessage(error, errorFallback));
+        setErrorMessage(apiErrorMessage(error, errorFallback, locale));
         setState("error");
       });
-  }, [divisionPublicId, errorFallback, house, memberPublicId, toView]);
+  }, [divisionPublicId, errorFallback, house, locale, memberPublicId, toView]);
 
   useLoadEffect(load);
 
@@ -76,6 +78,7 @@ export function useNexusHouseDetail<House extends OfficialHouse, View>(
   toView: (detail: HouseRecordShapes[House]["detail"]) => View,
   errorFallback: string,
 ) {
+  const locale = useLocale();
   const cache = useRef(new Map<string, View>());
   const latestRequest = useRef(0);
   const [detail, setDetail] = useState<{
@@ -108,13 +111,13 @@ export function useNexusHouseDetail<House extends OfficialHouse, View>(
         .catch((error: unknown) => {
           if (request !== latestRequest.current) return;
           setDetail({
-            errorMessage: apiErrorMessage(error, errorFallback),
+            errorMessage: apiErrorMessage(error, errorFallback, locale),
             notFound: apiErrorKind(error) === "not-found",
             state: "error",
           });
         });
     },
-    [errorFallback, house, toView],
+    [errorFallback, house, locale, toView],
   );
 
   useEffect(() => {

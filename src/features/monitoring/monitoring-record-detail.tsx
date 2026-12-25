@@ -88,6 +88,9 @@ function evidenceExplanation(
   if (record.evidenceUrl) {
     return text.evidencePublic;
   }
+  if (record.evidenceAnswered) {
+    return text.evidenceAnswered;
+  }
   if (record.evidenceTone === "waiting") {
     return text.evidenceWaiting;
   }

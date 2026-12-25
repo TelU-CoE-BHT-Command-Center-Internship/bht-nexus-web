@@ -279,9 +279,15 @@ function publicationRecord(
       name: author.name,
     })),
     evaluationPeriod: publication.evaluationPeriod,
-    evidenceLabel: publication.publisherUrl
-      ? text.publisherUrlAvailable
-      : text.evidenceStates.unrecorded,
+    evidenceLabel: metadataCompletionAvailabilityLabel(
+      metadataCompletionText(locale),
+      publication.resolvedMetadata,
+      "publisherUrl",
+      false,
+      publication.publisherUrl
+        ? text.publisherUrlAvailable
+        : text.evidenceStates.unrecorded,
+    ),
     evidenceState: publication.publisherUrl ? "public" : "unrecorded",
     family: "publications",
     house: nexusMonitoringSourceHouse("publications", locale),

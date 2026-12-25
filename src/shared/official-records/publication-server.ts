@@ -19,15 +19,18 @@ import {
 import { useLoadEffect } from "@/lib/use-load-effect";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
 import { nexusKmIndicators } from "@/shared/content/nexus-km-indicators";
+import { divideEmptyFields } from "@/shared/metadata-completion/metadata-completion-model";
+import { officialRecordsText } from "@/shared/official-records/official-records-text";
 import type {
   NexusPublicationView,
   PublicationCompletionFieldKey,
 } from "@/shared/official-records/publications-content";
 import { publicationsText } from "@/shared/official-records/publications-text";
+import { provenanceOf } from "@/shared/official-records/record-trail";
 
 /**
  * The only translator from server publications to the Publications page shape. Fields the server
- * has not answered (source trail, review decision, evaluation period, citation provider) are left
+ * has not answered (review decision, evaluation period, citation provider) are left
  * empty, never invented.
  */
 
@@ -48,7 +51,7 @@ function kmLinks(ids: readonly string[] | undefined) {
 }
 
 /** Same completeness rule as other official records, applied to server data. */
-function missingFields(
+function emptyFields(
   summary: PublicationSummary,
   type: NexusPublicationView["type"],
 ): PublicationCompletionFieldKey[] {
@@ -68,12 +71,11 @@ export function nexusPublicationFromServer(
 ): NexusPublicationView {
   const type = publicationTypes[summary.workType];
   const quartileApplies = type === "journal_article";
-  const missing = missingFields(summary, type);
   const doi = summary.doi?.trim() || undefined;
   const evidenceUrl = summary.evidenceUrl?.trim() || undefined;
 
   return {
-    authors: (detail?.authors ?? [])
+    authors: (summary.authors ?? [])
       .toSorted((first, second) => first.authorOrder - second.authorOrder)
       .map((author) => ({
         id: `${summary.publicId}-${author.authorOrder}`,
@@ -87,12 +89,13 @@ export function nexusPublicationFromServer(
     id: summary.publicId,
     identifier: detail?.issnL ?? undefined,
     kmLinks: kmLinks(summary.kmIndicators),
-    missingFields: missing,
-    provenance: [],
+    ...divideEmptyFields(emptyFields(summary, type), summary.fieldResolutions),
+    provenance: (summary.sources ?? []).map((source) =>
+      provenanceOf(officialRecordsText(locale), locale, source),
+    ),
     publicId: summary.publicId,
     publishedOn: summary.publishedOn ?? undefined,
     publisherUrl: doi ? `https://doi.org/${doi}` : evidenceUrl,
-    quality: missing.length > 0 ? "incomplete" : "complete",
     quartile: quartileApplies ? (summary.quartile ?? undefined) : undefined,
     quartileApplies,
     recordedAt: formatAuditTimestamp(summary.createdAt, locale),
@@ -139,7 +142,7 @@ export function useNexusPublicationCatalog(memberPublicId?: string) {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, text.publikasiResmiBelumDapatDimuat),
+          apiErrorMessage(error, text.publikasiResmiBelumDapatDimuat, locale),
         );
         setState("error");
       });
@@ -193,6 +196,7 @@ export function useNexusPublicationDetail(publicId: string | null) {
             errorMessage: apiErrorMessage(
               error,
               text.rincianPublikasiBelumDapatDimuat,
+              locale,
             ),
             notFound: apiErrorKind(error) === "not-found",
             state: "error",

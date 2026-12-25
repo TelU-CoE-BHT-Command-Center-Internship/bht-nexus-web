@@ -54,7 +54,7 @@ type NexusActivityDetailProps = {
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: ActivityProposal;
   record: NexusActivityView;
 };
@@ -512,11 +512,13 @@ export function NexusActivityDetail({
         trail={trail}
       />
 
-      {record.missingFields.length > 0 && onSubmitProposal ? (
+      {record.missingFields.length + record.optionalFields.length > 0 &&
+      onSubmitProposal ? (
         <NexusMetadataCompletionForm
           missingFields={record.missingFields}
           onClose={onClose}
           onSubmitProposal={onSubmitProposal}
+          optionalFields={record.optionalFields}
           proposal={proposal}
           recordId={record.id}
           sectionIndex={

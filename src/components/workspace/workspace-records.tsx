@@ -4,6 +4,8 @@ import { workspaceText } from "@/components/workspace/workspace-text";
 import type { Locale } from "@/i18n/locales";
 
 export type NexusWorkspaceRecordColumn = {
+  /** Shown in the table head instead of the label, for example a control. */
+  header?: ReactNode;
   id: string;
   label: string;
   primary?: boolean;
@@ -251,7 +253,7 @@ export function NexusWorkspaceRecordTable({
             <tr>
               {columns.map((column) => (
                 <th data-column={column.id} key={column.id} scope="col">
-                  {column.label}
+                  {column.header ?? column.label}
                 </th>
               ))}
             </tr>

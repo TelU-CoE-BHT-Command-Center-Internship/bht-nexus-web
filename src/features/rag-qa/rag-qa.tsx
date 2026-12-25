@@ -205,7 +205,8 @@ export function NexusRagQa({
         exchangeFromAnswer(result, content.locale, content.languages),
         ...current,
       ]);
-      setQuery("");
+      // The next question may already be in the field while this answer was awaited.
+      setQuery((current) => (current.trim() === question ? "" : current));
     } catch (cause) {
       setError(apiErrorMessage(cause, content.askErrorLabel, content.locale));
     } finally {

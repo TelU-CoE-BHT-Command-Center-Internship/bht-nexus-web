@@ -441,7 +441,7 @@
       "funding": {
         "label": "Dana (Rp, opsional)",
         "placeholder": "Contoh: 250000000",
-        "hint": "Masukkan angka tanpa pemisah ribuan. Boleh dikosongkan bila nominal belum ditetapkan atau dibatasi aksesnya."
+        "hint": "Tulis angka saja atau dengan titik sebagai pemisah ribuan. Boleh dikosongkan bila nominal belum ditetapkan atau dibatasi aksesnya."
       },
       "sdgAlignment": {
         "label": "Keterkaitan SDGs (opsional)",
@@ -659,6 +659,7 @@
       "fieldRequired": "{label} wajib diisi.",
       "evaluationPeriodRequired": "Periode evaluasi wajib diisi.",
       "evaluationPeriodRange": "Gunakan periode {earliest}–{latest}.",
+      "mustBeAmount": "{label} harus berupa angka rupiah bulat, misalnya 1500000 atau 1.500.000.",
       "mustBeNumber": "{label} harus berupa angka.",
       "minValue": "{label} minimal {min}.",
       "evidenceRequired": "Tautan bukti utama wajib diisi.",
@@ -704,6 +705,7 @@
       "savedOnServer": "Tersimpan di server · {time}",
       "draftSavedMessage": "Draft tersimpan di server dan dapat dibuka dari perangkat lain.",
       "draftSaveError": "Draft belum dapat disimpan ke server.",
+      "draftLoadError": "Draft di server belum dapat dibuka. Muat ulang halaman sebelum menyimpan draft baru, karena draft baru menggantikan yang lama.",
       "confirmCancel": "Pengajuan belum dikirim. Tetap kembali ke Data Resmi? Perubahan di luar draft akan hilang saat tab ditutup.",
       "submitError": "Pengajuan belum dapat dikirim. Isian Anda tetap tersimpan; coba kirim lagi.",
       "noAccessDescription": "Akun Anda belum dapat mengirim pengajuan ke Tinjauan. Hubungi pengurus CoE BHT bila capaian Anda perlu dicatat.",
@@ -740,8 +742,21 @@
       "cancelButton": "Batal",
       "savingDraft": "Menyimpan...",
       "saveDraftButton": "Simpan draft",
+      "deleteDraftButton": "Hapus draft",
+      "draftDeleteError": "Draft belum dapat dihapus dari server.",
       "submitting": "Mengirim…",
       "submitButton": "Kirim ke Tinjauan"
+    },
+    "revision": {
+      "title": "Pengajuan yang perlu direvisi",
+      "edit": "Revisi pengajuan",
+      "back": "Kembali ke pengajuan",
+      "feedback": "Catatan pemeriksa",
+      "loading": "Memuat pengajuan yang perlu direvisi…",
+      "loadError": "Pengajuan yang perlu direvisi gagal dimuat. Muat ulang halaman untuk mencoba lagi.",
+      "unavailable": "Pengajuan ini tidak tersedia untuk direvisi.",
+      "send": "Kirim ulang ke Tinjauan",
+      "success": "Revisi dikirim kembali ke Tinjauan"
     },
     "success": {
       "noEvidenceLink": "Belum ada tautan bukti",
@@ -778,7 +793,8 @@
     "spreadsheetImport": {
       "singleFormTab": "Formulir satuan",
       "spreadsheetTab": "Impor spreadsheet (XLSX / CSV)",
-      "intro": "Unggah berkas .xlsx atau .csv berisi daftar {noun} (kolom seperti title/judul, recordType/jenis, evaluationPeriod/tahun, doi, authors/penulis, venue/jurnal, evidenceUrl/tautanBukti). Setiap baris divalidasi dan dicek duplikatnya sebelum masuk antrean Tinjauan.",
+      "intro": "Unduh templat Excel, isi satu {noun} per baris, lalu unggah kembali. Setiap baris divalidasi dan dicek duplikatnya sebelum masuk Tinjauan. Beberapa nama dipisahkan dengan titik koma.",
+      "downloadTemplate": "Unduh templat Excel",
       "chooseFile": "Pilih berkas XLSX / CSV",
       "readingFile": "Membaca spreadsheet...",
       "downloadErrorCsv": "Unduh ringkasan galat (CSV)",
@@ -1247,7 +1263,7 @@
       "funding": {
         "label": "Funding (IDR, optional)",
         "placeholder": "Example: 250000000",
-        "hint": "Enter digits without thousands separators. May be left blank if the amount is not set or access-restricted."
+        "hint": "Enter digits only, or with dots as thousands separators. May be left blank if the amount is not set or access-restricted."
       },
       "sdgAlignment": {
         "label": "SDG alignment (optional)",
@@ -1465,6 +1481,7 @@
       "fieldRequired": "{label} is required.",
       "evaluationPeriodRequired": "Evaluation period is required.",
       "evaluationPeriodRange": "Use a period between {earliest} and {latest}.",
+      "mustBeAmount": "{label} must be a whole amount in rupiah, for example 1500000 or 1.500.000.",
       "mustBeNumber": "{label} must be a number.",
       "minValue": "{label} must be at least {min}.",
       "evidenceRequired": "Primary evidence link is required.",
@@ -1510,6 +1527,7 @@
       "savedOnServer": "Saved on server · {time}",
       "draftSavedMessage": "Draft saved on server and available from other devices.",
       "draftSaveError": "The draft could not be saved to the server yet.",
+      "draftLoadError": "The draft on the server could not be opened. Reload the page before you save a new draft, because a new draft replaces the old one.",
       "confirmCancel": "Submission not sent. Return to Official Data anyway? Unsaved draft changes will be lost on tab close.",
       "submitError": "The submission could not be sent yet. Your entries remain saved; try sending again.",
       "noAccessDescription": "Your account cannot send submissions to Review yet. Contact a CoE BHT manager if your output needs to be recorded.",
@@ -1546,8 +1564,21 @@
       "cancelButton": "Cancel",
       "savingDraft": "Saving...",
       "saveDraftButton": "Save draft",
+      "deleteDraftButton": "Delete draft",
+      "draftDeleteError": "The draft could not be deleted from the server.",
       "submitting": "Sending…",
       "submitButton": "Send to Review"
+    },
+    "revision": {
+      "title": "Submissions to revise",
+      "edit": "Revise submission",
+      "back": "Back to submissions",
+      "feedback": "Reviewer feedback",
+      "loading": "Loading submissions to revise…",
+      "loadError": "Could not load submissions to revise. Reload the page to try again.",
+      "unavailable": "This submission is unavailable for revision.",
+      "send": "Send back to Review",
+      "success": "Revision sent back to Review"
     },
     "success": {
       "noEvidenceLink": "No evidence link yet",
@@ -1584,7 +1615,8 @@
     "spreadsheetImport": {
       "singleFormTab": "Single entry form",
       "spreadsheetTab": "Import spreadsheet (XLSX / CSV)",
-      "intro": "Upload a .xlsx or .csv file containing {noun} records (columns such as title, recordType, evaluationPeriod, doi, authors, venue, evidenceUrl). Rows are validated and checked for duplicates before entering Review.",
+      "intro": "Download the Excel template, fill in one {noun} per row, then upload it. Each row is validated and checked for duplicates before it enters Review. Separate several names with a semicolon.",
+      "downloadTemplate": "Download Excel template",
       "chooseFile": "Choose XLSX / CSV file",
       "readingFile": "Reading spreadsheet...",
       "downloadErrorCsv": "Download error & duplicate CSV",

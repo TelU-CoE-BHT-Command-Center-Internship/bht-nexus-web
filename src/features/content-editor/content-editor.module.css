@@ -1,3 +1,14 @@
+/* A field never makes its column wider than a phone screen. */
+.layout,
+.sectionList,
+.sectionCard,
+.arrayList,
+.arrayItem,
+.bilingualGrid,
+.fieldRow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .layout {
   display: grid;
   min-width: 0;
@@ -34,6 +45,11 @@
   color: #071c41;
   text-align: left;
   cursor: pointer;
+}
+
+.fileButton:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .fileButton[data-active="true"] {
@@ -75,6 +91,13 @@
 .badgePublished {
   background: #e2e8f0;
   color: #1e293b;
+}
+
+/* The files are long: the save button stays in view while the fields scroll. */
+.editor > section > header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
 }
 
 .editorToolbar {
@@ -239,4 +262,46 @@
 .errorList {
   margin: 0.35rem 0 0;
   padding-left: 1.25rem;
+}
+
+.imagePreview {
+  width: min(100%, 16rem);
+  height: auto;
+  border: 1px solid #d7e3f4;
+  border-radius: 0.45rem;
+}
+
+.imageUpload {
+  position: relative;
+  justify-self: start;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #08285c;
+  border-radius: 0.45rem;
+  color: #08285c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.imageUpload[data-busy="true"] {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.imageUpload:focus-within {
+  outline: 3px solid var(--color-brand-gold);
+  outline-offset: 2px;
+}
+
+.imageUpload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.imageError {
+  color: #b42318;
+  font-size: 0.78rem;
 }

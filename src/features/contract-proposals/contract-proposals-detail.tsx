@@ -10,6 +10,7 @@ import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
+import { formatRupiah } from "@/lib/rupiah";
 import {
   type NexusMetadataCompletenessItem,
   NexusMetadataCompletenessList,
@@ -47,13 +48,14 @@ import { NexusRecordTrailCorrections } from "@/shared/official-records/record-tr
 import { NexusContractProposalIcon } from "./contract-proposals-icons";
 
 type NexusContractProposalDetailProps = {
+  canOpenReviews: boolean;
   onClose: () => void;
   /** Without a requester, this section is not shown. */
   onSubmitProposal?: (
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: ContractProposalProposal;
   record: NexusContractProposalView;
 };
@@ -109,6 +111,11 @@ function getMetadataItems(
       key: "partner",
       label: text.mitra,
       value: record.partner ?? text.tidakTercatatBukanBidangWajib,
+    },
+    {
+      key: "funding",
+      label: text.nilaiDana,
+      value: formatRupiah(locale, record.amount) ?? text.belumTercatat,
     },
   ];
 
@@ -224,6 +231,7 @@ function getMetadataItems(
 }
 
 export function NexusContractProposalDetail({
+  canOpenReviews,
   onClose,
   onSubmitProposal,
   proposal,
@@ -496,13 +504,15 @@ export function NexusContractProposalDetail({
             {nexusRecordTrailReviewMessage(trail, locale)}
           </p>
         )}
-        <Link
-          className={detail.reviewLink}
-          href={workspaceHref(locale, "reviews")}
-          prefetch={false}
-        >
-          {text.bukaAntreanTinjauan} <ArrowIcon />
-        </Link>
+        {canOpenReviews ? (
+          <Link
+            className={detail.reviewLink}
+            href={workspaceHref(locale, "reviews")}
+            prefetch={false}
+          >
+            {text.bukaAntreanTinjauan} <ArrowIcon />
+          </Link>
+        ) : null}
       </section>
 
       <NexusRecordTrailCorrections
@@ -511,11 +521,13 @@ export function NexusContractProposalDetail({
         trail={trail}
       />
 
-      {record.missingFields.length > 0 && onSubmitProposal ? (
+      {record.missingFields.length + record.optionalFields.length > 0 &&
+      onSubmitProposal ? (
         <NexusMetadataCompletionForm
           missingFields={record.missingFields}
           onClose={onClose}
           onSubmitProposal={onSubmitProposal}
+          optionalFields={record.optionalFields}
           proposal={proposal}
           recordId={record.id}
           sectionIndex={

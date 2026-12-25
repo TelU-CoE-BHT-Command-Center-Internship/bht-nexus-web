@@ -42,6 +42,8 @@ type ContractProposalKmLink = {
 };
 
 export type OfficialContractProposalRecord = {
+  /** Funding in rupiah. */
+  amount?: number;
   /** Not held by the business contract in the KM-19 source structure. */
   applicant?: string;
   contractEnd?: string;
@@ -57,6 +59,8 @@ export type OfficialContractProposalRecord = {
   kmLinks: ContractProposalKmLink[];
   kpiResolutionStatus?: "not_applicable" | "resolved" | "undetermined";
   missingFields: ContractProposalCompletionFieldKey[];
+  /** Empty fields that may be completed but do not make the record incomplete. */
+  optionalFields: ContractProposalCompletionFieldKey[];
   ownerUnit: string;
   partner?: string;
   provenance: ContractProposalProvenance[];

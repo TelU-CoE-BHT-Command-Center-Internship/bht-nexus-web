@@ -8,6 +8,7 @@ import {
 import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import type { AcademicDetail, AcademicSummary } from "@/lib/api-house-records";
+import { divideEmptyFields } from "@/shared/metadata-completion/metadata-completion-model";
 import type {
   AcademicCompletionFieldKey,
   NexusAcademicView,
@@ -32,7 +33,6 @@ const evidenceNoteKeys = {
 export function nexusAcademicFromServer(
   locale: Locale,
   summary: AcademicSummary,
-  detail?: AcademicDetail,
 ): NexusAcademicView {
   const text = academicText(locale);
   const activity = summary.activityType;
@@ -45,7 +45,7 @@ export function nexusAcademicFromServer(
   const duration = summary.duration ?? undefined;
   const evidenceUrl = summary.evidenceUrl ?? undefined;
   const evidenceStatus = evidenceUrl ? "public" : "unrecorded";
-  const mentors = [...(detail?.mentors ?? [])]
+  const mentors = [...(summary.mentors ?? [])]
     .sort((a, b) => a.mentorOrder - b.mentorOrder)
     .map((mentor) => ({
       id: `${summary.publicId}-mentor-${mentor.mentorOrder}`,
@@ -53,7 +53,7 @@ export function nexusAcademicFromServer(
       memberId: mentor.memberPublicId ?? undefined,
       name: mentor.mentorNameRaw,
     }));
-  const missingFields: AcademicCompletionFieldKey[] = [
+  const emptyFields: AcademicCompletionFieldKey[] = [
     ...(title ? [] : (["title"] as const)),
     ...(programStudyApplies && !programStudy
       ? (["programStudy"] as const)
@@ -73,14 +73,13 @@ export function nexusAcademicFromServer(
     id: summary.publicId,
     kmLinks: kmLinksFromCodes(summary.kmIndicators),
     mentors,
-    mentorsKnown: detail !== undefined,
-    missingFields,
+    mentorsKnown: summary.mentors !== undefined,
+    ...divideEmptyFields(emptyFields, summary.fieldResolutions),
     participantCode: summary.participantCode,
     programStudy,
     provenance: [],
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
-    quality: missingFields.length > 0 ? "incomplete" : "complete",
     title: summary.title,
     updatedAt: formatAuditTimestamp(
       summary.updatedAt ?? summary.createdAt,
@@ -109,7 +108,7 @@ export function useNexusAcademicDetail(publicId: string | null) {
   const locale = useLocale();
   const text = academicText(locale);
   const toView = useCallback(
-    (detail: AcademicDetail) => nexusAcademicFromServer(locale, detail, detail),
+    (detail: AcademicDetail) => nexusAcademicFromServer(locale, detail),
     [locale],
   );
   return useNexusHouseDetail(

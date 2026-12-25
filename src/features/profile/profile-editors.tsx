@@ -7,6 +7,7 @@ import {
   NexusWorkspaceNotice,
 } from "@/components/workspace/workspace-elements";
 import { NexusWorkspaceFormField } from "@/components/workspace/workspace-form-field";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import type {
   NexusProfileDraft,
@@ -62,7 +63,7 @@ function ModalActions({
           {text.batal}
         </NexusWorkspaceButton>
         <NexusWorkspaceButton disabled={isSaving} tone="primary" type="submit">
-          {isSaving ? "Menyimpan…" : text.simpanPerubahan}
+          {isSaving ? pageText(locale).common.saving : text.simpanPerubahan}
         </NexusWorkspaceButton>
       </footer>
     </>

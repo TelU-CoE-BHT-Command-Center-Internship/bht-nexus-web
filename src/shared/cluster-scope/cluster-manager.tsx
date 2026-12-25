@@ -12,6 +12,7 @@ import {
   useNexusWorkspaceProceed,
   useNexusWorkspaceUnsavedChanges,
 } from "@/components/workspace/workspace-unsaved-changes";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import {
@@ -51,7 +52,7 @@ export function NexusClusterManager() {
     isDirty: open && JSON.stringify(draft) !== JSON.stringify(initial),
     title: text.perubahanKlasterBelumDisimpan,
     description: text.simpanPerubahanKlasterSebelumMeninggalkan,
-    confirmLabel: "Buang perubahan",
+    confirmLabel: pageText(locale).common.discardChanges,
   });
 
   useEffect(() => {
@@ -70,7 +71,11 @@ export function NexusClusterManager() {
       .catch((reason) => {
         if (!cancelled)
           setError(
-            apiErrorMessage(reason, text.daftarKlasterBelumDapatDimuat2),
+            apiErrorMessage(
+              reason,
+              text.daftarKlasterBelumDapatDimuat2,
+              locale,
+            ),
           );
       })
       .finally(() => {
@@ -79,7 +84,7 @@ export function NexusClusterManager() {
     return () => {
       cancelled = true;
     };
-  }, [open, text]);
+  }, [open, text, locale]);
 
   function select(row?: NexusDivision) {
     proceed(() => {
@@ -128,7 +133,9 @@ export function NexusClusterManager() {
       );
       router.refresh();
     } catch (reason) {
-      setError(apiErrorMessage(reason, text.klasterBelumDapatDisimpanPeriksa));
+      setError(
+        apiErrorMessage(reason, text.klasterBelumDapatDisimpanPeriksa, locale),
+      );
     } finally {
       setSaving(false);
     }
@@ -260,7 +267,7 @@ export function NexusClusterManager() {
               tone="primary"
               type="submit"
             >
-              {saving ? "Menyimpan…" : text.simpanKlaster}
+              {saving ? pageText(locale).common.saving : text.simpanKlaster}
             </NexusWorkspaceButton>
           </form>
         </NexusWorkspaceDrawer>

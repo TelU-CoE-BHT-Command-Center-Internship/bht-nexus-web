@@ -2,18 +2,19 @@
   "id": {
     "allStatusesLabel": "Semua status",
     "askActionLabel": "Tanya",
-    "downloadActionLabel": "Unduh",
+    "cancelLabel": "Batal",
     "columns": {
       "action": "Aksi",
       "document": "Dokumen",
       "format": "Format",
-      "owner": "Pemilik",
-      "ownerUnit": "Unit pemilik",
+      "owner": "Pengunggah",
+      "ownerUnit": "Pengunggah",
       "status": "Status pemrosesan",
       "updated": "Diperbarui",
       "updatedAt": "Diunggah"
     },
     "description": "Kelola dokumen yang diizinkan untuk pencarian bersitasi dan ekstraksi kandidat.",
+    "downloadActionLabel": "Unduh",
     "empty": {
       "noDocumentsDescription": "Unggah dokumen PDF atau DOCX untuk memulainya.",
       "noDocumentsTitle": "Belum ada dokumen",
@@ -21,7 +22,7 @@
       "noMatchesTitle": "Tidak ada dokumen yang cocok"
     },
     "extractActionLabel": "Ekstrak",
-    "fileErrorLabel": "Pilih berkas PDF, DOCX, TXT, atau MD berukuran maksimal 50 MB.",
+    "fileErrorLabel": "Pilih berkas PDF atau DOCX maksimal 50 MB, atau TXT atau MD maksimal 10 MB.",
     "issueLabel": "Kendala",
     "loadErrorTitle": "Dokumen belum dapat dimuat",
     "metrics": {
@@ -50,27 +51,32 @@
     "tableSummary": "{filtered} sesuai filter dari {total} dokumen",
     "tableTitle": "Pustaka dokumen",
     "title": "Dokumen",
+    "titleHint": "Judul ini tampil di Dokumen, Tanya Dokumen, dan Ekstraksi. Berkas: {file}",
+    "titleLabel": "Judul dokumen",
     "updatingSearchLabel": "Memperbarui hasil pencarian...",
+    "uploadAction": "Unggah",
     "uploadErrorLabel": "Dokumen belum dapat diunggah.",
     "uploadLabel": "Pilih dokumen",
-    "uploadNote": "PDF, DOCX, TXT, atau MD, maksimal 50 MB",
-    "uploadSuccessLabel": "tersimpan di server dan menunggu pemrosesan."
+    "uploadNote": "PDF atau DOCX maksimal 50 MB, TXT atau MD maksimal 10 MB",
+    "uploadSuccessLabel": "tersimpan di server dan menunggu pemrosesan.",
+    "uploadingLabel": "Mengunggah…"
   },
   "en": {
     "allStatusesLabel": "All statuses",
     "askActionLabel": "Ask",
-    "downloadActionLabel": "Download",
+    "cancelLabel": "Cancel",
     "columns": {
       "action": "Action",
       "document": "Document",
       "format": "Format",
-      "owner": "Owner",
-      "ownerUnit": "Owning unit",
+      "owner": "Uploaded by",
+      "ownerUnit": "Uploaded by",
       "status": "Processing status",
       "updated": "Updated",
       "updatedAt": "Uploaded"
     },
     "description": "Manage documents authorised for cited search and candidate extraction.",
+    "downloadActionLabel": "Download",
     "empty": {
       "noDocumentsDescription": "Upload a PDF or DOCX document to begin.",
       "noDocumentsTitle": "No documents yet",
@@ -78,7 +84,7 @@
       "noMatchesTitle": "No matching documents"
     },
     "extractActionLabel": "Extract",
-    "fileErrorLabel": "Choose a PDF, DOCX, TXT, or MD file up to 50 MB.",
+    "fileErrorLabel": "Choose a PDF or DOCX file up to 50 MB, or a TXT or MD file up to 10 MB.",
     "issueLabel": "Issue",
     "loadErrorTitle": "Documents could not be loaded",
     "metrics": {
@@ -107,10 +113,14 @@
     "tableSummary": "{filtered} matching of {total} documents",
     "tableTitle": "Document library",
     "title": "Documents",
+    "titleHint": "This title is shown in Documents, Ask Documents and Extraction. File: {file}",
+    "titleLabel": "Document title",
     "updatingSearchLabel": "Updating search results...",
+    "uploadAction": "Upload",
     "uploadErrorLabel": "The document could not be uploaded.",
     "uploadLabel": "Choose document",
-    "uploadNote": "PDF, DOCX, TXT, or MD, up to 50 MB",
-    "uploadSuccessLabel": "was stored on the server and is waiting to be processed."
+    "uploadNote": "PDF or DOCX up to 50 MB, TXT or MD up to 10 MB",
+    "uploadSuccessLabel": "was stored on the server and is waiting to be processed.",
+    "uploadingLabel": "Uploading…"
   }
 }

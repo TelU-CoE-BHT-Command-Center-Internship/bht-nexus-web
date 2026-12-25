@@ -1,3 +1,4 @@
+import { systemRoleFirstScreen, systemRolePriority } from "@configs/roles";
 import systemRolesData from "@data/system_roles.json";
 import type { Locale } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
@@ -219,39 +220,11 @@ const serverRolePermissions = new Map<string, readonly string[]>(
 );
 
 /** Role label for the user identity; roles outside the system catalogue are shown as they are. */
-export function nexusServerRoleLabel(
-  roleName: string,
-  locale: Locale = "id",
-): string {
+export function nexusServerRoleLabel(roleName: string, locale: Locale): string {
   return isServerRoleName(roleName)
     ? serverRoleLabels[roleName][locale]
     : roleName;
 }
-
-const systemRolePriority: readonly NexusServerRoleName[] = [
-  "director",
-  "admin",
-  "auditor",
-  "officer",
-  "cluster_head",
-  "member",
-  "external_partner",
-  "intern",
-];
-
-const systemRoleFirstScreen: Record<
-  NexusServerRoleName,
-  NexusWorkspaceNavigationId
-> = {
-  admin: "administration",
-  auditor: "reviews",
-  cluster_head: "reviews",
-  director: "dashboard",
-  external_partner: "publications",
-  intern: "publications",
-  member: "publications",
-  officer: "collection",
-};
 
 function preferredNavigationIdsForRoles(
   roles: readonly string[] | null,

@@ -1,5 +1,7 @@
 import { EARLIEST_RECORD_YEAR } from "@configs/limits";
 import { fill } from "@/i18n/fill";
+import type { FieldResolutions } from "@/lib/api-publications";
+import { isRupiahAmount } from "@/lib/rupiah";
 import type { MetadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 
 /**
@@ -24,12 +26,14 @@ export type MetadataCompletionFieldKey =
   | "location"
   | "organization"
   | "pages"
+  | "partner"
   | "primaryParty"
   | "programStudy"
   | "protectionType"
   | "publicationFrequency"
   | "publisherUrl"
   | "quartile"
+  | "referenceNumber"
   | "registrationNumber"
   | "role"
   | "scheme"
@@ -130,6 +134,7 @@ const fieldStructures: Record<
   location: { type: "text" },
   organization: { type: "text" },
   pages: { type: "text" },
+  partner: { type: "text" },
   primaryParty: { type: "text" },
   documentUrl: { type: "url" },
   programStudy: { type: "text" },
@@ -138,6 +143,7 @@ const fieldStructures: Record<
     type: "choice",
   },
   publicationFrequency: { type: "text" },
+  referenceNumber: { type: "text" },
   registrationNumber: { type: "text" },
   role: { type: "text" },
   scheme: { type: "text" },
@@ -247,6 +253,10 @@ export function metadataCompletionValueError(
     !isIsoDate(trimmed)
   ) {
     return text.errors.dateFormat;
+  }
+
+  if (key === "funding" && !isRupiahAmount(trimmed)) {
+    return text.errors.amount;
   }
 
   if (fieldStructures[key].type === "url" && !isHttpsUrl(trimmed)) {
@@ -386,6 +396,37 @@ export function metadataCompletionFieldState(
 }
 
 /**
+ * Divides the empty fields of an official record. A field approved as not available or not
+ * applicable no longer makes the record incomplete, but its value may still be filled in later.
+ */
+export function divideEmptyFields<Key extends MetadataCompletionFieldKey>(
+  emptyFields: readonly Key[],
+  fieldResolutions: FieldResolutions | undefined,
+) {
+  const resolvedMetadata: MetadataCompletionResolutions = {};
+  for (const key of emptyFields) {
+    const answer = fieldResolutions?.[key];
+    if (answer) {
+      resolvedMetadata[key] = {
+        reason: answer.reason ?? "",
+        status: answer.status,
+        value: "",
+      };
+    }
+  }
+  const missingFields = emptyFields.filter((key) => !resolvedMetadata[key]);
+  return {
+    missingFields,
+    optionalFields: emptyFields.filter((key) => resolvedMetadata[key]),
+    quality:
+      missingFields.length > 0
+        ? ("incomplete" as const)
+        : ("complete" as const),
+    resolvedMetadata,
+  };
+}
+
+/**
  * One availability status translator for tables, cards and compact details. A value with an
  * exception must not show again as "not recorded" just because its raw property is empty.
  */
@@ -414,7 +455,9 @@ export function metadataCompletionResolvedValue(
   if (!resolution) return fallback;
   if (resolution.status === "provided") return resolution.value || fallback;
 
-  return `${text.resolutionLabels[resolution.status]} · ${resolution.reason}`;
+  return [text.resolutionLabels[resolution.status], resolution.reason]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function createEmptyMetadataCompletionResolution(): MetadataCompletionResolution {

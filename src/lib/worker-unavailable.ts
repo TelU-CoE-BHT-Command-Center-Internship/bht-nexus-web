@@ -1,5 +1,5 @@
 import { fill } from "@/i18n/fill";
-import { LOCALES, type Locale } from "@/i18n/locales";
+import type { Locale } from "@/i18n/locales";
 import { apiErrorsText } from "@/lib/api-errors-text";
 
 export const WORKER_UNAVAILABLE_CODE = "WORKER_UNAVAILABLE";
@@ -14,7 +14,7 @@ const workerLabels: Record<NexusWorkerName, string> = {
 
 export function workerUnavailableMessage(
   worker: NexusWorkerName,
-  locale: Locale = LOCALES[0],
+  locale: Locale,
 ) {
   return fill(apiErrorsText(locale).workerUnavailable, {
     worker: workerLabels[worker],

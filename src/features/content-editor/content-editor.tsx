@@ -39,8 +39,10 @@ import {
   isImageField,
   isRecord,
   LAYOUT_ENUM_OPTIONS,
+  layoutBlockOfType,
   validateContentDocument,
 } from "./content-schema";
+import { ImageUpload } from "./image-upload";
 
 type NexusContentEditorProps = {
   capabilities: NexusContentCapabilities;
@@ -52,6 +54,7 @@ function NodeEditor({
   fileKey,
   label,
   onChange,
+  onUploading,
   path,
   text,
   value,
@@ -61,10 +64,12 @@ function NodeEditor({
   fileKey: string;
   label: string;
   onChange: (next: ContentJsonValue) => void;
+  onUploading: (uploading: boolean) => void;
   path: string;
   text: ContentEditorText;
   value: ContentJsonValue;
 }) {
+  const locale = useLocale();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const nextIdRef = useRef(0);
   const keysRef = useRef<string[]>([]);
@@ -189,17 +194,23 @@ function NodeEditor({
 
   if (typeof value === "string") {
     const enumOptions =
-      fileKey === "layout" ? LAYOUT_ENUM_OPTIONS[fieldName] : undefined;
+      fileKey !== "layout"
+        ? undefined
+        : fieldName === "source" && value === "training"
+          ? // Only a gallery shows the trainings, and it shows nothing else
+            [value]
+          : LAYOUT_ENUM_OPTIONS[fieldName];
     const isImage = isImageField(fieldName);
     const nullable =
-      isImage &&
-      (fileKey === "home" || fileKey === "members") &&
-      fieldName !== "poster" &&
-      !(
-        fileKey === "home" &&
-        fieldName === "image" &&
-        path === "home.hero.image"
-      );
+      (fileKey === "members" && fieldName === "slug") ||
+      (isImage &&
+        (fileKey === "home" || fileKey === "members") &&
+        fieldName !== "poster" &&
+        !(
+          fileKey === "home" &&
+          fieldName === "image" &&
+          path === "home.hero.image"
+        ));
 
     return (
       <div className={styles.fieldRow}>
@@ -211,6 +222,7 @@ function NodeEditor({
             onChange={(event) => onChange(event.target.value)}
             value={value}
           >
+            {value ? null : <option value="">{text.chooseOption}</option>}
             {enumOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
@@ -227,7 +239,16 @@ function NodeEditor({
           />
         )}
         {isImage ? (
-          <span className={styles.fieldHint}>{text.imageKeyHint}</span>
+          <>
+            <span className={styles.fieldHint}>{text.imageKeyHint}</span>
+            <ImageUpload
+              disabled={disabled}
+              onUploaded={onChange}
+              onUploading={onUploading}
+              text={text}
+              value={value}
+            />
+          </>
         ) : null}
         {nullable && !disabled ? (
           <div>
@@ -245,6 +266,8 @@ function NodeEditor({
   }
 
   if (Array.isArray(value)) {
+    // layout.json refers to a menu label by its position, so these labels keep their order.
+    const fixedOrder = path === "home.menu";
     while (keysRef.current.length < value.length) {
       keysRef.current.push(`${path}-${++nextIdRef.current}`);
     }
@@ -283,7 +306,9 @@ function NodeEditor({
         <div className={styles.sectionHeader}>
           <div>
             <h4 className={styles.sectionTitle}>{label}</h4>
-            <span className={styles.arrayHint}>{text.dragHint}</span>
+            {fixedOrder ? null : (
+              <span className={styles.arrayHint}>{text.dragHint}</span>
+            )}
           </div>
           {!disabled ? (
             <button
@@ -318,7 +343,7 @@ function NodeEditor({
                   <span className={styles.arrayItemIndex}>
                     {label} #{index + 1}
                   </span>
-                  {!disabled ? (
+                  {!disabled && !fixedOrder ? (
                     <div className={styles.arrayItemActions}>
                       <button
                         aria-label={`${label} #${index + 1}`}
@@ -367,6 +392,7 @@ function NodeEditor({
                     next[index] = nextItem;
                     onChange(next);
                   }}
+                  onUploading={onUploading}
                   path={`${path}[${index}]`}
                   text={text}
                   value={item}
@@ -390,10 +416,15 @@ function NodeEditor({
               fieldName={childKey}
               fileKey={fileKey}
               key={`${path}.${childKey}`}
-              label={formatFieldLabel(childKey)}
+              label={formatFieldLabel(childKey, locale)}
               onChange={(nextChild) =>
-                onChange({ ...value, [childKey]: nextChild })
+                onChange(
+                  fileKey === "layout" && childKey === "type"
+                    ? layoutBlockOfType(value, nextChild)
+                    : { ...value, [childKey]: nextChild },
+                )
               }
+              onUploading={onUploading}
               path={`${path}.${childKey}`}
               text={text}
               value={childValue}
@@ -426,7 +457,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
   );
   const [savedSnapshot, setSavedSnapshot] = useState<string>("");
   const [busyAction, setBusyAction] = useState<
-    "discard" | "publish" | "save" | null
+    "discard" | "publish" | "save" | "upload" | null
   >(null);
   const [feedback, setFeedback] = useState<{
     message: string;
@@ -462,6 +493,9 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
       setFileState("loading");
       setFileError(undefined);
       setValidationErrors([]);
+      // The previous file must not stay behind the loading state: Save would store it under this key.
+      setDraftContent(null);
+      setVersion(0);
       getContentFile(key)
         .then((loaded) => {
           if (request !== fileRequestRef.current) return;
@@ -639,6 +673,7 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
                   <button
                     className={styles.fileButton}
                     data-active={entry.key === activeKey}
+                    disabled={busyAction !== null}
                     key={entry.key}
                     onClick={() => selectContentFile(entry.key)}
                     type="button"
@@ -721,97 +756,104 @@ export function NexusContentEditor({ capabilities }: NexusContentEditorProps) {
             ) : null}
           </div>
 
-          <NexusWorkspaceCard
-            actions={
-              <div className={styles.editorToolbar}>
-                {hasUnsavedChanges ? (
-                  <span className={styles.badgeDraft}>{text.unsavedBadge}</span>
+          <div className={styles.editor}>
+            <NexusWorkspaceCard
+              actions={
+                <div className={styles.editorToolbar}>
+                  {hasUnsavedChanges ? (
+                    <span className={styles.badgeDraft}>
+                      {text.unsavedBadge}
+                    </span>
+                  ) : null}
+                  {activeKey ? (
+                    <NexusWorkspaceButton
+                      disabled={busyAction !== null}
+                      onClick={reloadActiveFile}
+                      type="button"
+                    >
+                      {text.reloadFile}
+                    </NexusWorkspaceButton>
+                  ) : null}
+                  {capabilities.canEdit && version > 0 ? (
+                    <NexusWorkspaceButton
+                      disabled={busyAction !== null}
+                      onClick={discardDraft}
+                      tone="danger"
+                      type="button"
+                    >
+                      {busyAction === "discard"
+                        ? text.discarding
+                        : text.discardDraft}
+                    </NexusWorkspaceButton>
+                  ) : null}
+                  {capabilities.canEdit ? (
+                    <NexusWorkspaceButton
+                      disabled={busyAction !== null || !draftContent}
+                      onClick={() => void saveDraft()}
+                      tone="primary"
+                      type="button"
+                    >
+                      {busyAction === "save" ? text.saving : text.saveDraft}
+                    </NexusWorkspaceButton>
+                  ) : null}
+                </div>
+              }
+              description={activeEntry?.path}
+              title={activeKey ? labelFor(activeKey) : undefined}
+            >
+              <div className={styles.sectionList}>
+                {feedback ? (
+                  <NexusWorkspaceNotice tone={feedback.tone}>
+                    {feedback.message}
+                  </NexusWorkspaceNotice>
                 ) : null}
-                {activeKey ? (
-                  <NexusWorkspaceButton
-                    disabled={busyAction !== null}
-                    onClick={reloadActiveFile}
-                    type="button"
-                  >
-                    {text.reloadFile}
-                  </NexusWorkspaceButton>
+
+                {validationErrors.length > 0 ? (
+                  <NexusWorkspaceNotice tone="danger">
+                    {text.validationErrorPrefix}
+                    <ul className={styles.errorList}>
+                      {validationErrors.map((err) => (
+                        <li key={err}>{err}</li>
+                      ))}
+                    </ul>
+                  </NexusWorkspaceNotice>
                 ) : null}
-                {capabilities.canEdit && version > 0 ? (
-                  <NexusWorkspaceButton
-                    disabled={busyAction !== null}
-                    onClick={discardDraft}
-                    tone="danger"
-                    type="button"
-                  >
-                    {busyAction === "discard"
-                      ? text.discarding
-                      : text.discardDraft}
-                  </NexusWorkspaceButton>
-                ) : null}
-                {capabilities.canEdit ? (
-                  <NexusWorkspaceButton
-                    disabled={busyAction !== null || !draftContent}
-                    onClick={() => void saveDraft()}
-                    tone="primary"
-                    type="button"
-                  >
-                    {busyAction === "save" ? text.saving : text.saveDraft}
-                  </NexusWorkspaceButton>
+
+                {fileState === "loading" ? (
+                  <NexusWorkspaceState
+                    description={text.loadingFile}
+                    eyebrow={text.loadingEyebrow}
+                    framed={false}
+                    title={activeKey ? labelFor(activeKey) : text.title}
+                  />
+                ) : fileState === "error" ? (
+                  <NexusWorkspaceLoadError
+                    description={fileError ?? text.loadError}
+                    locale={locale}
+                    onRetry={() => {
+                      if (activeKey) loadFile(activeKey);
+                    }}
+                    title={activeKey ? labelFor(activeKey) : text.title}
+                  />
+                ) : activeKey && draftContent ? (
+                  <NodeEditor
+                    disabled={!capabilities.canEdit || busyAction !== null}
+                    fileKey={activeKey}
+                    label={labelFor(activeKey)}
+                    onChange={(next) =>
+                      setDraftContent(next as ContentJsonDocument)
+                    }
+                    onUploading={(uploading) =>
+                      setBusyAction(uploading ? "upload" : null)
+                    }
+                    path={activeKey}
+                    text={text}
+                    value={draftContent}
+                  />
                 ) : null}
               </div>
-            }
-            description={activeEntry?.path}
-            title={activeKey ? labelFor(activeKey) : undefined}
-          >
-            <div className={styles.sectionList}>
-              {feedback ? (
-                <NexusWorkspaceNotice tone={feedback.tone}>
-                  {feedback.message}
-                </NexusWorkspaceNotice>
-              ) : null}
-
-              {validationErrors.length > 0 ? (
-                <NexusWorkspaceNotice tone="danger">
-                  {text.validationErrorPrefix}
-                  <ul className={styles.errorList}>
-                    {validationErrors.map((err) => (
-                      <li key={err}>{err}</li>
-                    ))}
-                  </ul>
-                </NexusWorkspaceNotice>
-              ) : null}
-
-              {fileState === "loading" ? (
-                <NexusWorkspaceState
-                  description={text.loadingFile}
-                  eyebrow={text.loadingEyebrow}
-                  framed={false}
-                  title={activeKey ? labelFor(activeKey) : text.title}
-                />
-              ) : fileState === "error" ? (
-                <NexusWorkspaceLoadError
-                  description={fileError ?? text.loadError}
-                  locale={locale}
-                  onRetry={() => {
-                    if (activeKey) loadFile(activeKey);
-                  }}
-                  title={activeKey ? labelFor(activeKey) : text.title}
-                />
-              ) : activeKey && draftContent ? (
-                <NodeEditor
-                  disabled={!capabilities.canEdit || busyAction !== null}
-                  fileKey={activeKey}
-                  label={labelFor(activeKey)}
-                  onChange={(next) =>
-                    setDraftContent(next as ContentJsonDocument)
-                  }
-                  path={activeKey}
-                  text={text}
-                  value={draftContent}
-                />
-              ) : null}
-            </div>
-          </NexusWorkspaceCard>
+            </NexusWorkspaceCard>
+          </div>
         </div>
       )}
 

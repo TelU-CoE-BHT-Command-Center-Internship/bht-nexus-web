@@ -61,7 +61,7 @@ function googleScholarUrl(id: string | null): string | undefined {
 
 function roleResolution(
   profile: MyProfile,
-  locale: Locale = "id",
+  locale: Locale,
 ): NexusRoleResolution {
   if (profile.roles.length === 0) return { kind: "UNASSIGNED" };
   return {
@@ -132,8 +132,8 @@ function missingRequiredFields(fullName: string, phone: string) {
 
 export function nexusProfileFromServer(
   profile: MyProfile,
-  linkedMember?: NexusMemberRecord,
-  locale: Locale = "id",
+  linkedMember: NexusMemberRecord | undefined,
+  locale: Locale,
 ): NexusProfileView {
   const member = linkedMember ?? memberFromProfile(profile);
   /*
@@ -263,7 +263,7 @@ export function useNexusSessionProfile() {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, text.profilAndaBelumDapatDimuat),
+          apiErrorMessage(error, text.profilAndaBelumDapatDimuat, locale),
         );
         setState("error");
       });
@@ -302,6 +302,7 @@ export function useNexusSessionProfile() {
           message: apiErrorMessage(
             error,
             text.informasiPribadiBelumDapatDisimpan,
+            locale,
           ),
         };
       }
@@ -316,13 +317,18 @@ export function useNexusSessionProfile() {
                   typeof draft.avatarOriginalSrc === "string"
                     ? draft.avatarOriginalSrc
                     : draft.avatarSrc,
+                  locale,
                 )
               : await removeMyPhoto();
         } catch (error) {
           load();
           return {
             message: fill(text.informasiPribadiTersimpanValue, {
-              value: apiErrorMessage(error, text.fotoBelumDapatDisimpanCoba),
+              value: apiErrorMessage(
+                error,
+                text.fotoBelumDapatDisimpanCoba,
+                locale,
+              ),
             }),
           };
         }
@@ -330,7 +336,7 @@ export function useNexusSessionProfile() {
       load();
       return undefined;
     },
-    [load, text],
+    [load, text, locale],
   );
 
   /**
@@ -376,6 +382,7 @@ export function useNexusSessionProfile() {
               : apiErrorMessage(
                   error,
                   text.identitasAkademikBelumDapatDisimpan,
+                  locale,
                 ),
         };
       }
@@ -416,13 +423,17 @@ export function useNexusSessionProfile() {
         );
       } catch (error) {
         return {
-          message: apiErrorMessage(error, text.profilAnggotaBelumDapatDisimpan),
+          message: apiErrorMessage(
+            error,
+            text.profilAnggotaBelumDapatDisimpan,
+            locale,
+          ),
         };
       }
       load();
       return undefined;
     },
-    [load, text.profilAnggotaBelumDapatDisimpan],
+    [load, text.profilAnggotaBelumDapatDisimpan, locale],
   );
 
   return {

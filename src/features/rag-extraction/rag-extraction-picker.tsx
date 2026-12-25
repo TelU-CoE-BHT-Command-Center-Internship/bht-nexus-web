@@ -94,7 +94,9 @@ export function NexusRagExtractionPicker({
       return;
     }
     if (!saved?.id) return;
-    if (!initialDocumentId && saved.documentId) {
+    // The page was opened for another document, so the result of this job does not belong on it.
+    if (initialDocumentId && saved.documentId !== initialDocumentId) return;
+    if (saved.documentId) {
       setChosenDocument((current) => current || saved.documentId);
     }
     if (saved.profileId) {
@@ -165,11 +167,14 @@ export function NexusRagExtractionPicker({
 
   const documents = useMemo(
     () =>
-      catalog.documents.map((document) => ({
-        id: document.id,
-        label: document.title,
-        meta: `${document.fileLabel} · ${document.statusLabel}`,
-      })),
+      catalog.documents
+        // The server refuses a document whose index is not ready.
+        .filter((document) => document.capabilities.includes("extraction"))
+        .map((document) => ({
+          id: document.id,
+          label: document.title,
+          meta: `${document.fileLabel} · ${document.statusLabel}`,
+        })),
     [catalog.documents],
   );
   const documentId = documents.some((item) => item.id === chosenDocument)
@@ -211,6 +216,13 @@ export function NexusRagExtractionPicker({
       ],
     };
   }, [copy.profileSelectLabel, locale, profiles]);
+
+  /** The status below the form belongs to the document and profile it was started with. */
+  function clearResult() {
+    setJob(null);
+    setCandidateCount(null);
+    setError("");
+  }
 
   async function start() {
     if (isStarting) return;
@@ -271,7 +283,10 @@ export function NexusRagExtractionPicker({
                   isOpen={isDocumentOpen}
                   name="extraction-document"
                   onOpenChange={setIsDocumentOpen}
-                  onValueChange={setChosenDocument}
+                  onValueChange={(id) => {
+                    setChosenDocument(id);
+                    clearResult();
+                  }}
                   value={documentId}
                 />
               ) : (
@@ -285,10 +300,20 @@ export function NexusRagExtractionPicker({
                   isOpen={isProfileOpen}
                   name="extraction-profile"
                   onOpenChange={setIsProfileOpen}
-                  onValueChange={setChosenProfile}
+                  onValueChange={(id) => {
+                    setChosenProfile(id);
+                    clearResult();
+                  }}
                   value={profileId}
                 />
               ) : null}
+              <p className={styles.hint}>
+                {
+                  profiles.find((item) => item.id === profileId)?.description[
+                    locale
+                  ]
+                }
+              </p>
               <NexusWorkspaceButton
                 disabled={!canCreateJob || isStarting}
                 onClick={start}
@@ -328,7 +353,7 @@ export function NexusRagExtractionPicker({
                   : ` ${fill(copy.candidatesSentNote, { count: candidateCount })}`}
             </NexusWorkspaceNotice>
           ) : null}
-          {job?.status === "succeeded" && candidateCount ? (
+          {job?.status === "succeeded" && candidateCount !== 0 ? (
             <NexusWorkspaceLinkButton href={reviewHref}>
               {copy.openReviewLabel}
             </NexusWorkspaceLinkButton>

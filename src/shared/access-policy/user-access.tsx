@@ -25,6 +25,7 @@ import {
 } from "@/components/workspace/workspace-unsaved-changes";
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
+import { pageText } from "@/i18n/page-text";
 import { useLocale } from "@/i18n/use-locale";
 import {
   type NexusPermissionId,
@@ -325,7 +326,10 @@ export function NexusUserAccess({
       setAnnouncement(
         drafts.length === 0
           ? fill(text.aksesPersonnameKembaliMengikutiPeran, { personName })
-          : `Akses khusus ${personName} disimpan: ${drafts.length} penyesuaian aktif.`,
+          : fill(text.aksesKhususPersonnameDisimpan, {
+              count: drafts.length,
+              personName,
+            }),
       );
     } catch (caughtError) {
       setSaveError(
@@ -443,7 +447,9 @@ export function NexusUserAccess({
           </header>
           <dl className={styles.summaryStats}>
             <div data-tone="effective">
-              <dt>{hasUsableRoleBaseline ? "Izin aktif" : text.hasilAkses}</dt>
+              <dt>
+                {hasUsableRoleBaseline ? text.izinAktif : text.hasilAkses}
+              </dt>
               <dd>
                 {hasUsableRoleBaseline ? (
                   <>
@@ -600,12 +606,17 @@ export function NexusUserAccess({
                       <span className={styles.moduleMeta}>
                         <span className={styles.moduleCount}>
                           {hasUsableRoleBaseline
-                            ? `${moduleActive}/${group.rows.length} aktif`
+                            ? fill(text.jumlahAktif, {
+                                active: moduleActive,
+                                total: group.rows.length,
+                              })
                             : text.belumDapatDihitung}
                         </span>
                         {moduleAdjusted > 0 ? (
                           <span className={styles.moduleAdjusted}>
-                            {`${moduleAdjusted} penyesuaian`}
+                            {fill(text.jumlahPenyesuaian, {
+                              count: moduleAdjusted,
+                            })}
                           </span>
                         ) : null}
                       </span>
@@ -642,7 +653,9 @@ export function NexusUserAccess({
                             />
                           </span>
                           <span
-                            aria-label={`Penyesuaian ${row.name}`}
+                            aria-label={fill(text.penyesuaianName, {
+                              name: row.name,
+                            })}
                             className={styles.modeControl}
                             role="radiogroup"
                           >
@@ -705,7 +718,9 @@ export function NexusUserAccess({
       {canEdit ? (
         <footer className={styles.actionBar}>
           <div className={styles.actionsMeta}>
-            <strong>{`${adjustedCount} penyesuaian aktif`}</strong>
+            <strong>
+              {fill(text.jumlahPenyesuaianAktif, { count: adjustedCount })}
+            </strong>
             <span data-dirty={isDirty}>
               {isDirty
                 ? text.adaPerubahanYangBelumDisimpan
@@ -726,7 +741,7 @@ export function NexusUserAccess({
               tone="primary"
               type="button"
             >
-              {isSaving ? "Menyimpan…" : text.simpanPerubahan}
+              {isSaving ? pageText(locale).common.saving : text.simpanPerubahan}
             </NexusWorkspaceButton>
           </div>
         </footer>

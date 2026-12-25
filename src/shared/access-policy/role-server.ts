@@ -402,43 +402,50 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
   const [errorMessage, setErrorMessage] = useState<string>();
   const latestRequest = useRef(0);
 
-  const load = useCallback(() => {
+  const read = useCallback(async () => {
     const request = ++latestRequest.current;
-    setState("loading");
-    Promise.all([
-      listRoles({ limit: 100 }),
-      listPermissions({ limit: 100 }).catch(
-        whenForbidden({ data: [], meta: { total: 0 } }),
-      ),
-      listAllAccounts().catch(whenForbidden(undefined)),
-      canReadMembers
-        ? listAllMembers().catch(whenForbidden(undefined))
-        : Promise.resolve(undefined),
-    ])
-      .then(async ([roleResult, permissionResult, accounts, members]) => {
-        const withGrants = await Promise.all(
-          nexusSortServerRoles(roleResult.data).map(async (role) =>
-            nexusRoleFromServer(
-              locale,
-              role,
-              await nexusServerRoleGrants(role.publicId).catch(
-                whenForbidden<string[]>([]),
-              ),
+    try {
+      const [roleResult, permissionResult, accounts, members] =
+        await Promise.all([
+          listRoles({ limit: 100 }),
+          listPermissions({ limit: 100 }).catch(
+            whenForbidden({ data: [], meta: { total: 0 } }),
+          ),
+          listAllAccounts().catch(whenForbidden(undefined)),
+          canReadMembers
+            ? listAllMembers().catch(whenForbidden(undefined))
+            : Promise.resolve(undefined),
+        ]);
+      const withGrants = await Promise.all(
+        nexusSortServerRoles(roleResult.data).map(async (role) =>
+          nexusRoleFromServer(
+            locale,
+            role,
+            await nexusServerRoleGrants(role.publicId).catch(
+              whenForbidden<string[]>([]),
             ),
           ),
-        );
-        if (request !== latestRequest.current) return;
-        setCatalogue(permissionResult.data);
-        setRoles(withGrants);
-        setAccountDirectory(roleAccountDirectory(locale, accounts, members));
-        setState("ready");
-      })
-      .catch((error: unknown) => {
-        if (request !== latestRequest.current) return;
-        setErrorMessage(apiErrorMessage(error, text.peranDanHakAksesBelum));
-        setState("error");
-      });
-  }, [canReadMembers, text.peranDanHakAksesBelum, locale]);
+        ),
+      );
+      if (request !== latestRequest.current) return;
+      setCatalogue(permissionResult.data);
+      setRoles(withGrants);
+      setAccountDirectory(roleAccountDirectory(locale, accounts, members));
+      setState("ready");
+    } catch (error) {
+      if (request === latestRequest.current) throw error;
+    }
+  }, [canReadMembers, locale]);
+
+  const load = useCallback(() => {
+    setState("loading");
+    read().catch((error: unknown) => {
+      setErrorMessage(
+        apiErrorMessage(error, text.peranDanHakAksesBelum, locale),
+      );
+      setState("error");
+    });
+  }, [read, text.peranDanHakAksesBelum, locale]);
 
   useLoadEffect(load);
 
@@ -517,7 +524,11 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         return undefined;
       } catch (error) {
         await refreshRole(role.id).catch(() => undefined);
-        return apiErrorMessage(error, text.perubahanPeranTidakDapatDisimpan);
+        return apiErrorMessage(
+          error,
+          text.perubahanPeranTidakDapatDisimpan,
+          locale,
+        );
       }
     },
     [catalogue, refreshRole, roles, text, locale],
@@ -532,6 +543,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       const detailsError = roleDetailsError(text, label, description, roles);
       if (detailsError) return { error: detailsError };
       const source = roles.find((role) => role.id === input.copyFromRoleId);
+      let createdRole = false;
       try {
         const created = await createServerRole({
           category: source?.category ?? null,
@@ -543,6 +555,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
             new Set(roles.map((role) => role.name)),
           ),
         });
+        createdRole = true;
         const permissionIds = new Map(
           catalogue.map((permission) => [permission.name, permission.publicId]),
         );
@@ -560,16 +573,22 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         setRoles((current) => [...current, role]);
         return { role };
       } catch (error) {
-        load();
+        // Without the loading screen: it would close the form, with what was typed and this error.
+        void read().catch(() => undefined);
         return {
           error:
-            error instanceof ApiRequestError && error.status === 409
+            // The role exists once it is created, even when copying its permissions stopped midway
+            error instanceof ApiRequestError &&
+            error.status === 409 &&
+            !createdRole
               ? text.namaPeranIniSudahDigunakan
-              : apiErrorMessage(error, text.peranTidakDapatDibuat),
+              : createdRole
+                ? text.peranDibuatSebagian
+                : apiErrorMessage(error, text.peranTidakDapatDibuat, locale),
         };
       }
     },
-    [catalogue, load, roles, text, locale],
+    [catalogue, read, roles, text, locale],
   );
 
   /**
@@ -617,7 +636,7 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
         await refreshRole(role.id).catch(() => undefined);
         return error instanceof ApiRequestError && error.status === 409
           ? text.peranMasihDipakaiAkunAtau
-          : apiErrorMessage(error, text.peranTidakDapatDinonaktifkan);
+          : apiErrorMessage(error, text.peranTidakDapatDinonaktifkan, locale);
       }
     },
     [
@@ -644,11 +663,11 @@ export function useNexusServerRoles({ canReadMembers }: RoleDirectoryOptions) {
       } catch (error) {
         await refreshRole(role.id).catch(() => undefined);
         return {
-          error: apiErrorMessage(error, text.hakAksesPeranTidakDapat),
+          error: apiErrorMessage(error, text.hakAksesPeranTidakDapat, locale),
         };
       }
     },
-    [refreshRole, text.hakAksesPeranTidakDapat],
+    [refreshRole, text.hakAksesPeranTidakDapat, locale],
   );
 
   const modules = useMemo(

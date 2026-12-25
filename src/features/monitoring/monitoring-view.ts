@@ -1,10 +1,13 @@
 import { fill } from "@/i18n/fill";
 import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+import { formatRupiah } from "@/lib/rupiah";
 import { MONITORING_STATUS } from "@/shared/content/monitoring-workbook";
 import type {
   NexusKmIndicatorCategory,
   NexusKmIndicatorId,
 } from "@/shared/content/nexus-km-indicators";
+import { metadataCompletionResolvedValue } from "@/shared/metadata-completion/metadata-completion-model";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import {
   academicMentorNames,
   type NexusAcademicView,
@@ -546,10 +549,13 @@ export type MonitoringRecordCorrectionSnapshot = {
   /** Note for a month-precision date that cannot become a date yet. */
   businessDateNote: string | null;
   family: NexusMonitoringSourceFamily;
+  funding?: string;
   kmIds: readonly NexusKmIndicatorId[];
+  partner?: string;
   protection?: NexusIntellectualPropertyView["protection"];
   publicationType?: NexusPublicationView["type"];
   quartile?: NonNullable<NexusPublicationView["quartile"]> | null;
+  referenceNumber?: string;
   registrationNumber?: string;
   reportedQuarter: NexusEvaluationQuarter | null;
   year: number | null;
@@ -572,6 +578,8 @@ export type MonitoringRecordView = {
     tone: MonitoringTone;
   };
   evidenceLabel: string;
+  /** The review recorded that this evidence does not exist or does not apply. */
+  evidenceAnswered: boolean;
   evidenceTone: MonitoringTone;
   evidenceUrl: string | null;
   evidenceNote: string | null;
@@ -728,12 +736,8 @@ function publicationFields(
   const { fields, fieldNotRecorded } = monitoringCoreText(locale).view;
   const pubText = publicationsText(locale);
   return [
-    requiredField(
-      fields.authors,
-      publicationAuthorNames(publication),
-      fieldNotRecorded,
-      true,
-    ),
+    // The list never carries people, so an empty value here does not mean "not recorded".
+    ...optionalField(fields.authors, publicationAuthorNames(publication), true),
     requiredField(fields.venue, publication.venue, fieldNotRecorded, true),
     requiredField(
       fields.publicationType,
@@ -861,6 +865,7 @@ function contractFields(
     ),
     ...optionalField(fields.scheme, contract.scheme),
     ...optionalField(fields.funder, contract.funder),
+    ...optionalField(fields.funding, formatRupiah(locale, contract.amount)),
     ...optionalField(fields.contractPeriod, period),
     ...optionalField(fields.referenceNumber, contract.referenceNumber),
   ];
@@ -878,10 +883,9 @@ function academicFields(
       acadText.activities[academic.activity],
       fieldNotRecorded,
     ),
-    requiredField(
+    ...optionalField(
       fields.mentors,
       academicMentorNames(acadText, academic),
-      fieldNotRecorded,
       true,
     ),
     requiredField(
@@ -973,6 +977,14 @@ function correctionSnapshot(
       registrationNumber: record.intellectualProperty.registrationNumber ?? "",
     };
   }
+  if (record.family === "contracts") {
+    return {
+      ...base,
+      funding: record.contract.amount?.toString() ?? "",
+      partner: record.contract.partner ?? "",
+      referenceNumber: record.contract.referenceNumber ?? "",
+    };
+  }
   return base;
 }
 
@@ -1023,6 +1035,13 @@ function recordView(
       : "documentNote" in source
         ? source.documentNote
         : null;
+  const evidenceKey =
+    record.family === "publications"
+      ? "publisherUrl"
+      : record.family === "intellectual-property"
+        ? "documentUrl"
+        : "evidenceUrl";
+  const evidenceAnswered = Boolean(source.resolvedMetadata?.[evidenceKey]);
 
   return {
     businessDateLabel: businessDate.available ? businessDate.label : null,
@@ -1034,9 +1053,21 @@ function recordView(
       tone: countingTones[counting.state],
     },
     evidenceLabel: record.evidenceLabel,
-    evidenceTone: evidenceTones[record.evidenceState],
+    evidenceAnswered,
+    evidenceTone: evidenceAnswered
+      ? "neutral"
+      : evidenceTones[record.evidenceState],
     evidenceUrl,
-    evidenceNote: typeof evidenceNote === "string" ? evidenceNote : null,
+    evidenceNote: evidenceAnswered
+      ? metadataCompletionResolvedValue(
+          metadataCompletionText(locale),
+          source.resolvedMetadata,
+          evidenceKey,
+          "",
+        )
+      : typeof evidenceNote === "string"
+        ? evidenceNote
+        : null,
     houseHref: record.house.href,
     linkNote:
       source.kmLinks.find((link) => link.indicator.id === indicatorId)?.note ??

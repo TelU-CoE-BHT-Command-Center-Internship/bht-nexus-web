@@ -7,7 +7,7 @@ export const AUDIT_DEFAULT_WINDOW = "60";
 
 export const AUDIT_REVIEW_DETAIL_CONCURRENCY = 4;
 export const AUDIT_REVIEW_DEFAULT_PAGE_SIZE = "5";
-export const AUDIT_REVIEW_PAGE_SIZES = ["5", "10", "20"] as const;
+export const AUDIT_REVIEW_PAGE_SIZES = ["5", "10", "20", "50", "100"] as const;
 
 // In characters
 export const AUDIT_REVIEW_REASON_MIN_LENGTH = 8;
@@ -32,6 +32,10 @@ export const BROADCAST_HISTORY_LIMIT = 50;
 // In pixels
 export const AVATAR_OUTPUT_SIZE = 768;
 
+// The original photo kept with a member is scaled from this longest side, in pixels, until its text form fits the characters below: with the cropped photo the request must stay under the server's 1 MB limit
+export const MEMBER_ORIGINAL_EDGE = 1280;
+export const MEMBER_ORIGINAL_MAX_CHARS = 500_000;
+
 // In pixels
 export const MAX_WORKING_CANVAS_EDGE = 4096;
 
@@ -55,14 +59,23 @@ export const OFFICIAL_RECORDS_CACHE_TTL_MS = 60_000;
 // In milliseconds
 export const RAG_EXTRACTION_POLL_MS = 5000;
 
+// How often the broadcast history is read again while a delivery is pending
+export const BROADCAST_PENDING_POLL_MS = 5000;
+
 // In milliseconds
 export const WORKER_NOTICE_VISIBLE_MS = 6000;
 
 // Largest page the server returns for a list
 export const MAX_PAGE_SIZE = 100;
 
+/** The server refuses a longer document title. */
+export const DOCUMENT_TITLE_MAX_LENGTH = 255;
+
 // In bytes
 export const DOCUMENT_UPLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
+
+// In bytes: the server accepts less for plain text (TXT, MD)
+export const TEXT_UPLOAD_LIMIT_BYTES = 10 * 1024 * 1024;
 
 // In milliseconds: how long a screen-reader announcement stays on the page
 export const ANNOUNCEMENT_VISIBLE_MS = 4500;
@@ -79,7 +92,6 @@ export const ROLE_DESCRIPTION_MAX_LENGTH = 200;
 // Earliest publication year accepted in a metadata form
 export const EARLIEST_RECORD_YEAR = 1900;
 
-export const COLLECTION_JOBS_FETCH_LIMIT = 50;
 export const COLLECTION_DEFAULT_PAGE_SIZE = "10";
 export const COLLECTION_PAGE_SIZES = ["10", "20", "50"] as const;
 

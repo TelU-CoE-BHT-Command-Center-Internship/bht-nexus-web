@@ -12,6 +12,7 @@
     "akunIniBelumMemilikiPeran": "Akun ini belum memiliki peran. Pilih peran aktif sebelum menyimpan perubahan akses.",
     "peranYangTersimpanTidakLagi": "Peran yang tersimpan tidak lagi dikenali. Pilih peran yang masih berlaku sebelum menyimpan perubahan.",
     "peran": "Peran",
+    "beberapaPeranSekaligus": "Akun ini memiliki beberapa peran: {roles}. Peran yang Anda simpan di sini menggantikan semuanya.",
     "sudahDinonaktifkanDanTidakDapat": "sudah dinonaktifkan dan tidak dapat dipakai lagi. Pilih peran aktif untuk akun ini.",
     "mengubahPeranTidakMengubahIdentitas": "Mengubah peran tidak mengubah identitas anggota dan tidak dapat mengubah email akun.",
     "cakupanPeran": "Cakupan peran",
@@ -74,7 +75,7 @@
     "terakhirDiperbarui": "Terakhir diperbarui",
     "profilPengguna2": "Profil Pengguna",
     "hubunganAnggota": "Hubungan Anggota",
-    "peranAmpHakAkses": "Peran &amp; Hak Akses",
+    "peranAmpHakAkses": "Peran & Hak Akses",
     "peranSaatIni": "Peran saat ini",
     "cakupanHakAksesBawaanPeran": "Cakupan hak akses bawaan peran",
     "aksesKhusus": "Akses khusus",
@@ -226,7 +227,10 @@
     "tangguhkanAksesAkun": "Tangguhkan akses akun?",
     "batalkanUndanganAkun": "Batalkan undangan akun?",
     "stepIdentity": "Identitas",
-    "stepReview": "Tinjau"
+    "stepReview": "Tinjau",
+    "undanganDibuat": "Undangan dibuat",
+    "kelolaHubunganPersonname": "Kelola hubungan · {personName}",
+    "tinjauPerubahan": "Tinjau perubahan"
   },
   "en": {
     "buangDanKeluar": "Discard and leave",
@@ -241,6 +245,7 @@
     "akunIniBelumMemilikiPeran": "This account has no role yet. Choose an active role before saving the access change.",
     "peranYangTersimpanTidakLagi": "The stored role is no longer recognised. Choose a valid role before saving the change.",
     "peran": "Role",
+    "beberapaPeranSekaligus": "This account has several roles: {roles}. The role you save here replaces all of them.",
     "sudahDinonaktifkanDanTidakDapat": "is deactivated and can no longer be used. Choose an active role for this account.",
     "mengubahPeranTidakMengubahIdentitas": "Changing the role does not change the member's identity and cannot change the account email.",
     "cakupanPeran": "Role scope",
@@ -455,6 +460,9 @@
     "tangguhkanAksesAkun": "Suspend the account access?",
     "batalkanUndanganAkun": "Cancel the account invitation?",
     "stepIdentity": "Identity",
-    "stepReview": "Review"
+    "stepReview": "Review",
+    "undanganDibuat": "Invitation created",
+    "kelolaHubunganPersonname": "Manage link · {personName}",
+    "tinjauPerubahan": "Review change"
   }
 }

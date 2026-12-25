@@ -33,6 +33,15 @@ import {
 } from "@/lib/api-reviews";
 import { useLoadEffect } from "@/lib/use-load-effect";
 import { nexusKmIndicators } from "@/shared/content/nexus-km-indicators";
+import {
+  isMetadataCompletionFieldKey,
+  type MetadataCompletionResolution,
+  type MetadataCompletionResolutions,
+  metadataCompletionResolvedValue,
+  normalizeMetadataCompletionResolution,
+} from "@/shared/metadata-completion/metadata-completion-model";
+import { toCompletionProposals } from "@/shared/metadata-completion/metadata-completion-proposals";
+import { metadataCompletionText } from "@/shared/metadata-completion/metadata-completion-text";
 import type {
   AuditDecisionKind,
   AuditKpiLink,
@@ -64,7 +73,11 @@ import {
   type NexusReviewActor,
   type NexusReviewCapabilities,
 } from "@/shared/review-session/review-session";
-import { type AuditReviewText, auditReviewText } from "./audit-review-text";
+import {
+  type AuditReviewText,
+  auditReviewText,
+  localizePromotionBlockedReason,
+} from "./audit-review-text";
 
 /**
  * Translates server review cases to the Review workspace. The display only changes after the server
@@ -136,7 +149,18 @@ function publicationFieldsOf(
       label: labels.year,
     },
     { id: "doi", input: { required: false, type: "text" }, label: labels.doi },
-    { id: "quartile", label: labels.quartile },
+    {
+      id: "quartile",
+      input: {
+        choices: ["Q1", "Q2", "Q3", "Q4"].map((value) => ({
+          label: value,
+          value,
+        })),
+        required: false,
+        type: "select",
+      },
+      label: labels.quartile,
+    },
     {
       id: "evidence_url",
       input: { required: false, type: "url" },
@@ -284,6 +308,7 @@ function sourceOf(summary: ReviewCaseRecord, payload?: Payload) {
   if (summary.candidateType === "rag_extraction_candidate") {
     return "document" as const;
   }
+  if (isCompletionPayload(payload)) return "manual" as const;
   const source = readText(payload?.source).toLowerCase();
   if (source === "manual") return "manual" as const;
   if (source === "google_scholar" || source === "scholar") {
@@ -369,7 +394,8 @@ function categoryOf(
   const manual = manualRecordType(payload, manualText);
   if (manual) return manual.subtype.category ?? manual.definition.category;
   if (target === "publication") return "publication_conference";
-  const domain = readText(payload?.domain);
+  // A completion carries no domain; its official record names the type
+  const domain = readText(payload?.domain) || target;
   const workType = readText(payload?.work_type ?? payload?.record_type);
   if (domain === "academic") return "academic_hr";
   if (
@@ -398,9 +424,11 @@ function typeLabelOf(
   return (
     manualRecordType(payload, manualText)?.subtype.typeLabel ??
     fallback ??
-    (target === "publication"
-      ? copy.targetTypePublication
-      : copy.targetTypeActivity)
+    copy.targetTypes[
+      target in copy.targetTypes
+        ? (target as keyof typeof copy.targetTypes)
+        : "activity"
+    ]
   );
 }
 
@@ -652,6 +680,73 @@ function kpiResolutionOf(
   };
 }
 
+/** A completion request names an official record and proposes values for it. */
+function isCompletionPayload(payload: Payload | undefined): boolean {
+  return Boolean(
+    readText(payload?.targetEntityPublicId) &&
+      payload?.proposals &&
+      typeof payload.proposals === "object",
+  );
+}
+
+/** The parts of a review record that differ when it completes an official record. */
+function completionRecordOf(
+  payload: Payload,
+  copy: AuditReviewText["server"],
+  locale: Locale,
+) {
+  const text = metadataCompletionText(locale);
+  const completionResolutions: MetadataCompletionResolutions = {};
+  const fields: AuditReviewField[] = [];
+  for (const [key, proposal] of Object.entries(
+    payload.proposals as Record<string, Partial<MetadataCompletionResolution>>,
+  )) {
+    if (!isMetadataCompletionFieldKey(key)) continue;
+    completionResolutions[key] = normalizeMetadataCompletionResolution(key, {
+      reason: proposal.reason ?? "",
+      status: proposal.status ?? "provided",
+      value: proposal.value ?? "",
+    });
+    fields.push({
+      id: key,
+      label: text.fieldLabels[key],
+      value: metadataCompletionResolvedValue(
+        text,
+        completionResolutions,
+        key,
+        "",
+      ),
+    });
+  }
+  const title = readText(payload.targetTitle) || copy.untitledCandidate;
+  return {
+    candidateKind: "metadata_completion" as const,
+    completionResolutions,
+    fields,
+    matches: [
+      {
+        comparisons: fields.map((field) => ({
+          candidateValue: field.value,
+          fieldId: field.id,
+          label: field.label,
+          officialValue: copy.comparisonLabels.notRecorded,
+          status: "different" as const,
+          statusLabel: copy.comparisonLabels.different,
+        })),
+        id: readText(payload.targetEntityPublicId),
+        score: 100,
+        title,
+        verdict: "same_identifier" as const,
+        verdictLabel: copy.completionSubtitle,
+      },
+    ],
+    matchingStatus: "not_required" as const,
+    matchingVersion: undefined,
+    subtitle: copy.completionSubtitle,
+    title,
+  };
+}
+
 export function reviewRecordFromServer(
   summary: ReviewCaseRecord,
   detail: ReviewCaseDetail | undefined,
@@ -670,8 +765,14 @@ export function reviewRecordFromServer(
       ? publicationFieldsOf(copy.publicationFields)
       : activityFieldsOf(copy.activityFields)
   ).filter((spec) => source === "manual" || !manualOnlyFieldIds.has(spec.id));
+  // A quartile that is only reported by a source is text, which the choice list cannot hold
+  const reportedQuartileOnly =
+    !readText(payload.quartile) && quartileOf(payload, copy) !== "";
   const sharedFields: AuditReviewField[] = specs.map((spec) => ({
     ...spec,
+    ...(spec.id === "quartile" && reportedQuartileOnly
+      ? { input: undefined }
+      : {}),
     value:
       spec.id === "title"
         ? readText(
@@ -810,6 +911,15 @@ export function reviewRecordFromServer(
       ? decisions.findLast((entry) => entry.decision === "request_revision")
       : undefined;
   const version = edits.length + 1;
+  const completion = isCompletionPayload(knownPayload)
+    ? completionRecordOf(payload, copy, context.locale)
+    : undefined;
+  const editableFieldIds = (
+    completion?.fields ?? fields.filter((field) => field.input)
+  ).map((field) => field.id);
+  const requestedFieldIds = editableFieldIds.filter((id) =>
+    revisionRequest?.revisionFields?.includes(id),
+  );
   const subtitle = [
     authors.length > 1
       ? fill(copy.authorsEtAl, { first: authors[0] })
@@ -842,9 +952,9 @@ export function reviewRecordFromServer(
     fields,
     fixRequest: revisionRequest
       ? {
-          fieldIds: fields
-            .filter((field) => field.input)
-            .map((field) => field.id),
+          // A decision without stored fields offers them all
+          fieldIds:
+            requestedFieldIds.length > 0 ? requestedFieldIds : editableFieldIds,
           reason: revisionRequest.reason ?? copy.fixNoReason,
         }
       : undefined,
@@ -887,6 +997,7 @@ export function reviewRecordFromServer(
     title,
     typeLabel: typeLabelOf(target, knownPayload, copy, context.manualText),
     version,
+    ...completion,
   };
 }
 
@@ -937,7 +1048,9 @@ export function serverDecisionFor(
   kind: AuditDecisionKind,
   target?: AuditOfficialMatch,
 ): { decision: ReviewDecisionKind; linkTargetPublicId?: string } | undefined {
-  if (kind === "approved_new") return { decision: "approve" };
+  if (kind === "approved_new" || kind === "approved_completion") {
+    return { decision: "approve" };
+  }
   if (kind === "merged") {
     return target
       ? { decision: "approve", linkTargetPublicId: target.id }
@@ -1021,12 +1134,15 @@ function reviewActionError(
       return errors.statusChanged;
     }
   }
-  return apiErrorMessage(
-    error,
-    action === "decision"
-      ? errors.saveDecisionFailed
-      : errors.saveCorrectionFailed,
-    locale,
+  return localizePromotionBlockedReason(
+    apiErrorMessage(
+      error,
+      action === "decision"
+        ? errors.saveDecisionFailed
+        : errors.saveCorrectionFailed,
+      locale,
+    ),
+    auditReviewText(locale).decision.decideForm,
   );
 }
 
@@ -1210,6 +1326,7 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
         kmResolution?: ReviewKmResolution;
         linkTargetPublicId?: string;
         reason: string;
+        revisionFields?: string[];
       },
     ): Promise<string | undefined> => {
       try {
@@ -1231,6 +1348,30 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
       }
     },
     [errors, locale, refreshCase],
+  );
+
+  /**
+   * Approval of one case of a batch. A case with the DOI of an official record is linked to that
+   * record; any other resemblance is left for a person to decide.
+   */
+  const approveInBatch = useCallback(
+    async (id: string, reason: string): Promise<string | undefined> => {
+      try {
+        const { matches } = await getReviewComparison(id);
+        const sameDoi = matches.find((match) =>
+          match.matchFields.includes("doi"),
+        );
+        if (matches.length > 0 && !sameDoi) return errors.similarOfficialRecord;
+        return await decide(id, {
+          decision: "approve",
+          linkTargetPublicId: sameDoi?.publicId,
+          reason,
+        });
+      } catch (error) {
+        return reviewActionError(error, "decision", errors, locale);
+      }
+    },
+    [decide, errors, locale],
   );
 
   const actorLabel = useCallback(
@@ -1290,10 +1431,13 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
       record: AuditReviewRecord,
       values: Record<string, string>,
       evidenceNote: string,
+      resolutions?: MetadataCompletionResolutions,
     ): Promise<string | undefined> => {
       const detail = details[record.id]?.detail;
       if (!detail) return correctionErrors.detailNotReady;
-      const changes = candidateFieldChanges(detail.payload, record, values);
+      const changes = resolutions
+        ? { proposals: toCompletionProposals(resolutions) }
+        : candidateFieldChanges(detail.payload, record, values);
       if (Object.keys(changes).length === 0) {
         return correctionErrors.noFieldChanged;
       }
@@ -1328,6 +1472,7 @@ export function useNexusReviewQueue(viewer: NexusReviewActor) {
   );
 
   return {
+    approveInBatch,
     comparisons,
     correct,
     decide,

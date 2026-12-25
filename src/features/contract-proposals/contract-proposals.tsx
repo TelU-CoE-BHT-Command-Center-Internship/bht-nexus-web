@@ -11,7 +11,6 @@ import {
 import {
   NexusWorkspaceEmptyState,
   NexusWorkspaceLoadError,
-  NexusWorkspaceNotice,
   NexusWorkspaceResultMeta,
 } from "@/components/workspace/workspace-elements";
 import {
@@ -44,7 +43,6 @@ import { NexusWorkspaceTableSection } from "@/components/workspace/workspace-tab
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
-import { apiErrorMessage } from "@/lib/api-client";
 import { requestHouseRecordCompletion } from "@/lib/api-house-records";
 import { NexusMemberContextFilter } from "@/shared/members/member-context";
 import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
@@ -81,6 +79,7 @@ const NexusContractProposalDetail = dynamic(() =>
 );
 
 type NexusContractProposalsProps = {
+  canOpenReviews: boolean;
   canReadMembers: boolean;
   content: NexusContractProposalContent;
   initialMemberId?: string;
@@ -228,6 +227,7 @@ function createIndicatorConfig(
 }
 
 export function NexusContractProposals({
+  canOpenReviews,
   canReadMembers,
   content,
   initialMemberId,
@@ -239,7 +239,6 @@ export function NexusContractProposals({
   const catalog = useNexusContractProposalCatalog(initialMemberId);
   const memberName = useNexusMemberName(initialMemberId, canReadMembers);
   const reviewSession = useOptionalNexusReviewSession();
-  const [completionError, setCompletionError] = useState("");
   const records = catalog.records;
   const isCatalogLoading = catalog.state === "loading";
   const [currentPage, setCurrentPage] = useState(1);
@@ -347,30 +346,26 @@ export function NexusContractProposals({
     setCurrentPage(1);
   };
 
-  const submitProposal = (
+  const submitProposal = async (
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
   ) => {
     if (!reviewSession) return;
-    setCompletionError("");
-    requestHouseRecordCompletion("contracts-proposals", recordId, {
+    const { reviewCasePublicId } = await requestHouseRecordCompletion(
+      "contracts-proposals",
+      recordId,
+      {
+        note,
+        proposals: toCompletionProposals(resolutions),
+      },
+    );
+    reviewSession.createCompletionProposal(
+      reviewCasePublicId,
+      recordId,
+      resolutions,
       note,
-      proposals: toCompletionProposals(resolutions),
-    })
-      .then(() => {
-        reviewSession.createCompletionProposal(
-          "PLG-KPR-2026",
-          recordId,
-          resolutions,
-          note,
-        );
-      })
-      .catch((error: unknown) => {
-        setCompletionError(
-          apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim),
-        );
-      });
+    );
   };
 
   const rows = visible.map((record) => {
@@ -519,11 +514,6 @@ export function NexusContractProposals({
       title={content.title}
       titleId="contract-proposals-title"
     >
-      {completionError ? (
-        <NexusWorkspaceNotice tone="danger">
-          {completionError}
-        </NexusWorkspaceNotice>
-      ) : null}
       <NexusMemberContextFilter
         clearHref={workspaceHref(locale, "contracts")}
         memberId={initialMemberId}
@@ -683,6 +673,7 @@ export function NexusContractProposals({
 
       {selected ? (
         <NexusContractProposalDetail
+          canOpenReviews={canOpenReviews}
           onClose={() => setSelectedId(null)}
           onSubmitProposal={
             reviewSession?.capabilities.canSubmitCompletionProposal

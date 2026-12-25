@@ -57,7 +57,7 @@ function progressSegments(point: MonitoringProgressPoint) {
 
   const reported = Math.min(Math.max(point.progressPercent ?? 0, 0), 100);
   return {
-    remaining: reported > 0 ? 100 - reported : 0,
+    remaining: 100 - reported,
     reported,
     unavailable: 0,
   };

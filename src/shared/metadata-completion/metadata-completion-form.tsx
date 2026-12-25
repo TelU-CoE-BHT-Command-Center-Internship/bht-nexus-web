@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
+import { NexusWorkspaceNotice } from "@/components/workspace/workspace-elements";
+import { displayRecordId } from "@/components/workspace/workspace-format";
 import { fill } from "@/i18n/fill";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
+import { apiErrorMessage } from "@/lib/api-client";
 import styles from "@/shared/metadata-completion/metadata-completion-form.module.css";
 import {
   createEmptyMetadataCompletionResolution,
@@ -32,15 +35,25 @@ type NexusMetadataCompletionFormProps = {
   /** Section number in the drawer where this form is mounted. */
   sectionIndex: string;
   missingFields: readonly MetadataCompletionFieldKey[];
+  /** Empty fields that may be filled in as well; one that stays empty is not sent. */
+  optionalFields?: readonly MetadataCompletionFieldKey[];
   onClose: () => void;
   onSubmitProposal: (
     recordId: string,
     resolutions: MetadataCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: MetadataCompletionProposal;
   recordId: string;
 };
+
+const noFields: readonly MetadataCompletionFieldKey[] = [];
+
+function emptyResolutions(keys: readonly MetadataCompletionFieldKey[]) {
+  return Object.fromEntries(
+    keys.map((key) => [key, createEmptyMetadataCompletionResolution()]),
+  ) as MetadataCompletionResolutions;
+}
 
 function getResolutionResult(
   text: MetadataCompletionText,
@@ -82,6 +95,7 @@ export function NexusMetadataCompletionForm({
   missingFields,
   onClose,
   onSubmitProposal,
+  optionalFields = noFields,
   proposal,
   recordId,
 }: NexusMetadataCompletionFormProps) {
@@ -89,31 +103,37 @@ export function NexusMetadataCompletionForm({
   const text = metadataCompletionText(locale);
   const fieldConfigs = metadataCompletionFieldConfigs(text);
   const reviewSession = useOptionalNexusReviewSession();
+  const formFields = useMemo(
+    () => [...missingFields, ...optionalFields],
+    [missingFields, optionalFields],
+  );
   const [resolutions, setResolutions] = useState<MetadataCompletionResolutions>(
-    () =>
-      Object.fromEntries(
-        missingFields.map((key) => [
-          key,
-          createEmptyMetadataCompletionResolution(),
-        ]),
-      ) as MetadataCompletionResolutions,
+    () => emptyResolutions(formFields),
   );
   const [sourceNote, setSourceNote] = useState("");
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const fields = missingFields.map((key) => fieldConfigs[key]);
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState<string>();
+  const fields = formFields.map((key) => fieldConfigs[key]);
+  /** What is sent: every required field and the optional fields that are filled in. */
   const normalizedResolutions = useMemo(
     () =>
       Object.fromEntries(
-        missingFields.map((key) => [
-          key,
-          normalizeMetadataCompletionResolution(key, resolutions[key]),
-        ]),
+        formFields.flatMap((key) => {
+          const resolution = normalizeMetadataCompletionResolution(
+            key,
+            resolutions[key],
+          );
+          return optionalFields.includes(key) && !resolution.value
+            ? []
+            : [[key, resolution]];
+        }),
       ) as MetadataCompletionResolutions,
-    [missingFields, resolutions],
+    [formFields, optionalFields, resolutions],
   );
   /** Per-field errors, only for values that were actually filled. */
   const fieldErrors = Object.fromEntries(
-    missingFields.flatMap((key) => {
+    formFields.flatMap((key) => {
       const resolution = normalizedResolutions[key];
 
       if (!resolution || resolution.status !== "provided") return [];
@@ -142,6 +162,7 @@ export function NexusMetadataCompletionForm({
   });
   const canPrepareSubmission =
     allFieldsResolved &&
+    Object.keys(normalizedResolutions).length > 0 &&
     !Object.values(fieldErrors).some(Boolean) &&
     sourceNote.trim().length >= 8;
   const reviewRecord = proposal
@@ -173,21 +194,28 @@ export function NexusMetadataCompletionForm({
     setShowConfirmation(true);
   };
 
-  const confirmSubmission = () => {
-    if (!canPrepareSubmission) return;
-    onSubmitProposal(recordId, normalizedResolutions, sourceNote.trim());
+  const confirmSubmission = async () => {
+    if (!canPrepareSubmission || isSending) return;
+    setIsSending(true);
+    setSendError(undefined);
+    try {
+      await onSubmitProposal(
+        recordId,
+        normalizedResolutions,
+        sourceNote.trim(),
+      );
+    } catch (error) {
+      setSendError(
+        apiErrorMessage(error, text.usulanPelengkapanBelumDapatDikirim, locale),
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const beginReplacementProposal = () => {
     if (!reviewSession) return;
-    setResolutions(
-      Object.fromEntries(
-        missingFields.map((key) => [
-          key,
-          createEmptyMetadataCompletionResolution(),
-        ]),
-      ) as MetadataCompletionResolutions,
-    );
+    setResolutions(emptyResolutions(formFields));
     setSourceNote("");
     setShowConfirmation(false);
     reviewSession.clearCompletionProposal(recordId);
@@ -228,7 +256,7 @@ export function NexusMetadataCompletionForm({
     const canCreateReplacement = Boolean(
       reviewSession &&
         reviewState?.status === "completed" &&
-        (reviewState.decision?.kind === "rejected" || hasRemainingFields),
+        (reviewState.decision?.kind === "rejected" || formFields.length > 0),
     );
 
     return (
@@ -246,7 +274,7 @@ export function NexusMetadataCompletionForm({
           <dl>
             <div>
               <dt>{text.idUsulan}</dt>
-              <dd>{proposal.id}</dd>
+              <dd>{displayRecordId(proposal.id)}</dd>
             </div>
             <div>
               <dt>{text.diajukanOleh}</dt>
@@ -326,14 +354,19 @@ export function NexusMetadataCompletionForm({
             {text.ajukanPelengkapanMetadata}
           </h3>
         </div>
-        <p>
-          {missingFields.length} {text.bidangPerluDiselesaikan}
-        </p>
+        {missingFields.length > 0 ? (
+          <p>
+            {missingFields.length} {text.bidangPerluDiselesaikan}
+          </p>
+        ) : null}
       </header>
 
       <div className={styles.explanation}>
         <strong>{text.perubahanTidakLangsungMenjadiData}</strong>
-        <p>{text.isiNilaiBerdasarkanSumberYang}</p>
+        <p>
+          {text.isiNilaiBerdasarkanSumberYang}
+          {optionalFields.length > 0 ? ` ${text.bidangOpsional}` : ""}
+        </p>
       </div>
 
       <form className={styles.form} onSubmit={prepareSubmission}>
@@ -346,44 +379,47 @@ export function NexusMetadataCompletionForm({
               resolutions[field.key] ??
               createEmptyMetadataCompletionResolution();
             const fieldError = fieldErrors[field.key];
+            const isOptional = optionalFields.includes(field.key);
 
             return (
               <fieldset className={styles.resolutionField} key={field.key}>
                 <legend>
                   {text.fieldLabels[field.key]}{" "}
-                  <em>{text.perluDiselesaikan}</em>
+                  <em>{isOptional ? text.opsional : text.perluDiselesaikan}</em>
                 </legend>
 
-                <div className={styles.resolutionOptions}>
-                  {metadataCompletionResolutionChoices(text, field.key).map(
-                    (option) => (
-                      <label
-                        data-selected={
-                          resolution.status === option.status || undefined
-                        }
-                        key={option.status}
-                      >
-                        <input
-                          checked={resolution.status === option.status}
-                          name={`${fieldId}-status`}
-                          onChange={() =>
-                            updateResolution(field.key, {
-                              reason: "",
-                              status: option.status,
-                              value: "",
-                            })
+                {isOptional ? null : (
+                  <div className={styles.resolutionOptions}>
+                    {metadataCompletionResolutionChoices(text, field.key).map(
+                      (option) => (
+                        <label
+                          data-selected={
+                            resolution.status === option.status || undefined
                           }
-                          type="radio"
-                          value={option.status}
-                        />
-                        <span>
-                          <strong>{option.label}</strong>
-                          <small>{option.description}</small>
-                        </span>
-                      </label>
-                    ),
-                  )}
-                </div>
+                          key={option.status}
+                        >
+                          <input
+                            checked={resolution.status === option.status}
+                            name={`${fieldId}-status`}
+                            onChange={() =>
+                              updateResolution(field.key, {
+                                reason: "",
+                                status: option.status,
+                                value: "",
+                              })
+                            }
+                            type="radio"
+                            value={option.status}
+                          />
+                          <span>
+                            <strong>{option.label}</strong>
+                            <small>{option.description}</small>
+                          </span>
+                        </label>
+                      ),
+                    )}
+                  </div>
+                )}
 
                 {resolution.status === "provided" ? (
                   <label className={styles.valueField} htmlFor={fieldId}>
@@ -397,7 +433,7 @@ export function NexusMetadataCompletionForm({
                             value: event.currentTarget.value,
                           })
                         }
-                        required
+                        required={!isOptional}
                         value={resolution.value}
                       >
                         <option value="">{field.placeholder}</option>
@@ -425,7 +461,7 @@ export function NexusMetadataCompletionForm({
                           })
                         }
                         placeholder={field.placeholder}
-                        required
+                        required={!isOptional}
                         type={field.type}
                         value={resolution.value}
                       />
@@ -500,10 +536,16 @@ export function NexusMetadataCompletionForm({
             <div>
               <strong>{text.kirimUsulanPelengkapanMetadata}</strong>
               <p>{text.usulanAkanMenungguPemeriksaNilai}</p>
+              {sendError ? (
+                <NexusWorkspaceNotice tone="danger">
+                  {sendError}
+                </NexusWorkspaceNotice>
+              ) : null}
             </div>
             <div>
               <button
                 className={styles.secondaryButton}
+                disabled={isSending}
                 onClick={() => setShowConfirmation(false)}
                 type="button"
               >
@@ -511,10 +553,11 @@ export function NexusMetadataCompletionForm({
               </button>
               <button
                 className={styles.primaryButton}
+                disabled={isSending}
                 onClick={confirmSubmission}
                 type="button"
               >
-                {text.yaKirimUsulan}
+                {isSending ? text.mengirimUsulan : text.yaKirimUsulan}
               </button>
             </div>
           </div>

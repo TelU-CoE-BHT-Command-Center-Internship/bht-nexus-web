@@ -60,7 +60,8 @@ export function NexusMonitoringSessionProvider({
   children: ReactNode;
   canReadTargets: boolean;
 }) {
-  const { session: text } = monitoringDrawersText(useLocale());
+  const locale = useLocale();
+  const { session: text } = monitoringDrawersText(locale);
   const { divisionPublicId } = useNexusClusterScope();
   const [data, setData] = useState<NexusTargetState>({
     periods: [],
@@ -85,10 +86,10 @@ export function NexusMonitoringSessionProvider({
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(apiErrorMessage(error, text.loadError));
+        setErrorMessage(apiErrorMessage(error, text.loadError, locale));
         setState("error");
       });
-  }, [canReadTargets, divisionPublicId, text.loadError]);
+  }, [canReadTargets, divisionPublicId, locale, text.loadError]);
 
   useLoadEffect(load);
 

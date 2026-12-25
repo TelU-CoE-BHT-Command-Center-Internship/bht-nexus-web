@@ -182,12 +182,17 @@ function revealHeading(id: string) {
 export function NexusBroadcastStudio({
   recipients,
   initialPublicId,
+  isNewDraft,
   canCompose,
+  onNewDraft,
   onSaved,
 }: {
   recipients: BroadcastRecipients;
   initialPublicId?: string;
+  /** This empty draft replaces an opened broadcast, so it takes the focus and says so. */
+  isNewDraft: boolean;
   canCompose: boolean;
+  onNewDraft: () => void;
   onSaved: () => void;
 }) {
   const locale = useLocale();
@@ -344,6 +349,12 @@ export function NexusBroadcastStudio({
   }, [loadDraft]);
 
   useEffect(() => {
+    if (!isNewDraft) return;
+    setAnnouncement(copy.newDraftAnnouncement);
+    document.getElementById(ids.subject)?.focus();
+  }, [copy.newDraftAnnouncement, ids.subject, isNewDraft]);
+
+  useEffect(() => {
     if (!announcement) return;
     const timeoutId = window.setTimeout(
       () => setAnnouncement(""),
@@ -403,6 +414,10 @@ export function NexusBroadcastStudio({
   }
 
   function resetDraft() {
+    if (initialPublicId) {
+      onNewDraft();
+      return;
+    }
     revokeBroadcastImages(draft.images);
     dispatch({ type: "reset" });
     setSaved(null);

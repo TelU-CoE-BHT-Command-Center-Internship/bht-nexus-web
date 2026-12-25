@@ -1,5 +1,8 @@
 import { apiFetch, apiFetchPaginated, fetchAllPages } from "@/lib/api-client";
-import type { CompletionProposalItem } from "@/lib/api-publications";
+import type {
+  CompletionProposalItem,
+  FieldResolutions,
+} from "@/lib/api-publications";
 
 export type ActivityType =
   | "collaboration"
@@ -15,6 +18,8 @@ export type ActivitySummary = {
   createdAt: string;
   /** Last update time, including completions and corrections. */
   updatedAt?: string;
+  /** Absent from a server older than the answers on the record. */
+  fieldResolutions?: FieldResolutions;
   isPublic: boolean;
   kmIndicators?: string[];
   metadata?: Record<string, unknown>;

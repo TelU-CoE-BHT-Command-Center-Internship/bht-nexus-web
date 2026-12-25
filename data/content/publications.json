@@ -102,7 +102,6 @@
     "periodeEvaluasiEvaluationperiods": "periode evaluasi {evaluationPeriods}",
     "lengthDariCountPublikasiSesuai": "{length} dari {count} publikasi sesuai filter",
     "tanpaFilterTambahan": "tanpa filter tambahan",
-    "usulanPelengkapanBelumDapatDikirim": "Usulan pelengkapan belum dapat dikirim.",
     "lihatRincianPublikasiTitle": "Lihat rincian publikasi: {title}",
     "rincian": "Rincian",
     "belumTersinkron": "belum tersinkron",
@@ -148,7 +147,10 @@
     "otherQuartile": "termasuk selain Q1/Q2",
     "notAvailableShort": "N/A",
     "activeFilters": "{count} filter aktif",
-    "showing": "Menampilkan"
+    "showing": "Menampilkan",
+    "sitasiTercatat": "sitasi tercatat",
+    "jumlahPenulisTercatat": "{count} penulis tercatat",
+    "penyediaBerkala": "{provider} · berkala"
   },
   "en": {
     "belumTersedia": "Not available",
@@ -253,7 +255,6 @@
     "periodeEvaluasiEvaluationperiods": "evaluation period {evaluationPeriods}",
     "lengthDariCountPublikasiSesuai": "{length} of {count} publications match the filters",
     "tanpaFilterTambahan": "no additional filters",
-    "usulanPelengkapanBelumDapatDikirim": "The completion proposal could not be sent.",
     "lihatRincianPublikasiTitle": "View publication details: {title}",
     "rincian": "Details",
     "belumTersinkron": "not synchronised",
@@ -299,6 +300,9 @@
     "otherQuartile": "counts as other than Q1/Q2",
     "notAvailableShort": "N/A",
     "activeFilters": "{count} active filters",
-    "showing": "Showing"
+    "showing": "Showing",
+    "sitasiTercatat": "recorded citations",
+    "jumlahPenulisTercatat": "Recorded authors: {count}",
+    "penyediaBerkala": "{provider} · updated regularly"
   }
 }

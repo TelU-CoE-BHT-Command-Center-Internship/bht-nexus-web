@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "@configs/api";
 import { EXPORT_BLOB_REVOKE_MS } from "@configs/limits";
-import { LOCALES, type Locale } from "@/i18n/locales";
+import type { Locale } from "@/i18n/locales";
 import { ApiRequestError, apiErrorMessage } from "@/lib/api-client";
 import { apiErrorsText } from "@/lib/api-errors-text";
 
@@ -10,7 +10,7 @@ class ExportFormatUnavailableError extends Error {}
 
 export function dashboardExportErrorMessage(
   error: unknown,
-  locale: Locale = LOCALES[0],
+  locale: Locale,
 ): string {
   return error instanceof ExportFormatUnavailableError
     ? error.message
@@ -20,9 +20,9 @@ export function dashboardExportErrorMessage(
 /** Downloads the report for the year and scope checked by the server. */
 export async function downloadDashboardExport(
   year: number,
-  divisionPublicId?: string,
-  format: DashboardExportFormat = "xlsx",
-  locale: Locale = LOCALES[0],
+  divisionPublicId: string | undefined,
+  format: DashboardExportFormat,
+  locale: Locale,
 ): Promise<void> {
   let response: Response;
   try {

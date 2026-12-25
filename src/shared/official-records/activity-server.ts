@@ -13,9 +13,11 @@ import {
 } from "@/lib/api-activities";
 import { apiErrorKind, apiErrorMessage } from "@/lib/api-client";
 import { getMember } from "@/lib/api-members";
+import { formatRupiah } from "@/lib/rupiah";
 import { useLoadEffect } from "@/lib/use-load-effect";
 import { useNexusClusterScope } from "@/shared/cluster-scope/cluster-scope";
 import { nexusKmIndicators } from "@/shared/content/nexus-km-indicators";
+import { divideEmptyFields } from "@/shared/metadata-completion/metadata-completion-model";
 import type {
   ActivityCompletionFieldKey,
   ActivityGroup,
@@ -78,15 +80,6 @@ function periodLabel(locale: Locale, summary: ActivitySummary) {
     : fill(activitiesText(locale).startsOn, { start });
 }
 
-function funding(locale: Locale, amount: number | null | undefined) {
-  if (amount === null || amount === undefined) return undefined;
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    currency: "IDR",
-    maximumFractionDigits: 0,
-    style: "currency",
-  }).format(amount);
-}
-
 export function nexusActivityFromServer(
   locale: Locale,
   summary: ActivitySummary,
@@ -109,7 +102,7 @@ export function nexusActivityFromServer(
   const kind: ActivityKind =
     (firstIndicator ? kindByIndicator[firstIndicator] : undefined) ??
     (summary.type === "community_service" ? "community_services" : "other");
-  const missingFields: ActivityCompletionFieldKey[] = [
+  const emptyFields: ActivityCompletionFieldKey[] = [
     ...(summary.title.trim() === "" ? (["title"] as const) : []),
     ...(evidenceUrl ? [] : (["evidenceUrl"] as const)),
   ];
@@ -122,7 +115,7 @@ export function nexusActivityFromServer(
       : text.sumberBelumMencatatTautanAtau,
     evidenceStatus: evidenceUrl ? "public" : "unrecorded",
     evidenceUrl,
-    funding: funding(locale, summary.amount),
+    funding: formatRupiah(locale, summary.amount),
     group: groupByKind[kind],
     id: summary.publicId,
     issn: meta("issn"),
@@ -130,7 +123,7 @@ export function nexusActivityFromServer(
     kind,
     kmLinks,
     location: meta("location"),
-    missingFields,
+    ...divideEmptyFields(emptyFields, summary.fieldResolutions),
     organization: meta("organization") ?? meta("institution"),
     ownerUnit: "",
     periodLabel: periodLabel(locale, summary),
@@ -140,7 +133,6 @@ export function nexusActivityFromServer(
     publicId: summary.publicId,
     reportedQuarter: summary.reportedQuarter ?? undefined,
     publicationFrequency: meta("publicationFrequency"),
-    quality: missingFields.length > 0 ? "incomplete" : "complete",
     recordStatus: summary.status,
     recordedAt: formatAuditTimestamp(summary.createdAt, locale),
     referenceNumber: meta("referenceNumber"),
@@ -203,7 +195,7 @@ export function useNexusActivityCatalog() {
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
         setErrorMessage(
-          apiErrorMessage(error, text.kegiatanResmiBelumDapatDimuat),
+          apiErrorMessage(error, text.kegiatanResmiBelumDapatDimuat, locale),
         );
         setState("error");
       });
@@ -259,6 +251,7 @@ export function useNexusActivityDetail(publicId: string | null) {
             errorMessage: apiErrorMessage(
               error,
               text.rincianKegiatanBelumDapatDimuat,
+              locale,
             ),
             notFound: apiErrorKind(error) === "not-found",
             state: "error",

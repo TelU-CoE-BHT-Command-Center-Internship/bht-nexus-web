@@ -32,8 +32,12 @@ function processingStatus(document: DocumentSummary): AutomationJobStatus {
 function fileLabel(document: DocumentSummary) {
   const extension =
     document.originalName.split(".").pop()?.toLocaleUpperCase() ?? "";
-  const size = (document.sizeBytes / (1024 * 1024)).toFixed(1);
-  return `${extension} · ${size} MB`;
+  const kilobytes = document.sizeBytes / 1024;
+  const size =
+    kilobytes < 1024
+      ? `${Math.max(1, Math.round(kilobytes))} KB`
+      : `${(kilobytes / 1024).toFixed(1)} MB`;
+  return `${extension} · ${size}`;
 }
 
 export function nexusDocumentFromServer(

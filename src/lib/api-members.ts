@@ -182,7 +182,8 @@ export function updateMemberAvatar(
   body: {
     avatarOriginalSrc?: string;
     avatarPosition?: { x: number; y: number };
-    avatarSrc: string;
+    // null removes the photo
+    avatarSrc: string | null;
   },
 ): Promise<MemberDetail> {
   return apiFetch(`/members/${encodeURIComponent(publicId)}/avatar`, {

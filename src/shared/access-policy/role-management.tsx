@@ -457,7 +457,11 @@ export function NexusRoleManagement({
     setDraft(null);
     setAnnouncement(
       changes.added || changes.removed
-        ? `Hak akses ${activeDraft.label} disimpan: ${changes.added} izin ditambahkan, ${changes.removed} izin dicabut.`
+        ? fill(text.hakAksesLabelDisimpan, {
+            added: changes.added,
+            label: activeDraft.label,
+            removed: changes.removed,
+          })
         : fill(text.perubahanPeranLabelDisimpan, { label: activeDraft.label }),
     );
   }
@@ -569,7 +573,7 @@ export function NexusRoleManagement({
     pendingDialog?.kind === "discard"
       ? pendingDialog.nextAction.kind === "duplicate-role"
         ? fill(text.duplikasiMemakaiVersiValueYang, {
-            value: selectedRole?.label ?? "peran",
+            value: selectedRole?.label ?? "",
           })
         : pendingDialog.nextAction.kind === "add-role"
           ? text.perubahanPeranYangBelumDisimpan2
@@ -577,7 +581,7 @@ export function NexusRoleManagement({
       : "";
   const restoreDescription = [
     fill(text.hakAksesPeranValueKembali, {
-      value: selectedRole?.label ?? "ini",
+      value: selectedRole?.label ?? "",
     }),
     accountsByRole.length > 0
       ? fill(text.lengthAkunMemakaiPeranIni, { length: accountsByRole.length })
@@ -901,8 +905,8 @@ export function NexusRoleManagement({
                         <dt>{text.jenisPeran}</dt>
                         <dd>
                           {selectedRole.kind === "SYSTEM"
-                            ? "Bawaan BHT Nexus"
-                            : "Dibuat administrator"}
+                            ? text.bawaanBhtNexus
+                            : text.dibuatAdministrator}
                         </dd>
                       </div>
                       <div>
@@ -996,7 +1000,9 @@ export function NexusRoleManagement({
                       tone="primary"
                       type="button"
                     >
-                      {isSaving ? "Menyimpan…" : text.simpanPerubahan}
+                      {isSaving
+                        ? pageText(locale).common.saving
+                        : text.simpanPerubahan}
                     </NexusWorkspaceButton>
                   ) : null}
                   {isDirty ? (

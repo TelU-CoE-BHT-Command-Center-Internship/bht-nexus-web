@@ -1,4 +1,4 @@
-import { INTL_LOCALE, LOCALES, type Locale } from "@/i18n/locales";
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { MONITORING_MONTH_NAMES } from "@/shared/content/monitoring-workbook";
 import { monitoringCoreText } from "@/shared/official-records/monitoring-core-text";
 
@@ -86,9 +86,8 @@ function isRealDate(year: number, month: number, day: number) {
  */
 export function parseBusinessDate(
   value: string | undefined,
-  locale?: Locale,
+  locale: Locale,
 ): NexusParsedBusinessDate | undefined {
-  const resolvedLocale: Locale = locale ?? LOCALES[0];
   const trimmed = value?.trim();
   if (!trimmed) return undefined;
 
@@ -101,7 +100,7 @@ export function parseBusinessDate(
 
     return {
       iso: trimmed,
-      label: formatDate(year, month, day, resolvedLocale),
+      label: formatDate(year, month, day, locale),
       month,
       precision: "tanggal",
       quarter: quarterOfMonth(month),
@@ -117,7 +116,7 @@ export function parseBusinessDate(
 
     return {
       iso: trimmed,
-      label: formatMonth(year, month, resolvedLocale),
+      label: formatMonth(year, month, locale),
       month,
       precision: "bulan",
       quarter: quarterOfMonth(month),
@@ -136,7 +135,7 @@ export function parseBusinessDate(
 
   return {
     iso: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-    label: formatDate(year, month, day, resolvedLocale),
+    label: formatDate(year, month, day, locale),
     month,
     precision: "tanggal",
     quarter: quarterOfMonth(month),

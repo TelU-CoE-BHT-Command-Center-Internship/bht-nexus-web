@@ -7,6 +7,7 @@ import {
 import dynamic from "next/dynamic";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { NexusTablePagination } from "@/components/workspace/table-pagination";
+import { NexusWorkspaceConfirmDialog } from "@/components/workspace/workspace-confirm-dialog";
 import {
   NexusWorkspaceSearch,
   NexusWorkspaceTabs,
@@ -49,6 +50,7 @@ import { fill } from "@/i18n/fill";
 import { INTL_LOCALE } from "@/i18n/locales";
 import { workspaceHref } from "@/i18n/nexus-routes";
 import { useLocale } from "@/i18n/use-locale";
+import type { MetadataCompletionResolutions } from "@/shared/metadata-completion/metadata-completion-model";
 import type {
   AuditDecisionKind,
   AuditKpiResolution,
@@ -180,7 +182,7 @@ export function NexusAuditReview({
   const copy = text.page;
   const unsetPeriod = text.drawer.evaluationPeriodUnset;
 
-  const columns = useMemo<readonly NexusWorkspaceRecordColumn[]>(
+  const dataColumns = useMemo<readonly NexusWorkspaceRecordColumn[]>(
     () => [
       { id: "primary", label: copy.table.columns.primary, primary: true },
       { id: "type", label: copy.table.columns.type },
@@ -271,6 +273,16 @@ export function NexusAuditReview({
   );
   // `undefined` means the user has not chosen; a direct link is opened after the queue has loaded.
   const [chosenId, setChosenId] = useState<string | null>();
+  const [checkedIds, setCheckedIds] = useState<readonly string[]>([]);
+  const [isConfirmingBatch, setIsConfirmingBatch] = useState(false);
+  const [batchProgress, setBatchProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const [batchResult, setBatchResult] = useState<{
+    approved: number;
+    left: readonly { id: string; reason: string; title: string }[];
+  } | null>(null);
   const deferredQuery = useDeferredValue(query);
   const requestedRecordExists = records.some(
     (record) => record.id === initialRecordId,
@@ -414,6 +426,13 @@ export function NexusAuditReview({
     (safePage - 1) * pageSize,
     safePage * pageSize,
   );
+  // Only rows on the screen can be part of a batch, so nothing is approved unseen.
+  const selectable = visible.filter(
+    (record) =>
+      serverReviewCapabilities(reviewSession.capabilities, stateFor(record))
+        .canApprove,
+  );
+  const batch = selectable.filter((record) => checkedIds.includes(record.id));
   const selected = records.find((record) => record.id === openId);
   const selectedState = selected ? stateFor(selected) : undefined;
   const selectedDetail = openId ? queue.details[openId] : undefined;
@@ -479,7 +498,7 @@ export function NexusAuditReview({
     const fieldLabels = record.fields
       .filter((field) => fieldIds.includes(field.id))
       .map((field) => field.label);
-    const error = await queue.decide(record.id, {
+    return queue.decide(record.id, {
       ...decision,
       kmResolution:
         decision.decision === "approve" && kpiResolution
@@ -495,15 +514,18 @@ export function NexusAuditReview({
         kind === "changes_requested"
           ? revisionReason(note, fieldLabels, text.server.revisionFieldsNote)
           : note,
+      revisionFields:
+        kind === "changes_requested" && fieldIds.length > 0
+          ? fieldIds
+          : undefined,
     });
-    if (!error) setCurrentPage(1);
-    return error;
   };
 
   const resubmit = async (
     record: AuditReviewRecord,
     values: Record<string, string>,
     evidenceNote: string,
+    resolutions?: MetadataCompletionResolutions,
   ) => {
     if (
       !serverReviewCapabilities(reviewSession.capabilities, stateFor(record))
@@ -511,10 +533,56 @@ export function NexusAuditReview({
     ) {
       return copy.decisionErrors.cannotSubmitCorrection;
     }
-    const error = await queue.correct(record, values, evidenceNote);
-    if (!error) setCurrentPage(1);
-    return error;
+    return queue.correct(record, values, evidenceNote, resolutions);
   };
+
+  const approveBatch = async () => {
+    const targets = batch;
+    const left: { id: string; reason: string; title: string }[] = [];
+    setIsConfirmingBatch(false);
+    setBatchResult(null);
+    setBatchProgress({ done: 0, total: targets.length });
+    // One at a time, so a second copy of the same paper meets the record made by the first.
+    for (const [index, record] of targets.entries()) {
+      const reason = await queue.approveInBatch(
+        record.id,
+        copy.batch.recordedReason,
+      );
+      if (reason) left.push({ id: record.id, reason, title: record.title });
+      setBatchProgress({ done: index + 1, total: targets.length });
+    }
+    setBatchProgress(null);
+    setCheckedIds([]);
+    setBatchResult({ approved: targets.length - left.length, left });
+  };
+
+  const columns: readonly NexusWorkspaceRecordColumn[] = reviewSession
+    .capabilities.canReview
+    ? [
+        {
+          header: (
+            <input
+              aria-label={copy.batch.selectPage}
+              checked={
+                selectable.length > 0 && batch.length === selectable.length
+              }
+              disabled={selectable.length === 0 || batchProgress !== null}
+              onChange={(event) =>
+                setCheckedIds(
+                  event.target.checked
+                    ? selectable.map((record) => record.id)
+                    : [],
+                )
+              }
+              type="checkbox"
+            />
+          ),
+          id: "select",
+          label: copy.batch.selectPage,
+        },
+        ...dataColumns,
+      ]
+    : dataColumns;
 
   const rows = visible.map((record) => {
     const effectiveState = stateFor(record);
@@ -581,6 +649,21 @@ export function NexusAuditReview({
             tone={signal.tone}
           />
         ),
+        select: recordCapabilities.canApprove ? (
+          <input
+            aria-label={fill(copy.batch.selectRow, { title: effectiveTitle })}
+            checked={checkedIds.includes(record.id)}
+            disabled={batchProgress !== null}
+            onChange={(event) =>
+              setCheckedIds((current) =>
+                event.target.checked
+                  ? [...current, record.id]
+                  : current.filter((id) => id !== record.id),
+              )
+            }
+            type="checkbox"
+          />
+        ) : null,
         source: (
           <NexusWorkspaceTableBadge tone={sourceTone(record.source)}>
             {record.sourceLabel}
@@ -784,6 +867,74 @@ export function NexusAuditReview({
           </div>
         )}
 
+        {batch.length > 0 || batchProgress ? (
+          <div aria-live="polite" className={styles.batchBar}>
+            <p>
+              {batchProgress
+                ? fill(copy.batch.progress, {
+                    done: batchProgress.done.toLocaleString(intl),
+                    total: batchProgress.total.toLocaleString(intl),
+                  })
+                : fill(copy.batch.selectedCount, {
+                    count: batch.length.toLocaleString(intl),
+                  })}
+            </p>
+            <NexusWorkspaceButton
+              disabled={batchProgress !== null}
+              onClick={() => setIsConfirmingBatch(true)}
+              tone="primary"
+              type="button"
+            >
+              {copy.batch.approveButton}
+            </NexusWorkspaceButton>
+          </div>
+        ) : null}
+
+        {batchResult ? (
+          <section
+            aria-label={copy.batch.resultLabel}
+            className={styles.batchResult}
+          >
+            <NexusWorkspaceNotice>
+              {fill(
+                batchResult.left.length > 0
+                  ? copy.batch.resultWithLeft
+                  : copy.batch.result,
+                {
+                  approved: batchResult.approved.toLocaleString(intl),
+                  left: batchResult.left.length.toLocaleString(intl),
+                },
+              )}
+            </NexusWorkspaceNotice>
+            {batchResult.left.length > 0 ? (
+              <ul>
+                {batchResult.left.map((item) => (
+                  <li key={item.id}>
+                    <button onClick={() => setChosenId(item.id)} type="button">
+                      {item.title}
+                    </button>
+                    <span>{item.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
+
+        {isConfirmingBatch ? (
+          <NexusWorkspaceConfirmDialog
+            cancelLabel={copy.batch.cancelButton}
+            confirmLabel={copy.batch.confirmButton}
+            description={copy.batch.confirmDescription}
+            onCancel={() => setIsConfirmingBatch(false)}
+            onConfirm={() => void approveBatch()}
+            title={fill(copy.batch.confirmTitle, {
+              count: batch.length.toLocaleString(intl),
+            })}
+            tone="primary"
+          />
+        ) : null}
+
         {selectedDetail?.state === "error" ? (
           <NexusWorkspaceState
             actions={
@@ -906,8 +1057,8 @@ export function NexusAuditReview({
               kpiResolution,
             )
           }
-          onResubmit={(values, evidenceNote) =>
-            resubmit(selected, values, evidenceNote)
+          onResubmit={(values, evidenceNote, resolutions) =>
+            resubmit(selected, values, evidenceNote, resolutions)
           }
           record={selected}
           state={selectedState}

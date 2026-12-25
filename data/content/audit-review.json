@@ -125,6 +125,21 @@
         "completed": "Selesai ditinjau",
         "needs_fix": "Perlu perbaikan",
         "waiting": "Menunggu tinjauan"
+      },
+      "batch": {
+        "selectPage": "Pilih semua data di halaman ini",
+        "selectRow": "Pilih {title}",
+        "selectedCount": "{count} data dipilih",
+        "approveButton": "Setujui yang dipilih",
+        "progress": "Menyetujui {done} dari {total} data",
+        "confirmTitle": "Setujui {count} data?",
+        "confirmDescription": "Setiap data menjadi rekam resmi dengan indikator KM dari sistem. Data dengan DOI yang sudah terdaftar dihubungkan ke rekam resminya. Data yang mirip dengan rekam resmi lain tetap di antrean. Persetujuan tidak dapat dibatalkan.",
+        "confirmButton": "Setujui",
+        "cancelButton": "Batal",
+        "resultLabel": "Hasil persetujuan",
+        "result": "{approved} data disetujui.",
+        "resultWithLeft": "{approved} data disetujui. {left} data tetap di antrean dan perlu ditinjau satu per satu.",
+        "recordedReason": "Disetujui bersama data lain di halaman antrean."
       }
     },
     "drawer": {
@@ -458,8 +473,13 @@
       "quartileReported": "{quartile} (dilaporkan SINTA)",
       "quartileNoQ": "Tanpa kuartil (dilaporkan SINTA)",
       "kpiUnresolvedJournalHint": "Sumber belum menyebut kuartil atau akreditasi. Cek jurnal: KM-12 (SINTA), KM-14 (Q1–Q2), atau KM-13 (Q3–Q4).",
-      "targetTypePublication": "Publikasi",
-      "targetTypeActivity": "Kegiatan",
+      "targetTypes": {
+        "academic": "Kegiatan akademik",
+        "activity": "Kegiatan",
+        "contract": "Kontrak / proposal",
+        "intellectual-property": "HKI",
+        "publication": "Publikasi"
+      },
       "evidenceLabels": {
         "submitted": "Tautan bukti pengaju",
         "official": "Halaman resmi karya",
@@ -498,6 +518,7 @@
         "linkedExisting": "Kandidat ditautkan ke rekam resmi yang sudah ada tanpa membuat duplikat."
       },
       "kmDefaultRule": "Diturunkan sistem dari jenis rekam dan metadata kandidat; pemeriksa dapat mengubahnya.",
+      "completionSubtitle": "Pelengkapan data resmi",
       "untitledCandidate": "Kandidat tanpa judul",
       "loadingDetailsTitle": "Memuat rincian kandidat",
       "ownerNotRecorded": "Belum tercatat",
@@ -523,7 +544,8 @@
         "saveCorrectionFailed": "Perbaikan belum dapat disimpan. Coba lagi.",
         "detailLoadFailed": "Rincian kandidat belum dapat dimuat.",
         "queueLoadFailed": "Antrean tinjauan belum dapat dimuat.",
-        "comparisonLoadFailed": "Pembanding Data Resmi belum dapat dimuat."
+        "comparisonLoadFailed": "Pembanding Data Resmi belum dapat dimuat.",
+        "similarOfficialRecord": "Judulnya sama dengan rekam resmi yang sudah ada. Bandingkan lalu hubungkan atau tolak."
       },
       "otherAccountLabel": "Akun lain · {id}",
       "correctionErrors": {
@@ -659,6 +681,21 @@
         "completed": "Completed",
         "needs_fix": "Needs revision",
         "waiting": "Awaiting review"
+      },
+      "batch": {
+        "selectPage": "Select all items on this page",
+        "selectRow": "Select {title}",
+        "selectedCount": "{count} items selected",
+        "approveButton": "Approve selected",
+        "progress": "Approving {done} of {total} items",
+        "confirmTitle": "Approve {count} items?",
+        "confirmDescription": "Each item becomes an official record with the KM indicator from the system. Items with a registered DOI are linked to their official record. Items that resemble another official record stay in the queue. Approval cannot be undone.",
+        "confirmButton": "Approve",
+        "cancelButton": "Cancel",
+        "resultLabel": "Approval result",
+        "result": "{approved} items approved.",
+        "resultWithLeft": "{approved} items approved. {left} items stay in the queue and need an individual review.",
+        "recordedReason": "Approved together with other items on the queue page."
       }
     },
     "drawer": {
@@ -992,8 +1029,13 @@
       "quartileReported": "{quartile} (reported by SINTA)",
       "quartileNoQ": "No quartile (reported by SINTA)",
       "kpiUnresolvedJournalHint": "No quartile or accreditation in source. Check journal: KM-12 (SINTA), KM-14 (Q1–Q2), or KM-13 (Q3–Q4).",
-      "targetTypePublication": "Publication",
-      "targetTypeActivity": "Activity",
+      "targetTypes": {
+        "academic": "Academic activity",
+        "activity": "Activity",
+        "contract": "Contract / proposal",
+        "intellectual-property": "Intellectual property",
+        "publication": "Publication"
+      },
       "evidenceLabels": {
         "submitted": "Submitter evidence link",
         "official": "Official work page",
@@ -1032,6 +1074,7 @@
         "linkedExisting": "Candidate was linked to an existing official record without creating duplicates."
       },
       "kmDefaultRule": "Derived from record type and candidate metadata; reviewers may adjust it.",
+      "completionSubtitle": "Completion of an official record",
       "untitledCandidate": "Untitled candidate",
       "loadingDetailsTitle": "Loading candidate details",
       "ownerNotRecorded": "Not recorded",
@@ -1057,7 +1100,8 @@
         "saveCorrectionFailed": "Revisions could not be saved. Try again.",
         "detailLoadFailed": "Candidate details could not be loaded.",
         "queueLoadFailed": "Review queue could not be loaded.",
-        "comparisonLoadFailed": "Official Data comparison could not be loaded."
+        "comparisonLoadFailed": "Official Data comparison could not be loaded.",
+        "similarOfficialRecord": "Its title matches an existing official record. Compare them, then link or reject it."
       },
       "otherAccountLabel": "Other account · {id}",
       "correctionErrors": {

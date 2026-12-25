@@ -46,6 +46,8 @@ export type ReviewCaseDecisionEntry = {
   kmResolution?: ReviewKmResolution | null;
   publicId: string;
   reason: string | null;
+  /** Fields to correct in a revision request; empty on older decisions. */
+  revisionFields?: string[] | null;
 };
 
 /**
@@ -157,6 +159,7 @@ export function decideReviewCase(
     kmResolution?: ReviewKmResolution;
     linkTargetPublicId?: string;
     reason?: string;
+    revisionFields?: string[];
   },
 ): Promise<ReviewDecisionResult> {
   return apiFetch(`/reviews/cases/${encodeURIComponent(publicId)}/decision`, {

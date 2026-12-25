@@ -14,6 +14,7 @@ import {
 } from "@/lib/api-accounts";
 import { apiErrorMessage, whenForbidden } from "@/lib/api-client";
 import { listAllMembers } from "@/lib/api-members";
+import { listRoles } from "@/lib/api-roles";
 import { useLoadEffect } from "@/lib/use-load-effect";
 import type {
   NexusRoleRecord,
@@ -26,6 +27,7 @@ import {
 import { accessPolicyText } from "@/shared/access-policy/access-policy-text";
 import {
   type NexusPermissionMatrixModule,
+  nexusRoleFromServer,
   permissionMatrixModules,
 } from "@/shared/access-policy/role-server";
 import { NexusUserAccess } from "@/shared/access-policy/user-access";
@@ -112,8 +114,9 @@ function useNexusUserAccessDirectory(
       canReadMembers
         ? listAllMembers().catch(whenForbidden(undefined))
         : Promise.resolve(undefined),
+      listRoles({ limit: 100 }).catch(whenForbidden(undefined)),
     ])
-      .then(async ([accounts, members]) => {
+      .then(async ([accounts, members, roleResult]) => {
         const account = accounts.find(
           (candidate) => candidate.publicId === accountId,
         );
@@ -144,7 +147,9 @@ function useNexusUserAccessDirectory(
           roles: nexusAccountRoles(
             accountsText(locale),
             accounts,
-            [],
+            roleResult?.data.map((role) =>
+              nexusRoleFromServer(locale, role, []),
+            ),
             locale,
           ).map((role) =>
             role.id === accountRoleId
@@ -157,7 +162,9 @@ function useNexusUserAccessDirectory(
       })
       .catch((error: unknown) => {
         if (request !== latestRequest.current) return;
-        setErrorMessage(apiErrorMessage(error, text.aksesKhususAkunBelumDapat));
+        setErrorMessage(
+          apiErrorMessage(error, text.aksesKhususAkunBelumDapat, locale),
+        );
         setState("error");
       });
   }, [accountId, canReadMembers, text.aksesKhususAkunBelumDapat, locale]);
@@ -188,11 +195,11 @@ function useNexusUserAccessDirectory(
         storedPermissions.current = stored.permissions;
       } catch (error) {
         throw new Error(
-          apiErrorMessage(error, text.aksesKhususBelumDapatDisimpan),
+          apiErrorMessage(error, text.aksesKhususBelumDapatDisimpan, locale),
         );
       }
     },
-    [text.aksesKhususBelumDapatDisimpan],
+    [text.aksesKhususBelumDapatDisimpan, locale],
   );
 
   return {

@@ -51,10 +51,7 @@ export function formatTimestamp(value: string): string {
  * Formats user actions in the product's Indonesian audit vocabulary. The
  * server can later replace the source timestamp without changing the UI.
  */
-export function formatAuditTimestamp(
-  value: Date | string = new Date(),
-  locale: Locale = "id",
-) {
+export function formatAuditTimestamp(value: Date | string, locale: Locale) {
   const date =
     typeof value === "string" ? new Date(normalizedTimestamp(value)) : value;
 
@@ -80,7 +77,7 @@ export function formatAuditTimestamp(
  * Time note in the list page header, e.g. "Updated 17 August 2026 · 09.30 WIB". For data read from
  * the server, the time is when the list was last loaded.
  */
-export function formatPageUpdatedLabel(value: Date, locale: Locale = "id") {
+export function formatPageUpdatedLabel(value: Date, locale: Locale) {
   const date = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "long",

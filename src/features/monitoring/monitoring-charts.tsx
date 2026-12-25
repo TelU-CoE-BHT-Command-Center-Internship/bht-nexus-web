@@ -62,6 +62,8 @@ function wholeNumberLabel(value: number | string) {
 function baseOptions(reducedMotion: boolean): ApexOptions {
   return {
     chart: {
+      // The frame around the chart already names it in the page language
+      accessibility: { enabled: false },
       animations: {
         animateGradually: { delay: 150, enabled: !reducedMotion },
         dynamicAnimation: { enabled: !reducedMotion, speed: 350 },
@@ -274,6 +276,8 @@ export function MonitoringRadialChart({
   const options = useMemo<ApexOptions>(
     () => ({
       chart: {
+        // The frame around the chart already names it in the page language
+        accessibility: { enabled: false },
         animations: {
           dynamicAnimation: { enabled: !reducedMotion, speed: 350 },
           enabled: !reducedMotion,
@@ -383,6 +387,8 @@ export function MonitoringCompositionChart({
 
     return {
       chart: {
+        // The frame around the chart already names it in the page language
+        accessibility: { enabled: false },
         animations: {
           animateGradually: { delay: 120, enabled: !reducedMotion },
           dynamicAnimation: { enabled: !reducedMotion, speed: 350 },
@@ -466,13 +472,13 @@ export type MonitoringQuarterColumn = {
 export function MonitoringQuarterChart({
   height = 240,
   columns,
-  locale = "id",
+  locale,
   numberFormat = "count",
   unitLabel,
 }: {
   columns: readonly MonitoringQuarterColumn[];
   height?: number;
-  locale?: "id" | "en";
+  locale: "id" | "en";
   numberFormat?: MonitoringNumberFormat;
   unitLabel: string;
 }) {

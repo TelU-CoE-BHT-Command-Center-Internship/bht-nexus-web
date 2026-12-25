@@ -3,6 +3,7 @@ import {
   type OfficialRecordCorrectionResult,
 } from "@/lib/api-official-record-corrections";
 import type { RecordTrailHouse } from "@/lib/api-record-trail";
+import type { metadataCompletionProtectionChoices } from "@/shared/metadata-completion/metadata-completion-model";
 import type { OfficialRecordCorrectionValues } from "@/shared/official-records/official-record-corrections";
 import type { MonitoringRecordView } from "./monitoring-view";
 
@@ -15,6 +16,20 @@ const houseByFamily: Record<
   contracts: "contracts-proposals",
   "intellectual-property": "intellectual-properties",
   publications: "publications",
+};
+
+/** The server reads the protection type by its Indonesian label, like in completion requests. */
+const serverProtectionLabels: Record<
+  Exclude<
+    NonNullable<OfficialRecordCorrectionValues["protection"]>,
+    "unclassified"
+  >,
+  (typeof metadataCompletionProtectionChoices)[number]
+> = {
+  copyright: "Hak Cipta",
+  industrial_design: "Desain Industri",
+  patent: "Paten",
+  trademark: "Merek",
 };
 
 function workTypeFor(
@@ -56,10 +71,15 @@ export function monitoringCorrectionChanges(
   }
   if (values.quartile) changes.quartile = values.quartile;
   if (values.protection && values.protection !== "unclassified") {
-    changes.protectionType = values.protection;
+    changes.protectionType = serverProtectionLabels[values.protection];
   }
-  if (values.registrationNumber) {
-    changes.registrationNumber = values.registrationNumber;
+  for (const key of [
+    "funding",
+    "partner",
+    "referenceNumber",
+    "registrationNumber",
+  ] as const) {
+    if (values[key]) changes[key] = values[key];
   }
   if (values.kmIds) changes.kmIndicators = values.kmIds.join(", ");
   return changes;

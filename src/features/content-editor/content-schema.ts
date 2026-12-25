@@ -1,4 +1,6 @@
+import fieldLabels from "@data/content/content-editor-fields.json";
 import { fill } from "@/i18n/fill";
+import type { Locale } from "@/i18n/locales";
 import type { ContentJsonDocument, ContentJsonValue } from "@/lib/api-content";
 import type { ContentEditorText } from "./content-editor-text";
 
@@ -10,6 +12,20 @@ const IMAGE_FIELD_NAMES = new Set([
   "poster",
   "previewImage",
 ]);
+
+/** Plain texts the landing page may leave empty. Every other one is a key, an address or a name. */
+const OPTIONAL_TEXT_FIELD_NAMES = new Set([
+  "brokenLink",
+  "linkedin",
+  "no",
+  "scholar",
+  "sinta",
+]);
+
+/** Images uploaded in this editor. The server adds the random part, so other names are assets. */
+export function isUploadedImage(value: string): boolean {
+  return /^[a-z0-9-]+-[0-9a-f]{8}\.webp$/.test(value);
+}
 
 export type BilingualText = {
   en: string;
@@ -38,9 +54,12 @@ export function isImageField(fieldName: string): boolean {
   return IMAGE_FIELD_NAMES.has(fieldName);
 }
 
+/** What a block of type `projects` may show; the landing page refuses any other. */
+const PROJECT_SOURCES = ["research", "community", "news"];
+
 export const LAYOUT_ENUM_OPTIONS: Record<string, readonly string[]> = {
   layout: ["carousel", "grid"],
-  source: ["training", "research", "community"],
+  source: PROJECT_SOURCES,
   tone: ["dark"],
   type: [
     "hero",
@@ -53,11 +72,44 @@ export const LAYOUT_ENUM_OPTIONS: Record<string, readonly string[]> = {
   ],
 };
 
-export function formatFieldLabel(key: string): string {
+const indonesianFieldLabels: Record<string, string> = fieldLabels;
+
+/** The name of a content field. The files use English keys, so the Indonesian page looks its name up. */
+export function formatFieldLabel(key: string, locale: Locale): string {
+  if (locale === "id" && indonesianFieldLabels[key]) {
+    return indonesianFieldLabels[key];
+  }
   return key
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[-_]+/g, " ")
     .replace(/^\w/, (ch) => ch.toUpperCase());
+}
+
+/** A layout block after its type changed, with only the fields the landing page accepts for it. */
+export function layoutBlockOfType(
+  block: Record<string, ContentJsonValue>,
+  type: ContentJsonValue,
+): Record<string, ContentJsonValue> {
+  const { layout, source, ...rest } = block;
+  const next = { ...rest, type };
+  if (type === "projects") {
+    return {
+      ...next,
+      source:
+        typeof source === "string" && PROJECT_SOURCES.includes(source)
+          ? source
+          : PROJECT_SOURCES[0],
+      ...(layout === undefined ? {} : { layout }),
+    };
+  }
+  if (type === "gallery") {
+    return {
+      ...next,
+      source: "training",
+      ...(layout === undefined ? {} : { layout }),
+    };
+  }
+  return next;
 }
 
 /** Clones an existing item with cleared string leaves so newly added items keep valid schema shape. */
@@ -95,8 +147,12 @@ export function validateContentDocument(
   }
 
   if (typeof value === "string") {
-    if (isImageField(fieldName) && !IMAGE_KEY_PATTERN.test(value)) {
-      errors.push(fill(text.invalidImageKey, { path }));
+    if (isImageField(fieldName)) {
+      if (!IMAGE_KEY_PATTERN.test(value)) {
+        errors.push(fill(text.invalidImageKey, { path }));
+      }
+    } else if (!value.trim() && !OPTIONAL_TEXT_FIELD_NAMES.has(fieldName)) {
+      errors.push(fill(text.emptyText, { path }));
     }
     return errors;
   }

@@ -31,6 +31,15 @@ type PendingNavigation = UnsavedChangesCopy & {
   onProceed?: () => void;
 };
 
+/** The parts of the browser's Navigation API used here; TypeScript does not describe it yet. */
+type BrowserNavigateEvent = Event & {
+  destination: { key: string };
+  navigationType: "push" | "reload" | "replace" | "traverse";
+};
+type BrowserNavigation = EventTarget & {
+  traverseTo: (key: string) => { finished: Promise<unknown> };
+};
+
 type NexusWorkspaceUnsavedChangesContextValue = {
   navigate: (href: string, onProceed?: () => void) => void;
   proceed: (action: () => void) => void;
@@ -120,6 +129,32 @@ export function NexusWorkspaceUnsavedChangesProvider({
 
     window.addEventListener("beforeunload", protectBrowserExit);
     return () => window.removeEventListener("beforeunload", protectBrowserExit);
+  }, [activeRegistration]);
+
+  /*
+   * Back and Forward inside the app do not fire beforeunload, so they ask here.
+   * shortcut: a browser without the Navigation API still leaves without a question.
+   */
+  useEffect(() => {
+    const { navigation } = window as Window & {
+      navigation?: BrowserNavigation;
+    };
+    if (!activeRegistration || !navigation) return;
+
+    const protectHistoryStep = (event: Event) => {
+      const { destination, navigationType } = event as BrowserNavigateEvent;
+      if (navigationType !== "traverse" || !event.cancelable) return;
+      event.preventDefault();
+      setPendingNavigation({
+        confirmLabel: activeRegistration.confirmLabel,
+        description: activeRegistration.description,
+        onProceed: () => navigation.traverseTo(destination.key),
+        title: activeRegistration.title,
+      });
+    };
+
+    navigation.addEventListener("navigate", protectHistoryStep);
+    return () => navigation.removeEventListener("navigate", protectHistoryStep);
   }, [activeRegistration]);
 
   const value = useMemo(

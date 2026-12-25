@@ -72,6 +72,8 @@ export type OfficialActivityRecord = {
   kpiResolutionStatus?: "not_applicable" | "resolved" | "undetermined";
   location?: string;
   missingFields: ActivityCompletionFieldKey[];
+  /** Empty fields that may be completed but do not make the record incomplete. */
+  optionalFields: ActivityCompletionFieldKey[];
   organization?: string;
   ownerUnit: string;
   primaryParty: string;

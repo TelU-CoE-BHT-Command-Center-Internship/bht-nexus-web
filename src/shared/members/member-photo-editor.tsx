@@ -279,7 +279,7 @@ export function NexusMemberPhotoEditor({
                 tone="primary"
                 type="button"
               >
-                {isApplying ? "Menyiapkan foto..." : "Terapkan foto"}
+                {isApplying ? text.menyiapkanFoto : text.terapkanFoto}
               </NexusWorkspaceButton>
             </div>
           </footer>

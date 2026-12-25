@@ -16,10 +16,14 @@ export type OfficialRecordQuarter = 1 | 2 | 3 | 4;
 export type OfficialRecordCorrectionValues = {
   /** Business date `YYYY-MM-DD` on the data home's own date field. */
   businessDate?: string;
+  /** Funding of a contract or proposal in rupiah, as typed. */
+  funding?: string;
   kmIds?: NexusKmIndicatorId[];
+  partner?: string;
   protection?: NexusIntellectualPropertyView["protection"];
   publicationType?: NexusPublicationView["type"];
   quartile?: NonNullable<NexusPublicationView["quartile"]> | null;
+  referenceNumber?: string;
   registrationNumber?: string;
   reportedQuarter?: OfficialRecordQuarter | null;
   year?: number | null;
@@ -44,7 +48,7 @@ export const officialRecordCorrectionLabels = (locale: Locale) =>
  * date.
  */
 export function activityUsesSubmissionDate(activity: NexusActivityView) {
-  return activity.kind.startsWith("Proposal");
+  return activity.kind.startsWith("proposal");
 }
 
 /**

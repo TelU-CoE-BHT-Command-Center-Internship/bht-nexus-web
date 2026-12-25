@@ -27,6 +27,7 @@ export default async function NexusContractProposalPage({
 
   return (
     <NexusContractProposals
+      canOpenReviews={nexusWorkspaceCanOpen(access, "reviews")}
       canReadMembers={nexusWorkspaceCanOpen(access, "members")}
       content={content}
       initialMemberId={initialMemberId}

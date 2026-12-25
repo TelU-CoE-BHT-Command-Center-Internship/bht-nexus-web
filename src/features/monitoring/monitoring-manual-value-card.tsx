@@ -10,6 +10,7 @@ import { fill } from "@/i18n/fill";
 import { useLocale } from "@/i18n/use-locale";
 import { apiErrorMessage } from "@/lib/api-client";
 import { type NexusKpiValueQuarter, saveKpiValues } from "@/lib/api-kpi";
+import { parseTypedNumber } from "@/lib/typed-number";
 import type { NexusKmIndicatorId } from "@/shared/content/nexus-km-indicators";
 import styles from "./monitoring.module.css";
 import { monitoringDrawersText } from "./monitoring-drawers-text";
@@ -36,8 +37,8 @@ export function MonitoringManualValueCard({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const numeric = Number(rawValue.trim().replace(",", "."));
-    if (!rawValue.trim() || !Number.isFinite(numeric) || numeric < 0) {
+    const numeric = parseTypedNumber(rawValue, locale);
+    if (Number.isNaN(numeric)) {
       setError(text.invalidValueError);
       return;
     }
@@ -56,7 +57,12 @@ export function MonitoringManualValueCard({
       });
       setRawValue("");
       setReason("");
-      onSaved(fill(text.savedNotice, { code: indicatorId, quarter }));
+      onSaved(
+        fill(text.savedNotice, {
+          code: indicatorId,
+          quarter: quarter === "ANNUAL" ? text.annualOption : quarter,
+        }),
+      );
     } catch (err: unknown) {
       setError(apiErrorMessage(err, text.saveErrorFallback, locale));
     } finally {
@@ -90,14 +96,14 @@ export function MonitoringManualValueCard({
 
         <NexusWorkspaceFormField
           id="kpi-manual-value"
+          inputMode="decimal"
           label={text.valueLabel}
           locale={locale}
-          min={0}
           name="value"
           onChange={(e) => setRawValue(e.target.value)}
           placeholder="0"
           required
-          type="number"
+          type="text"
           value={rawValue}
         />
 

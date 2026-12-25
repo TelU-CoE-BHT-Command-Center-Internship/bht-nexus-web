@@ -65,7 +65,7 @@ function summaryAccess(
 
 function detailAccess(
   access: MemberDetail["accountAccess"],
-  locale: Locale = "id",
+  locale: Locale,
 ): NexusMemberAccountAccess {
   if (access.kind === "LINKED" && access.account) {
     const roleLabels = access.account.roles.map((roleName) =>
@@ -167,7 +167,7 @@ export function nexusMemberFromSummary(
 
 export function nexusMemberFromDetail(
   detail: MemberDetail,
-  locale: Locale = "id",
+  locale: Locale,
 ): NexusMemberViewRecord {
   return {
     division: detail.division ?? undefined,
@@ -216,7 +216,8 @@ export type NexusLoadState = "error" | "loading" | "ready";
 
 /** Member directory from the server, loaded once per page visit. */
 export function useNexusMemberDirectory() {
-  const text = membersText(useLocale());
+  const locale = useLocale();
+  const text = membersText(locale);
   const { divisionPublicId } = useNexusClusterScope();
   const [records, setRecords] = useState<NexusMemberViewRecord[]>([]);
   const [state, setState] = useState<NexusLoadState>("loading");
@@ -236,12 +237,16 @@ export function useNexusMemberDirectory() {
         .catch((error: unknown) => {
           if (request !== latestRequest.current) return;
           setErrorMessage(
-            apiErrorMessage(error, text.direktoriAnggotaBelumDapatDimuat2),
+            apiErrorMessage(
+              error,
+              text.direktoriAnggotaBelumDapatDimuat2,
+              locale,
+            ),
           );
           setState("error");
         });
     },
-    [divisionPublicId, text.direktoriAnggotaBelumDapatDimuat2],
+    [divisionPublicId, locale, text.direktoriAnggotaBelumDapatDimuat2],
   );
 
   useLoadEffect(load);

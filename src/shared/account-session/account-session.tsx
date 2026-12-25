@@ -132,7 +132,8 @@ export function NexusAccountSessionProvider({
   initialAccounts: NexusAccountDirectoryRecord[];
   remote?: NexusAccountRemote;
 }) {
-  const text = accountSessionText(useLocale());
+  const locale = useLocale();
+  const text = accountSessionText(locale);
   const [accounts, setAccounts] = useState(initialAccounts);
   /* Roles are referenced by ID from one shared access policy, not copied. */
   const { roles } = useNexusAccessPolicySession();
@@ -207,7 +208,7 @@ export function NexusAccountSessionProvider({
         return created;
       }
 
-      const createdAt = formatAuditTimestamp();
+      const createdAt = formatAuditTimestamp(new Date(), locale);
       sequence.current += 1;
       const account: NexusAccountDirectoryRecord = {
         createdAt,
@@ -226,7 +227,7 @@ export function NexusAccountSessionProvider({
       setAccounts((current) => [account, ...current]);
       return account;
     },
-    [accounts, currentActorId, currentActorName, remote, roles, text],
+    [accounts, currentActorId, currentActorName, remote, roles, text, locale],
   );
 
   const updateRole = useCallback(
@@ -240,12 +241,16 @@ export function NexusAccountSessionProvider({
       setAccounts((current) =>
         current.map((account) =>
           account.id === accountId
-            ? { ...account, roleId, updatedAt: formatAuditTimestamp() }
+            ? {
+                ...account,
+                roleId,
+                updatedAt: formatAuditTimestamp(new Date(), locale),
+              }
             : account,
         ),
       );
     },
-    [accountById, remote, roles, writeToRemote, text],
+    [accountById, locale, remote, roles, writeToRemote, text],
   );
 
   const updateRelationship = useCallback(
@@ -274,7 +279,7 @@ export function NexusAccountSessionProvider({
             ? {
                 ...account,
                 relationship: { ...relationship },
-                updatedAt: formatAuditTimestamp(),
+                updatedAt: formatAuditTimestamp(new Date(), locale),
               }
             : account,
         ),
@@ -286,6 +291,7 @@ export function NexusAccountSessionProvider({
       remote,
       writeToRemote,
       text.anggotaIniSudahMempunyaiHubungan2,
+      locale,
     ],
   );
 
@@ -302,11 +308,11 @@ export function NexusAccountSessionProvider({
         updateAccountWithStatus(current, accountId, "ACTIVE", (account) => ({
           ...account,
           status: "SUSPENDED",
-          updatedAt: formatAuditTimestamp(),
+          updatedAt: formatAuditTimestamp(new Date(), locale),
         })),
       );
     },
-    [accountById, remote, writeToRemote],
+    [accountById, remote, writeToRemote, locale],
   );
 
   const restoreAccount = useCallback(
@@ -322,23 +328,26 @@ export function NexusAccountSessionProvider({
         updateAccountWithStatus(current, accountId, "SUSPENDED", (account) => ({
           ...account,
           status: "ACTIVE",
-          updatedAt: formatAuditTimestamp(),
+          updatedAt: formatAuditTimestamp(new Date(), locale),
         })),
       );
     },
-    [accountById, remote, writeToRemote],
+    [accountById, remote, writeToRemote, locale],
   );
 
-  const refreshInvitation = useCallback((accountId: string) => {
-    const updatedAt = formatAuditTimestamp();
-    setAccounts((current) =>
-      updateAccountWithStatus(current, accountId, "INVITED", (account) => ({
-        ...account,
-        lastInvitationAt: updatedAt,
-        updatedAt,
-      })),
-    );
-  }, []);
+  const refreshInvitation = useCallback(
+    (accountId: string) => {
+      const updatedAt = formatAuditTimestamp(new Date(), locale);
+      setAccounts((current) =>
+        updateAccountWithStatus(current, accountId, "INVITED", (account) => ({
+          ...account,
+          lastInvitationAt: updatedAt,
+          updatedAt,
+        })),
+      );
+    },
+    [locale],
+  );
 
   const cancelInvitation = useCallback((accountId: string) => {
     setAccounts((current) =>
@@ -356,13 +365,13 @@ export function NexusAccountSessionProvider({
             ? {
                 ...account,
                 personalProfile: { ...personalProfile },
-                updatedAt: formatAuditTimestamp(),
+                updatedAt: formatAuditTimestamp(new Date(), locale),
               }
             : account,
         ),
       );
     },
-    [],
+    [locale],
   );
 
   const value = useMemo(

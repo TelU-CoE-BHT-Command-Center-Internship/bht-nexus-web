@@ -62,7 +62,7 @@ type NexusPublicationDetailProps = {
     publicationId: string,
     resolutions: PublicationCompletionResolutions,
     note: string,
-  ) => void;
+  ) => Promise<void>;
   proposal?: PublicationMetadataProposal;
   publication: NexusPublicationView;
 };
@@ -190,7 +190,7 @@ function getMetadataItems(
       key: "publishedOn",
       label: text.tanggalTerbit,
       value:
-        parseBusinessDate(publication.publishedOn)?.label ??
+        parseBusinessDate(publication.publishedOn, locale)?.label ??
         publication.publishedOn ??
         text.belumTercatat,
     },
@@ -244,7 +244,10 @@ function getMetadataItems(
           item.key,
           isMissing(item.key as PublicationCompletionFieldKey),
         )
-      : "available",
+      : // An empty field is not shown as available just because no completion rule covers it
+        item.value === text.belumTercatat
+        ? "unresolved"
+        : "available",
   }));
 }
 
@@ -323,7 +326,7 @@ export function NexusPublicationDetail({
           <MetaItem
             label={text.tanggalTerbit}
             value={
-              parseBusinessDate(publication.publishedOn)?.label ??
+              parseBusinessDate(publication.publishedOn, locale)?.label ??
               publication.publishedOn ??
               text.belumTercatat
             }
@@ -521,7 +524,7 @@ export function NexusPublicationDetail({
             <small>
               {publication.citations === null
                 ? text.angkaBelumTersinkron
-                : "sitasi tercatat"}
+                : text.sitasiTercatat}
             </small>
           </div>
           <dl className={styles.citationProvenance}>
@@ -580,7 +583,9 @@ export function NexusPublicationDetail({
           <p>
             {authorsState === "loading"
               ? text.memuatPenulis
-              : `${publication.authors.length} penulis tercatat`}
+              : fill(text.jumlahPenulisTercatat, {
+                  count: publication.authors.length,
+                })}
           </p>
         </div>
         {authorsState === "error" ? (
@@ -739,11 +744,13 @@ export function NexusPublicationDetail({
         trail={trail}
       />
 
-      {publication.missingFields.length > 0 && onSubmitCompletionProposal ? (
+      {publication.missingFields.length + publication.optionalFields.length >
+        0 && onSubmitCompletionProposal ? (
         <NexusMetadataCompletionForm
           missingFields={publication.missingFields}
           onClose={onClose}
           onSubmitProposal={onSubmitCompletionProposal}
+          optionalFields={publication.optionalFields}
           proposal={proposal}
           recordId={publication.id}
           sectionIndex={
