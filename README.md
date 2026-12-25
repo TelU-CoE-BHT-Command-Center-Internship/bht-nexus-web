@@ -2,11 +2,11 @@
 
 Web interface of BHT-Nexus, the workspace of the Center of Excellence Biomedical & Healthcare Technology, Telkom University. Live at https://coe-bht-nexus.vercel.app. The interface defaults to Indonesian (`id` at `/nexus/...`) with an English mode (`en` at `/en/nexus/...`).
 
-Login, sessions, permissions and data live in [`bht-nexus-server`](https://github.com/TelU-CoE-BHT-Command-Center-Internship/bht-nexus-server). This repository only calls its API and keeps no token in the browser (the session is an HTTP-only cookie from the server). Pages whose server service is not ready use preview data, listed in `docs/web/frontend/preview-data.md` of the `bht-nexus-docs` repository.
+Login, sessions, permissions and data live in [`nexus-backend`](https://github.com/TelU-CoE-BHT-Command-Center-Internship/nexus-backend). This repository only calls its API and keeps no token in the browser (the session is an HTTP-only cookie from the server). Pages whose server service is not ready use preview data, listed in `docs/web/frontend/preview-data.md` of the `nexus-documentation` repository.
 
 ## Run
 
-Needs Node 24 and, to sign in, a running `bht-nexus-server`. The web starts on http://localhost:3001, because the local server holds port 3000.
+Needs Node 24 and, to sign in, a running `nexus-backend`. The web starts on http://localhost:3001, because the local server holds port 3000.
 
 ```bash
 npm ci
@@ -56,7 +56,7 @@ Server data enters through small adapters (for example `src/shared/members/membe
 
 ## Docs
 
-Product scope, design guide and the data boundary are in the `bht_nexus-docs` repository, under `docs/web/`. The public landing page is a separate site (`bht_landing_page`); routes that used to serve it here redirect there.
+Product scope, design guide and the data boundary are in the `nexus-documentation` repository, under `docs/web/`. The public landing page is a separate site (`landing_page`); routes that used to serve it here redirect there.
 
 ## Publishing
 
@@ -69,13 +69,13 @@ Vercel holds the web only. The backend, the database and the worker run on a ser
 
 Without `API_PROXY_TARGET` the pages open, but nobody can sign in.
 
-The `bht-nexus-deployment` repository also builds an image of the web from `Containerfile`, for a server that holds all parts.
+The `nexus-deployment` repository also builds an image of the web from `Containerfile`, for a server that holds all parts.
 
 To undo a bad version, open the project in Vercel and press **Instant Rollback** on the production deployment. Vercel then stops putting new merges live. Correct `main` with a new pull request, then promote its deployment in Vercel.
 
 ## Rules
 
-The same rules hold in `bht-landing_page` and `bht-nexus-web`.
+The same rules hold in `landing_page` and `nexus-frontend`.
 
 - Language, names, comments, branches, commits, pull requests and issues: [CONTRIBUTING.md](CONTRIBUTING.md). A direct push to `main` is refused.
 - A pull request is merged when the job `quality` in `.github/workflows/ci.yml` has passed on a branch that contains the newest `main`. The job looks for secrets, then runs lint, types, tests and the build. On `main` it also fails on a package with a known weakness of level high or critical.
