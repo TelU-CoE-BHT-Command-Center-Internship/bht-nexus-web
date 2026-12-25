@@ -934,7 +934,7 @@ export function NexusAdministration({
                 pageLabel={text.halaman}
                 pageSizeValue={String(ADMINISTRATION_PAGE_SIZE)}
                 previousPageLabel={text.halamanAkunSebelumnya}
-                rangePrefix="Menampilkan"
+                rangePrefix={text.showing}
                 totalUnit={text.akun}
               />
             }

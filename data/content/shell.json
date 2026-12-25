@@ -27,6 +27,16 @@
       "name": "Pengguna BHT Nexus",
       "roleLabel": "Belum ditetapkan"
     },
+    "roles": {
+      "admin": "Admin",
+      "auditor": "Auditor",
+      "cluster_head": "Ketua Klaster",
+      "director": "Pimpinan",
+      "external_partner": "Mitra Eksternal",
+      "intern": "Magang",
+      "member": "Anggota",
+      "officer": "Pengurus"
+    },
     "support": {
       "greeting": "Halo Tim Dukungan BHT Nexus,",
       "request": "Saya ingin meminta bantuan terkait penggunaan BHT Nexus.",
@@ -92,6 +102,16 @@
       "fullName": "BHT Nexus user",
       "name": "BHT Nexus user",
       "roleLabel": "Not assigned"
+    },
+    "roles": {
+      "admin": "Admin",
+      "auditor": "Auditor",
+      "cluster_head": "Cluster Head",
+      "director": "Director",
+      "external_partner": "External Partner",
+      "intern": "Intern",
+      "member": "Member",
+      "officer": "Officer"
     },
     "support": {
       "greeting": "Hello BHT Nexus Support Team,",

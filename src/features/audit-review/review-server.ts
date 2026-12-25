@@ -375,7 +375,7 @@ function manualDetailFields(
   });
 }
 
-/** Pihak utama pengajuan manual, mengikuti isian utama jenis rekamnya. */
+/** Main party of a manual submission, following the primary field of its record type. */
 function manualPrimaryPerson(
   payload: Payload,
   manualText: ManualSubmissionText,

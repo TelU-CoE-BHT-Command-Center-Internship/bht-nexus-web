@@ -7,6 +7,7 @@ import {
   type NexusSelectConfig,
   NexusWorkspaceSelect,
 } from "@/components/workspace/workspace-select";
+import { workspaceText } from "@/components/workspace/workspace-text";
 import { useLocale } from "@/i18n/use-locale";
 
 type PaginationItem = number | "ellipsis-end" | "ellipsis-start";
@@ -72,11 +73,9 @@ export function NexusTablePagination({
   totalUnit,
 }: NexusTablePaginationProps) {
   const locale = useLocale();
+  const text = workspaceText(locale);
   const [isPageSizeOpen, setIsPageSizeOpen] = useState(false);
   const pageSize = Number(pageSizeValue);
-  const effectivePrefix =
-    locale === "en" && rangePrefix === "Menampilkan" ? "Showing" : rangePrefix;
-  const rangeConnector = locale === "en" ? "of" : "dari";
   const totalPages = Math.max(1, Math.ceil(itemCount / pageSize));
   const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages);
   const startIndex = (safeCurrentPage - 1) * pageSize;
@@ -101,8 +100,8 @@ export function NexusTablePagination({
           hasPageSizeControl ? "max-[44rem]:col-span-full" : ""
         }`}
       >
-        {effectivePrefix} {itemCount === 0 ? 0 : startIndex + 1}–{endIndex}{" "}
-        {rangeConnector} {itemCount} {totalUnit}
+        {rangePrefix} {itemCount === 0 ? 0 : startIndex + 1}–{endIndex}{" "}
+        {text.rangeOf} {itemCount} {totalUnit}
       </p>
 
       <nav

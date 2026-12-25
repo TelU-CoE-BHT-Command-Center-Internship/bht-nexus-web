@@ -216,7 +216,8 @@
     "diizinkanTampil": "Diizinkan tampil",
     "disembunyikan": "Disembunyikan",
     "muatUlangDirektori": "Muat ulang direktori",
-    "lanjutkanMengisi": "Lanjutkan mengisi"
+    "lanjutkanMengisi": "Lanjutkan mengisi",
+    "showing": "Menampilkan"
   },
   "en": {
     "belumTercatat": "Not recorded",
@@ -435,6 +436,7 @@
     "diizinkanTampil": "Shown to the public",
     "disembunyikan": "Hidden",
     "muatUlangDirektori": "Reload directory",
-    "lanjutkanMengisi": "Continue filling in"
+    "lanjutkanMengisi": "Continue filling in",
+    "showing": "Showing"
   }
 }
