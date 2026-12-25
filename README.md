@@ -60,7 +60,18 @@ Product scope, design guide and the data boundary are in the `bht_nexus-docs` re
 
 ## Publishing
 
-A merge into `main` publishes nothing. The server deployment builds the image of `Containerfile` with the `bht-nexus-deployment` repository. The site on Vercel is published by hand with `vercel deploy --prod`.
+`main` is the live site, https://coe-bht-nexus.vercel.app. Vercel builds a preview for each pull request, and it puts each merge into `main` live. The preview opens only for a person who is signed in to the Vercel account.
+
+Vercel holds the web only. The backend, the database and the worker run on a server. The web reaches that server through two settings of the Vercel project `bht-nexus-web`:
+
+- `NEXT_PUBLIC_API_BASE_URL=/api`
+- `API_PROXY_TARGET`, the HTTPS address of the server without `/api`. The web is published again after a change of this value.
+
+Without `API_PROXY_TARGET` the pages open, but nobody can sign in.
+
+The `bht-nexus-deployment` repository also builds an image of the web from `Containerfile`, for a server that holds all parts.
+
+To undo a bad version, open the project in Vercel and press **Instant Rollback** on the production deployment. Vercel then stops putting new merges live. Correct `main` with a new pull request, then promote its deployment in Vercel.
 
 ## Rules
 
