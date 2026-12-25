@@ -156,22 +156,22 @@ function accountActionError(
 ): Error {
   const text = accountsText(locale);
   if (error instanceof ApiRequestError) {
-    if (error.status === 409 && /sudah terdaftar/i.test(error.message)) {
+    if (error.code === "ACCOUNT_EMAIL_EXISTS") {
       return new Error(text.emailIniSudahDigunakanOleh);
     }
-    if (/akun sendiri/i.test(error.message)) {
+    if (error.code === "ACCOUNT_SELF_ACTION") {
       return new Error(text.peranDanStatusAkunAnda);
     }
-    if (error.status === 409 && /terakhir/i.test(error.message)) {
+    if (error.code === "ACCOUNT_LAST_ADMIN_ROLE") {
       return new Error(text.peranLamaBelumDicabutKarena);
     }
-    if (error.status === 409 && /sudah tertaut/i.test(error.message)) {
+    if (error.code === "ACCOUNT_MEMBER_ALREADY_LINKED") {
       return new Error(text.anggotaYangDipilihSudahTertaut);
     }
-    if (error.status === 404 && /member/i.test(error.message)) {
+    if (error.code === "ACCOUNT_MEMBER_NOT_FOUND") {
       return new Error(text.anggotaYangDipilihSudahTidak);
     }
-    if (error.status === 404 && /role/i.test(error.message)) {
+    if (error.code === "ACCOUNT_ROLE_NOT_FOUND") {
       return new Error(text.peranYangDipilihSudahTidak);
     }
   }

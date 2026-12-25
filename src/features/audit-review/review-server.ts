@@ -1107,27 +1107,21 @@ function reviewActionError(
   locale: Locale,
 ) {
   if (error instanceof ApiRequestError) {
-    if (error.status === 403 && /milik sendiri/i.test(error.message)) {
+    if (error.code === "REVIEW_SELF_ACTION") {
       return action === "decision"
         ? errors.selfSubmittedDecision
         : errors.selfSubmittedCorrection;
     }
-    if (
-      error.status === 409 &&
-      /sudah memberikan keputusan/i.test(error.message)
-    ) {
+    if (error.code === "REVIEW_DUPLICATE_DECISION") {
       return errors.duplicateDecision;
     }
-    if (error.status === 409 && /DOI kandidat berbeda/i.test(error.message)) {
+    if (error.code === "REVIEW_DOI_MISMATCH") {
       return errors.doiMismatch;
     }
-    if (
-      error.status === 409 &&
-      /judul dan tahun yang sama/i.test(error.message)
-    ) {
+    if (error.code === "REVIEW_TITLE_YEAR_CONFLICT") {
       return errors.sameTitleDifferentDoi;
     }
-    if (error.status === 404 && /rekam publikasi tujuan/i.test(error.message)) {
+    if (error.code === "REVIEW_TARGET_NOT_FOUND") {
       return errors.targetMissing;
     }
     if (error.status === 409 || error.status === 404) {
